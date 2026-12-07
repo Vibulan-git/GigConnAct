@@ -8135,8 +8135,10 @@ function renderLandingPage(container, onNavigate) {
             <!-- 1. Fullscreen 100vh Hero Background Section (Option 3: Single-Screen / App-Erlebnis ohne Scrollen) -->
             <div class="landing-hero" style="position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; height: 100%; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; overflow: hidden; margin: 0; padding: clamp(1.2rem, 3vh, 2.4rem) 1.2rem clamp(0.3rem, 1vh, 0.6rem); border-bottom: none; box-shadow: none; background-color: #0d0e12; box-sizing: border-box;">
                 
-                <!-- Live Concert Background: Singer, Stage & Crowd -->
-                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('hero_bg.jpg') no-repeat center top; background-size: cover; z-index: 1;"></div>
+                <!-- Live Band Hero Video Background (MIAMI PINK - Image Video, trimmed) -->
+                <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="hero_bg_poster.jpg?v=miamipink_image_v2" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; z-index: 1; pointer-events: none;">
+                    <source src="hero_bg.mp4?v=miamipink_image_v3" type="video/mp4">
+                </video>
                 
                 <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
@@ -8253,124 +8255,23 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 3/3: Infinite Scrolling Partner & Band Logos Marquee -->
-                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(0.8rem, 2vh, 1.65rem) auto 0; width: 100%; max-width: 1020px; padding: 0.35rem 0.5rem 0.15rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
-                    <div class="logo-marquee-track" style="animation-duration: 36s; gap: 0; align-items: center;">
-                        ${[1, 2].map(() => `
-                        <!-- 1. MIAMI PINK (Band Logo) -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.75rem; user-select: none; cursor: default; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
-                            <div style="width: 72px; height: 72px; border-radius: 50%; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 18px rgba(236, 72, 153, 0.4); border: 1.5px solid rgba(244, 114, 182, 0.45); background: #000;">
-                                <img src="miami_pink_logo.jpg" alt="Miami Pink" style="width: 100%; height: 100%; object-fit: cover; transform: scale(1.03); display: block;">
-                            </div>
+                <!-- 3/3: Static Hero Trust & Benefits Bar -->
+                <div class="hero-trust-bar-wrapper" style="position: relative; z-index: 3; margin: clamp(0.9rem, 2.2vh, 1.8rem) auto 0; width: 100%; max-width: 920px; padding: 0 0.25rem; box-sizing: border-box;">
+                    <div class="hero-trust-bar">
+                        <div class="hero-trust-item">
+                            <span class="hero-trust-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                            <span class="hero-trust-text">100 % Kostenlos</span>
                         </div>
-
-                        <!-- 2. AURELIA – Weddings & Fine Events (Hochzeitsplaner) -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.55rem 1.15rem; background: rgba(15, 17, 26, 0.72); border: 1px solid rgba(212, 175, 55, 0.38); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
-                            <svg width="38" height="38" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                                <circle cx="18" cy="22" r="10" stroke="#e5c158" stroke-width="2.2"/>
-                                <circle cx="26" cy="22" r="10" stroke="#f3e5ab" stroke-width="2.2"/>
-                                <path d="M22 9L23.8 12.6L27.8 13.2L24.9 16L25.6 20L22 18.1L18.4 20L19.1 16L16.2 13.2L20.2 12.6L22 9Z" fill="#e5c158"/>
-                            </svg>
-                            <div style="text-align: left; line-height: 1.15;">
-                                <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 1.05rem; font-weight: 700; letter-spacing: 2.5px; color: #f8fafc;">AURELIA</div>
-                                <div style="font-size: 0.6rem; font-weight: 700; letter-spacing: 1.8px; color: #e5c158; text-transform: uppercase; margin-top: 2px;">Weddings &amp; Events</div>
-                            </div>
+                        <div class="hero-trust-divider" aria-hidden="true"></div>
+                        <div class="hero-trust-item">
+                            <span class="hero-trust-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
+                            <span class="hero-trust-text">Direkter Kontakt</span>
                         </div>
-
-                        <!-- 3. NORDLICHT – Eventagentur -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.55rem 1.15rem; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
-                            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                                <polygon points="20,3 35,31 20,25 5,31" fill="url(#nordGrad)" stroke="#38bdf8" stroke-width="1.5"/>
-                                <defs>
-                                    <linearGradient id="nordGrad" x1="5" y1="3" x2="35" y2="31" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#38bdf8"/>
-                                        <stop offset="1" stop-color="#6366f1"/>
-                                    </linearGradient>
-                                </defs>
-                            </svg>
-                            <div style="text-align: left; line-height: 1.15;">
-                                <div style="font-family: var(--font-heading); font-size: 1.02rem; font-weight: 900; letter-spacing: 1.5px; color: #ffffff;">NORDLICHT</div>
-                                <div style="font-size: 0.6rem; font-weight: 700; letter-spacing: 1.6px; color: #38bdf8; text-transform: uppercase; margin-top: 2px;">Eventagentur</div>
-                            </div>
+                        <div class="hero-trust-divider" aria-hidden="true"></div>
+                        <div class="hero-trust-item">
+                            <span class="hero-trust-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                            <span class="hero-trust-text">Schnelle Vermittlung</span>
                         </div>
-
-                        <!-- 4. THE VELVET GROOVES (Live Soul & Funk Band Emblem) -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; user-select: none; cursor: default; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
-                            <svg width="72" height="72" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <linearGradient id="velvetBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#3b0764"/>
-                                        <stop offset="1" stop-color="#831843"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="40" cy="40" r="38" fill="url(#velvetBg)" stroke="#f59e0b" stroke-width="2.5"/>
-                                <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(245,158,11,0.4)" stroke-width="1" stroke-dasharray="3 2"/>
-                                <circle cx="40" cy="27" r="9" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.5"/>
-                                <circle cx="40" cy="27" r="3" fill="#fbbf24"/>
-                                <text x="40" y="49" text-anchor="middle" fill="#fef3c7" font-family="Outfit, sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.8">VELVET</text>
-                                <text x="40" y="59" text-anchor="middle" fill="#fbbf24" font-family="Outfit, sans-serif" font-weight="800" font-size="8" letter-spacing="1.2">GROOVES</text>
-                                <text x="40" y="67.5" text-anchor="middle" fill="#f9a8d4" font-family="Inter, sans-serif" font-weight="700" font-size="5" letter-spacing="1.4">LIVE BAND</text>
-                            </svg>
-                        </div>
-
-                        <!-- 5. HERZBLATT – Hochzeitsplanung -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.55rem 1.15rem; background: rgba(24, 16, 28, 0.75); border: 1px solid rgba(244, 114, 182, 0.35); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
-                            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                                <path d="M20 33C20 33 8 24.5 8 15.5C8 11.4 11.2 8 15.2 8C17.6 8 19.7 9.2 20 11C20.3 9.2 22.4 8 24.8 8C28.8 8 32 11.4 32 15.5C32 24.5 20 33 20 33Z" stroke="#f472b6" stroke-width="2.2" fill="rgba(244,114,182,0.15)"/>
-                                <path d="M20 14V28M20 20L15 16M20 23L25 18" stroke="#fbcfe8" stroke-width="1.6" stroke-linecap="round"/>
-                            </svg>
-                            <div style="text-align: left; line-height: 1.15;">
-                                <div style="font-family: Georgia, serif; font-size: 1.02rem; font-weight: 700; letter-spacing: 1.8px; color: #fdf2f8;">HERZBLATT</div>
-                                <div style="font-size: 0.6rem; font-weight: 700; letter-spacing: 1.4px; color: #f472b6; text-transform: uppercase; margin-top: 2px;">Hochzeitsplanung</div>
-                            </div>
-                        </div>
-
-                        <!-- 6. KLANGWERK – Events & Booking -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.55rem 1.15rem; background: rgba(17, 15, 32, 0.75); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
-                            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                                <rect x="5" y="16" width="4" height="10" rx="2" fill="#a855f7"/>
-                                <rect x="12" y="9" width="4" height="22" rx="2" fill="#c084fc"/>
-                                <rect x="19" y="5" width="4" height="30" rx="2" fill="#3b82f6"/>
-                                <rect x="26" y="11" width="4" height="18" rx="2" fill="#a855f7"/>
-                                <rect x="33" y="15" width="4" height="10" rx="2" fill="#60a5fa"/>
-                            </svg>
-                            <div style="text-align: left; line-height: 1.15;">
-                                <div style="font-family: var(--font-heading); font-size: 1.02rem; font-weight: 900; letter-spacing: 1.4px; color: #ffffff;">KLANGWERK</div>
-                                <div style="font-size: 0.6rem; font-weight: 700; letter-spacing: 1.5px; color: #c084fc; text-transform: uppercase; margin-top: 2px;">Events &amp; Booking</div>
-                            </div>
-                        </div>
-
-                        <!-- 7. SUNSET ACOUSTICS (Duo Emblem) -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; user-select: none; cursor: default; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
-                            <svg width="72" height="72" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
-                                <defs>
-                                    <linearGradient id="sunsetDuoBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-                                        <stop stop-color="#0f172a"/>
-                                        <stop offset="1" stop-color="#134e4a"/>
-                                    </linearGradient>
-                                </defs>
-                                <circle cx="40" cy="40" r="38" fill="url(#sunsetDuoBg)" stroke="#2dd4bf" stroke-width="2.5"/>
-                                <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(45,212,191,0.35)" stroke-width="1"/>
-                                <path d="M28 28 Q40 16 52 28" stroke="#f59e0b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                                <circle cx="40" cy="27" r="5" fill="#f59e0b"/>
-                                <text x="40" y="48" text-anchor="middle" fill="#ffffff" font-family="Outfit, sans-serif" font-weight="900" font-size="9.5" letter-spacing="1">SUNSET</text>
-                                <text x="40" y="58" text-anchor="middle" fill="#2dd4bf" font-family="Outfit, sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.1">ACOUSTICS</text>
-                                <text x="40" y="67" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-weight="700" font-size="5" letter-spacing="1.4">LIVE DUO</text>
-                            </svg>
-                        </div>
-
-                        <!-- 8. LUMINA – Gala & Eventdesign -->
-                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.55rem 1.15rem; background: rgba(15, 20, 32, 0.75); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
-                            <svg width="36" height="36" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-                                <polygon points="20,4 25,15 36,20 25,25 20,36 15,25 4,20 15,15" stroke="#e2e8f0" stroke-width="1.8" fill="rgba(59,130,246,0.25)"/>
-                                <circle cx="20" cy="20" r="3.5" fill="#ffffff"/>
-                            </svg>
-                            <div style="text-align: left; line-height: 1.15;">
-                                <div style="font-family: var(--font-heading); font-size: 1.02rem; font-weight: 800; letter-spacing: 2.2px; color: #ffffff;">LUMINA</div>
-                                <div style="font-size: 0.6rem; font-weight: 700; letter-spacing: 1.5px; color: #93c5fd; text-transform: uppercase; margin-top: 2px;">Gala &amp; Eventdesign</div>
-                            </div>
-                        </div>
-                        `).join('')}
                     </div>
                 </div>
 
@@ -8392,7 +8293,15 @@ function renderLandingPage(container, onNavigate) {
         </div>
     `;
 
-        // Ensure hero logo is active and visible
+        // Ensure hero background video autoplays cleanly after SPA innerHTML render
+    const heroBgVideo = document.getElementById('hero-bg-video');
+    if (heroBgVideo) {
+        heroBgVideo.muted = true;
+        heroBgVideo.defaultMuted = true;
+        heroBgVideo.play().catch(() => {});
+    }
+
+    // Ensure hero logo is active and visible
     const heroLogo = document.getElementById('hero-logo-svg');
     if (heroLogo) {
         heroLogo.style.opacity = '1';
