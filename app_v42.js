@@ -8141,25 +8141,33 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
 
-                <!-- 1/3: Slogan (Wo Musiker und Veranstalter zusammenfinden.) -->
+                <!-- 1/3: Headline (Die Plattform für Musiker und Veranstalter) -->
                 <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.15rem, 0.6vh, 0.35rem); width: 100%; max-width: 1040px; margin-top: clamp(3.1rem, 6vh, 4.5rem); margin-bottom: 0; box-sizing: border-box;">
-                    <span style="font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; display: block; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                        Wo <span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span>
-                    </span>
-                    <span style="font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; display: block; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                        zusammenfinden.
-                    </span>
+                    <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                        <span style="display: block;">Die Plattform für</span>
+                        <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+                    </h1>
                 </div>
 
-                <!-- 2/3: CTA Buttons & Search Bar -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; gap: clamp(0.95rem, 2.2vh, 1.5rem); margin: clamp(0.5rem, 1.4vh, 1.1rem) auto 0; box-sizing: border-box;">
-                    <div class="hero-cta-buttons" id="hero-cta-container" style="position: relative; z-index: 3; margin: 0 auto; width: 100%; max-width: 580px; box-sizing: border-box; display: flex; justify-content: center;">
-                        ${window.getHeroCtaHTML('initial')}
-                    </div>
-
+                <!-- 2/3: Search Bar with Role Toggle -->
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; margin: clamp(1.4rem, 3.5vh, 2.6rem) auto 0; box-sizing: border-box;">
                     <!-- SofaConcerts-style Pill Search Bar -->
                     <div class="hero-search-wrapper mode-initial" id="hero-search-wrapper">
                         <form class="hero-search-bar" id="hero-search-form" autocomplete="off">
+                            <!-- Field 0: Role Toggle (Musiker -> Gig-Markt, Veranstalter -> Act-Markt) -->
+                            <div class="hero-search-role-toggle" id="hero-search-role-toggle" role="radiogroup" aria-label="Ich bin">
+                                <button type="button" class="hero-role-btn hero-role-musician" data-role="musician" role="radio" aria-checked="false" title="Als Musiker Gigs finden">
+                                    <i class="fa-solid fa-guitar" aria-hidden="true"></i>
+                                    <span>Musiker</span>
+                                </button>
+                                <button type="button" class="hero-role-btn hero-role-organizer" data-role="organizer" role="radio" aria-checked="false" title="Als Veranstalter Acts finden">
+                                    <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
+                                    <span>Veranstalter</span>
+                                </button>
+                            </div>
+
+                            <div class="hero-search-divider hero-search-divider-role" aria-hidden="true"></div>
+
                             <!-- Field 1: City -->
                             <div class="hero-search-field hero-search-city-field" id="hero-search-city-field">
                                 <span class="hero-search-icon" aria-hidden="true">
@@ -8471,6 +8479,34 @@ function renderLandingPage(container, onNavigate) {
         let selectedCityFull = '';
         let cityDebounce = null;
         let cityActiveIdx = -1;
+        let selectedRole = '';
+
+        const roleButtons = form.querySelectorAll('.hero-role-btn');
+        const searchWrapperEl = document.getElementById('hero-search-wrapper');
+        function setHeroRole(role) {
+            selectedRole = role || '';
+            roleButtons.forEach(b => {
+                const active = b.getAttribute('data-role') === selectedRole;
+                b.classList.toggle('is-active', active);
+                b.setAttribute('aria-checked', active ? 'true' : 'false');
+            });
+            if (searchWrapperEl) {
+                searchWrapperEl.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
+                searchWrapperEl.classList.add('mode-' + (selectedRole || 'initial'));
+            }
+            const toggle = document.getElementById('hero-search-role-toggle');
+            if (toggle) toggle.classList.remove('needs-choice');
+        }
+        roleButtons.forEach(b => {
+            b.addEventListener('click', (e) => {
+                e.preventDefault();
+                setHeroRole(b.getAttribute('data-role'));
+            });
+        });
+        // Preselect role for logged-in users
+        if (state && state.currentUser && (state.currentUser.role === 'musician' || state.currentUser.role === 'organizer')) {
+            setHeroRole(state.currentUser.role);
+        }
 
         function closeOccasionMenu() {
             occasionDropdown.classList.add('hidden');
@@ -8575,6 +8611,8 @@ function renderLandingPage(container, onNavigate) {
 
                 const combined = [];
                 const seen = new Set();
+                // Skip late async results if the user already picked a city or left the field
+                if (selectedCityFull || document.activeElement !== cityInput || cityInput.value.trim() !== rawQuery) return;
                 localMatches.forEach(m => {
                     const k = m.display.toLowerCase();
                     if (!seen.has(k)) { seen.add(k); combined.push(m); }
@@ -8672,14 +8710,24 @@ function renderLandingPage(container, onNavigate) {
             }
 
             const occCfg = selectedOccasionKey && HERO_OCCASION_MAP[selectedOccasionKey] ? HERO_OCCASION_MAP[selectedOccasionKey] : null;
-            let targetMarket = 'musicians';
-            if (window.heroCtaMode === 'musician') {
-                targetMarket = 'events';
-            } else if (window.heroCtaMode === 'organizer') {
-                targetMarket = 'musicians';
-            } else if (state && state.currentUser && state.currentUser.role === 'musician') {
-                targetMarket = 'events';
+
+            // Musiker -> Gig-Markt (events), Veranstalter -> Act-Markt (musicians)
+            if (!selectedRole) {
+                const toggle = document.getElementById('hero-search-role-toggle');
+                if (toggle) {
+                    toggle.classList.remove('needs-choice');
+                    void toggle.offsetWidth;
+                    toggle.classList.add('needs-choice');
+                }
+                if (typeof showToast === 'function') {
+                    showToast({
+                        title: "Bitte auswählen",
+                        message: "Bist du Musiker oder Veranstalter?"
+                    });
+                }
+                return;
             }
+            const targetMarket = selectedRole === 'musician' ? 'events' : 'musicians';
 
             window.pendingHeroSearch = {
                 target: targetMarket,

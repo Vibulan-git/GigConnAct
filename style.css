@@ -8035,10 +8035,113 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     position: relative;
     z-index: 40;
     width: 100%;
-    max-width: 740px;
+    max-width: 920px;
     margin: 0 auto;
     padding: 0 0.25rem;
     box-sizing: border-box;
+}
+
+/* Role Toggle (Musiker = lila, Veranstalter = blau) */
+.hero-search-role-toggle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 0 0.15rem 0 0;
+    border-radius: 9999px;
+}
+
+.hero-role-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    height: 44px;
+    padding: 0 1.05rem;
+    border-radius: 9999px;
+    font-family: var(--font-heading);
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease, border-color 0.2s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.hero-role-btn i {
+    font-size: 0.92rem;
+}
+
+.hero-role-musician {
+    background: rgba(124, 58, 237, 0.08);
+    color: #6d28d9;
+    border: 1.5px solid rgba(124, 58, 237, 0.35);
+}
+
+.hero-role-organizer {
+    background: rgba(37, 99, 235, 0.08);
+    color: #1d4ed8;
+    border: 1.5px solid rgba(37, 99, 235, 0.35);
+}
+
+.hero-role-musician:hover {
+    background: rgba(124, 58, 237, 0.15);
+}
+
+.hero-role-organizer:hover {
+    background: rgba(37, 99, 235, 0.15);
+}
+
+.hero-role-btn:active {
+    transform: scale(0.96);
+}
+
+.hero-role-musician.is-active {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.42);
+}
+
+.hero-role-organizer.is-active {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    color: #ffffff;
+    border-color: transparent;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.42);
+}
+
+/* Hint animation when user submits without choosing a role */
+.hero-search-role-toggle.needs-choice {
+    animation: heroRoleShake 0.45s ease;
+}
+
+.hero-search-role-toggle.needs-choice .hero-role-btn {
+    box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.28);
+}
+
+@keyframes heroRoleShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(6px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+}
+
+/* Tablet widths: compact role buttons so fields don't truncate */
+@media (min-width: 641px) and (max-width: 960px) {
+    .hero-role-btn {
+        padding: 0 0.75rem;
+        font-size: 0.9rem;
+    }
+    .hero-role-btn i {
+        display: none;
+    }
+    .hero-search-field {
+        padding: 0 0.5rem 0 0.6rem;
+    }
+    .hero-search-submit-btn {
+        padding: 0 1.1rem;
+    }
 }
 
 .hero-search-bar {
@@ -8328,6 +8431,21 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     .hero-search-wrapper {
         max-width: 540px;
         padding: 0 0.3rem;
+    }
+
+    .hero-search-role-toggle {
+        width: 100%;
+        padding: 0.15rem 0 0.4rem;
+    }
+
+    .hero-role-btn {
+        flex: 1 1 0;
+        height: 42px;
+        padding: 0 0.6rem;
+    }
+
+    .hero-search-city-field {
+        border-top: 1px solid rgba(15, 23, 42, 0.1);
     }
 
     .hero-search-bar {
