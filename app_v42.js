@@ -7959,33 +7959,41 @@ window.heroCtaMode = 'initial';
 window.setHeroCtaMode = function(mode, direction = 'forward') {
     window.heroCtaMode = mode;
     const container = document.getElementById('hero-cta-container');
-    if (!container) return;
-    const animClass = direction === 'forward' ? 'hero-cta-fly-in-right' : 'hero-cta-fly-in-left';
-    container.innerHTML = window.getHeroCtaHTML(mode, animClass);
+    if (container) {
+        const animClass = direction === 'forward' ? 'hero-cta-fly-in-right' : 'hero-cta-fly-in-left';
+        container.innerHTML = window.getHeroCtaHTML(mode, animClass);
+    }
+    const searchWrapper = document.getElementById('hero-search-wrapper');
+    if (searchWrapper) {
+        searchWrapper.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
+        searchWrapper.classList.add('mode-' + (mode || 'initial'));
+    }
 };
 
 window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'musician') {
         return `
-            <div class="${animClass}" style="position: relative; display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.6rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
-                        <i class="fa-solid fa-guitar" style="font-size: clamp(1.85rem, 4.2vw, 2.3rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.9rem, 2vw, 1.05rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">Zu Veranstaltern</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.15rem 0; line-height: 1.15;">direkt</span>
-                        <span style="font-size: clamp(0.85rem, 1.8vw, 1.02rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">Kontakt aufnehmen</span>
-                    </div>
-                </button>
-                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.6rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
-                        <i class="fa-solid fa-handshake" style="font-size: clamp(1.85rem, 4.2vw, 2.3rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.9rem, 2vw, 1.05rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">An Veranstalter</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.15rem 0; line-height: 1.15;">vermittelt</span>
-                        <span style="font-size: clamp(0.85rem, 1.8vw, 1.02rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">werden</span>
-                    </div>
-                </button>
-                <div style="position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto;">
-                    <a href="javascript:void(0)" onclick="window.appNavigate('info-musician')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.92rem, 2.6vw, 1.06rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
+            <div class="${animClass}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%; box-sizing: border-box;">
+                <div style="display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
+                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 156px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
+                            <i class="fa-solid fa-guitar" style="font-size: clamp(1.8rem, 4vw, 2.25rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                            <span style="font-family: var(--font-heading); font-size: clamp(0.88rem, 1.9vw, 1.02rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">Zu Veranstaltern</span>
+                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.65rem, 3.8vw, 2.2rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.12rem 0; line-height: 1.15;">direkt</span>
+                            <span style="font-size: clamp(0.82rem, 1.7vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">Kontakt aufnehmen</span>
+                        </div>
+                    </button>
+                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 156px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
+                            <i class="fa-solid fa-handshake" style="font-size: clamp(1.8rem, 4vw, 2.25rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                            <span style="font-family: var(--font-heading); font-size: clamp(0.88rem, 1.9vw, 1.02rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">An Veranstalter</span>
+                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.65rem, 3.8vw, 2.2rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.12rem 0; line-height: 1.15;">vermittelt</span>
+                            <span style="font-size: clamp(0.82rem, 1.7vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">werden</span>
+                        </div>
+                    </button>
+                </div>
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto;">
+                    <a href="javascript:void(0)" onclick="window.appNavigate('info-musician')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.9rem, 2.4vw, 1.02rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
                         Wie funktioniert GigConnAct für Musiker?
                     </a>
                 </div>
@@ -7995,25 +8003,27 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     
     if (mode === 'organizer') {
         return `
-            <div class="${animClass}" style="position: relative; display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.6rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
-                        <i class="fa-solid fa-guitar" style="font-size: clamp(1.85rem, 4.2vw, 2.3rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.9rem, 2vw, 1.05rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">Zu Musikern</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.15rem 0; line-height: 1.15;">direkt</span>
-                        <span style="font-size: clamp(0.85rem, 1.8vw, 1.02rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">Kontakt aufnehmen</span>
-                    </div>
-                </button>
-                <button class="btn hero-cta-card-btn" onclick="window.showAgencyBookingForm()" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.6rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
-                        <i class="fa-solid fa-handshake" style="font-size: clamp(1.85rem, 4.2vw, 2.3rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.9rem, 2vw, 1.05rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">An Musiker</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.7rem, 4vw, 2.3rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.15rem 0; line-height: 1.15;">vermittelt</span>
-                        <span style="font-size: clamp(0.85rem, 1.8vw, 1.02rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">werden</span>
-                    </div>
-                </button>
-                <div style="position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto;">
-                    <a href="javascript:void(0)" onclick="window.appNavigate('info-organizer')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.92rem, 2.6vw, 1.06rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
+            <div class="${animClass}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%; box-sizing: border-box;">
+                <div style="display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
+                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 156px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
+                            <i class="fa-solid fa-guitar" style="font-size: clamp(1.8rem, 4vw, 2.25rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                            <span style="font-family: var(--font-heading); font-size: clamp(0.88rem, 1.9vw, 1.02rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">Zu Musikern</span>
+                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.65rem, 3.8vw, 2.2rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.12rem 0; line-height: 1.15;">direkt</span>
+                            <span style="font-size: clamp(0.82rem, 1.7vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">Kontakt aufnehmen</span>
+                        </div>
+                    </button>
+                    <button class="btn hero-cta-card-btn" onclick="window.showAgencyBookingForm()" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 156px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
+                            <i class="fa-solid fa-handshake" style="font-size: clamp(1.8rem, 4vw, 2.25rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                            <span style="font-family: var(--font-heading); font-size: clamp(0.88rem, 1.9vw, 1.02rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">An Musiker</span>
+                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.65rem, 3.8vw, 2.2rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: 0.5px; margin: 0.12rem 0; line-height: 1.15;">vermittelt</span>
+                            <span style="font-size: clamp(0.82rem, 1.7vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">werden</span>
+                        </div>
+                    </button>
+                </div>
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto;">
+                    <a href="javascript:void(0)" onclick="window.appNavigate('info-organizer')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.9rem, 2.4vw, 1.02rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
                         Wie funktioniert GigConnAct für Veranstalter?
                     </a>
                 </div>
@@ -8025,7 +8035,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     return `
         <div class="${animClass}" style="position: relative; display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
             <!-- Button 1: Musiker -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.65rem 1.25rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 192px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.25rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.22;">
                     <i class="fa-solid fa-guitar" style="font-size: clamp(2.4rem, 5.4vw, 3.1rem); margin-bottom: 0.65rem; color: #ffffff;"></i>
                     <span style="font-size: clamp(1.15rem, 2.7vw, 1.4rem); font-weight: 700; color: rgba(255, 255, 255, 0.94);">Ich suche</span>
@@ -8034,7 +8044,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
             </button>
 
             <!-- Button 2: Veranstalter -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.65rem 1.25rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 192px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.45rem 1.25rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.22;">
                     <i class="fa-solid fa-calendar-check" style="font-size: clamp(2.4rem, 5.4vw, 3.1rem); margin-bottom: 0.65rem; color: #ffffff;"></i>
                     <span style="font-size: clamp(1.15rem, 2.7vw, 1.4rem); font-weight: 700; color: rgba(255, 255, 255, 0.94);">Ich suche</span>
@@ -8132,22 +8142,111 @@ function renderLandingPage(container, onNavigate) {
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
 
                 <!-- 1/3: Slogan (Wo Musiker und Veranstalter zusammenfinden.) -->
-                <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.2rem, 0.7vh, 0.4rem); width: 100%; max-width: 1040px; margin-top: clamp(3.6rem, 7.5vh, 5.2rem); margin-bottom: 0; box-sizing: border-box;">
-                    <span style="font-family: var(--font-heading); font-size: clamp(1.5rem, 5.8vw, 3.85rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.22; display: block; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.15rem, 0.6vh, 0.35rem); width: 100%; max-width: 1040px; margin-top: clamp(3.1rem, 6vh, 4.5rem); margin-bottom: 0; box-sizing: border-box;">
+                    <span style="font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; display: block; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
                         Wo <span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span>
                     </span>
-                    <span style="font-family: var(--font-heading); font-size: clamp(1.5rem, 5.8vw, 3.85rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.22; display: block; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                    <span style="font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; display: block; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
                         zusammenfinden.
                     </span>
                 </div>
 
-                <!-- 2/3: CTA Buttons (Lowered slightly while keeping space for bottom marquee) -->
-                <div class="hero-cta-buttons" id="hero-cta-container" style="position: relative; z-index: 3; margin: clamp(0.6rem, 1.8vh, 1.4rem) auto clamp(0.2rem, 0.6vh, 0.6rem); width: 100%; max-width: 580px; box-sizing: border-box; display: flex; justify-content: center;">
-                    ${window.getHeroCtaHTML('initial')}
+                <!-- 2/3: CTA Buttons & Search Bar -->
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; gap: clamp(0.95rem, 2.2vh, 1.5rem); margin: clamp(0.5rem, 1.4vh, 1.1rem) auto 0; box-sizing: border-box;">
+                    <div class="hero-cta-buttons" id="hero-cta-container" style="position: relative; z-index: 3; margin: 0 auto; width: 100%; max-width: 580px; box-sizing: border-box; display: flex; justify-content: center;">
+                        ${window.getHeroCtaHTML('initial')}
+                    </div>
+
+                    <!-- SofaConcerts-style Pill Search Bar -->
+                    <div class="hero-search-wrapper mode-initial" id="hero-search-wrapper">
+                        <form class="hero-search-bar" id="hero-search-form" autocomplete="off">
+                            <!-- Field 1: City -->
+                            <div class="hero-search-field hero-search-city-field" id="hero-search-city-field">
+                                <span class="hero-search-icon" aria-hidden="true">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
+                                        <circle cx="12" cy="10" r="3"></circle>
+                                    </svg>
+                                </span>
+                                <input type="search" id="hero-search-city-input" class="hero-search-input" placeholder="Deine Stadt" autocomplete="off" aria-label="Deine Stadt">
+                                <div class="hero-search-dropdown hero-city-dropdown hidden" id="hero-city-dropdown" role="listbox"></div>
+                            </div>
+
+                            <div class="hero-search-divider" aria-hidden="true"></div>
+
+                            <!-- Field 2: Occasion -->
+                            <div class="hero-search-field hero-search-occasion-field" id="hero-search-occasion-field">
+                                <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-occasion-toggle" aria-haspopup="listbox" aria-expanded="false">
+                                    <span class="hero-search-icon" id="hero-occasion-icon" aria-hidden="true">
+                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                                        </svg>
+                                    </span>
+                                    <span class="hero-search-occasion-label" id="hero-search-occasion-label">Anlass wählen</span>
+                                    <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
+                                </button>
+                                <ul class="hero-search-dropdown hero-occasion-dropdown hidden" id="hero-occasion-dropdown" role="listbox">
+                                    <li>
+                                        <button type="button" class="hero-search-opt hero-search-opt-clear" data-occasion-value="">
+                                            <span class="hero-search-opt-icon"><i class="fa-regular fa-calendar"></i></span>
+                                            <span>Anlass wählen</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt" data-occasion-value="hochzeit">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-ring"></i></span>
+                                            <span>Hochzeit</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt" data-occasion-value="geburtstag">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-cake-candles"></i></span>
+                                            <span>Geburtstag</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt" data-occasion-value="firmenfeier">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-briefcase"></i></span>
+                                            <span>Firmenfeier</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt" data-occasion-value="festival">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-music"></i></span>
+                                            <span>Konzert &amp; Festival</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt" data-occasion-value="club">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-champagne-glasses"></i></span>
+                                            <span>Bar / Kneipe / Club</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt" data-occasion-value="other">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
+                                            <span>Anderer Anlass</span>
+                                        </button>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Submit CTA -->
+                            <div class="hero-search-cta-wrap">
+                                <button type="submit" class="hero-search-submit-btn" id="hero-search-submit-btn">
+                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                                    <span>Suche</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
 
                 <!-- 3/3: Infinite Scrolling Partner & Band Logos Marquee -->
-                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(1.8rem, 4.2vh, 3.2rem) auto 0; width: 100%; max-width: 1020px; padding: 0.45rem 0.5rem 0.2rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
+                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(0.8rem, 2vh, 1.65rem) auto 0; width: 100%; max-width: 1020px; padding: 0.35rem 0.5rem 0.15rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
                     <div class="logo-marquee-track" style="animation-duration: 36s; gap: 0; align-items: center;">
                         ${[1, 2].map(() => `
                         <!-- 1. MIAMI PINK (Band Logo) -->
@@ -8321,6 +8420,278 @@ function renderLandingPage(container, onNavigate) {
     }
 
 
+
+    // Initialize Hero Search Bar (City Autocomplete, Occasion Dropdown & Search Submit)
+    (function initHeroSearchBar() {
+        const form = document.getElementById('hero-search-form');
+        const cityInput = document.getElementById('hero-search-city-input');
+        const cityDropdown = document.getElementById('hero-city-dropdown');
+        const occasionToggle = document.getElementById('hero-search-occasion-toggle');
+        const occasionDropdown = document.getElementById('hero-occasion-dropdown');
+        const occasionLabel = document.getElementById('hero-search-occasion-label');
+        const occasionIcon = document.getElementById('hero-occasion-icon');
+        if (!form || !cityInput || !cityDropdown || !occasionToggle || !occasionDropdown) return;
+
+        const DEFAULT_CALENDAR_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+
+        const HERO_OCCASION_MAP = {
+            hochzeit: {
+                label: 'Hochzeit',
+                iconClass: 'fa-solid fa-ring',
+                eventTypes: ['Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party']
+            },
+            geburtstag: {
+                label: 'Geburtstag',
+                iconClass: 'fa-solid fa-cake-candles',
+                eventTypes: ['Geburtstag']
+            },
+            firmenfeier: {
+                label: 'Firmenfeier',
+                iconClass: 'fa-solid fa-briefcase',
+                eventTypes: ['Firmenfeier']
+            },
+            festival: {
+                label: 'Konzert & Festival',
+                iconClass: 'fa-solid fa-music',
+                eventTypes: ['Konzert', 'Festival', 'Stadtfest', 'Sommerfest']
+            },
+            club: {
+                label: 'Bar / Kneipe / Club',
+                iconClass: 'fa-solid fa-champagne-glasses',
+                eventTypes: ['Bar/Kneipe/Club']
+            },
+            other: {
+                label: 'Anderer Anlass',
+                iconClass: 'fa-solid fa-wand-magic-sparkles',
+                eventTypes: ['Polterabend', 'Öffentliches Event', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Sonstige']
+            }
+        };
+
+        let selectedOccasionKey = '';
+        let selectedCityFull = '';
+        let cityDebounce = null;
+        let cityActiveIdx = -1;
+
+        function closeOccasionMenu() {
+            occasionDropdown.classList.add('hidden');
+            occasionToggle.classList.remove('is-open');
+            occasionToggle.setAttribute('aria-expanded', 'false');
+        }
+
+        function closeCityMenu() {
+            cityDropdown.classList.add('hidden');
+            cityActiveIdx = -1;
+        }
+
+        function renderCitySuggestions(items) {
+            if (!items || items.length === 0) {
+                cityDropdown.innerHTML = '';
+                closeCityMenu();
+                return;
+            }
+            cityDropdown.innerHTML = items.map((item, idx) => `
+                <button type="button" class="hero-search-opt hero-city-opt" data-city-val="${item.name.replace(/"/g, '&quot;')}" data-city-display="${item.display.replace(/"/g, '&quot;')}" data-idx="${idx}" role="option">
+                    <span class="hero-search-opt-icon"><i class="fa-solid fa-location-dot"></i></span>
+                    <span>${item.label}</span>
+                </button>
+            `).join('');
+            cityDropdown.classList.remove('hidden');
+            cityActiveIdx = -1;
+
+            cityDropdown.querySelectorAll('.hero-city-opt').forEach(btn => {
+                btn.addEventListener('mousedown', (ev) => {
+                    ev.preventDefault();
+                    const fullVal = btn.getAttribute('data-city-val') || '';
+                    const displayVal = btn.getAttribute('data-city-display') || fullVal;
+                    cityInput.value = displayVal;
+                    selectedCityFull = fullVal;
+                    closeCityMenu();
+                });
+            });
+        }
+
+        cityInput.addEventListener('focus', () => {
+            closeOccasionMenu();
+        });
+
+        cityInput.addEventListener('input', () => {
+            selectedCityFull = '';
+            clearTimeout(cityDebounce);
+            const rawQuery = cityInput.value.trim();
+            if (rawQuery.length < 2) {
+                closeCityMenu();
+                return;
+            }
+
+            const localMatches = [];
+            if (typeof popularGermanCities !== 'undefined' && Array.isArray(popularGermanCities)) {
+                popularGermanCities.forEach(city => {
+                    const score = typeof getFuzzyScore === 'function' ? getFuzzyScore(rawQuery, city) : (city.toLowerCase().includes(rawQuery.toLowerCase()) ? 80 : 0);
+                    if (score > 0) {
+                        const cleanName = city.split(' (')[0];
+                        localMatches.push({ name: city, display: cleanName, label: city, score });
+                    }
+                });
+                localMatches.sort((a, b) => b.score - a.score);
+            }
+
+            if (localMatches.length > 0) {
+                renderCitySuggestions(localMatches.slice(0, 5));
+            } else {
+                cityDropdown.innerHTML = '<div class="hero-search-loading">Suche läuft ...</div>';
+                cityDropdown.classList.remove('hidden');
+            }
+
+            cityDebounce = setTimeout(async () => {
+                const currentQuery = cityInput.value.trim();
+                if (currentQuery !== rawQuery || currentQuery.length < 2) return;
+                let apiMatches = [];
+                try {
+                    const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(currentQuery)}&countrycodes=de&addressdetails=1&featuretype=settlement&limit=6`, {
+                        headers: { 'Accept-Language': 'de' }
+                    });
+                    const data = await res.json();
+                    if (Array.isArray(data) && data.length > 0) {
+                        const normQ = typeof normalizeStringForSearch === 'function' ? normalizeStringForSearch(currentQuery) : currentQuery.toLowerCase();
+                        apiMatches = data.map(item => {
+                            const addr = item.address || {};
+                            const cityName = addr.city || addr.town || addr.village || addr.municipality || item.name;
+                            const zip = addr.postcode;
+                            let fullName = zip ? `${cityName} (${zip})` : (typeof window.normalizeCityName === 'function' ? window.normalizeCityName(cityName) : cityName);
+                            const st = addr.state ? `, ${addr.state}` : '';
+                            return {
+                                name: fullName,
+                                display: cityName,
+                                label: fullName.includes('(') ? `${fullName}${st}` : `${cityName}${st}`
+                            };
+                        }).filter(m => {
+                            const normCity = typeof normalizeStringForSearch === 'function' ? normalizeStringForSearch(m.display) : m.display.toLowerCase();
+                            return normCity.includes(normQ) || (m.name && m.name.toLowerCase().includes(currentQuery.toLowerCase()));
+                        });
+                    }
+                } catch (e) {
+                    // Fallback silently to local matches
+                }
+
+                const combined = [];
+                const seen = new Set();
+                localMatches.forEach(m => {
+                    const k = m.display.toLowerCase();
+                    if (!seen.has(k)) { seen.add(k); combined.push(m); }
+                });
+                apiMatches.forEach(m => {
+                    const k = m.display.toLowerCase();
+                    if (!seen.has(k)) { seen.add(k); combined.push(m); }
+                });
+                renderCitySuggestions(combined.slice(0, 5));
+            }, 220);
+        });
+
+        cityInput.addEventListener('keydown', (e) => {
+            const opts = cityDropdown.querySelectorAll('.hero-city-opt');
+            if (cityDropdown.classList.contains('hidden') || opts.length === 0) {
+                if (e.key === 'Escape') closeCityMenu();
+                return;
+            }
+            if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                cityActiveIdx = (cityActiveIdx + 1) % opts.length;
+                opts.forEach((o, i) => o.classList.toggle('is-active', i === cityActiveIdx));
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                cityActiveIdx = (cityActiveIdx - 1 + opts.length) % opts.length;
+                opts.forEach((o, i) => o.classList.toggle('is-active', i === cityActiveIdx));
+            } else if (e.key === 'Enter' && cityActiveIdx >= 0) {
+                e.preventDefault();
+                const chosen = opts[cityActiveIdx];
+                if (chosen) {
+                    cityInput.value = chosen.getAttribute('data-city-display') || '';
+                    selectedCityFull = chosen.getAttribute('data-city-val') || '';
+                    closeCityMenu();
+                }
+            } else if (e.key === 'Escape') {
+                closeCityMenu();
+            }
+        });
+
+        occasionToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeCityMenu();
+            const isHidden = occasionDropdown.classList.contains('hidden');
+            if (isHidden) {
+                occasionDropdown.classList.remove('hidden');
+                occasionToggle.classList.add('is-open');
+                occasionToggle.setAttribute('aria-expanded', 'true');
+            } else {
+                closeOccasionMenu();
+            }
+        });
+
+        occasionDropdown.querySelectorAll('.hero-search-opt').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const key = btn.getAttribute('data-occasion-value') || '';
+                selectedOccasionKey = key;
+                occasionDropdown.querySelectorAll('.hero-search-opt').forEach(b => b.classList.remove('is-selected'));
+                if (!key || !HERO_OCCASION_MAP[key]) {
+                    occasionLabel.textContent = 'Anlass wählen';
+                    occasionToggle.classList.add('is-placeholder');
+                    if (occasionIcon) occasionIcon.innerHTML = DEFAULT_CALENDAR_SVG;
+                } else {
+                    const cfg = HERO_OCCASION_MAP[key];
+                    occasionLabel.textContent = cfg.label;
+                    occasionToggle.classList.remove('is-placeholder');
+                    btn.classList.add('is-selected');
+                    if (occasionIcon) occasionIcon.innerHTML = `<i class="${cfg.iconClass}" style="font-size: 1.05rem;"></i>`;
+                }
+                closeOccasionMenu();
+            });
+        });
+
+        if (window._heroSearchDocClick) {
+            document.removeEventListener('click', window._heroSearchDocClick);
+        }
+        window._heroSearchDocClick = function(ev) {
+            const wrapper = document.getElementById('hero-search-wrapper');
+            if (!wrapper || !wrapper.contains(ev.target)) {
+                closeOccasionMenu();
+                closeCityMenu();
+            }
+        };
+        document.addEventListener('click', window._heroSearchDocClick);
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            closeOccasionMenu();
+            closeCityMenu();
+
+            const rawCity = cityInput.value.trim();
+            let finalLocation = selectedCityFull || rawCity;
+            if (finalLocation && !selectedCityFull && typeof window.normalizeCityName === 'function') {
+                finalLocation = window.normalizeCityName(finalLocation);
+            }
+
+            const occCfg = selectedOccasionKey && HERO_OCCASION_MAP[selectedOccasionKey] ? HERO_OCCASION_MAP[selectedOccasionKey] : null;
+            let targetMarket = 'musicians';
+            if (window.heroCtaMode === 'musician') {
+                targetMarket = 'events';
+            } else if (window.heroCtaMode === 'organizer') {
+                targetMarket = 'musicians';
+            } else if (state && state.currentUser && state.currentUser.role === 'musician') {
+                targetMarket = 'events';
+            }
+
+            window.pendingHeroSearch = {
+                target: targetMarket,
+                location: finalLocation,
+                eventTypes: occCfg ? [...occCfg.eventTypes] : null,
+                radius: finalLocation ? 100 : 500,
+                isFresh: true
+            };
+
+            onNavigate(targetMarket);
+        });
+    })();
 
     // Clear any active tab text rotation intervals
     if (window.tabTextRotationInterval) {
@@ -9083,6 +9454,19 @@ function renderMarket(container, type, onNavigate) {
         }
     }
 
+    // Apply explicit search criteria from Landing Page Hero Search Bar (persists across initial Firestore fetch re-renders; cleared on route change or filter reset)
+    if (window.pendingHeroSearch && (!window.pendingHeroSearch.target || window.pendingHeroSearch.target === type)) {
+        const hs = window.pendingHeroSearch;
+        if (hs.location) {
+            prefillLocation = hs.location;
+            prefillRadius = hs.radius || 100;
+        }
+        if (Array.isArray(hs.eventTypes) && hs.eventTypes.length > 0) {
+            prefillEventTypes = [...hs.eventTypes];
+        }
+        hs.isFresh = false;
+    }
+
     const currentPrefillHash = JSON.stringify({
         location: prefillLocation,
         genres: prefillGenres,
@@ -9395,9 +9779,9 @@ function renderMarket(container, type, onNavigate) {
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
                                     <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Max. Umkreis</label>
-                                    <span id="val-filter-radius-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb !important;">500+ km</span>
+                                    <span id="val-filter-radius-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb !important;">${prefillRadius >= 500 ? '500+ km' : prefillRadius + ' km'}</span>
                                 </div>
-                                <input type="range" class="form-input" id="input-filter-radius-m" min="0" max="500" step="50" value="500" style="width: 100%; accent-color: #2563eb !important;">
+                                <input type="range" class="form-input" id="input-filter-radius-m" min="0" max="500" step="50" value="${prefillRadius}" style="width: 100%; accent-color: #2563eb !important;">
                             </div>
 
                             <!-- 3. Datum / Kalender -->
@@ -10889,6 +11273,7 @@ function renderMarket(container, type, onNavigate) {
 
     resetBtn?.addEventListener('click', () => {
         window.marketFilterExplicitlyReset = true;
+        window.pendingHeroSearch = null;
         // 1. Clear all text search inputs (location, keywords, etc.)
         container.querySelectorAll('input[type="text"]').forEach(el => {
             el.value = '';
@@ -21260,7 +21645,12 @@ function navigate(page) {
 
     const currentQueryString = (window.location.hash || '').includes('?') ? (window.location.hash.split('?')[1] || '') : '';
 
+    if (window.pendingHeroSearch && page !== window.pendingHeroSearch.target) {
+        window.pendingHeroSearch = null;
+    }
+
     const isIdentical = page !== '' && 
+        !(window.pendingHeroSearch && window.pendingHeroSearch.isFresh) &&
         window.currentActivePage === page && 
         window.lastQueryString === currentQueryString &&
         window.lastUserSessionId === currentUserId && 

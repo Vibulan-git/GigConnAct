@@ -8027,3 +8027,374 @@ body.theme-organizer .tile-type-flag span[style*="color"],
 .btn-toggle-contact-details[data-theme="blue"].active span {
     color: #2563eb !important;
 }
+
+/* ============================================================================
+   Landing Page Hero Search Bar (SofaConcerts-inspired white pill search bar)
+   ============================================================================ */
+.hero-search-wrapper {
+    position: relative;
+    z-index: 40;
+    width: 100%;
+    max-width: 740px;
+    margin: 0 auto;
+    padding: 0 0.25rem;
+    box-sizing: border-box;
+}
+
+.hero-search-bar {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 58px;
+    background: #ffffff;
+    border-radius: 9999px;
+    padding: 4px 5px 4px 10px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.34), 0 4px 12px rgba(15, 23, 42, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-sizing: border-box;
+    transition: box-shadow 0.22s ease, transform 0.22s ease;
+    position: relative;
+}
+
+.hero-search-bar:focus-within {
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(124, 58, 237, 0.28);
+}
+
+.hero-search-wrapper.mode-organizer .hero-search-bar:focus-within {
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(37, 99, 235, 0.3);
+}
+
+.hero-search-field {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex: 1 1 0;
+    min-width: 0;
+    height: 48px;
+    padding: 0 0.75rem 0 0.85rem;
+    box-sizing: border-box;
+}
+
+.hero-search-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    color: #6d28d9;
+    margin-right: 0.65rem;
+    transition: color 0.2s ease;
+}
+
+.hero-search-wrapper.mode-organizer .hero-search-icon {
+    color: #2563eb;
+}
+
+.hero-search-input {
+    width: 100%;
+    height: 100%;
+    border: none !important;
+    outline: none !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: #0f172a;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.hero-search-input::placeholder {
+    color: #64748b;
+    font-weight: 400;
+}
+
+.hero-search-input::-webkit-search-cancel-button {
+    cursor: pointer;
+}
+
+.hero-search-divider {
+    width: 1px;
+    height: 28px;
+    background: rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
+    margin: 0 0.15rem;
+}
+
+.hero-search-occasion-field {
+    padding: 0;
+}
+
+.hero-search-occasion-toggle {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    padding: 0 0.9rem 0 0.85rem;
+    background: transparent;
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: #0f172a;
+    text-align: left;
+    border-radius: 9999px;
+    transition: background-color 0.15s ease;
+}
+
+.hero-search-occasion-toggle:hover {
+    background: rgba(15, 23, 42, 0.035);
+}
+
+.hero-search-occasion-toggle.is-placeholder .hero-search-occasion-label {
+    color: #64748b;
+    font-weight: 400;
+}
+
+.hero-search-occasion-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.hero-search-caret {
+    font-size: 0.78rem;
+    color: #475569;
+    margin-left: 0.5rem;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+}
+
+.hero-search-occasion-toggle.is-open .hero-search-caret {
+    transform: rotate(180deg);
+}
+
+.hero-search-cta-wrap {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 0.3rem;
+}
+
+.hero-search-submit-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.52rem;
+    height: 48px;
+    padding: 0 1.45rem;
+    border-radius: 9999px;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    cursor: pointer;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(109, 40, 217, 0.32);
+    transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.18s ease, background 0.25s ease;
+}
+
+.hero-search-wrapper.mode-musician .hero-search-submit-btn {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.38);
+}
+
+.hero-search-wrapper.mode-organizer .hero-search-submit-btn {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+    box-shadow: 0 6px 18px rgba(37, 99, 235, 0.38);
+}
+
+.hero-search-submit-btn:hover {
+    filter: brightness(1.07);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 22px rgba(99, 102, 241, 0.44);
+}
+
+.hero-search-submit-btn:active {
+    transform: translateY(0) scale(0.97);
+}
+
+/* Dropdown Menus (City Autocomplete & Occasion Selector) */
+.hero-search-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    left: 0;
+    min-width: 100%;
+    width: max-content;
+    max-width: min(360px, 88vw);
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-radius: 16px;
+    box-shadow: 0 18px 42px rgba(15, 23, 42, 0.26), 0 4px 14px rgba(15, 23, 42, 0.1);
+    padding: 0.4rem;
+    z-index: 2500;
+    list-style: none;
+    margin: 0;
+    text-align: left;
+    box-sizing: border-box;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.hero-search-dropdown.hidden {
+    display: none !important;
+}
+
+.hero-search-dropdown li {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.hero-search-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.72rem;
+    width: 100%;
+    padding: 0.62rem 0.85rem;
+    border: none;
+    background: transparent;
+    border-radius: 11px;
+    font-family: var(--font-body);
+    font-size: 0.94rem;
+    font-weight: 500;
+    color: #0f172a;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    box-sizing: border-box;
+}
+
+.hero-search-opt:hover,
+.hero-search-opt.is-active {
+    background: rgba(124, 58, 237, 0.08);
+    color: #6d28d9;
+}
+
+.hero-search-wrapper.mode-organizer .hero-search-opt:hover,
+.hero-search-wrapper.mode-organizer .hero-search-opt.is-active {
+    background: rgba(37, 99, 235, 0.08);
+    color: #1d4ed8;
+}
+
+.hero-search-opt.is-selected {
+    background: rgba(124, 58, 237, 0.11);
+    color: #6d28d9;
+    font-weight: 700;
+}
+
+.hero-search-wrapper.mode-organizer .hero-search-opt.is-selected {
+    background: rgba(37, 99, 235, 0.11);
+    color: #1d4ed8;
+}
+
+.hero-search-opt-clear {
+    color: #64748b;
+}
+
+.hero-search-opt-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    flex-shrink: 0;
+    color: #7c3aed;
+    font-size: 0.95rem;
+}
+
+.hero-search-wrapper.mode-organizer .hero-search-opt-icon {
+    color: #2563eb;
+}
+
+.hero-search-loading {
+    padding: 0.7rem 0.9rem;
+    font-size: 0.88rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+/* Responsive: Mobile Stacked Card (mirrors SofaConcerts flex-column below 640px) */
+@media (max-width: 640px) {
+    .hero-search-wrapper {
+        max-width: 540px;
+        padding: 0 0.3rem;
+    }
+
+    .hero-search-bar {
+        flex-direction: column;
+        align-items: stretch;
+        border-radius: 22px;
+        padding: 0.35rem 0.5rem 0.5rem;
+        min-height: 0;
+        gap: 0;
+    }
+
+    .hero-search-field {
+        width: 100%;
+        flex: none;
+        height: 46px;
+        padding: 0 0.55rem;
+    }
+
+    .hero-search-occasion-field {
+        padding: 0;
+        border-top: 1px solid rgba(15, 23, 42, 0.1);
+    }
+
+    .hero-search-occasion-toggle {
+        padding: 0 0.55rem;
+        border-radius: 12px;
+    }
+
+    .hero-search-divider {
+        display: none;
+    }
+
+    .hero-search-cta-wrap {
+        margin: 0.4rem 0 0;
+        width: 100%;
+    }
+
+    .hero-search-submit-btn {
+        width: 100%;
+        height: 45px;
+        font-size: 0.98rem;
+    }
+
+    .hero-search-dropdown {
+        width: 100%;
+        max-width: 100%;
+        left: 0;
+    }
+}
+
+/* Allow vertical scrolling on compact viewports so search bar + marquee never clip */
+@media (max-height: 700px), (max-width: 640px) {
+    body.landing-page-active,
+    html.landing-page-active,
+    body.landing-page-active .app-container,
+    body.landing-page-active .app-main,
+    .landing-active-main,
+    body.landing-page-active .landing-page-wrapper {
+        overflow-y: auto !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+    }
+    body.landing-page-active .landing-hero {
+        overflow: visible !important;
+        height: auto !important;
+        min-height: 100vh !important;
+        min-height: 100dvh !important;
+    }
+}
