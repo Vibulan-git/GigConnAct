@@ -9053,3 +9053,208 @@ body.theme-organizer .tile-type-flag span[style*="color"],
         height: 56px;
     }
 }
+
+/* ============================================================================
+   Hero 3D Medal / Coin Flip (Headline <-> 3 Benefits Tiles)
+   ============================================================================ */
+.hero-medal-flip-scene {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    max-width: 1040px;
+    margin-top: clamp(3.1rem, 6vh, 4.5rem);
+    margin-bottom: 0;
+    perspective: 1400px;
+    box-sizing: border-box;
+}
+
+.hero-medal-flip-card {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    justify-items: center;
+    transform-style: preserve-3d;
+    transition: transform 0.9s cubic-bezier(0.45, 0.05, 0.25, 1);
+    will-change: transform;
+}
+
+.hero-medal-flip-card.is-flipped {
+    transform: rotateY(180deg);
+}
+
+.hero-medal-face {
+    grid-area: 1 / 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    box-sizing: border-box;
+}
+
+.hero-medal-face-front {
+    transform: rotateY(0deg);
+}
+
+.hero-medal-face-back {
+    transform: rotateY(180deg);
+    max-width: 600px;
+    padding: 0 0.25rem;
+}
+
+@media (max-width: 480px) {
+    .hero-medal-flip-scene {
+        margin-top: clamp(2.8rem, 5vh, 3.8rem);
+    }
+}
+
+/* ============================================================================
+   Step-by-Step Registration Wizard
+   ============================================================================ */
+.reg-wizard-progress-badge {
+    position: absolute;
+    top: 1.05rem;
+    left: 1.1rem;
+    z-index: 5;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.68rem;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, 0.1);
+    border: 1px solid rgba(124, 58, 237, 0.28);
+    color: #6d28d9;
+    font-family: var(--font-heading);
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    line-height: 1.1;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.reg-wizard-progress-badge.role-organizer {
+    background: rgba(37, 99, 235, 0.1);
+    border-color: rgba(37, 99, 235, 0.28);
+    color: #1d4ed8;
+}
+
+.reg-wizard-progress-badge.hidden {
+    display: none !important;
+}
+
+.reg-wizard-bar-wrap {
+    width: 100%;
+    height: 4px;
+    background: rgba(15, 23, 42, 0.08);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 1.25rem;
+}
+
+.reg-wizard-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7c3aed 0%, #2563eb 100%);
+    border-radius: 999px;
+    transition: width 0.3s ease;
+}
+
+.reg-wizard-step {
+    display: none;
+    animation: regWizardFadeIn 0.22s ease-out;
+}
+
+.reg-wizard-step.is-active {
+    display: block;
+}
+
+@keyframes regWizardFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.reg-wizard-step-hint {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    margin: -0.25rem 0 0.85rem;
+    line-height: 1.4;
+}
+
+.reg-wizard-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 1.35rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.reg-wizard-nav .btn-wizard-prev {
+    margin: 0;
+    padding: 0.72rem 1.15rem;
+    font-size: 0.9rem;
+    font-weight: 700;
+    border-radius: 10px;
+    background: #f1f5f9 !important;
+    color: #334155 !important;
+    border: 1px solid #cbd5e1 !important;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+}
+
+.reg-wizard-nav .btn-wizard-prev:hover {
+    background: #e2e8f0 !important;
+}
+
+.reg-wizard-nav .btn-wizard-next,
+.reg-wizard-nav .btn-wizard-submit {
+    margin: 0;
+    flex: 1;
+    padding: 0.78rem 1.25rem;
+    font-size: 0.95rem;
+    font-weight: 800;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+}
+
+.reg-wizard-optional-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(124, 58, 237, 0.1);
+    color: #7c3aed;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: 0.45rem;
+    vertical-align: middle;
+}
+
+@media (max-width: 480px) {
+    .reg-wizard-progress-badge {
+        top: 0.85rem;
+        left: 0.75rem;
+        font-size: 0.68rem;
+        padding: 0.25rem 0.55rem;
+    }
+}

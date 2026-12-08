@@ -173,48 +173,6 @@
       "callableTrigger": {},
       "entryPoint": "deleteUserAccountPermanently"
     },
-    "createStripeCheckoutSession": {
-      "platform": "gcfv1",
-      "labels": {},
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "STRIPE_SECRET_KEY"
-        }
-      ],
-      "callableTrigger": {},
-      "entryPoint": "createStripeCheckoutSession"
-    },
-    "updateSubscriptionCancelState": {
-      "platform": "gcfv1",
-      "labels": {},
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "STRIPE_SECRET_KEY"
-        }
-      ],
-      "callableTrigger": {},
-      "entryPoint": "updateSubscriptionCancelState"
-    },
     "sendChatMessage": {
       "platform": "gcfv1",
       "labels": {},
@@ -230,96 +188,6 @@
       ],
       "callableTrigger": {},
       "entryPoint": "sendChatMessage"
-    },
-    "changeStripeSubscriptionPlan": {
-      "platform": "gcfv1",
-      "labels": {},
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "STRIPE_SECRET_KEY"
-        }
-      ],
-      "callableTrigger": {},
-      "entryPoint": "changeStripeSubscriptionPlan"
-    },
-    "stripeWebhook": {
-      "platform": "gcfv1",
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "STRIPE_SECRET_KEY"
-        },
-        {
-          "key": "STRIPE_WEBHOOK_SECRET"
-        },
-        {
-          "key": "RESEND_API_KEY"
-        }
-      ],
-      "httpsTrigger": {},
-      "entryPoint": "stripeWebhook"
-    },
-    "onUserDeleted": {
-      "platform": "gcfv1",
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "eventTrigger": {
-        "eventType": "providers/firebase.auth/eventTypes/user.delete",
-        "eventFilters": {
-          "resource": "projects/gigconnact"
-        },
-        "retry": false
-      },
-      "labels": {},
-      "entryPoint": "onUserDeleted"
-    },
-    "createStripePortalSession": {
-      "platform": "gcfv1",
-      "labels": {},
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "STRIPE_SECRET_KEY"
-        }
-      ],
-      "callableTrigger": {},
-      "entryPoint": "createStripePortalSession"
     },
     "onMusicianProfileCreated": {
       "platform": "gcfv1",
@@ -395,27 +263,6 @@
       ],
       "callableTrigger": {},
       "entryPoint": "sendRecommendationList"
-    },
-    "createMediationPayment": {
-      "platform": "gcfv1",
-      "labels": {},
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "STRIPE_SECRET_KEY"
-        }
-      ],
-      "callableTrigger": {},
-      "entryPoint": "createMediationPayment"
     },
     "releaseMediationContacts": {
       "platform": "gcfv1",

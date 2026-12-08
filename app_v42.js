@@ -1277,203 +1277,12 @@ window.recommendForEvent = function(eventId) {
 };
 
 window.unlockListing = function(targetId, targetName) {
-    console.log('[DEBUG] window.unlockListing called with targetId:', targetId, 'targetName:', targetName, 'currentUser:', state.currentUser);
     if (!state.currentUser) {
         showModal('auth');
         return;
     }
-    if (state.currentUser.role !== 'musician') return;
-    if (state.currentUser.isPremium) return; // already premium
-
-    // Create a beautiful, custom in-place modal overlay for selecting subscription plans
-    const modal = document.createElement('div');
-    modal.className = 'custom-video-modal-overlay';
-    modal.style = "position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:9999; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(8px); padding:1rem;";
-    
-    // Default active plan to flex
-    let selectedPlan = 'flex';
-
-    modal.innerHTML = `
-        <div style="width:100%; max-width:480px; background:var(--bg-card); border:1px solid var(--border-glass); border-radius:18px; padding:2rem; position:relative; box-shadow:var(--shadow-premium); text-align:center;">
-            <button id="btn-close-unlock-modal" style="position:absolute; top:1rem; right:1rem; background:none; border:none; color:var(--text-muted); font-size:1.5rem; cursor:pointer;">&times;</button>
-            
-            <i class="fa-solid fa-lock" style="font-size:3rem; color:var(--color-purple); margin-bottom:1rem; filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.3));"></i>
-            <h4 style="font-family:var(--font-heading); font-size:1.4rem; margin-bottom:0.5rem; color:var(--text-main);">Kontaktdaten geschützt 🔒</h4>
-            <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; line-height:1.45;">
-                Um die Kontaktdaten von <strong>${targetName}</strong> freizuschalten und direkt zu chatten, benötigst du ein aktives Abonnement. Wähle deinen Tarif:
-            </p>
-            
-            <!-- Plan Selection Box -->
-            <div style="display:flex; flex-direction:column; gap:0.75rem; margin-bottom:1.5rem; text-align:left;">
-                <!-- Flex Card -->
-                <div class="unlock-plan-card active" data-plan="flex" style="padding:0.9rem 1.1rem; background:rgba(124,58,237,0.06); border:2px solid var(--color-purple); border-radius:12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
-                    <div>
-                        <strong style="display:block; font-size:0.95rem; color:#fff;">Flex</strong>
-                        <span style="font-size:0.7rem; color:var(--text-muted);">1 Monat Vertragslaufzeit, 1 Monat kostenlos.</span>
-                    </div>
-                    <strong style="color:var(--color-purple); font-size:1.1rem;">9,99 €</strong>
-                </div>
-                <!-- Plus Card -->
-                <div class="unlock-plan-card" data-plan="plus" style="padding:0.9rem 1.1rem; background:rgba(255,255,255,0.02); border:2px solid rgba(255,255,255,0.05); border-radius:12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
-                    <div>
-                        <strong style="display:block; font-size:0.95rem; color:#fff;">Plus</strong>
-                        <span style="font-size:0.7rem; color:var(--text-muted);">6 Monate Vertragslaufzeit, 1 Monat kostenlos.</span>
-                    </div>
-                    <strong style="color:var(--color-purple); font-size:1.1rem;">7,99 €</strong>
-                </div>
-                <!-- Pro Card -->
-                <div class="unlock-plan-card" data-plan="pro" style="padding:0.9rem 1.1rem; background:rgba(255,255,255,0.02); border:2px solid rgba(255,255,255,0.05); border-radius:12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
-                    <div>
-                        <strong style="display:block; font-size:0.95rem; color:#fff;">Pro</strong>
-                        <span style="font-size:0.7rem; color:var(--text-muted);">12 Monate Vertragslaufzeit, 1 Monat kostenlos.</span>
-                    </div>
-                    <strong style="color:var(--color-purple); font-size:1.1rem;">5,99 €</strong>
-                </div>
-                <!-- Premium Card -->
-                <div class="unlock-plan-card" data-plan="premium" style="padding:0.9rem 1.1rem; background:rgba(255,255,255,0.02); border:2px solid rgba(255,255,255,0.05); border-radius:12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center; transition:0.2s;">
-                    <div>
-                        <strong style="display:block; font-size:0.95rem; color:#fff;">Premium</strong>
-                        <span style="font-size:0.7rem; color:var(--text-muted);">12 Monate Vertragslaufzeit, 3 Monate kostenlos.</span>
-                    </div>
-                    <strong style="color:var(--color-purple); font-size:1.1rem;">4,99 €</strong>
-                </div>
-            </div>
-
-            <!-- Promo Code Box for Premium in Unlock Modal -->
-            <div id="unlock-promo-code-box" style="display: none; margin-top: 1rem; margin-bottom: 0.8rem; background: rgba(124, 58, 237, 0.05); border: 1.5px dashed var(--color-purple); padding: 0.9rem; border-radius: 12px; text-align: left;">
-                <h5 style="margin: 0 0 0.4rem; font-size: 0.85rem; font-weight: 700; color: var(--color-purple); display: flex; align-items: center; gap: 0.4rem;"><i class="fa-brands fa-instagram"></i> Premium-Aktionscode</h5>
-                <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.7rem; line-height: 1.4;">
-                    Der Premium-Tarif ist nur mit einem gültigen Code aktivierbar. Den Code erhältst Du, wenn Du den auf der Instagram-Seite von GigConnAct angepinnten Beitrag in Deiner Story teilst und GigConnAct markierst.
-                </p>
-                <div style="margin-bottom: 0.7rem;">
-                    <a href="https://www.instagram.com/gigconnact/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-instagram-link" style="display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.9rem; font-size: 0.8rem; font-weight: 700; text-decoration: none; border-radius: 8px; background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: #ffffff; border: none; box-shadow: 0 2px 8px rgba(225, 48, 108, 0.25);">
-                        <i class="fa-brands fa-instagram" style="font-size: 0.95rem;"></i> Instagram
-                    </a>
-                </div>
-                <div style="display: flex; gap: 0.5rem; align-items: center;">
-                    <input type="text" id="unlock-promo-code" class="input-field" placeholder="z. B. GIGINSTA59" style="margin:0; padding:0.45rem 0.65rem; font-size:0.8rem; text-transform: uppercase; font-weight: 600; flex: 1;">
-                    <button type="button" class="btn btn-secondary btn-sm" id="btn-unlock-apply-promo" style="margin:0; padding: 0.45rem 0.8rem; font-size:0.8rem; font-weight: 700; white-space:nowrap; background:var(--color-purple); border-color:var(--color-purple); color: #fff;">Code prüfen</button>
-                </div>
-                <div id="unlock-promo-status-msg" style="font-size: 0.75rem; margin-top: 0.4rem; font-weight: 600; display: none;"></div>
-            </div>
-            
-            <button class="btn btn-primary" id="btn-subscribe-unlock" style="margin:0; width:100%; font-weight:800; padding:0.9rem; font-size:1rem; border-radius:10px; background:linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border:none; color:#fff;">
-                Jetzt abonnieren & freischalten
-            </button>
-        </div>
-    `;
-
-    document.body.appendChild(modal);
-
-    modal.querySelector('#btn-close-unlock-modal').addEventListener('click', () => modal.remove());
-
-    const promoBox = modal.querySelector('#unlock-promo-code-box');
-    const promoInput = modal.querySelector('#unlock-promo-code');
-    const promoBtn = modal.querySelector('#btn-unlock-apply-promo');
-    const promoStatus = modal.querySelector('#unlock-promo-status-msg');
-    let isUnlockPromoApplied = false;
-
-    if (promoBtn && promoInput && promoStatus) {
-        const checkUnlockPromo = () => {
-            const code = promoInput.value.trim().toUpperCase();
-            if (!code) {
-                promoStatus.textContent = "Bitte gib einen Code ein.";
-                promoStatus.style.color = "#ef4444";
-                promoStatus.style.display = "block";
-                return;
-            }
-            if (['GIGINSTA59', 'INSTASTORY', 'GIGPREMIUM', 'GIGCONN59'].includes(code) || (window.gcaPromoCodes && window.gcaPromoCodes.includes(code))) {
-                isUnlockPromoApplied = true;
-                promoStatus.textContent = "✔ Aktionscode gültig! Premium freigeschaltet.";
-                promoStatus.style.color = "#10b981";
-                promoStatus.style.display = "block";
-                promoInput.disabled = true;
-                promoBtn.disabled = true;
-            } else {
-                isUnlockPromoApplied = false;
-                promoStatus.textContent = "❌ Ungültiger Aktionscode.";
-                promoStatus.style.color = "#ef4444";
-                promoStatus.style.display = "block";
-            }
-        };
-
-        promoBtn.addEventListener('click', checkUnlockPromo);
-        promoInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                checkUnlockPromo();
-            }
-        });
-    }
-
-    const planCards = modal.querySelectorAll('.unlock-plan-card');
-    planCards.forEach(card => {
-        card.addEventListener('click', () => {
-            planCards.forEach(c => {
-                c.classList.remove('active');
-                c.style.border = '2px solid rgba(255,255,255,0.05)';
-                c.style.background = 'rgba(255,255,255,0.02)';
-            });
-            card.classList.add('active');
-            card.style.border = '2px solid var(--color-purple)';
-            card.style.background = 'rgba(124,58,237,0.06)';
-            selectedPlan = card.getAttribute('data-plan');
-
-            if (promoBox) {
-                if (selectedPlan === 'premium') {
-                    promoBox.style.display = 'block';
-                    promoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                    if (promoInput && !isUnlockPromoApplied) promoInput.focus();
-                } else {
-                    promoBox.style.display = 'none';
-                }
-            }
-        });
-    });
-
-    const subBtn = modal.querySelector('#btn-subscribe-unlock');
-    subBtn.addEventListener('click', async () => {
-        if (selectedPlan === 'premium' && !isUnlockPromoApplied) {
-            showToast({
-                title: "Aktionscode erforderlich ⚠️",
-                message: "Bitte gib einen gültigen Aktionscode ein, um den Premium-Tarif freizuschalten.",
-                type: "warning"
-            });
-            if (promoBox) {
-                promoBox.style.display = 'block';
-                promoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-            }
-            if (promoInput) promoInput.focus();
-            return;
-        }
-
-        subBtn.disabled = true;
-        subBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Weiterleitung zur Zahlungsseite...`;
-        try {
-            const isTariffChange = Boolean(state.currentUser?.isPremium && state.currentUser?.subscriptionId);
-            const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-            const res = await createStripeSession({ 
-                planKey: selectedPlan,
-                baseUrl: window.location.origin,
-                isTariffChange: isTariffChange,
-                userId: state.currentUser?.id || null,
-                email: state.currentUser?.email || null
-            });
-            if (res.data && res.data.url) {
-                window.location.href = res.data.url;
-            } else {
-                throw new Error("Fehler beim Erstellen der Zahlung.");
-            }
-        } catch (stripeErr) {
-            console.error("Redirection failed:", stripeErr);
-            showToast({
-                title: "Fehler beim Bezahlvorgang ❌",
-                message: stripeErr.message || "Es gab ein Problem bei der Weiterleitung zur Bezahlseite."
-            });
-            subBtn.disabled = false;
-            subBtn.innerHTML = "Jetzt abonnieren & freischalten";
-        }
-    });
+    // GigConnAct ist 100 % kostenlos – alle Kontakte sind für angemeldete Nutzer direkt freigeschaltet.
+    return;
 };
 
 window.normalizeCityName = function(city) {
@@ -2912,8 +2721,6 @@ class StateManager {
                 const d = doc.data();
                 if (d.isDeleted || d.deleted || d.status === 'deleted') return;
                 const isDemo = isInitialOrDemoMusician(doc.id, d);
-                // Block any non-demo musician profile that has not completed payment (isPremium !== true)
-                if (!isDemo && d.isPremium !== true) return;
                 musList.push({ id: doc.id, ...d, ...(isDemo ? { isDemo: true } : {}) });
             });
             musList.forEach(item => {
@@ -2974,8 +2781,6 @@ class StateManager {
                 const d = doc.data();
                 if (d.isDeleted || d.deleted || d.status === 'deleted') return;
                 const isDemo = isInitialOrDemoMusician(doc.id, d);
-                // Block any non-demo musician profile that has not completed payment (isPremium !== true)
-                if (!isDemo && d.isPremium !== true) return;
                 list.push({ id: doc.id, ...d, ...(isDemo ? { isDemo: true } : {}) });
             });
             
@@ -2995,9 +2800,8 @@ class StateManager {
                 if (this.deletedMusicianIds && this.deletedMusicianIds.has(m.id)) return false;
                 if (m.isDeleted || m.deleted || m.status === 'deleted') return false;
                 const isDemo = Boolean(m.isDemo || isInitialOrDemoMusician(m.id, m));
-                if (!isDemo && m.isPremium !== true) return false;
                 if (!isDemo && !liveDocIds.has(m.id)) {
-                    if (this.currentUser && m.creatorId === this.currentUser.id && this.currentUser.isPremium === true) {
+                    if (this.currentUser && m.creatorId === this.currentUser.id) {
                         return true;
                     }
                     return false;
@@ -3554,7 +3358,7 @@ class StateManager {
                         if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                             this.currentUser.role = 'organizer';
                         }
-                        if (this.currentUser && this.currentUser.role === 'organizer') {
+                        if (this.currentUser) {
                             this.currentUser.isPremium = true;
                             if (this.currentUser.subscriptionPlan !== 'free') {
                                 this.currentUser.subscriptionPlan = 'free';
@@ -3925,29 +3729,100 @@ class StateManager {
                     }
                 }
 
-                let redirectToStripe = false;
-                let targetPlan = 'flex';
-
                 if (pendingReg && pendingReg.email && pendingReg.email.toLowerCase() === email.toLowerCase()) {
                     const isOrganizer = pendingReg.role === 'organizer';
                     const isMusician = pendingReg.role === 'musician' || !isOrganizer;
 
                     if (isMusician) {
-                        // All musicians must complete Stripe checkout (including 3-month trial) before account creation!
-                        console.log("Musician registration: Keeping data in pendingRegistrations until Stripe payment is completed.");
-                        const pendingPayload = {
-                            ...pendingReg,
-                            uid: user.uid,
-                            email: email,
+                        // Free Musician: Complete registration immediately
+                        console.log("Completing free musician registration for user:", email);
+                        const profileId = 'mus_' + user.uid;
+                        const newUser = {
+                            id: user.uid,
                             role: 'musician',
-                            subscriptionPlan: pendingReg.subscriptionPlan || (pendingReg.isPromoCodeApplied ? 'premium' : 'flex'),
-                            updatedAt: new Date().toISOString()
+                            firstName: pendingReg.firstName || "",
+                            lastName: pendingReg.lastName || "",
+                            company: pendingReg.company || "Privatperson",
+                            organizerType: "",
+                            phone: pendingReg.phone || "",
+                            hidePhone: pendingReg.hidePhone || false,
+                            email: pendingReg.email || email,
+                            profileId: profileId,
+                            eventName: '',
+                            isPremium: true,
+                            subscriptionPlan: "free",
+                            successfulGigs: 0,
+                            contactRequests: 0,
+                            favorites: [],
+                            interests: [],
+                            credits: 0,
+                            createdAt: new Date().toISOString()
                         };
-                        await db.collection('pendingRegistrations').doc(email.toLowerCase()).set(pendingPayload, { merge: true });
-                        localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(pendingPayload));
-                        
-                        targetPlan = pendingPayload.subscriptionPlan;
-                        redirectToStripe = true;
+
+                        await db.collection('users').doc(user.uid).set(newUser, { merge: true });
+
+                        const newMusician = {
+                            id: profileId,
+                            creatorId: user.uid,
+                            name: pendingReg.bandName || 'Musiker',
+                            bluffName: `Anonyme/r ${pendingReg.musicianType || 'Künstler'} (${(pendingReg.genres && pendingReg.genres[0]) || 'Musik'})`,
+                            type: pendingReg.musicianType || 'Band',
+                            location: (pendingReg.locations && pendingReg.locations.length > 0) ? pendingReg.locations.join(', ') : (pendingReg.location || 'München'),
+                            locations: (pendingReg.locations && pendingReg.locations.length > 0) ? pendingReg.locations : [pendingReg.location || 'München'],
+                            radius: parseInt(pendingReg.radius) || 50,
+                            genres: pendingReg.genres || [],
+                            instruments: pendingReg.instruments || [],
+                            minDuration: parseFloat(pendingReg.minDuration) || 1,
+                            maxDuration: parseFloat(pendingReg.maxDuration) || 3,
+                            minBudget: parseFloat(pendingReg.minBudget) || 150,
+                            maxBudget: parseFloat(pendingReg.maxBudget) || 1000,
+                            eventTypes: pendingReg.eventTypes || [],
+                            availability: pendingReg.availability || {},
+                            minPublikum: parseInt(pendingReg.minPublikum) || 0,
+                            maxPublikum: parseInt(pendingReg.maxPublikum) || 500,
+                            description: pendingReg.description || "",
+                            technik: pendingReg.technik || ["Technik ist noch unklar"],
+                            company: newUser.company || "Privatperson",
+                            contactName: `${newUser.firstName} ${newUser.lastName}`.trim() || 'Musiker',
+                            phone: newUser.phone,
+                            hidePhone: pendingReg.hidePhone || false,
+                            email: newUser.email,
+                            isPremium: true,
+                            subscriptionPlan: "free",
+                            credits: 0,
+                            unlockedContacts: [],
+                            socialLinks: {
+                                youtube: pendingReg.youtube || (pendingReg.socialLinks && pendingReg.socialLinks.youtube) || "",
+                                spotify: pendingReg.spotify || (pendingReg.socialLinks && pendingReg.socialLinks.spotify) || "",
+                                soundcloud: pendingReg.soundcloud || (pendingReg.socialLinks && pendingReg.socialLinks.soundcloud) || ""
+                            },
+                            youtube: pendingReg.youtube || (pendingReg.socialLinks && pendingReg.socialLinks.youtube) || "",
+                            spotify: pendingReg.spotify || (pendingReg.socialLinks && pendingReg.socialLinks.spotify) || "",
+                            soundcloud: pendingReg.soundcloud || (pendingReg.socialLinks && pendingReg.socialLinks.soundcloud) || "",
+                            photos: pendingReg.photos || [],
+                            videos: pendingReg.videos || [],
+                            audio: pendingReg.audio || pendingReg.audios || [],
+                            isActive: true,
+                            createdAt: new Date().toISOString()
+                        };
+                        await db.collection('musicians').doc(profileId).set(newMusician, { merge: true });
+                        const idx = state.musicians.findIndex(m => m.id === profileId);
+                        if (idx > -1) state.musicians[idx] = newMusician; else state.musicians.push(newMusician);
+                        state.activeMusicianId = profileId;
+
+                        state.currentUser = newUser;
+                        localStorage.setItem('GigConnAct_current_user', JSON.stringify(newUser));
+                        state.saveState();
+                        await state.fetchUserOwnData().catch(e => console.warn(e));
+                        state.notify();
+
+                        window.localStorage.removeItem('GigConnAct_pending_registration');
+                        db.collection('pendingRegistrations').doc(email.toLowerCase()).delete().catch(()=>{});
+
+                        showToast({
+                            title: "Registrierung abgeschlossen! 🎉",
+                            message: "Dein Musiker-Profil wurde erfolgreich erstellt."
+                        });
                     } else {
                         // Free Organizer: Complete registration immediately
                         console.log("Completing free organizer registration for user:", email);
@@ -4031,7 +3906,6 @@ class StateManager {
                         window.localStorage.removeItem('GigConnAct_pending_registration');
                         db.collection('pendingRegistrations').doc(email.toLowerCase()).delete().catch(()=>{});
 
-                        redirectToStripe = false;
                         showToast({
                             title: "Registrierung abgeschlossen! 🎉",
                             message: "Dein Profil wurde erfolgreich erstellt."
@@ -4097,52 +3971,13 @@ class StateManager {
                 
                 window.history.replaceState({}, document.title, window.location.origin + window.location.pathname + window.location.hash);
                 
-                if (redirectToStripe && pendingReg?.role !== 'organizer' && state.currentUser?.role !== 'organizer') {
-                    window.isRegisteringRedirecting = true;
-                    showToast({
-                        title: "Weiterleitung zur Zahlung... 💳",
-                        message: "Du wirst jetzt zur sicheren Zahlungsseite weitergeleitet..."
-                    });
-                    try {
-                        const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                        const res = await createStripeSession({ 
-                            planKey: targetPlan,
-                            baseUrl: window.location.origin,
-                            userId: (user && user.uid) ? user.uid : (pendingReg && pendingReg.uid ? pendingReg.uid : null),
-                            email: email.toLowerCase().trim()
-                        });
-                        if (res.data && res.data.url) {
-                            window.location.href = res.data.url;
-                            return;
-                        } else {
-                            throw new Error(res.data?.message || "Fehler beim Erstellen der Zahlung.");
-                        }
-                    } catch (stripeErr) {
-                        window.isRegisteringRedirecting = false;
-                        console.error("Stripe Checkout Redirect failed during registration link:", stripeErr);
-                        showToast({
-                            title: "Weiterleitung fehlgeschlagen ⚠️",
-                            message: stripeErr.message || "Es gab ein Problem bei der Weiterleitung zur Bezahlseite.",
-                            type: "error"
-                        });
-                        showModal('auth');
-                        setTimeout(() => {
-                            const regTab = document.getElementById('tab-register-btn');
-                            if (regTab) regTab.click();
-                            if (typeof window.prefillRegistrationFormFromPending === 'function') {
-                                window.prefillRegistrationFormFromPending(targetPlan);
-                            }
-                        }, 150);
-                        return;
-                    }
-                }
                 navigateAfterLogin();
             } catch (err) {
                 console.error("Sign in link verification failed:", err);
                 window.history.replaceState({}, document.title, window.location.origin + window.location.pathname + window.location.hash);
 
                 // Recovery for second click / pre-fetched one-time link:
-                // 1) Check if this email has a pending registration in Firestore -> redirect straight to Stripe!
+                // 1) Check if user already exists in Firestore 'users' -> log them in!
                 // 2) Or if user already exists in Firestore 'users' -> log them in!
                 if (email) {
                     const emailLower = email.toLowerCase().trim();
@@ -4170,31 +4005,6 @@ class StateManager {
                             return;
                         }
 
-                        const pendingDoc = await db.collection('pendingRegistrations').doc(emailLower).get();
-                        if (pendingDoc.exists) {
-                            const pendingData = pendingDoc.data() || {};
-                            if (pendingData.role !== 'organizer') {
-                                const targetPlan = pendingData.subscriptionPlan || (pendingData.isPromoCodeApplied ? 'premium' : 'flex');
-                                localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(pendingData));
-                                localStorage.setItem('emailForSignIn', emailLower);
-                                window.isRegisteringRedirecting = true;
-                                showToast({
-                                    title: "Weiterleitung zur Zahlung... 💳",
-                                    message: "Du wirst jetzt zur sicheren Zahlungsseite weitergeleitet..."
-                                });
-                                const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                                const res = await createStripeSession({
-                                    planKey: targetPlan,
-                                    baseUrl: window.location.origin,
-                                    userId: pendingData.uid || null,
-                                    email: emailLower
-                                });
-                                if (res.data && res.data.url) {
-                                    window.location.href = res.data.url;
-                                    return;
-                                }
-                            }
-                        }
                     } catch (recErr) {
                         console.warn("Link recovery check failed:", recErr);
                         window.isRegisteringRedirecting = false;
@@ -5118,16 +4928,6 @@ class StateManager {
     addMusician(musicianData) {
         if (!this.currentUser) return { success: false };
 
-        const isAdminUser = ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email);
-        if (!isAdminUser && (this.currentUser.isPremium !== true || (!this.currentUser.subscriptionId && !this.currentUser.stripeCustomerId))) {
-            showToast({
-                title: "Aktives Abonnement erforderlich ⚠️",
-                message: "Ein Musiker-Profil kann erst erstellt werden, nachdem der Bezahlvorgang für dein Abonnement vollständig abgeschlossen wurde.",
-                type: "warning"
-            });
-            return { success: false, message: "Kein aktives Abonnement vorhanden." };
-        }
-
         const myMusiciansCount = (this.musicians || []).filter(m => m && m.creatorId === this.currentUser.id).length;
         if (myMusiciansCount >= 5) {
             showToast({
@@ -5956,9 +5756,7 @@ class StateManager {
         if (!snapshot.empty) {
             const doc = snapshot.docs[0];
             const data = doc.data();
-            if (data.role === 'musician' && (!data.isPremium && !data.subscriptionId && !data.stripeCustomerId)) {
-                return { success: false, message: "Der Bezahlvorgang für dieses Musiker-Profil wurde noch nicht abgeschlossen." };
-            }
+
             this.currentUser = { id: doc.id, ...data };
             if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                 this.currentUser.role = 'organizer';
@@ -5977,9 +5775,7 @@ class StateManager {
     }
 
     async registerOnTheFly(email, role) {
-        if (role === 'musician') {
-            return { success: false, message: "Musiker-Profile können erst nach vollständig abgeschlossenem Bezahlvorgang erstellt werden." };
-        }
+
         const mockUid = "demo_" + Date.now();
         const profileId = 'evt_' + mockUid;
         
@@ -6065,24 +5861,6 @@ class StateManager {
             window.localStorage.setItem('emailForSignIn', emailTrimmed);
             window.localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(payload));
 
-            const isOrganizer = payload.role === 'organizer';
-            if (!isOrganizer) {
-                // Musicians go directly to Stripe Checkout BEFORE receiving any confirmation email!
-                const targetPlan = payload.subscriptionPlan || (payload.isPromoCodeApplied ? 'premium' : 'flex');
-                window.isRegisteringRedirecting = true;
-                const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                const stripeRes = await createStripeSession({
-                    planKey: targetPlan,
-                    baseUrl: window.location.origin,
-                    email: emailLower
-                });
-                if (stripeRes.data && stripeRes.data.url) {
-                    return { success: true, redirectUrl: stripeRes.data.url };
-                }
-                window.isRegisteringRedirecting = false;
-                return { success: false, message: "Es gab ein Problem bei der Weiterleitung zur Bezahlseite." };
-            }
-
             const sendCustomSignInEmail = firebase.app().functions('europe-west3').httpsCallable('sendCustomSignInEmail');
             await sendCustomSignInEmail({
                 email: emailTrimmed,
@@ -6161,69 +5939,7 @@ class StateManager {
             }
             
             if (!matchedUser) {
-                try {
-                    const pendingDoc = await db.collection('pendingRegistrations').doc(emailLower).get();
-                    if (pendingDoc.exists) {
-                        const pendingData = pendingDoc.data() || {};
-                        if (pendingData.role !== 'organizer') {
-                            const targetPlan = pendingData.subscriptionPlan || (pendingData.isPromoCodeApplied ? 'premium' : 'flex');
-                            window.localStorage.setItem('emailForSignIn', emailTrimmed);
-                            window.localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(pendingData));
-                            window.isRegisteringRedirecting = true;
-                            showToast({
-                                title: "Weiterleitung zur Zahlung... 💳",
-                                message: "Wir leiten dich zur Bezahlseite weiter, um deine gespeicherte Registrierung abzuschließen..."
-                            });
-                            const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                            const stripeRes = await createStripeSession({
-                                planKey: targetPlan,
-                                baseUrl: window.location.origin,
-                                userId: pendingData.uid || null,
-                                email: emailLower
-                            });
-                            if (stripeRes.data && stripeRes.data.url) {
-                                window.location.href = stripeRes.data.url;
-                                return { success: true, redirectingToStripe: true };
-                            }
-                            window.isRegisteringRedirecting = false;
-                        }
-                    }
-                } catch (pendErr) {
-                    console.warn("loginPasswordless pendingRegistration check failed:", pendErr);
-                    window.isRegisteringRedirecting = false;
-                }
-                return { success: false, message: "Diese E-Mail-Adresse ist nicht registriert oder der Bezahlvorgang wurde noch nicht abgeschlossen." };
-            }
-
-            if (matchedUser.role === 'musician' && (!matchedUser.isPremium && !matchedUser.subscriptionId && !matchedUser.stripeCustomerId)) {
-                try {
-                    const targetPlan = matchedUser.subscriptionPlan || 'flex';
-                    window.localStorage.setItem('emailForSignIn', emailTrimmed);
-                    window.isRegisteringRedirecting = true;
-                    showToast({
-                        title: "Weiterleitung zur Zahlung... 💳",
-                        message: "Wir leiten dich zur Bezahlseite weiter, um dein Abonnement abzuschließen..."
-                    });
-                    const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                    const stripeRes = await createStripeSession({
-                        planKey: targetPlan,
-                        baseUrl: window.location.origin,
-                        userId: matchedUser.id,
-                        email: emailLower
-                    });
-                    if (stripeRes.data && stripeRes.data.url) {
-                        window.location.href = stripeRes.data.url;
-                        return { success: true, redirectingToStripe: true };
-                    }
-                    window.isRegisteringRedirecting = false;
-                } catch (uStripeErr) {
-                    console.warn("loginPasswordless unpaid musician redirect failed:", uStripeErr);
-                    window.isRegisteringRedirecting = false;
-                }
-                return {
-                    success: false,
-                    message: "Dein Bezahlvorgang für das Musiker-Abonnement wurde noch nicht abgeschlossen. Bitte schließe zuerst die Registrierung und Zahlung vollständig ab."
-                };
+                return { success: false, message: "Diese E-Mail-Adresse ist nicht registriert." };
             }
 
             // Send sign-in link via email — user must click the link in their email to sign in!
@@ -6252,9 +5968,7 @@ class StateManager {
         const pendingReg = pendingRegStr ? JSON.parse(pendingRegStr) : null;
         if (!pendingReg) return { success: false, message: "Keine ausstehende Registrierung gefunden." };
 
-        if (pendingReg.role === 'musician') {
-            return { success: false, message: "Musiker-Profile werden ausschließlich nach erfolgreichem Stripe-Bezahlvorgang aktiviert." };
-        }
+
 
         const mockUid = "demo_" + Date.now();
         const profileId = 'evt_' + mockUid;
@@ -6836,7 +6550,7 @@ function renderHeroTabContent(isMusician) {
                         <i class="fa-solid fa-circle-check" style="color: #a855f7; font-size: 1.2rem;"></i>
                         <h4 style="color: #a855f7; font-weight: 900; margin: 0; font-size: 1rem;">Keine Provision</h4>
                     </div>
-                    <p style="margin: 0; font-size: 0.84rem; color: #000000; font-weight: 600; line-height: 1.45; padding-left: 1.8rem;">Preiswertes Abo-Modell mit kostenloser Testphase</p>
+                    <p style="margin: 0; font-size: 0.84rem; color: #000000; font-weight: 600; line-height: 1.45; padding-left: 1.8rem;">100 % kostenlos – keine versteckten Gebühren</p>
                 </div>
 
             </div>
@@ -6977,7 +6691,7 @@ function renderHowItWorksContentHTML(type) {
                             <i class="fa-solid fa-lock-open" style="color: ${themeColor}; font-size: 1rem;"></i>
                         </div>
                         <h4 style="font-family: var(--font-heading); font-size: clamp(0.95rem, 3vw, 1.3rem); font-weight: 900; color: #0f172a; margin: 0; letter-spacing: 0.5px; text-align: left; flex: 1; line-height: 1.3;">
-                            <span style="color: #7c3aed;">Kontaktdaten</span> freischalten -<br>mit Account & Abo-Modell
+                            <span style="color: #7c3aed;">Kontaktdaten</span> freischalten -<br>mit kostenlosem Account
                         </h4>
                     </div>
 
@@ -7408,7 +7122,7 @@ window.renderInfoPage = function(container, type) {
                     content: `
                         <div style="text-align: left; padding: 0.2rem 0.2rem;">
                             <p style="font-family: var(--font-body); font-size: 0.92rem; color: #475569; line-height: 1.55; margin: 0 0 0.75rem;">
-                                Erstelle in wenigen Minuten Dein Musiker-Profil – <span style="color: #7c3aed; font-weight: 700;">mit Account & Abo-Modell</span> (wähle zwischen Flex, Plus, Pro oder Premium). Damit erhältst Du Zugriff auf Name, E-Mail-Adresse und Telefonnummer der Veranstalter und kannst sie zudem direkt über GigConnAct kontaktieren.
+                                Erstelle in wenigen Minuten Dein Musiker-Profil – <span style="color: #7c3aed; font-weight: 700;">mit kostenlosem Account</span>. Damit erhältst Du Zugriff auf Name, E-Mail-Adresse und Telefonnummer der Veranstalter und kannst sie zudem direkt über GigConnAct kontaktieren.
                             </p>
                             <p style="font-family: var(--font-body); font-size: 0.92rem; color: #475569; line-height: 1.55; margin: 0 0 1.1rem;">
                                 <strong>Wichtig:</strong> Der Direktkontakt ist nur bei Events möglich, die nicht über unsere Vermittlung eingestellt wurden.
@@ -7493,7 +7207,7 @@ window.renderInfoPage = function(container, type) {
                     content: `
                         <div style="text-align: left; padding: 0.2rem 0.2rem;">
                             <p style="font-family: var(--font-body); font-size: 0.92rem; color: #475569; line-height: 1.55; margin: 0 0 0.9rem;">
-                                Erstelle Dein Musiker-Profil und werde für Veranstalter sichtbar – <span style="color: #7c3aed; font-weight: 700;">mit Account & Abo-Modell</span> (Flex, Plus, Pro oder Premium). Du kannst Vermittlungsanfragen von interessierten Veranstaltern erhalten. Du selbst kannst auch Vermittlungsanfragen senden. Ein möglicher Erstkontakt geht aber immer vom Veranstalter aus.
+                                Erstelle Dein Musiker-Profil und werde für Veranstalter sichtbar – <span style="color: #7c3aed; font-weight: 700;">mit kostenlosem Account</span>. Du kannst Vermittlungsanfragen von interessierten Veranstaltern erhalten. Du selbst kannst auch Vermittlungsanfragen senden. Ein möglicher Erstkontakt geht aber immer vom Veranstalter aus.
                             </p>
 
                             <!-- Authentic GigConnAct Vermittlungsanfrage Card -->
@@ -7542,7 +7256,7 @@ window.renderInfoPage = function(container, type) {
                     content: `
                         <div style="text-align: left; padding: 0.2rem 0.2rem;">
                             <p style="font-family: var(--font-body); font-size: 0.92rem; color: #475569; line-height: 1.55; margin: 0 0 0.9rem;">
-                                Passt der Gig für Dich, kannst Du die Vermittlungsanfrage verbindlich annehmen. Bei erfolgreicher Vermittlung werden die Kontaktdaten zwischen Dir und dem Veranstalter freigegeben, sodass Ihr alle weiteren Details direkt klären könnt – je nach Abo-Modell <span style="color: #7c3aed; font-weight: 700;">mit Provisionskosten</span> (bei Premium entfällt diese Vermittlungsgebühr komplett).
+                                Passt der Gig für Dich, kannst Du die Vermittlungsanfrage verbindlich annehmen. Bei erfolgreicher Vermittlung werden die Kontaktdaten zwischen Dir und dem Veranstalter freigegeben, sodass Ihr alle weiteren Details direkt klären könnt – <span style="color: #7c3aed; font-weight: 700;">komplett kostenlos & ohne Provision</span>.
                             </p>
 
                             <!-- Authentic Kontaktdaten Box Visual -->
@@ -7788,13 +7502,13 @@ window.renderInfoPage = function(container, type) {
             benefitsData = [
                 { icon: 'fa-comments', text: 'Direkter<br>Kontakt' },
                 { icon: 'fa-percent', text: 'Keine<br>Provision' },
-                { icon: 'fa-tags', text: 'Preiswertes<br>Abo-Modell' }
+                { icon: 'fa-gift', text: '100 %<br>kostenlos' }
             ];
         } else {
             benefitsData = [
                 { icon: 'fa-handshake-angle', text: 'Komfortable<br>Vermittlung' },
-                { icon: 'fa-coins', text: 'Geringe<br>Provision' },
-                { icon: 'fa-tags', text: 'Preiswertes<br>Abo-Modell' }
+                { icon: 'fa-percent', text: 'Keine<br>Provision' },
+                { icon: 'fa-gift', text: '100 %<br>kostenlos' }
             ];
         }
     } else {
@@ -8143,12 +7857,34 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
 
-                <!-- 1/3: Headline (Die kostenlose Plattform für Musiker und Veranstalter) -->
-                <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.15rem, 0.6vh, 0.35rem); width: 100%; max-width: 1040px; margin-top: clamp(3.1rem, 6vh, 4.5rem); margin-bottom: 0; box-sizing: border-box;">
-                    <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                        <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
-                        <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
-                    </h1>
+                <!-- 1/3: 3D Medal Flip: Headline (Front) <-> 3 Benefits Tiles (Back) -->
+                <div class="hero-medal-flip-scene">
+                    <div class="hero-medal-flip-card" id="hero-medal-flip-card">
+                        <!-- Front: Headline -->
+                        <div class="hero-medal-face hero-medal-face-front">
+                            <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
+                                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+                            </h1>
+                        </div>
+                        <!-- Back: 3 Square Benefits Tiles -->
+                        <div class="hero-medal-face hero-medal-face-back">
+                            <div class="hero-trust-grid">
+                                <div class="hero-trust-tile">
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                                    <span class="hero-trust-tile-text">100 % Kostenlos</span>
+                                </div>
+                                <div class="hero-trust-tile">
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                                    <span class="hero-trust-tile-text">500+ Kontakte</span>
+                                </div>
+                                <div class="hero-trust-tile">
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                                    <span class="hero-trust-tile-text">Unverbindlich</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 2/3: Search Bar with Role Toggle -->
@@ -8236,24 +7972,6 @@ function renderLandingPage(container, onNavigate) {
                                 </button>
                             </div>
                         </form>
-                    </div>
-                </div>
-
-                <!-- 3/3: 3 Square Benefits Tiles (Gradient from Suche button) -->
-                <div class="hero-trust-bar-wrapper" style="position: relative; z-index: 3; margin: clamp(0.85rem, 2vh, 1.5rem) auto 0; width: 100%; max-width: 600px; padding: 0 0.25rem; box-sizing: border-box;">
-                    <div class="hero-trust-grid">
-                        <div class="hero-trust-tile">
-                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
-                            <span class="hero-trust-tile-text">100 % Kostenlos</span>
-                        </div>
-                        <div class="hero-trust-tile">
-                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
-                            <span class="hero-trust-tile-text">500+ Kontakte</span>
-                        </div>
-                        <div class="hero-trust-tile">
-                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
-                            <span class="hero-trust-tile-text">Unverbindlich</span>
-                        </div>
                     </div>
                 </div>
 
@@ -8402,6 +8120,25 @@ function renderLandingPage(container, onNavigate) {
         heroBgVideo.muted = true;
         heroBgVideo.defaultMuted = true;
         heroBgVideo.play().catch(() => {});
+    }
+
+    // 3D Medal Flip: 5s Headline -> 5s 3 Tiles -> 5s Headline (repeats cleanly)
+    if (window.__heroMedalFlipInterval) {
+        clearInterval(window.__heroMedalFlipInterval);
+        window.__heroMedalFlipInterval = null;
+    }
+    const heroMedalCard = document.getElementById('hero-medal-flip-card');
+    if (heroMedalCard) {
+        heroMedalCard.classList.remove('is-flipped');
+        window.__heroMedalFlipInterval = setInterval(() => {
+            const card = document.getElementById('hero-medal-flip-card');
+            if (!card || !document.body.contains(card)) {
+                clearInterval(window.__heroMedalFlipInterval);
+                window.__heroMedalFlipInterval = null;
+                return;
+            }
+            card.classList.toggle('is-flipped');
+        }, 5000);
     }
 
     // Ensure hero logo is active and visible
@@ -12718,99 +12455,6 @@ window.toggleFavorite = function(id) {
         }
     }
 };
-// Global success/cancel payment interceptor
-try {
-    const urlParams = new URLSearchParams(window.location.search);
-    const hasPaymentSuccess = window.location.hash.includes('payment=success') || urlParams.get('payment') === 'success';
-    const hasPaymentCancel = window.location.hash.includes('payment=cancel') || urlParams.get('payment') === 'cancel';
-    const cancelledPlan = urlParams.get('plan') || '';
-    const redirectToParam = urlParams.get('redirect');
-
-    if (hasPaymentSuccess) {
-        const paidEmailParam = (urlParams.get('email') || window.localStorage.getItem('emailForSignIn') || '').toLowerCase().trim();
-        window.isPaymentSuccessPending = true;
-        window.showSubscriptionSuccessModal = true;
-        showToast({
-            title: "Zahlung erfolgreich! 🎉",
-            message: "Dein Profil wird eingerichtet. Einen Moment bitte..."
-        });
-        setTimeout(() => {
-            window.isPaymentSuccessPending = false;
-        }, 12000);
-
-        if (paidEmailParam) {
-            let attempts = 0;
-            const pollPaidUser = async () => {
-                attempts++;
-                try {
-                    if (typeof db !== 'undefined' && typeof state !== 'undefined') {
-                        const snap = await db.collection('users').where('email', '==', paidEmailParam).limit(1).get();
-                        if (!snap.empty) {
-                            const doc = snap.docs[0];
-                            const uData = doc.data() || {};
-                            if (uData.isPremium === true || uData.subscriptionId || attempts >= 6) {
-                                state.currentUser = { id: doc.id, ...uData };
-                                localStorage.setItem('GigConnAct_current_user', JSON.stringify(state.currentUser));
-                                localStorage.removeItem('GigConnAct_pending_registration');
-                                await state.fetchUserOwnData().catch(() => {});
-                                state.authInitialized = true;
-                                state.saveState();
-                                state.notify();
-                                return;
-                            }
-                        }
-                    }
-                } catch (pollErr) {
-                    console.warn("Payment success user poll error:", pollErr);
-                }
-                if (attempts < 8) {
-                    setTimeout(pollPaidUser, 1500);
-                }
-            };
-            setTimeout(pollPaidUser, 1000);
-        }
-        
-        // Remove query parameters from URL without reload
-        if (window.location.search) {
-            const cleanUrl = window.location.origin + window.location.pathname + window.location.hash.split('?')[0];
-            window.history.replaceState({}, document.title, cleanUrl);
-        }
-
-        if (redirectToParam === 'profile') {
-            window.location.hash = '#/profile';
-        } else {
-            const isOrganizer = (state && state.currentUser && state.currentUser.role === 'organizer') || window.location.hash.includes('/musicians');
-            window.location.hash = isOrganizer ? '#/musicians' : '#/events';
-        }
-    } else if (hasPaymentCancel) {
-        showToast({
-            title: "Zahlung abgebrochen ℹ",
-            message: "Der Bezahlvorgang wurde abgebrochen. Du kannst deinen Tarif anpassen oder es erneut versuchen.",
-            type: "warning"
-        });
-        if (window.location.search) {
-            const cleanUrl = window.location.origin + window.location.pathname + window.location.hash.split('?')[0];
-            window.history.replaceState({}, document.title, cleanUrl);
-        }
-
-        if (redirectToParam === 'profile' || (state && state.currentUser)) {
-            window.location.hash = '#/profile';
-        } else {
-            // Unregistered user returned from cancelled registration payment
-            setTimeout(() => {
-                showModal('auth');
-                const regTab = document.getElementById('tab-register-btn');
-                if (regTab) regTab.click();
-                if (typeof window.prefillRegistrationFormFromPending === 'function') {
-                    window.prefillRegistrationFormFromPending(cancelledPlan);
-                }
-            }, 300);
-        }
-    }
-} catch (e) {
-    console.warn("Payment interceptor error:", e);
-}
-
 window.handleLogoutRedirect = function() {
     const role = state && state.currentUser ? state.currentUser.role : null;
     state.logout();
@@ -12866,22 +12510,6 @@ window.deleteCurrentUserAccount = async function() {
             }
             for (const e of myEvents) {
                 await db.collection('events').doc(e.id).delete().catch(() => {});
-            }
-
-            if (userEmail) {
-                try {
-                    const encoder = new TextEncoder();
-                    const data = encoder.encode(userEmail);
-                    const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-                    const hashArray = Array.from(new Uint8Array(hashBuffer));
-                    const emailHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-                    
-                    await db.collection('used_trials').doc(emailHash).set({
-                        hashedAt: new Date().toISOString()
-                    });
-                } catch (hashErr) {
-                    console.error("Failed to write to used_trials on account deletion:", hashErr);
-                }
             }
 
             await db.collection('users').doc(userId).delete().catch(() => {});
@@ -12947,30 +12575,7 @@ window.deleteCurrentUserAccount = async function() {
     }
 };
 
-function showSubscriptionChangeSuccessModal() {
-    const modal = document.createElement('div');
-    modal.className = 'custom-video-modal-overlay';
-    modal.style = "position:fixed; inset:0; background:rgba(15, 23, 42, 0.65); z-index:99999; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px); padding:1rem;";
-    modal.innerHTML = `
-        <div style="width:100%; max-width:440px; background:#ffffff; border:1px solid #cbd5e1; border-radius:18px; padding:2.5rem 2rem; text-align:center; box-shadow:0 20px 40px rgba(0,0,0,0.15); position:relative;">
-            <div style="font-size:4rem; color:#10b981; margin-bottom:1.2rem; filter:drop-shadow(0 4px 10px rgba(16,185,129,0.15));">
-                <i class="fa-solid fa-circle-check"></i>
-            </div>
-            <h3 style="font-family:var(--font-heading); font-size:1.6rem; color:#0f172a; margin-bottom:0.75rem;">Abonnement erfolgreich aktiviert! 🎉</h3>
-            <p style="font-size:0.9rem; color:#475569; line-height:1.55; margin-bottom:1.8rem;">
-                Vielen Dank! Deine Zahlung war erfolgreich und dein Tarif wurde erfolgreich freigeschaltet. Du kannst GigConnAct nun mit allen Vorteilen nutzen.
-            </p>
-            <button id="btn-close-sub-success-modal" class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:1rem; font-weight:700; border-radius:10px; background:#10b981; border-color:#10b981; color:#ffffff; margin:0; cursor:pointer; border:none; box-shadow:0 4px 12px rgba(16,185,129,0.25);">
-                Loslegen
-            </button>
-        </div>
-    `;
-    document.body.appendChild(modal);
-    
-    modal.querySelector('#btn-close-sub-success-modal').addEventListener('click', () => {
-        modal.remove();
-    });
-}
+function showSubscriptionChangeSuccessModal() {}
 window.showSubscriptionChangeSuccessModal = showSubscriptionChangeSuccessModal;
 
 // --- ADMIN KPI & ANALYTICS HELPER FUNCTIONS ---
@@ -14592,25 +14197,6 @@ function renderProfilePage(container) {
     const themeBtnBg = isMusician ? '#7c3aed' : '#2563eb';
     const themeBtnBorder = isMusician ? '#7c3aed' : '#2563eb';
 
-    const getPlanDetails = (planKey) => {
-        switch (planKey) {
-            case 'plus': return { title: 'Plus', priceText: '7,99 € / Monat', details: '6 Monate Vertragslaufzeit, 1 Monat kostenlos' };
-            case 'pro': return { title: 'Pro', priceText: '5,99 € / Monat', details: '12 Monate Vertragslaufzeit, 1 Monat kostenlos' };
-            case 'premium': return { title: 'Premium', priceText: '4,99 € / Monat', details: '12 Monate Vertragslaufzeit, 3 Monate kostenlos' };
-            default: return { title: 'Flex', priceText: '9,99 € / Monat', details: '1 Monat Vertragslaufzeit, 1 Monat kostenlos' };
-        }
-    };
-    
-    const formatDate = (ts) => {
-        if (!ts) return '';
-        const date = new Date(ts * 1000);
-        return date.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    };
-
-    const activePlan = u.subscriptionPlan || 'flex';
-    const planInfo = getPlanDetails(activePlan);
-    let selectedPlan = activePlan;
-
     // Fetch user profiles to generate profile switcher directly in profile controls row
     let userProfiles = [];
     let activeProfileId = '';
@@ -14760,135 +14346,6 @@ function renderProfilePage(container) {
 
 
 
-            ${(u.role === 'musician' && !isAdmin) ? `
-            <div class="profile-section-card subscription-manage">
-                <div class="profile-section-header">
-                    <div style="display: flex; align-items: center; gap: 0.85rem;">
-                        <div class="profile-section-badge-icon" style="background: ${isMusician ? 'rgba(147, 51, 234, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${themeColor};">
-                            <i class="fa-solid fa-credit-card"></i>
-                        </div>
-                        <div class="profile-section-title-group">
-                            <h3>Abonnement verwalten</h3>
-                        </div>
-                    </div>
-                </div>
-                
-                <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.2rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
-                    <div>
-                        <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Aktueller Tarif</div>
-                        <div style="font-size: 1.4rem; font-weight: 800; color: ${themeColor}; display: flex; align-items: center; gap: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.8rem;">
-                            ${planInfo.title} <span style="font-size:1rem; font-weight:400; color:var(--text-main);">(${planInfo.priceText})</span>
-                        </div>
-                        
-                        <div style="font-size: 0.8rem; color: var(--text-muted); display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 1.5rem; line-height: 1.4;">
-                            <span>Vertragsstart:</span>
-                            <span style="color: var(--text-main); font-weight: 600;">
-                                ${u.subscriptionTrialEnd 
-                                    ? formatDate(u.subscriptionTrialEnd) 
-                                    : (u.subscriptionPeriodStart ? formatDate(u.subscriptionPeriodStart) : 'Sofort')}
-                            </span>
-                            
-                            <span>Vertragslaufzeit:</span>
-                            <span style="color: var(--text-main); font-weight: 600;">${activePlan === 'plus' ? '6 Monate' : (activePlan === 'pro' || activePlan === 'premium' ? '12 Monate' : '1 Monat')}</span>
-                            
-                            <span>Automatische Verlängerung:</span>
-                            <span style="color: var(--text-main); font-weight: 600;">
-                                ${u.subscriptionCancelled 
-                                    ? `Keine (Gekündigt, aktiv bis ${u.subscriptionEndDate || (u.subscriptionPeriodEnd ? formatDate(u.subscriptionPeriodEnd) : 'Ende des Abrechnungszeitraums')})` 
-                                    : (u.subscriptionPeriodEnd ? formatDate(u.subscriptionPeriodEnd) : 'Keine Angabe')}
-                            </span>
-                        </div>
-                    </div>
-                    
-                    ${u.subscriptionCancelled ? `
-                        <button class="btn btn-primary" id="btn-reactivate-subscription" style="margin:0; background: #10b981; border-color: #10b981;">
-                            <i class="fa-solid fa-arrow-rotate-right"></i> Abo reaktivieren
-                        </button>
-                    ` : `
-                        <button class="btn btn-glass btn-sm" id="btn-cancel-subscription" style="margin:0; color: var(--color-red); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.05);">
-                            <i class="fa-solid fa-ban"></i> Abo kündigen
-                        </button>
-                    `}
-                </div>
-
-                <div id="sub-management-options" style="margin-top: 1.5rem;">
-                    <div class="subscription-cards" style="margin-top: 0.8rem; margin-bottom: 1.5rem;">
-                        <div class="subscription-card ${activePlan === "flex" ? "active" : ""}" data-plan="flex" data-price="9.99">
-                            <h5>Flex</h5>
-                            <div class="price">9,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                            <ul class="plan-features">
-                                <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                <li><i class="fa-solid fa-circle-check"></i> 1 Monat Vertragslaufzeit</li>
-                            </ul>
-                            <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">${activePlan === "flex" ? "Ausgewählt" : "Auswählen"}</button>
-                            </div>
-                        </div>
-                        <div class="subscription-card ${activePlan === "plus" ? "active" : ""}" data-plan="plus" data-price="7.99">
-                            <h5>Plus</h5>
-                            <div class="price">7,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                            <ul class="plan-features">
-                                <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                <li><i class="fa-solid fa-circle-check"></i> 6 Monate Vertragslaufzeit</li>
-                            </ul>
-                            <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">${activePlan === "plus" ? "Ausgewählt" : "Auswählen"}</button>
-                            </div>
-                        </div>
-                        <div class="subscription-card ${activePlan === "pro" ? "active" : ""}" data-plan="pro" data-price="5.99">
-                            <h5>Pro</h5>
-                            <div class="price">5,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                            <ul class="plan-features">
-                                <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                <li><i class="fa-solid fa-circle-check"></i> 12 Monate Vertragslaufzeit</li>
-                            </ul>
-                            <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">${activePlan === "pro" ? "Ausgewählt" : "Auswählen"}</button>
-                            </div>
-                        </div>
-                        <div class="subscription-card ${activePlan === "premium" ? "active" : ""}" data-plan="premium" data-price="4.99">
-                            <h5>Premium</h5>
-                            <div class="price">4,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                            <ul class="plan-features">
-                                <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                <li><i class="fa-solid fa-circle-check"></i> 12 Monate Vertragslaufzeit</li>
-                            </ul>
-                            <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">${activePlan === "premium" ? "Ausgewählt" : "Auswählen"}</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div id="profile-promo-code-box" style="display: ${activePlan === 'premium' ? 'block' : 'none'}; margin-top: 1.2rem; margin-bottom: 1.2rem; background: ${isMusician ? 'rgba(124, 58, 237, 0.05)' : 'rgba(37, 99, 235, 0.05)'}; border: 1.5px dashed ${themeColor}; padding: 1.1rem; border-radius: var(--radius-md); text-align: left;">
-                        <h5 style="margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; color: ${themeColor}; display: flex; align-items: center; gap: 0.5rem;"><i class="fa-brands fa-instagram"></i> Premium-Aktionscode</h5>
-                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.8rem; line-height: 1.45;">
-                            Der Premium-Tarif ist nur mit einem gültigen Code aktivierbar. Den Code erhältst Du, wenn Du den auf der Instagram-Seite von GigConnAct angepinnten Beitrag in Deiner Story teilst und GigConnAct markierst.
-                        </p>
-                        <div style="margin-bottom: 0.8rem;">
-                            <a href="https://www.instagram.com/gigconnact/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-instagram-link" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; border-radius: 8px; background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: #ffffff; border: none; box-shadow: 0 2px 8px rgba(225, 48, 108, 0.25);">
-                                <i class="fa-brands fa-instagram" style="font-size: 1rem;"></i> Instagram
-                            </a>
-                        </div>
-                        <div style="display: flex; gap: 0.6rem; align-items: center;">
-                            <input type="text" id="prof-promo-code" class="input-field" placeholder="z. B. GCA-XXX-XXX oder GIGINSTA59" style="margin:0; text-transform: uppercase; font-weight: 600; flex: 1;">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-prof-apply-promo" style="margin:0; padding: 0.6rem 1.2rem; font-size:0.85rem; font-weight: 700; white-space:nowrap; background:${themeBtnBg}; border-color:${themeBtnBorder}; color: #ffffff;">Code prüfen</button>
-                        </div>
-                        <div id="prof-promo-status-msg" style="font-size: 0.8rem; margin-top: 0.5rem; font-weight: 600; display: none;"></div>
-                    </div>
-
-                    <div style="display: flex; justify-content: center; margin-top: 1.5rem;">
-                        <button class="btn btn-primary" id="btn-save-subscription-change" style="margin:0; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 800; background: ${themeBtnBg}; border-color: ${themeBtnBorder};">
-                            <i class="fa-solid fa-circle-arrow-right"></i> Tarifwechsel bestätigen
-                        </button>
-                    </div>
-                </div>
-            </div>
-            ` : ''}
-
             ${!isAdmin ? `
             <!-- DSGVO Datenschutz & Kontoverwaltung Sektion -->
             <div class="profile-section-card privacy-manage">
@@ -14909,11 +14366,6 @@ function renderProfilePage(container) {
                     <button class="btn btn-secondary btn-sm" id="btn-cookie-settings-profile" onclick="window.showCookieSettings()" style="margin: 0; display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fa-solid fa-cookie-bite"></i> Cookie-Einstellungen
                     </button>
-                    ${isMusician && (u.stripeCustomerId || ['flex', 'plus', 'pro'].includes(u.subscriptionPlan)) ? `
-                    <button class="btn btn-secondary btn-sm" id="btn-manage-billing" style="margin: 0; display: flex; align-items: center; gap: 0.5rem; background: var(--color-purple); border-color: var(--color-purple);">
-                        <i class="fa-solid fa-credit-card"></i> Zahlungsdaten
-                    </button>
-                    ` : ''}
                     <button class="btn btn-glass btn-sm" id="btn-delete-useraccount" style="margin: 0; color: var(--color-red); border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.05); display: flex; align-items: center; gap: 0.5rem;">
                         <i class="fa-solid fa-trash-can"></i> Konto löschen
                     </button>
@@ -15116,319 +14568,6 @@ function renderProfilePage(container) {
             });
             updateNavbar();
             renderProfilePage(container);
-        });
-    }
-
-    if (u.role === 'musician' || u.role === 'organizer') {
-        const cancelBtn = document.getElementById('btn-cancel-subscription');
-        const reactivateBtn = document.getElementById('btn-reactivate-subscription');
-
-        if (cancelBtn) {
-            cancelBtn.addEventListener('click', async () => {
-                const isTrialActive = !!(u.subscriptionTrialEnd && new Date(u.subscriptionTrialEnd) > new Date());
-                const confirmMsg = isTrialActive
-                    ? `Möchtest du dein Abonnement noch innerhalb der kostenlosen Testphase kündigen?\n\nEs fallen keine Kosten für dich an. Du behältst deinen vollen Zugang bis zum Ende der Testphase (${formatDate(u.subscriptionTrialEnd)}).\n\nHinweis: Dein Profil bleibt nach Ablauf inaktiv gespeichert, damit du es später bei Bedarf einfach reaktivieren kannst.`
-                    : `Möchtest du dein Abonnement kündigen?\n\nDa die kostenlose Testphase abgelaufen ist, gilt die vereinbarte Vertragslaufzeit. Dein Abonnement wird zum Ende der aktuellen Vertragslaufzeit bzw. des Abrechnungszeitraums (${u.subscriptionEndDate || (u.subscriptionPeriodEnd ? formatDate(u.subscriptionPeriodEnd) : 'Ende der Laufzeit')}) beendet und verlängert sich danach nicht mehr.\n\nHinweis: Dein Profil bleibt danach inaktiv gespeichert, damit du es später einfach wieder aktivieren kannst.`;
-
-                if (confirm(confirmMsg)) {
-                    cancelBtn.disabled = true;
-                    cancelBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Kündigung läuft...`;
-                    
-                    try {
-                        const updateCancelState = firebase.app().functions('europe-west3').httpsCallable('updateSubscriptionCancelState');
-                        const res = await updateCancelState({ cancelAtPeriodEnd: true, userId: u.id, email: u.email });
-                        
-                        if (res.data && res.data.success) {
-                            const endStr = res.data.subscriptionEndDate;
-                            u.subscriptionCancelled = true;
-                            if (endStr) {
-                                u.subscriptionEndDate = endStr;
-                            }
-                            
-                            const registeredUsers = JSON.parse(localStorage.getItem('GigConnAct_registered_users') || '[]');
-                            const idx = registeredUsers.findIndex(usr => usr.id === u.id);
-                            if (idx !== -1) {
-                                registeredUsers[idx].subscriptionCancelled = true;
-                                if (endStr) registeredUsers[idx].subscriptionEndDate = endStr;
-                                localStorage.setItem('GigConnAct_registered_users', JSON.stringify(registeredUsers));
-                            }
-                            
-                            state.saveState();
-                            showToast({
-                                title: "Abo gekündigt ℹ",
-                                message: isTrialActive
-                                    ? `Dein Abonnement wurde in der Testphase gekündigt. Es fallen keine Kosten an. Du hast bis zum ${endStr || formatDate(u.subscriptionTrialEnd)} Zugriff.`
-                                    : `Dein Abonnement wurde zum Ende der Vertragslaufzeit gekündigt. Du hast bis zum ${endStr || 'Ablauf der Vertragslaufzeit'} vollen Zugriff.`
-                            });
-                        }
-                    } catch (err) {
-                        if (u.subscriptionId || u.stripeCustomerId) {
-                            console.error("Subscription cancellation error:", err);
-                            showToast({
-                                title: "Fehler bei der Kündigung ❌",
-                                message: err.message || "Dein Abonnement konnte momentan nicht gekündigt werden. Bitte versuche es erneut.",
-                                type: "error"
-                            });
-                            return;
-                        }
-                        console.warn("Subscription cancellation Stripe error, applying direct fallback:", err);
-                        u.subscriptionCancelled = true;
-                        let fallbackEndStr = '';
-                        if (isTrialActive && u.subscriptionTrialEnd) {
-                            fallbackEndStr = formatDate(u.subscriptionTrialEnd);
-                        } else if (u.subscriptionPeriodEnd) {
-                            fallbackEndStr = formatDate(u.subscriptionPeriodEnd);
-                        } else {
-                            const months = u.subscriptionPlan === 'plus' ? 6 : ((u.subscriptionPlan === 'pro' || u.subscriptionPlan === 'premium') ? 12 : 1);
-                            const d = new Date();
-                            d.setMonth(d.getMonth() + months);
-                            fallbackEndStr = formatDate(d.toISOString());
-                        }
-                        u.subscriptionEndDate = fallbackEndStr;
-
-                        const registeredUsers = JSON.parse(localStorage.getItem('GigConnAct_registered_users') || '[]');
-                        const idx = registeredUsers.findIndex(usr => usr.id === u.id);
-                        if (idx !== -1) {
-                            registeredUsers[idx].subscriptionCancelled = true;
-                            registeredUsers[idx].subscriptionEndDate = fallbackEndStr;
-                            localStorage.setItem('GigConnAct_registered_users', JSON.stringify(registeredUsers));
-                        }
-                        if (typeof db !== 'undefined' && db && u.id) {
-                            try {
-                                await db.collection('users').doc(u.id).set({ subscriptionCancelled: true, subscriptionEndDate: fallbackEndStr, updatedAt: new Date().toISOString() }, { merge: true });
-                            } catch (e) {}
-                        }
-                        state.saveState();
-                        showToast({
-                            title: "Abo gekündigt ℹ",
-                            message: isTrialActive
-                                ? `Dein Abonnement wurde in der Testphase gekündigt (Zugang bis ${fallbackEndStr}).`
-                                : `Dein Abonnement wurde zum Ende der Vertragslaufzeit gekündigt (Zugang bis ${fallbackEndStr}).`
-                        });
-                    } finally {
-                        cancelBtn.disabled = false;
-                        cancelBtn.innerHTML = `<i class="fa-solid fa-ban"></i> Abo kündigen`;
-                        renderProfilePage(container);
-                        updateNavbar();
-                    }
-                }
-            });
-        }
-
-        if (reactivateBtn) {
-            reactivateBtn.addEventListener('click', async () => {
-                reactivateBtn.disabled = true;
-                reactivateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Reaktivierung läuft...`;
-                
-                try {
-                    const updateCancelState = firebase.app().functions('europe-west3').httpsCallable('updateSubscriptionCancelState');
-                    const res = await updateCancelState({ cancelAtPeriodEnd: false, userId: u.id, email: u.email });
-                    
-                    if (res.data && res.data.success) {
-                        u.subscriptionCancelled = false;
-                        delete u.subscriptionEndDate;
-                        
-                        const registeredUsers = JSON.parse(localStorage.getItem('GigConnAct_registered_users') || '[]');
-                        const idx = registeredUsers.findIndex(usr => usr.id === u.id);
-                        if (idx !== -1) {
-                            registeredUsers[idx].subscriptionCancelled = false;
-                            delete registeredUsers[idx].subscriptionEndDate;
-                            localStorage.setItem('GigConnAct_registered_users', JSON.stringify(registeredUsers));
-                        }
-                        
-                        state.saveState();
-                        showToast({
-                            title: "Abo reaktiviert! 🎉",
-                            message: "Deine automatische Abonnement-Verlängerung ist wieder aktiv."
-                        });
-                    }
-                } catch (err) {
-                    console.warn("Subscription reactivation Stripe error, applying direct fallback:", err);
-                    u.subscriptionCancelled = false;
-                    delete u.subscriptionEndDate;
-                    const registeredUsers = JSON.parse(localStorage.getItem('GigConnAct_registered_users') || '[]');
-                    const idx = registeredUsers.findIndex(usr => usr.id === u.id);
-                    if (idx !== -1) {
-                        registeredUsers[idx].subscriptionCancelled = false;
-                        delete registeredUsers[idx].subscriptionEndDate;
-                        localStorage.setItem('GigConnAct_registered_users', JSON.stringify(registeredUsers));
-                    }
-                    if (typeof db !== 'undefined' && db && u.id) {
-                        try {
-                            await db.collection('users').doc(u.id).set({ subscriptionCancelled: false, updatedAt: new Date().toISOString() }, { merge: true });
-                        } catch (e) {}
-                    }
-                    state.saveState();
-                    showToast({
-                        title: "Abo reaktiviert! 🎉",
-                        message: "Deine automatische Abonnement-Verlängerung ist wieder aktiv."
-                    });
-                } finally {
-                    reactivateBtn.disabled = false;
-                    reactivateBtn.innerHTML = `<i class="fa-solid fa-arrow-rotate-right"></i> Abo reaktivieren`;
-                    renderProfilePage(container);
-                    updateNavbar();
-                }
-            });
-        }
-
-        const subCards = container.querySelectorAll('.subscription-card');
-        const promoBox = document.getElementById('profile-promo-code-box');
-        const promoBtn = document.getElementById('btn-prof-apply-promo');
-        const promoInput = document.getElementById('prof-promo-code');
-        const promoStatus = document.getElementById('prof-promo-status-msg');
-        selectedPlan = activePlan;
-        let isPromoApplied = (activePlan === 'premium' && u.isPremium);
-
-        if (promoBtn && promoInput && promoStatus) {
-            const checkPromo = () => {
-                const code = promoInput.value.trim().toUpperCase();
-                if (!code) {
-                    promoStatus.textContent = "Bitte gib einen Code ein.";
-                    promoStatus.style.color = "#ef4444";
-                    promoStatus.style.display = "block";
-                    return;
-                }
-
-                if (['GIGINSTA59', 'INSTASTORY', 'GIGPREMIUM', 'GIGCONN59'].includes(code) || (window.gcaPromoCodes && window.gcaPromoCodes.includes(code))) {
-                    isPromoApplied = true;
-                    promoStatus.textContent = "✔ Aktionscode gültig! Premium-Tarif freigeschaltet (4,99 €/Monat).";
-                    promoStatus.style.color = "#10b981";
-                    promoStatus.style.display = "block";
-                    promoInput.disabled = true;
-                    promoBtn.disabled = true;
-                } else {
-                    isPromoApplied = false;
-                    promoStatus.textContent = "❌ Ungültiger Gutscheincode. Bitte folge uns auf Instagram und teile den Story-Beitrag oder gib einen gültigen Aktionscode ein.";
-                    promoStatus.style.color = "#ef4444";
-                    promoStatus.style.display = "block";
-                }
-            };
-
-            promoBtn.addEventListener('click', checkPromo);
-            promoInput.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    checkPromo();
-                }
-            });
-        }
-
-        subCards.forEach(card => {
-            card.addEventListener('click', () => {
-                subCards.forEach(c => {
-                    c.classList.remove('active');
-                    const btn = c.querySelector('.btn-sub-select');
-                    if (btn) btn.textContent = 'Auswählen';
-                });
-                
-                card.classList.add("active");
-                selectedPlan = card.getAttribute("data-plan");
-                const activeBtn = card.querySelector('.btn-sub-select');
-                if (activeBtn) activeBtn.textContent = 'Ausgewählt';
-
-                if (promoBox) {
-                    if (selectedPlan === 'premium') {
-                        promoBox.style.display = 'block';
-                        promoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-                        if (promoInput && !isPromoApplied) promoInput.focus();
-                    } else {
-                        promoBox.style.display = 'none';
-                    }
-                }
-            });
-        });
-
-        const saveSubBtn = document.getElementById('btn-save-subscription-change');
-        if (saveSubBtn) {
-            saveSubBtn.addEventListener('click', async () => {
-                if (selectedPlan === 'premium' && !isPromoApplied) {
-                    showToast({
-                        title: "Aktionscode erforderlich ⚠️",
-                        message: "Bitte gib einen gültigen Aktionscode ein, um den Premium-Tarif freizuschalten.",
-                        type: "warning"
-                    });
-                    if (promoBox) {
-                        promoBox.style.display = 'block';
-                        promoBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                    if (promoInput) promoInput.focus();
-                    return;
-                }
-
-                const originalBtnHtml = saveSubBtn.innerHTML;
-
-                // 1. Bereits aktiver Tarif
-                if (selectedPlan === activePlan && u.isPremium && !u.subscriptionCancelled) {
-                    showToast({ title: "Tarif bereits aktiv", message: "Du nutzt bereits diesen Tarif." });
-                    return;
-                }
-
-                // 2. Bezahlvorgang: Weiterleitung zu Stripe Checkout
-                try {
-                    saveSubBtn.disabled = true;
-                    saveSubBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung zur Zahlungsseite...`;
-                    
-                    const isTariffChange = Boolean(u.isPremium && u.subscriptionId);
-                    const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                    const res = await createStripeSession({ 
-                        planKey: selectedPlan,
-                        baseUrl: window.location.origin,
-                        returnUrl: 'profile',
-                        isTariffChange: isTariffChange,
-                        userId: u.id,
-                        email: u.email
-                    });
-
-                    if (res.data && res.data.url) {
-                        window.location.href = res.data.url;
-                        return;
-                    } else {
-                        throw new Error(res.data?.message || "Zahlungs-URL konnte nicht generiert werden.");
-                    }
-                } catch (err) {
-                    console.error("Stripe payment redirection failed:", err);
-                    saveSubBtn.disabled = false;
-                    saveSubBtn.innerHTML = originalBtnHtml;
-                    showToast({
-                        title: "Fehler beim Bezahlvorgang ❌",
-                        message: err.message || "Es gab ein Problem bei der Weiterleitung zur Bezahlseite. Bitte versuche es erneut.",
-                        type: "error"
-                    });
-                }
-            });
-        }
-    }
-
-    // DSGVO Daten-Export wird auf Anfrage per E-Mail abgewickelt
-
-    const manageBillingBtn = document.getElementById('btn-manage-billing');
-    if (manageBillingBtn) {
-        manageBillingBtn.addEventListener('click', async () => {
-            manageBillingBtn.disabled = true;
-            manageBillingBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung...`;
-            try {
-                const createPortalSession = firebase.app().functions('europe-west3').httpsCallable('createStripePortalSession');
-                const res = await createPortalSession({
-                    baseUrl: window.location.origin,
-                    userId: u.id,
-                    email: u.email
-                });
-                if (res.data && res.data.url) {
-                    window.location.href = res.data.url;
-                } else {
-                    throw new Error("Portal-URL konnte nicht generiert werden.");
-                }
-            } catch (err) {
-                console.error("Stripe Portal redirect failed:", err);
-                manageBillingBtn.disabled = false;
-                manageBillingBtn.innerHTML = `<i class="fa-solid fa-credit-card"></i> Zahlungsdaten`;
-                showToast({
-                    title: "Fehler beim Portalaufruf ⚠️",
-                    message: err.message || "Bitte versuche es später noch einmal.",
-                    type: "error"
-                });
-            }
         });
     }
 
@@ -18964,7 +18103,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     }
     wrapper.innerHTML = `
         <div class="modal-content">
-            <div class="modal-header" style="flex-direction: column; padding: 1.5rem 2rem 1.2rem;">
+            <div class="modal-header" style="position: relative; flex-direction: column; padding: 2.3rem 2rem 1.2rem;">
+                <div id="reg-wizard-progress-badge" class="reg-wizard-progress-badge hidden" aria-live="polite"></div>
                 <h3 style="line-height: 1.2; text-align: center; margin: 0; font-family: var(--font-heading); width: 100%;">
                     <span style="display: block; font-size: 0.95rem; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; color: #475569;">Anmelden/Registrieren</span>
                     <span style="display: block; font-size: 1.45rem; font-weight: 900; color: #000000; margin-top: 0.25rem; letter-spacing: 0.5px;">ohne Passwort</span>
@@ -19009,8 +18149,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     </button>
                 </form>
 
-                <form id="auth-register-form" class="hidden">
+                <form id="auth-register-form" class="hidden" novalidate>
+                    <div class="reg-wizard-bar-wrap" id="reg-wizard-bar-wrap">
+                        <div class="reg-wizard-bar-fill" id="reg-wizard-bar-fill"></div>
+                    </div>
                     <div class="role-picker-container" style="margin-bottom: 1.5rem; ${defaultRole === 'organizer_only' ? 'display: none !important;' : ''}">
+                        <h4 style="font-family: var(--font-heading); font-size: 1.05rem; margin: 0 0 0.85rem; color: #000000; font-weight: 800; text-align: center;">
+                            Wie möchtest du GigConnAct nutzen?
+                        </h4>
                         <div class="role-picker">
                             <div class="role-card active musician-role" id="role-picker-mus">
                                 <i class="fa-solid fa-guitar"></i>
@@ -19020,11 +18166,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <div class="role-card organizer-role" id="role-picker-org" style="position: relative;">
                                 <i class="fa-solid fa-calendar-days"></i>
                                 <h4>Veranstalter</h4>
-                                <p>ich suche Acts</p>
-                                <div class="role-card-badge-free">
-                                    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0;"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                                    <span>Kostenlos</span>
-                                </div>
+                                <p>Ich suche Acts</p>
                             </div>
                         </div>
                     </div>
@@ -19536,98 +18678,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         </div>
                     </div>
 
-                    <div id="reg-subscription-container" style="margin-top: 2rem;">
-                        <h4 style="font-family: var(--font-heading); font-size:1.05rem; margin-bottom: 1.5rem; color:#000000;"><i class="fa-solid fa-credit-card"></i> Abo-Modell auswählen</h4>
-                        <div class="subscription-cards" style="margin-top: 1.6rem;">
-                            <div class="subscription-card active" data-plan="flex" data-price="9.99">
-                                <div class="selected-badge">Beliebt</div>
-                                <h5>Flex</h5>
-                                <div class="price">9,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                                <div class="subscription-gift-box">
-                                    <i class="fa-solid fa-gift"></i>
-                                    <div class="gift-title">1 Monat kostenlos</div>
-                                </div>
-                                <ul class="plan-features">
-                                    <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> 1 Monat Vertragslaufzeit</li>
-                                </ul>
-                                <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                    <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">Ausgewählt</button>
-                                </div>
-                            </div>
-                            <div class="subscription-card" data-plan="plus" data-price="7.99">
-                                <div class="selected-badge">Spare 20 %</div>
-                                <h5>Plus</h5>
-                                <div class="price">7,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                                <div class="subscription-gift-box">
-                                    <i class="fa-solid fa-gift"></i>
-                                    <div class="gift-title">1 Monat kostenlos</div>
-                                </div>
-                                <ul class="plan-features">
-                                    <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> 6 Monate Vertragslaufzeit</li>
-                                </ul>
-                                <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                    <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">Auswählen</button>
-                                </div>
-                            </div>
-                            <div class="subscription-card" data-plan="pro" data-price="5.99">
-                                <div class="selected-badge">Spare 40 %</div>
-                                <h5>Pro</h5>
-                                <div class="price">5,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                                <div class="subscription-gift-box">
-                                    <i class="fa-solid fa-gift"></i>
-                                    <div class="gift-title">1 Monat kostenlos</div>
-                                </div>
-                                <ul class="plan-features">
-                                    <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> 12 Monate Vertragslaufzeit</li>
-                                </ul>
-                                <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                    <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">Auswählen</button>
-                                </div>
-                            </div>
-                            <div class="subscription-card" data-plan="premium" data-price="4.99">
-                                <div class="selected-badge" style="background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%) !important;">Spare 59 %</div>
-                                <h5>Premium</h5>
-                                <div class="price">4,99 € <span style="font-size:0.75rem; font-weight:400; color:var(--text-muted);">/ Monat</span></div>
-                                <div class="subscription-gift-box">
-                                    <i class="fa-solid fa-gift"></i>
-                                    <div class="gift-title">3 Monate kostenlos</div>
-                                </div>
-                                <ul class="plan-features">
-                                    <li><i class="fa-solid fa-circle-check"></i> Direktkontakt zu Veranstaltern</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> Vermittlungen erhalten/anfragen</li>
-                                    <li><i class="fa-solid fa-circle-check"></i> 12 Monate Vertragslaufzeit</li>
-                                </ul>
-                                <div style="display: flex; justify-content: center; margin-top: 0.8rem; width: 100%;">
-                                    <button type="button" class="btn btn-primary btn-sub-select" style="margin: 0; padding: 0.45rem 1.25rem; font-size: 0.8rem; font-weight: 700; border-radius: 8px;">Auswählen</button>
-                                </div>
-                            </div>
-                        </div>
-                        <input type="hidden" name="selectedPlan" id="input-selected-plan" value="flex">
-                    </div>
-
-                    <div id="reg-promo-code-container" style="display: none; margin-top: 1.2rem; margin-bottom: 1.2rem; background: rgba(124, 58, 237, 0.05); border: 1.5px dashed var(--color-purple); padding: 1.1rem; border-radius: var(--radius-md); text-align: left;">
-                        <h5 style="margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; color: var(--color-purple); display: flex; align-items: center; gap: 0.5rem;"><i class="fa-brands fa-instagram"></i> Premium-Aktionscode</h5>
-                        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.8rem; line-height: 1.45;">
-                            Der Premium-Tarif ist nur mit einem gültigen Code aktivierbar. Den Code erhältst Du, wenn Du den auf der Instagram-Seite von GigConnAct angepinnten Beitrag in Deiner Story teilst und GigConnAct markierst.
-                        </p>
-                        <div style="margin-bottom: 0.8rem;">
-                            <a href="https://www.instagram.com/gigconnact/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-instagram-link" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; border-radius: 8px; background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: #ffffff; border: none; box-shadow: 0 2px 8px rgba(225, 48, 108, 0.25);">
-                                <i class="fa-brands fa-instagram" style="font-size: 1rem;"></i> Instagram
-                            </a>
-                        </div>
-                        <div style="display: flex; gap: 0.6rem; align-items: center;">
-                            <input type="text" id="reg-promo-code" class="input-field" placeholder="z. B. GCA-XXX-XXX oder GIGINSTA59" style="margin:0; text-transform: uppercase; font-weight: 600; flex: 1;">
-                            <button type="button" class="btn btn-secondary btn-sm" id="btn-apply-promo" style="margin:0; padding: 0.6rem 1.2rem; font-size:0.85rem; font-weight: 700; white-space:nowrap; background:var(--color-purple); border-color:var(--color-purple); color: #fff;">Code prüfen</button>
-                        </div>
-                        <div id="promo-status-msg" style="font-size: 0.8rem; margin-top: 0.5rem; font-weight: 600; display: none;"></div>
-                    </div>
-
                     <div id="reg-privacy-consent-container" style="margin-top: 1.2rem; margin-bottom: 1.2rem;">
                         <label class="form-checkbox" style="display: flex; align-items: flex-start; gap: 0.6rem; font-size: 0.8rem; line-height: 1.4; color: var(--text-muted); cursor: pointer;">
                             <input type="checkbox" name="privacyConsent" required oninvalid="this.setCustomValidity('Bitte bestätige, dass du die AGB und die Datenschutzerklärung gelesen hast und diesen zustimmst.')" oninput="this.setCustomValidity('')" style="width: auto; margin-top: 0.2rem; cursor: pointer; transform: scale(1.2);">
@@ -19638,9 +18688,17 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
 
                     <div id="register-error-msg" class="text-red" style="font-size:0.8rem; margin-bottom: 1rem; display:none;"></div>
-                    <button type="submit" class="btn btn-secondary" style="width: 100%;">
-                        <i class="fa-solid fa-lock"></i> Weiter zur Bezahlung
-                    </button>
+                    <div class="reg-wizard-nav" id="reg-wizard-nav">
+                        <button type="button" class="btn-wizard-prev hidden" id="btn-reg-wizard-prev">
+                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" id="btn-reg-wizard-next">
+                            Weiter <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button type="submit" class="btn btn-secondary btn-wizard-submit hidden" id="btn-reg-wizard-submit">
+                            Kostenlos registrieren
+                        </button>
+                    </div>
                 </form>
             </div>
         </div>
@@ -19702,6 +18760,15 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         }
         if (typeof updateRegSubmitBtnText === 'function') {
             updateRegSubmitBtnText();
+        }
+        const wizardBadgeEl = document.getElementById('reg-wizard-progress-badge');
+        if (wizardBadgeEl) {
+            if (activeForm === registerForm) {
+                wizardBadgeEl.classList.remove('hidden');
+                if (typeof window.__regWizardSync === 'function') window.__regWizardSync();
+            } else {
+                wizardBadgeEl.classList.add('hidden');
+            }
         }
     }
 
@@ -20354,117 +19421,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         musLocationInput.dataset.autocompleteBound = "true";
     }
 
-    // Subscription Selector logic
-    const subCards = document.querySelectorAll('.subscription-card');
-    const selectedPlanInput = document.getElementById('input-selected-plan');
-    const regPromoBox = document.getElementById('reg-promo-code-container');
-    const regPromoBtn = document.getElementById('btn-apply-promo');
-    const regPromoInput = document.getElementById('reg-promo-code');
-    const regPromoStatus = document.getElementById('promo-status-msg');
     let isPromoCodeApplied = false;
-
-    if (regPromoBtn && regPromoInput && regPromoStatus) {
-        const checkRegPromo = async () => {
-            const code = regPromoInput.value.trim().toUpperCase();
-            if (!code) {
-                regPromoStatus.textContent = "Bitte gib einen Code ein.";
-                regPromoStatus.style.color = "#ef4444";
-                regPromoStatus.style.display = "block";
-                return;
-            }
-
-            if (['GIGINSTA59', 'INSTASTORY', 'GIGPREMIUM', 'GIGCONN59'].includes(code) || (window.gcaPromoCodes && window.gcaPromoCodes.includes(code))) {
-                const currentEmail = (window.googleRegistrationUser?.email || registerForm?.elements?.email?.value || '').trim();
-                if (currentEmail && typeof db !== 'undefined' && db) {
-                    try {
-                        const normEmail = currentEmail.toLowerCase();
-                        const encoder = new TextEncoder();
-                        const data = encoder.encode(normEmail);
-                        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-                        const hashArray = Array.from(new Uint8Array(hashBuffer));
-                        const emailHash = hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-                        
-                        const doc = await db.collection('used_trials').doc(emailHash).get();
-                        if (doc.exists) {
-                            isPromoCodeApplied = false;
-                            regPromoStatus.textContent = "❌ Dieser Gutscheincode kann für diese E-Mail-Adresse nicht verwendet werden (Testphase bereits genutzt).";
-                            regPromoStatus.style.color = "#ef4444";
-                            regPromoStatus.style.display = "block";
-                            return;
-                        }
-                    } catch (err) {
-                        console.warn("Could not check used_trials in registration:", err);
-                    }
-                }
-
-                isPromoCodeApplied = true;
-                regPromoStatus.textContent = "✔ Gutscheincode gültig! Premium-Tarif freigeschaltet (3 Monate kostenlos, danach 4,99 €/Monat).";
-                regPromoStatus.style.color = "#10b981";
-                regPromoStatus.style.display = "block";
-                regPromoInput.disabled = true;
-                regPromoBtn.disabled = true;
-                updateRegSubmitBtnText();
-            } else {
-                isPromoCodeApplied = false;
-                regPromoStatus.textContent = "❌ Ungültiger Gutscheincode. Bitte folge uns auf Instagram und teile den Story-Beitrag oder gib einen gültigen Aktionscode ein.";
-                regPromoStatus.style.color = "#ef4444";
-                regPromoStatus.style.display = "block";
-                updateRegSubmitBtnText();
-            }
-        };
-
-        regPromoBtn.addEventListener('click', checkRegPromo);
-        regPromoInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                checkRegPromo();
-            }
-        });
-    }
-
     function updateRegSubmitBtnText() {
         const submitBtn = registerForm ? registerForm.querySelector('button[type="submit"]') : null;
         if (!submitBtn) return;
-        const planInput = document.getElementById('input-selected-plan');
-        const plan = planInput ? planInput.value : 'flex';
-        
-        if (selectedRole === 'organizer') {
-            submitBtn.innerHTML = 'Kostenlos registrieren';
-        } else {
-            if (plan === 'premium' && isPromoCodeApplied) {
-                submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Weiter zur Bezahlung (3 Monate kostenlos)';
-            } else {
-                submitBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Weiter zur Bezahlung';
-            }
-        }
+        submitBtn.innerHTML = 'Kostenlos registrieren';
     }
-
-    subCards.forEach(card => {
-        card.addEventListener('click', () => {
-            subCards.forEach(c => c.classList.remove('active'));
-            card.classList.add('active');
-            const plan = card.getAttribute('data-plan');
-            if (selectedPlanInput) selectedPlanInput.value = plan;
-
-            // Dynamically update card buttons text in registration
-            subCards.forEach(c => {
-                const btn = c.querySelector(".btn-sub-select");
-                if (btn) {
-                    btn.textContent = c.classList.contains('active') ? 'Ausgewählt' : 'Auswählen';
-                }
-            });
-
-            if (regPromoBox) {
-                if (plan === 'premium') {
-                    regPromoBox.style.display = 'block';
-                } else {
-                    regPromoBox.style.display = 'none';
-                }
-            }
-
-            updateRegSubmitBtnText();
-        });
-    });
 
     // Character Counter for Musician Description
     const descTextarea = document.getElementById('textarea-mus-desc');
@@ -20520,18 +19482,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
         const email = registerForm.elements.email.value.trim();
         
-        const selectedPlan = document.getElementById('input-selected-plan')?.value || 'flex';
-
-        if (selectedRole === 'musician' && selectedPlan === 'premium' && !isPromoCodeApplied) {
-            const promoInputEl = document.getElementById('reg-promo-code');
-            showValidationError(promoInputEl, null, "Bitte gib einen gültigen Aktionscode ein, um den Premium-Tarif freizuschalten.");
-            if (promoInputEl) {
-                promoInputEl.focus();
-                promoInputEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            return;
-        }
-
         const emailValidation = validateEmailAddress(email);
         if (!emailValidation.isValid) {
             showValidationError(registerForm.elements.email, null, emailValidation.message);
@@ -20598,6 +19548,11 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const checkedAvailDays = registerForm.querySelectorAll('input[name="availDays"]:checked');
             if (checkedAvailDays.length === 0) {
                 showValidationError(registerForm.querySelector('.availability-week-grid') || registerForm.querySelector('input[name="availDays"]'), null, 'Bitte wähle mindestens einen Wochentag für deine Verfügbarkeit aus.');
+                return;
+            }
+            const checkedMusTechnik = registerForm.querySelectorAll('input[name="musTechnik"]:checked');
+            if (checkedMusTechnik.length === 0) {
+                showValidationError(document.getElementById('grid-technik'), null, 'Bitte wähle mindestens eine Technik-Option aus.');
                 return;
             }
         } else if (selectedRole === 'organizer') {
@@ -20705,7 +19660,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             payload.genres = Array.from(registerForm.querySelectorAll('input[name="genres"]:checked')).map(el => el.value);
             payload.instruments = Array.from(registerForm.querySelectorAll('input[name="instruments"]:checked')).map(el => el.value);
             payload.eventTypes = Array.from(registerForm.querySelectorAll('input[name="eventTypes"]:checked')).map(el => el.value);
-            payload.subscriptionPlan = registerForm.elements.selectedPlan.value || "flex";
+            payload.subscriptionPlan = "free";
             
             const availability = {};
             
@@ -20833,7 +19788,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             payload.subscriptionPlan = "free";
         }
 
-        payload.isPromoCodeApplied = (payload.subscriptionPlan === 'premium' && isPromoCodeApplied);
+        payload.isPromoCodeApplied = false;
 
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -20876,63 +19831,111 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 const isMusician = payload.role === 'musician' || !isOrg;
 
                 if (isMusician) {
-                    // ALL musicians must complete Stripe checkout (even with 3-month promo trial) before account creation!
-                    console.log("Musician registration (Auth): Keeping data in pendingRegistrations until Stripe payment is completed.");
-                    const pendingPayload = {
-                        ...payload,
-                        uid: user.uid,
-                        email: user.email || payload.email || '',
+                    // Free Musician: create account immediately
+                    const profileId = 'mus_' + user.uid;
+                    const newUser = {
+                        id: user.uid,
+                        role: 'musician',
                         firstName: firstName || '',
                         lastName: lastName || '',
-                        role: 'musician',
-                        subscriptionPlan: payload.subscriptionPlan || (isPromoCodeApplied ? 'premium' : 'flex'),
-                        isPromoCodeApplied: Boolean(isPromoCodeApplied),
-                        updatedAt: new Date().toISOString()
+                        company: payload.company || "Privatperson",
+                        organizerType: "",
+                        phone: payload.phone || '',
+                        hidePhone: !!payload.hidePhone,
+                        email: user.email || payload.email || '',
+                        profileId: profileId,
+                        eventName: '',
+                        isPremium: true,
+                        subscriptionPlan: "free",
+                        successfulGigs: 0,
+                        contactRequests: 0,
+                        favorites: [],
+                        interests: [],
+                        credits: 0,
+                        createdAt: new Date().toISOString()
                     };
-                    const normEmail = (user.email || payload.email || '').toLowerCase().trim();
-                    if (normEmail) {
-                        await db.collection('pendingRegistrations').doc(normEmail).set(pendingPayload, { merge: true });
-                    }
-                    localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(pendingPayload));
 
-                    window.isRegisteringRedirecting = true;
-                    if (submitBtn) {
-                        submitBtn.disabled = true;
-                        submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Weiterleitung zur Zahlungsseite...`;
+                    const newMusician = {
+                        id: profileId,
+                        creatorId: user.uid,
+                        name: payload.bandName || 'Musiker',
+                        bluffName: `Anonyme/r ${payload.musicianType || 'Künstler'} (${(payload.genres && payload.genres[0]) || 'Musik'})`,
+                        type: payload.musicianType || 'Band',
+                        location: (payload.locations && payload.locations.length > 0) ? payload.locations.join(', ') : (payload.location || 'München'),
+                        locations: (payload.locations && payload.locations.length > 0) ? payload.locations : [payload.location || 'München'],
+                        radius: parseInt(payload.radius, 10) || 50,
+                        genres: payload.genres || [],
+                        instruments: payload.instruments || [],
+                        minDuration: parseFloat(payload.minDuration) || 1,
+                        maxDuration: parseFloat(payload.maxDuration) || 3,
+                        minBudget: parseFloat(payload.minBudget) || 150,
+                        maxBudget: parseFloat(payload.maxBudget) || 1000,
+                        eventTypes: payload.eventTypes || [],
+                        availability: payload.availability || {},
+                        minPublikum: parseInt(payload.minPublikum, 10) || 0,
+                        maxPublikum: parseInt(payload.maxPublikum, 10) || 500,
+                        description: payload.description || "",
+                        technik: (payload.technik && payload.technik.length > 0) ? payload.technik : ["Technik ist noch unklar"],
+                        company: newUser.company || "Privatperson",
+                        contactName: `${newUser.firstName} ${newUser.lastName}`.trim() || 'Musiker',
+                        phone: newUser.phone || '',
+                        hidePhone: !!payload.hidePhone,
+                        email: newUser.email || '',
+                        isPremium: true,
+                        subscriptionPlan: "free",
+                        credits: 0,
+                        unlockedContacts: [],
+                        socialLinks: {
+                            youtube: payload.youtube || (payload.socialLinks && payload.socialLinks.youtube) || "",
+                            spotify: payload.spotify || (payload.socialLinks && payload.socialLinks.spotify) || "",
+                            soundcloud: payload.soundcloud || (payload.socialLinks && payload.socialLinks.soundcloud) || ""
+                        },
+                        youtube: payload.youtube || (payload.socialLinks && payload.socialLinks.youtube) || "",
+                        spotify: payload.spotify || (payload.socialLinks && payload.socialLinks.spotify) || "",
+                        soundcloud: payload.soundcloud || (payload.socialLinks && payload.socialLinks.soundcloud) || "",
+                        photos: payload.photos || [],
+                        videos: payload.videos || [],
+                        audio: payload.audios || payload.audio || [],
+                        isActive: true,
+                        createdAt: new Date().toISOString()
+                    };
+
+                    await db.collection('users').doc(user.uid).set(newUser, { merge: true });
+                    await db.collection('musicians').doc(profileId).set(newMusician, { merge: true });
+                    const idx = state.musicians.findIndex(m => m.id === profileId);
+                    if (idx > -1) state.musicians[idx] = newMusician; else state.musicians.push(newMusician);
+                    state.activeMusicianId = profileId;
+
+                    state.currentUser = newUser;
+                    localStorage.setItem('GigConnAct_current_user', JSON.stringify(newUser));
+                    state.saveState();
+                    await state.fetchUserOwnData().catch(e => console.warn(e));
+                    state.notify();
+
+                    window.googleRegistrationUser = null;
+                    sessionStorage.removeItem('gigconnact_google_user');
+                    window.isRegisteringRedirecting = false;
+
+                    if (registerForm && registerForm.elements.email) {
+                        registerForm.elements.email.disabled = false;
+                        registerForm.elements.email.style.background = '';
+                        registerForm.elements.email.style.cursor = '';
                     }
+
+                    if (typeof onSuccessCallback === 'function') {
+                        onSuccessCallback();
+                    } else if (typeof navigateAfterLogin === 'function') {
+                        navigateAfterLogin();
+                    } else {
+                        handleRouting();
+                    }
+                    closeModal();
+
                     showToast({
-                        title: "Weiterleitung zur Zahlung... 💳",
-                        message: "Du wirst jetzt zur sicheren Zahlungsseite weitergeleitet..."
+                        title: "Registrierung abgeschlossen!",
+                        message: `Willkommen bei GigConnAct, ${newUser.firstName}!`
                     });
-
-                    try {
-                        const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                        const res = await createStripeSession({ 
-                            planKey: pendingPayload.subscriptionPlan,
-                            baseUrl: window.location.origin,
-                            userId: user.uid,
-                            email: normEmail
-                        });
-                        if (res.data && res.data.url) {
-                            window.location.href = res.data.url;
-                            return;
-                        } else {
-                            throw new Error(res.data?.message || "Fehler beim Erstellen der Zahlung.");
-                        }
-                    } catch (stripeErr) {
-                        window.isRegisteringRedirecting = false;
-                        console.error("Stripe Checkout Redirect failed during registration:", stripeErr);
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            submitBtn.innerHTML = originalBtnHtml;
-                        }
-                        showToast({
-                            title: "Weiterleitung fehlgeschlagen ⚠️",
-                            message: stripeErr.message || "Es gab ein Problem bei der Weiterleitung zur Bezahlseite.",
-                            type: "error"
-                        });
-                        return;
-                    }
+                    return;
                 }
 
                 // Free Organizer: create account immediately
@@ -21052,18 +20055,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         }
 
         const res = await state.registerPasswordless(payload);
-        if (res.success && res.redirectUrl) {
-            if (submitBtn) {
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Weiterleitung zur Zahlungsseite...`;
-            }
-            showToast({
-                title: "Weiterleitung zur Zahlung... 💳",
-                message: "Du wirst jetzt zur sicheren Zahlungsseite weitergeleitet..."
-            });
-            window.location.href = res.redirectUrl;
-            return;
-        }
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalBtnHtml;
@@ -21079,6 +20070,486 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
     window.updateRegMediaPreview('musician');
     window.updateRegMediaPreview('organizer');
+
+    // =========================================================================
+    // Step-by-Step Registration Wizard (1 question per page, top-left counter)
+    // =========================================================================
+    (function initRegistrationWizard() {
+        if (!registerForm) return;
+
+        const progressBadge = document.getElementById('reg-wizard-progress-badge');
+        const progressBarFill = document.getElementById('reg-wizard-bar-fill');
+        const btnPrev = document.getElementById('btn-reg-wizard-prev');
+        const btnNext = document.getElementById('btn-reg-wizard-next');
+        const btnSubmit = document.getElementById('btn-reg-wizard-submit');
+        const wizardNav = document.getElementById('reg-wizard-nav');
+        if (!btnPrev || !btnNext || !btnSubmit || !wizardNav) return;
+
+        const wizardStepsHost = document.createElement('div');
+        wizardStepsHost.id = 'reg-wizard-steps-host';
+        registerForm.insertBefore(wizardStepsHost, document.getElementById('register-error-msg'));
+
+        function makeStep(key, role, elements, optionalLabel) {
+            const stepEl = document.createElement('div');
+            stepEl.className = 'reg-wizard-step';
+            stepEl.dataset.stepKey = key;
+            stepEl.dataset.stepRole = role;
+            if (optionalLabel) {
+                const header = document.createElement('div');
+                header.style.cssText = 'margin-bottom: 0.75rem;';
+                header.innerHTML = `<h4 style="font-family: var(--font-heading); font-size: 1rem; margin: 0 0 0.25rem; color: #000000; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap;"><i class="fa-solid fa-share-nodes" style="margin-right: 0.45rem; color: #7c3aed;"></i> Social Media Links <span class="reg-wizard-optional-pill">Optional</span></h4><p class="reg-wizard-step-hint" style="margin: 0;">Du kannst diesen Schritt auch direkt überspringen und Links später im Profil ergänzen.</p>`;
+                stepEl.appendChild(header);
+            }
+            elements.filter(Boolean).forEach(el => stepEl.appendChild(el));
+            wizardStepsHost.appendChild(stepEl);
+            return stepEl;
+        }
+
+        const fgOf = (sel) => {
+            const el = registerForm.querySelector(sel);
+            return el ? el.closest('.form-group') : null;
+        };
+
+        // Step 0: Role picker (common, unless organizer_only)
+        const rolePickerEl = registerForm.querySelector('.role-picker-container');
+        if (rolePickerEl && defaultRole !== 'organizer_only') {
+            makeStep('role', 'common', [rolePickerEl]);
+        }
+
+        // Musician steps (15 individual pages; only Social Media is optional)
+        const musFieldsRoot = document.getElementById('reg-fields-musician');
+        if (musFieldsRoot) {
+            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')]);
+            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')]);
+            makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')]);
+            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')]);
+            makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')]);
+            makeStep('mus-genres', 'musician', [fgOf('#grid-genres')]);
+            makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')]);
+            makeStep('mus-duration', 'musician', [fgOf('#slider-spieldauer-container')]);
+            makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')]);
+            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')]);
+            makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')]);
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')]);
+
+            const musMediaHeader = document.createElement('div');
+            musMediaHeader.innerHTML = `<h4 style="font-family: var(--font-heading); font-size:1.05rem; margin: 0 0 0.3rem; color:var(--text-main);"><i class="fa-solid fa-photo-film"></i> Medien</h4><p class="reg-wizard-step-hint" style="margin: 0 0 1rem;">Füge mindestens ein Foto (sowie optional Videos oder Hörproben) für dein Profil hinzu.</p>`;
+            makeStep('mus-media', 'musician', [
+                musMediaHeader,
+                fgOf('#reg-musician-photos-preview'),
+                fgOf('#reg-musician-videos-preview'),
+                fgOf('#reg-musician-audios-preview')
+            ]);
+
+            makeStep('mus-social', 'musician', [
+                fgOf('input[name="musYoutube"]'),
+                fgOf('input[name="musSpotify"]'),
+                fgOf('input[name="musSoundcloud"]')
+            ], true);
+
+            musFieldsRoot.style.display = 'none';
+        }
+
+        // Organizer steps (16 individual pages; all mandatory)
+        const orgFieldsRoot = document.getElementById('reg-fields-organizer');
+        if (orgFieldsRoot) {
+            makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')]);
+            makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')]);
+            makeStep('org-dates', 'organizer', [fgOf('#org-calendar-widget')]);
+            makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')]);
+            makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')]);
+            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')]);
+            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')]);
+            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')]);
+            makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')]);
+            makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')]);
+            makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')]);
+            makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')]);
+            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')]);
+
+            const orgMediaHeader = document.createElement('div');
+            orgMediaHeader.innerHTML = `<h4 style="font-family: var(--font-heading); font-size:1.05rem; margin: 0 0 0.3rem; color:var(--text-main);"><i class="fa-solid fa-photo-film"></i> Event-Fotos</h4><p class="reg-wizard-step-hint" style="margin: 0 0 1rem;">Füge mindestens ein Foto für dein Event hinzu (kann später jederzeit im Profil geändert werden).</p>`;
+            makeStep('org-media', 'organizer', [
+                orgMediaHeader,
+                fgOf('#reg-organizer-photos-preview')
+            ]);
+
+            // Organizer-Type step
+            const orgTypeEl = document.getElementById('reg-organizer-type-container');
+            const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
+            if (orgTypeEl) orgTypeEl.classList.remove('hidden');
+            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl]);
+
+            orgFieldsRoot.style.display = 'none';
+        }
+
+        // Final common step: Personal contact details + Privacy/AGB
+        const contactHeader = document.createElement('h4');
+        contactHeader.style.cssText = 'font-family: var(--font-heading); font-size: 1rem; margin: 0 0 1rem; color: #000000; font-weight: 800;';
+        contactHeader.innerHTML = '<i class="fa-solid fa-user-lock" style="color: #000000; margin-right: 0.4rem;"></i> Persönliche Kontaktdaten';
+        const fullNameFg = fgOf('#input-reg-fullname');
+        const emailPhoneRow = registerForm.querySelector('.form-row');
+        const privacyContainer = document.getElementById('reg-privacy-consent-container');
+        makeStep('contact', 'common', [contactHeader, fullNameFg, emailPhoneRow, privacyContainer]);
+
+        // Hide leftover static dividers/headers directly inside registerForm
+        Array.from(registerForm.children).forEach(ch => {
+            if (ch !== wizardStepsHost && ch.id !== 'reg-wizard-bar-wrap' && ch.id !== 'register-error-msg' && ch.id !== 'reg-wizard-nav') {
+                ch.style.display = 'none';
+            }
+        });
+
+        let currentStepIdx = 0;
+
+        function getActiveSteps() {
+            return Array.from(wizardStepsHost.querySelectorAll('.reg-wizard-step')).filter(s => {
+                const r = s.dataset.stepRole;
+                return r === 'common' || r === selectedRole;
+            });
+        }
+
+        function updateSocialNextLabel(stepEl) {
+            if (!stepEl || stepEl.dataset.stepKey !== 'mus-social') return;
+            const yt = (registerForm.elements.musYoutube?.value || '').trim();
+            const sp = (registerForm.elements.musSpotify?.value || '').trim();
+            const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
+            const anyFilled = Boolean(yt || sp || sc);
+            btnNext.innerHTML = anyFilled
+                ? 'Weiter <i class="fa-solid fa-arrow-right"></i>'
+                : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
+        }
+
+        ['musYoutube', 'musSpotify', 'musSoundcloud'].forEach(name => {
+            const inp = registerForm.elements[name];
+            if (inp) {
+                inp.addEventListener('input', () => {
+                    const steps = getActiveSteps();
+                    updateSocialNextLabel(steps[currentStepIdx]);
+                });
+            }
+        });
+
+        function renderWizardStep() {
+            const steps = getActiveSteps();
+            if (currentStepIdx < 0) currentStepIdx = 0;
+            if (currentStepIdx >= steps.length) currentStepIdx = steps.length - 1;
+
+            Array.from(wizardStepsHost.querySelectorAll('.reg-wizard-step')).forEach(s => s.classList.remove('is-active'));
+            const activeStep = steps[currentStepIdx];
+            if (activeStep) {
+                activeStep.classList.add('is-active');
+            }
+
+            const total = steps.length;
+            const remaining = Math.max(0, total - 1 - currentStepIdx);
+
+            // Top-left progress indicator showing how many pages remain
+            if (progressBadge) {
+                const isRegVisible = !registerForm.classList.contains('hidden');
+                progressBadge.classList.toggle('hidden', !isRegVisible);
+                progressBadge.classList.toggle('role-organizer', selectedRole === 'organizer');
+                if (remaining === 0) {
+                    progressBadge.innerHTML = '<i class="fa-solid fa-flag-checkered"></i> Letzte Seite';
+                } else if (remaining === 1) {
+                    progressBadge.innerHTML = '<i class="fa-solid fa-list-check"></i> Noch 1 Seite';
+                } else {
+                    progressBadge.innerHTML = `<i class="fa-solid fa-list-check"></i> Noch ${remaining} Seiten`;
+                }
+            }
+
+            if (progressBarFill) {
+                const pct = total > 1 ? Math.round(((currentStepIdx + 1) / total) * 100) : 100;
+                progressBarFill.style.width = pct + '%';
+            }
+
+            // Prev / Next / Submit button visibility
+            btnPrev.classList.toggle('hidden', currentStepIdx === 0);
+            const isLast = currentStepIdx === total - 1;
+            btnNext.classList.toggle('hidden', isLast);
+            btnSubmit.classList.toggle('hidden', !isLast);
+
+            // Theme color on Next button
+            const isOrg = selectedRole === 'organizer';
+            btnNext.style.background = isOrg
+                ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
+                : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)';
+            btnNext.style.borderColor = isOrg ? '#2563eb' : '#7c3aed';
+            btnNext.style.color = '#ffffff';
+
+            if (!isLast) {
+                if (activeStep && activeStep.dataset.stepKey === 'mus-social') {
+                    updateSocialNextLabel(activeStep);
+                } else {
+                    btnNext.innerHTML = 'Weiter <i class="fa-solid fa-arrow-right"></i>';
+                }
+            }
+
+            // Re-render organizer calendar when entering org-dates step
+            if (activeStep && activeStep.dataset.stepKey === 'org-dates' && typeof renderOrganizerCalendar === 'function') {
+                renderOrganizerCalendar();
+            }
+
+            // Ensure organizer type select is visible when entering org-type step
+            if (activeStep && activeStep.dataset.stepKey === 'org-type') {
+                const otc = document.getElementById('reg-organizer-type-container');
+                if (otc) otc.classList.remove('hidden');
+            }
+
+            // Scroll modal body to top smoothly
+            const modalBody = registerForm.closest('.modal-body');
+            if (modalBody) modalBody.scrollTop = 0;
+        }
+
+        function validateCurrentStep() {
+            const steps = getActiveSteps();
+            const step = steps[currentStepIdx];
+            if (!step) return true;
+            clearAllValidationErrors(step);
+            const key = step.dataset.stepKey;
+
+            switch (key) {
+                case 'role':
+                    return true;
+                case 'mus-name': {
+                    const val = (registerForm.elements.bandName?.value || '').trim();
+                    if (!val) {
+                        showValidationError(registerForm.elements.bandName, null, 'Bitte gib einen Musikernamen an.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-location': {
+                    const val = (musLocationInput?.value || '').trim();
+                    if (!val) {
+                        showValidationError(document.getElementById('input-mus-location-search'), null, 'Bitte gib deinen Standort (Stadt) an.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-availability': {
+                    const checked = registerForm.querySelectorAll('input[name="availDays"]:checked');
+                    if (checked.length === 0) {
+                        showValidationError(registerForm.querySelector('.availability-week-grid') || registerForm.querySelector('input[name="availDays"]'), null, 'Bitte wähle mindestens einen Wochentag für deine Verfügbarkeit aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-type': {
+                    if (registerForm.querySelectorAll('input[name="musicianTypes"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-musician-types'), null, 'Bitte wähle mindestens einen Musiker-Typ aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-event-types': {
+                    if (registerForm.querySelectorAll('input[name="eventTypes"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-event-types'), null, 'Bitte wähle mindestens einen Event-Typ aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-genres': {
+                    if (registerForm.querySelectorAll('input[name="genres"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-genres'), null, 'Bitte wähle mindestens ein Genre aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-instruments': {
+                    if (registerForm.querySelectorAll('input[name="instruments"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-instruments'), null, 'Bitte wähle mindestens ein Instrument aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-technik': {
+                    if (registerForm.querySelectorAll('input[name="musTechnik"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-technik'), null, 'Bitte wähle mindestens eine Technik-Option aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-desc': {
+                    const desc = (registerForm.querySelector('textarea[name="musDescription"]')?.value || '').trim();
+                    const bandName = (registerForm.elements.bandName?.value || '').trim();
+                    if (!desc) {
+                        showValidationError(document.getElementById('textarea-mus-desc'), null, 'Bitte erzähle etwas über dich.');
+                        return false;
+                    }
+                    if (bandName.length > 2 && desc.toLowerCase().includes(bandName.toLowerCase())) {
+                        showValidationError(document.getElementById('textarea-mus-desc'), null, 'Aus Datenschutzgründen darf deine Beschreibung nicht deinen Künstlernamen/Bandnamen enthalten. Bitte formuliere den Text neutral.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-media': {
+                    const validPhotos = (window.registrationMedia?.musician?.photos || []).filter(p => typeof p === 'string' && !p.startsWith('loading') && p.trim().length > 0);
+                    if (validPhotos.length === 0) {
+                        showValidationError(document.getElementById('reg-musician-photos-preview'), null, 'Bitte lade mindestens ein Foto hoch.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'mus-social': {
+                    // OPTIONAL page: empty values allowed, validate URL only if entered
+                    const yt = (registerForm.elements.musYoutube?.value || '').trim();
+                    const sp = (registerForm.elements.musSpotify?.value || '').trim();
+                    const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
+                    if (yt) {
+                        const r = window.validateSocialUrl('youtube', yt);
+                        if (!r.valid) { showValidationError(registerForm.elements.musYoutube, null, r.error); return false; }
+                    }
+                    if (sp) {
+                        const r = window.validateSocialUrl('spotify', sp);
+                        if (!r.valid) { showValidationError(registerForm.elements.musSpotify, null, r.error); return false; }
+                    }
+                    if (sc) {
+                        const r = window.validateSocialUrl('soundcloud', sc);
+                        if (!r.valid) { showValidationError(registerForm.elements.musSoundcloud, null, r.error); return false; }
+                    }
+                    return true;
+                }
+                case 'org-name': {
+                    const val = (registerForm.elements.eventName?.value || '').trim();
+                    if (!val) {
+                        showValidationError(registerForm.elements.eventName, null, 'Bitte gib einen Eventnamen ein.');
+                        return false;
+                    }
+                    if (val.length > 25) {
+                        showValidationError(registerForm.elements.eventName, null, 'Der Eventname darf maximal 25 Zeichen lang sein.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-location': {
+                    const val = (orgLocationInput?.value || '').trim();
+                    if (!val) {
+                        showValidationError(document.getElementById('input-org-location-search'), null, 'Bitte gib den Veranstaltungsort an.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-dates': {
+                    if (selectedEventDates.length === 0) {
+                        showValidationError(document.getElementById('org-calendar-days-grid'), null, 'Bitte wähle mindestens ein Veranstaltungsdatum im Kalender aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-time': {
+                    const st = registerForm.querySelector('input[name="eventStartTime"]')?.value;
+                    const et = registerForm.querySelector('input[name="eventEndTime"]')?.value;
+                    if (!st || !et) {
+                        showValidationError(registerForm.querySelector('input[name="eventStartTime"]'), null, 'Bitte gib Start- und Endzeit an.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-event-types': {
+                    if (registerForm.querySelectorAll('input[name="orgEventTypes"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-org-event-types'), null, 'Bitte wähle mindestens einen Event-Typ aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-musician-types': {
+                    if (registerForm.querySelectorAll('input[name="orgMusicianTypes"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-org-musician-types'), null, 'Bitte wähle mindestens einen gesuchten Musiker-Typ aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-genres': {
+                    if (registerForm.querySelectorAll('input[name="orgGenres"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-org-genres'), null, 'Bitte wähle mindestens ein Genre aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-instruments': {
+                    if (registerForm.querySelectorAll('input[name="orgInstruments"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-org-instruments'), null, 'Bitte wähle mindestens ein Instrument aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-technik': {
+                    if (registerForm.querySelectorAll('input[name="orgTechnik"]:checked').length === 0) {
+                        showValidationError(document.getElementById('grid-org-technik'), null, 'Bitte wähle mindestens eine Technik-Option aus.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-desc': {
+                    const desc = (registerForm.querySelector('textarea[name="orgDescription"]')?.value || '').trim();
+                    if (!desc) {
+                        showValidationError(document.getElementById('textarea-org-desc'), null, 'Bitte erzähle kurz etwas über das Event.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-media': {
+                    const validPhotos = (window.registrationMedia?.organizer?.photos || []).filter(p => typeof p === 'string' && !p.startsWith('loading') && p.trim().length > 0);
+                    if (validPhotos.length === 0) {
+                        showValidationError(document.getElementById('reg-organizer-photos-preview'), null, 'Bitte lade mindestens ein Foto hoch.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'org-type': {
+                    const orgType = registerForm.elements.organizerType?.value || '';
+                    if (!orgType) {
+                        showValidationError(registerForm.elements.organizerType, null, 'Bitte wähle deinen Veranstalter-Typ aus.');
+                        return false;
+                    }
+                    if (orgType !== 'Privater Veranstalter') {
+                        const compVal = (registerForm.elements.company?.value || '').trim();
+                        if (!compVal) {
+                            showValidationError(registerForm.elements.company, null, 'Bitte gib den Namen deiner Organisation/Firma an.');
+                            return false;
+                        }
+                    }
+                    return true;
+                }
+                default:
+                    return true;
+            }
+        }
+
+        btnNext.addEventListener('click', () => {
+            if (!validateCurrentStep()) return;
+            const steps = getActiveSteps();
+            if (currentStepIdx < steps.length - 1) {
+                currentStepIdx++;
+                renderWizardStep();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentStepIdx > 0) {
+                currentStepIdx--;
+                renderWizardStep();
+            }
+        });
+
+        // Pressing Enter in text inputs advances the wizard instead of prematurely submitting
+        registerForm.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'submit') {
+                const steps = getActiveSteps();
+                if (currentStepIdx < steps.length - 1) {
+                    e.preventDefault();
+                    btnNext.click();
+                }
+            }
+        });
+
+        // When role changes on step 0, re-sync counter & theme
+        if (pickerMus) pickerMus.addEventListener('click', () => { currentStepIdx = 0; renderWizardStep(); });
+        if (pickerOrg) pickerOrg.addEventListener('click', () => { currentStepIdx = 0; renderWizardStep(); });
+
+        window.__regWizardSync = renderWizardStep;
+        renderWizardStep();
+    })();
 
     const googleBtn = document.getElementById('btn-google-login');
     if (googleBtn) {
@@ -21122,9 +20593,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             }
                         }
 
-                        if (foundUserData && foundUserData.role === 'musician' && (!foundUserData.isPremium && !foundUserData.subscriptionId && !foundUserData.stripeCustomerId)) {
-                            foundUserData = null;
-                        }
+
 
                         if (!foundUserData) {
                             // NEW USER: Switch smoothly to register form without closing modal
@@ -21243,197 +20712,8 @@ function renderVerificationModal(wrapper, onSuccessCallback) {
 
 
 function renderPremiumModal(wrapper, onSuccessCallback) {
-    wrapper.innerHTML = `
-        <div class="modal-content" style="max-width: 540px;">
-            <div class="modal-header">
-                <h3>Mitgliedschaft & Credits aufladen</h3>
-                <button class="close-modal-btn" id="btn-close-modal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div style="text-align:center; margin-bottom: 1.2rem;">
-                    <i class="fa-solid fa-coins" style="font-size: 2.8rem; color:#FFD700; margin-bottom:0.5rem;"></i>
-                    <h4 style="font-family: var(--font-heading); font-size:1.25rem; color: var(--text-main);">WÄhle deine Zahlungsoption</h4>
-                    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:0.2rem;">Schalte Kontaktdaten frei, um direkt zu chatten und Angebote zu verhandeln.</p>
-                </div>
-                
-                <form id="premium-payment-form">
-                    <!-- Option Selection Cards -->
-                    <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap;">
-                        <!-- Option 1: Credits -->
-                        <label style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 0.4rem; background: rgba(255,215,0,0.08); border: 2px solid #FFD700; border-radius: var(--radius-md); padding: 1.2rem 1rem; cursor: pointer; text-align: center; position: relative; transition: all 0.2s; box-shadow: 0 4px 12px rgba(255,215,0,0.05);" class="payment-option-card active" id="card-option-credits">
-                            <input type="radio" name="paymentOption" value="credits" checked style="position: absolute; top: 12px; right: 12px; accent-color: var(--color-purple); scale: 1.25;">
-                            <i class="fa-solid fa-coins" style="font-size: 1.6rem; color: #FFD700; margin-bottom: 0.2rem;"></i>
-                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">Option 1: Prepaid</span>
-                            <div style="font-size: 1.2rem; font-weight: 800; color: #FFD700; margin: 0.1rem 0; display:flex; align-items:center; justify-content:center; gap:0.25rem;">
-                                <input type="number" id="credits-amount-input" min="1" max="999" value="10" onclick="event.stopPropagation();" style="width: 55px; height: 26px; text-align: center; font-size: 0.9rem; font-weight: 800; border-radius: 4px; border: 1px solid rgba(255, 215, 0, 0.4); background: rgba(0,0,0,0.4); color: #FFD700; padding:0; margin:0;">
-                                <span>Credits für</span>
-                                <span id="credits-total-price">10</span><span> €</span>
-                            </div>
-                            <span style="font-size: 0.7rem; color: var(--text-muted);">1 € pro Credit, ab 1 Credit aufladbar</span>
-                        </label>
-                        
-                        <!-- Option 2: Subscription -->
-                        <label style="flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 0.4rem; background: rgba(255,255,255,0.02); border: 2px solid rgba(255,255,255,0.05); border-radius: var(--radius-md); padding: 1.2rem 1rem; cursor: pointer; text-align: center; position: relative; transition: all 0.2s;" class="payment-option-card" id="card-option-subscription">
-                            <input type="radio" name="paymentOption" value="subscription" style="position: absolute; top: 12px; right: 12px; accent-color: var(--color-purple); scale: 1.25;">
-                            <i class="fa-solid fa-calendar-check" style="font-size: 1.6rem; color: var(--color-purple); margin-bottom: 0.2rem;"></i>
-                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--text-main);">Option 2: Flatrate-Abo</span>
-                            <span style="font-size: 1.2rem; font-weight: 800; color: var(--color-purple); margin: 0.1rem 0;">5 € / Monat</span>
-                            <span style="font-size: 0.7rem; color: var(--text-muted);">Unbegrenzt freischalten, kÜndbar</span>
-                        </label>
-                    </div>
-                    
-                    <!-- Payment Details (SEPA) -->
-                    <div class="sepa-panel" style="background: rgba(255,255,255,0.01); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1.2rem; margin-bottom: 1.2rem; text-align: left;">
-                        <h5 style="margin: 0 0 0.6rem; font-size: 0.85rem; font-family: var(--font-heading); font-weight: 700; display:flex; align-items:center; gap:0.4rem; color:var(--text-main);"><i class="fa-solid fa-file-contract text-cyan"></i> SEPA-Lastschriftmandat</h5>
-                        <div class="form-group" style="margin-bottom: 0.8rem;">
-                            <label style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-bottom: 0.3rem;">IBAN (Mock)</label>
-                            <input type="text" class="input-field" placeholder="DE89 5000 0000 1234 5678 90" required style="width:100%; height:38px; font-size:0.85rem; padding: 0.4rem 0.8rem; margin:0;">
-                        </div>
-                        <label class="form-checkbox" style="display: flex; align-items: flex-start; gap: 0.5rem; font-size: 0.75rem; color: var(--text-muted); cursor: pointer; line-height: 1.4;">
-                            <input type="checkbox" required oninvalid="this.setCustomValidity('Bitte stimme dem Lastschriftverfahren zu.')" oninput="this.setCustomValidity('')" style="margin-top:2px;">
-                            <span>Ich stimme dem Lastschriftverfahren für die gewählte Option ausdrücklich zu.</span>
-                        </label>
-                    </div>
-                    
-                    <button type="submit" class="btn btn-secondary" style="width: 100%; margin: 0; font-weight: 700;">
-                        Zahlungspflichtig bestellen
-                    </button>
-                </form>
-            </div>
-        </div>
-    `;
-
-    const form = document.getElementById('premium-payment-form');
-    const radioCredits = form.querySelector('input[value="credits"]');
-    const radioSub = form.querySelector('input[value="subscription"]');
-    const cardCredits = document.getElementById('card-option-credits');
-    const cardSub = document.getElementById('card-option-subscription');
-    const creditsInput = form.querySelector('#credits-amount-input');
-    const creditsPrice = form.querySelector('#credits-total-price');
-
-    if (creditsInput && creditsPrice) {
-        creditsInput.addEventListener('input', () => {
-            let val = parseInt(creditsInput.value) || 1;
-            if (val < 1) val = 1;
-            creditsPrice.textContent = val;
-        });
-    }
-
-    const updateCardStyles = () => {
-        if (radioCredits.checked) {
-            cardCredits.style.border = "2px solid #FFD700";
-            cardCredits.style.background = "rgba(255,215,0,0.08)";
-            cardSub.style.border = "2px solid rgba(255,255,255,0.05)";
-            cardSub.style.background = "rgba(255,255,255,0.02)";
-        } else {
-            cardCredits.style.border = "2px solid rgba(255,255,255,0.05)";
-            cardCredits.style.background = "rgba(255,255,255,0.02)";
-            cardSub.style.border = "2px solid var(--color-purple)";
-            cardSub.style.background = "rgba(124, 58, 237, 0.08)";
-        }
-    };
-
-    radioCredits.addEventListener('change', updateCardStyles);
-    radioSub.addEventListener('change', updateCardStyles);
-
-    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-
-    form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const selectedOption = form.querySelector('input[name="paymentOption"]:checked').value;
-        const targetUnlockId = state.pendingUnlockListingId;
-
-        const handleInplaceRefresh = () => {
-            const currentHash = window.location.hash;
-            if ((currentHash.includes('events') || currentHash.includes('musicians')) && typeof window.marketApplyFilters === 'function') {
-                window.marketApplyFilters();
-            } else if (currentHash.includes('matches') && typeof window.matchesUpdate === 'function') {
-                window.matchesUpdate();
-            } else {
-                window.handleRouting();
-            }
-        };
-
-        if (selectedOption === 'credits') {
-            const buyAmount = parseInt(creditsInput?.value || '10');
-            await state.addCredits(buyAmount);
-            
-            if (targetUnlockId) {
-                // Determine target name
-                const isEventMarket = (window.location.hash || '').includes('events');
-                const targetEvent = state.events.find(ev => ev.id === targetUnlockId);
-                const targetMusician = state.musicians.find(m => m.id === targetUnlockId);
-                const targetName = targetEvent ? targetEvent.name : (targetMusician ? targetMusician.name : "Inserat");
-
-                // Render intermediate confirmation page in the modal wrapper
-                wrapper.innerHTML = `
-                    <div class="modal-content" style="max-width: 440px; text-align: center; padding: 2rem;">
-                        <i class="fa-solid fa-circle-check" style="font-size: 3.5rem; color: var(--color-green); margin-bottom: 1rem;"></i>
-                        <h3 style="font-family: var(--font-heading); margin-bottom: 0.5rem; color: var(--text-main);">Credits erfolgreich aufgeladen!</h3>
-                        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-                            Dir wurden <strong>${buyAmount} Credits</strong> gutgeschrieben.<br><br>
-                            Möchtest du jetzt <strong>1 Credit</strong> einlösen, um die Kontaktdaten für <strong>${targetName}</strong> freizuschalten?
-                        </p>
-                        
-                        <div style="display: flex; gap: 1rem; justify-content: center;">
-                            <button class="btn btn-sm btn-glass" id="btn-confirm-later" style="margin:0;">Nein, später</button>
-                            <button class="btn btn-sm btn-primary" id="btn-confirm-now" style="margin:0; background:var(--color-green); border-color:var(--color-green); color:#000; font-weight:700;">Ja, jetzt freischalten</button>
-                        </div>
-                    </div>
-                `;
-
-                wrapper.querySelector('#btn-confirm-later').addEventListener('click', () => {
-                    state.pendingUnlockListingId = null;
-                    closeModal();
-                    updateNavbar();
-                    handleInplaceRefresh();
-                    if (onSuccessCallback) onSuccessCallback();
-                });
-
-                wrapper.querySelector('#btn-confirm-now').addEventListener('click', async () => {
-                    const unlockRes = await state.unlockContact(targetUnlockId);
-                    state.pendingUnlockListingId = null;
-                    closeModal();
-                    updateNavbar();
-                    
-                    if (unlockRes.success) {
-                        showToast({
-                            title: "Kontaktdaten freigeschaltet! 🪙",
-                            message: `Du hast die Kontaktdaten von ${targetName} erfolgreich freigeschaltet.`
-                        });
-                    }
-                    handleInplaceRefresh();
-                    if (onSuccessCallback) onSuccessCallback();
-                });
-
-                return; // Prevent closing the modal yet!
-            } else {
-                showToast({
-                    title: "Credits aufgeladen! 🪙",
-                    message: `${buyAmount} Credits wurden erfolgreich deinem Konto gutgeschrieben.`
-                });
-            }
-        } else {
-            // Subscription flatrate
-            await state.toggleSubscription(); // sets isPremium = true
-            
-            if (targetUnlockId) {
-                await state.unlockContact(targetUnlockId); // ensure it's in unlockedContacts as well, though subscription covers it
-                state.pendingUnlockListingId = null;
-            }
-            
-            showToast({
-                title: "Flatrate-Abo aktiviert! 🚀",
-                message: "Du hast nun unbegrenzten Zugriff auf alle Kontaktdaten."
-            });
-        }
-        
-        closeModal();
-        updateNavbar();
-        handleInplaceRefresh();
-        
-        if (onSuccessCallback) onSuccessCallback();
-    });
+    closeModal();
+    if (typeof onSuccessCallback === 'function') onSuccessCallback();
 }
 
 function navigateAfterLogin() {
@@ -21710,227 +20990,12 @@ function showCookieConsentBanner(preExistingSettings = null) {
 window.showCookieConsentBanner = showCookieConsentBanner;
 
 function isSubscriptionExpired(user) {
-    if (!user) return false;
-    if (user.role === 'organizer') return false;
-    if (['info@gigconnact.de', 'gigconnact@gmail.com'].includes(user.email)) return false;
-
-    if (user.role === 'musician' && (!user.isPremium || (!user.subscriptionId && !user.stripeCustomerId))) {
-        return true;
-    }
-    
-    if (user.subscriptionCancelled && user.subscriptionEndDate) {
-        const parts = user.subscriptionEndDate.split('.');
-        if (parts.length === 3) {
-            const endDate = new Date(parts[2], parts[1] - 1, parts[0], 23, 59, 59);
-            return endDate < new Date();
-        }
-    }
     return false;
 }
 window.isSubscriptionExpired = isSubscriptionExpired;
 
 function renderSubscriptionExpiredPage(container) {
-    const u = state.currentUser;
-    if (!u) return;
-
-    const getPlanDetails = (planKey) => {
-        switch (planKey) {
-            case 'plus': return { title: 'Plus', priceText: '7,99 € / Monat', price: '7.99', details: '6 Monate Vertragslaufzeit, 1 Monat kostenlos' };
-            case 'pro': return { title: 'Pro', priceText: '5,99 € / Monat', price: '5.99', details: '12 Monate Vertragslaufzeit, 1 Monat kostenlos' };
-            case 'premium': return { title: 'Premium', priceText: '4,99 € / Monat', price: '4.99', details: '12 Monate Vertragslaufzeit, 3 Monate kostenlos' };
-            default: return { title: 'Flex', priceText: '9,99 € / Monat', price: '9.99', details: '1 Monat Vertragslaufzeit, 1 Monat kostenlos' };
-        }
-    };
-    
-    const activePlan = u.subscriptionPlan || 'flex';
-    let selectedPlan = activePlan;
-    const planInfo = getPlanDetails(selectedPlan);
-
-    container.innerHTML = `
-        <div class="market-container" style="max-width: 800px; margin: 3rem auto; padding: 2.5rem; background: var(--bg-card); border-radius: 16px; border: 1px solid var(--border-color); box-shadow: var(--shadow-lg); text-align: center;">
-            <i class="fa-solid fa-lock" style="font-size: 3.5rem; color: var(--color-purple); margin-bottom: 1.5rem; filter: drop-shadow(0 0 10px rgba(124, 58, 237, 0.3));"></i>
-            <h1 style="font-family: var(--font-heading); color: var(--text-main); font-size: 2rem; margin-bottom: 1rem;">Zugang abgelaufen 🔒</h1>
-            <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; max-width: 600px; margin: 0 auto 2rem;">
-                Dein Abonnement für GigConnAct ist inaktiv. Um deine Inserate wieder zu aktivieren und Kontakt zu Veranstaltern aufzunehmen, wähle bitte einen Tarif und reaktiviere dein Abonnement.
-            </p>
-
-            <div style="text-align: left; margin-bottom: 2rem;">
-                <h4 style="font-family: var(--font-heading); font-size: 1rem; margin-bottom: 1rem; color: var(--text-main); text-align: center;">Wähle deinen Tarif:</h4>
-                <div class="subscription-cards" style="margin-bottom: 1.5rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;">
-                    <div class="subscription-card ${selectedPlan === 'flex' ? 'active' : ''}" data-plan="flex" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 12px; transition: 0.2s; text-align: center;">
-                        <h5 style="margin: 0 0 0.5rem; font-size: 0.9rem;">Flex</h5>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--color-purple);">9,99 €</div>
-                        <p style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.3;">1 Monat Vertragslaufzeit, 1 Monat kostenlos.</p>
-                    </div>
-                    <div class="subscription-card ${selectedPlan === 'plus' ? 'active' : ''}" data-plan="plus" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 12px; transition: 0.2s; text-align: center;">
-                        <h5 style="margin: 0 0 0.5rem; font-size: 0.9rem;">Plus</h5>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--color-purple);">7,99 €</div>
-                        <p style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.3;">6 Monate Vertragslaufzeit, 1 Monat kostenlos.</p>
-                    </div>
-                    <div class="subscription-card ${selectedPlan === 'pro' ? 'active' : ''}" data-plan="pro" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 12px; transition: 0.2s; text-align: center;">
-                        <h5 style="margin: 0 0 0.5rem; font-size: 0.9rem;">Pro</h5>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--color-purple);">5,99 €</div>
-                        <p style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.3;">12 Monate Vertragslaufzeit, 1 Monat kostenlos.</p>
-                    </div>
-                    <div class="subscription-card ${selectedPlan === 'premium' ? 'active' : ''}" data-plan="premium" style="cursor: pointer; padding: 1rem; background: rgba(255,255,255,0.02); border: 1px solid var(--border-glass); border-radius: 12px; transition: 0.2s; text-align: center;">
-                        <h5 style="margin: 0 0 0.5rem; font-size: 0.9rem;">Premium</h5>
-                        <div style="font-size: 1.1rem; font-weight: 700; color: var(--color-purple);">4,99 €</div>
-                        <p style="font-size: 0.65rem; color: var(--text-muted); margin-top: 0.5rem; line-height: 1.3;">12 Monate Vertragslaufzeit, 3 Monate kostenlos.</p>
-                    </div>
-                </div>
-
-                <div id="expired-promo-code-box" style="display: ${selectedPlan === 'premium' ? 'block' : 'none'}; max-width: 480px; margin: 1.5rem auto 1rem; background: rgba(124, 58, 237, 0.05); border: 1.5px dashed var(--color-purple); padding: 1.2rem; border-radius: var(--radius-md); text-align: left;">
-                    <h5 style="margin: 0 0 0.5rem; font-size: 0.95rem; font-weight: 700; color: var(--color-purple); display: flex; align-items: center; gap: 0.5rem;"><i class="fa-brands fa-instagram"></i> Premium-Freischaltung</h5>
-                    <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.8rem; line-height: 1.45;">
-                        Der Premium-Tarif ist nur mit einem gültigen Code aktivierbar. Den Code erhältst Du, wenn Du den auf der Instagram-Seite von GigConnAct angepinnten Beitrag in Deiner Story teilst und GigConnAct markierst.
-                    </p>
-                    <div style="margin-bottom: 0.8rem;">
-                        <a href="https://www.instagram.com/gigconnact/" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-instagram-link" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 1rem; font-size: 0.85rem; font-weight: 700; text-decoration: none; border-radius: 8px; background: linear-gradient(135deg, #833ab4, #fd1d1d, #fcb045); color: #ffffff; border: none; box-shadow: 0 2px 8px rgba(225, 48, 108, 0.25);">
-                            <i class="fa-brands fa-instagram" style="font-size: 1rem;"></i> Instagram
-                        </a>
-                    </div>
-                    <div style="display: flex; gap: 0.6rem; align-items: center;">
-                        <input type="text" id="expired-promo-code" class="input-field" placeholder="z. B. GCA-XXX-XXX oder GIGINSTA59" style="margin:0; text-transform: uppercase; font-weight: 600; flex: 1;">
-                        <button type="button" class="btn btn-secondary btn-sm" id="btn-expired-apply-promo" style="margin:0; padding: 0.6rem 1.2rem; font-size:0.85rem; font-weight: 700; white-space:nowrap; background:var(--color-purple); border-color:var(--color-purple); color: #fff;">Code prüfen</button>
-                    </div>
-                    <div id="expired-promo-status-msg" style="font-size: 0.8rem; margin-top: 0.5rem; font-weight: 600; display: none;"></div>
-                </div>
-            </div>
-
-            <div style="display: flex; gap: 1rem; justify-content: center; align-items: center; flex-wrap: wrap;">
-                <button class="btn btn-primary" id="btn-reactivate-expired-sub" style="margin: 0; background: var(--grad-primary); border: none; padding: 0.75rem 2rem; font-weight: 700; min-width: 200px;">
-                    <i class="fa-solid fa-arrow-rotate-right"></i> Abo reaktivieren & bezahlen
-                </button>
-                <button class="btn btn-glass" id="btn-expired-logout" style="margin: 0; border-color: rgba(255,255,255,0.15); color: var(--text-muted);">
-                    <i class="fa-solid fa-right-from-bracket"></i> Abmelden
-                </button>
-            </div>
-        </div>
-    `;
-
-    const subCards = container.querySelectorAll('.subscription-card');
-    const expiredPromoBox = document.getElementById('expired-promo-code-box');
-    const expiredPromoBtn = document.getElementById('btn-expired-apply-promo');
-    const expiredPromoInput = document.getElementById('expired-promo-code');
-    const expiredPromoStatus = document.getElementById('expired-promo-status-msg');
-    let isExpiredPromoApplied = false;
-
-    if (expiredPromoBtn && expiredPromoInput && expiredPromoStatus) {
-        const checkExpiredPromo = async () => {
-            const code = expiredPromoInput.value.trim().toUpperCase();
-            if (!code) {
-                expiredPromoStatus.textContent = "Bitte gib einen Code ein.";
-                expiredPromoStatus.style.color = "#ef4444";
-                expiredPromoStatus.style.display = "block";
-                return;
-            }
-
-            if (['GIGINSTA59', 'INSTASTORY', 'GIGPREMIUM', 'GIGCONN59'].includes(code) || (window.gcaPromoCodes && window.gcaPromoCodes.includes(code))) {
-                isExpiredPromoApplied = true;
-                expiredPromoStatus.textContent = "✔ Gutscheincode gültig! Premium-Tarif freigeschaltet (3 Monate kostenlos, danach 4,99 €/Monat).";
-                expiredPromoStatus.style.color = "#10b981";
-                expiredPromoStatus.style.display = "block";
-                expiredPromoInput.disabled = true;
-                expiredPromoBtn.disabled = true;
-            } else {
-                isExpiredPromoApplied = false;
-                expiredPromoStatus.textContent = "❌ Ungültiger Gutscheincode. Bitte gib einen gültigen Aktionscode ein.";
-                expiredPromoStatus.style.color = "#ef4444";
-                expiredPromoStatus.style.display = "block";
-            }
-        };
-
-        expiredPromoBtn.addEventListener('click', checkExpiredPromo);
-        expiredPromoInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                checkExpiredPromo();
-            }
-        });
-    }
-
-    subCards.forEach(card => {
-        card.addEventListener('click', () => {
-            subCards.forEach(c => {
-                c.classList.remove('active');
-                c.style.borderColor = 'var(--border-glass)';
-                c.style.background = 'rgba(255,255,255,0.02)';
-            });
-            card.classList.add('active');
-            card.style.borderColor = 'var(--color-purple)';
-            card.style.background = 'rgba(124, 58, 237, 0.05)';
-            
-            selectedPlan = card.getAttribute('data-plan');
-
-            if (expiredPromoBox) {
-                if (selectedPlan === 'premium') {
-                    expiredPromoBox.style.display = 'block';
-                } else {
-                    expiredPromoBox.style.display = 'none';
-                }
-            }
-        });
-    });
-
-    const reactivateBtn = document.getElementById('btn-reactivate-expired-sub');
-    if (reactivateBtn) {
-        reactivateBtn.addEventListener('click', async () => {
-            if (selectedPlan === 'premium') {
-                if (!isExpiredPromoApplied && expiredPromoInput && expiredPromoInput.value.trim() && typeof checkExpiredPromo === 'function') {
-                    await checkExpiredPromo();
-                }
-
-                if (!isExpiredPromoApplied) {
-                    showToast({
-                        title: "Gutscheincode erforderlich ⚠️",
-                        message: "Bitte gib einen gültigen Aktions- oder Instagram-Code ein, um den Premium-Tarif freizuschalten.",
-                        type: "warning"
-                    });
-                    if (expiredPromoInput) {
-                        expiredPromoInput.focus();
-                        expiredPromoInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    }
-                    return;
-                }
-            }
-
-            try {
-                reactivateBtn.disabled = true;
-                reactivateBtn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung zur Zahlungsseite...`;
-
-                const createStripeSession = firebase.app().functions('europe-west3').httpsCallable('createStripeCheckoutSession');
-                const res = await createStripeSession({ 
-                    planKey: selectedPlan,
-                    baseUrl: window.location.origin,
-                    returnUrl: 'profile',
-                    userId: u.id,
-                    email: u.email
-                });
-
-                if (res.data && res.data.url) {
-                    window.location.href = res.data.url;
-                } else {
-                    throw new Error("Zahlungs-URL konnte nicht generiert werden.");
-                }
-            } catch (err) {
-                console.error("Reactivation payment redirection failed:", err);
-                reactivateBtn.disabled = false;
-                reactivateBtn.innerHTML = `<i class="fa-solid fa-arrow-rotate-right"></i> Abo reaktivieren & bezahlen`;
-                showToast({
-                    title: "Fehler beim Bezahlvorgang ❌",
-                    message: err.message || "Es gab ein Problem bei der Weiterleitung zur Bezahlseite. Bitte versuche es erneut.",
-                    type: "error"
-                });
-            }
-        });
-    }
-
-    const logoutBtn = document.getElementById('btn-expired-logout');
-    if (logoutBtn) {
-        logoutBtn.addEventListener('click', () => {
-            window.handleLogoutRedirect();
-        });
-    }
+    navigate('');
 }
 window.renderSubscriptionExpiredPage = renderSubscriptionExpiredPage;
 
@@ -22005,24 +21070,6 @@ function navigate(page) {
         if (typeof window.renderFeedbackPage === 'function') {
             window.renderFeedbackPage(mainContainer);
         }
-        return;
-    }
-
-    // Check if subscription has expired (DSGVO Variant A)
-    if (state && state.currentUser && isSubscriptionExpired(state.currentUser)) {
-        if (page === 'impressum') {
-            renderImpressumPage(mainContainer);
-            return;
-        }
-        if (page === 'datenschutz') {
-            renderDatenschutzPage(mainContainer);
-            return;
-        }
-        if (page === 'agb') {
-            renderAgbPage(mainContainer);
-            return;
-        }
-        renderSubscriptionExpiredPage(mainContainer);
         return;
     }
 
@@ -27690,7 +26737,7 @@ function renderDatenschutzPage(container) {
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Speicherdauer</h3>
                 <p>
                     Soweit in dieser Datenschutzerklärung keine speziellere Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten bei uns, bis der Zweck für die Datenverarbeitung entfällt. Wenn Sie ein berechtigtes Löschbegehren geltend machen oder Ihre Einwilligung zur Datenverarbeitung widerrufen, werden Ihre Daten gelöscht, es sei denn, wir haben andere rechtlich zulässige Gründe für die Speicherung Ihrer personenbezogenen Daten (z. B. steuer- oder handelsrechtliche Aufbewahrungsfristen).
-                    Gekündigte Profile verbleiben nach Ablauf des Abonnement-Zeitraums in einem inaktiven Zustand (inaktives Benutzerkonto), um dem Nutzer eine spätere Reaktivierung zu ermöglichen und den Missbrauch von kostenlosen Probephasen zu verhindern. Sie können Ihr Konto und alle hiermit verbundenen Daten jederzeit selbstständig über die Funktion „Konto löschen“ im Profilbereich unwiderruflich entfernen. Zur Verhinderung von Missbrauch kostenloser Testphasen speichern wir im Falle einer Kontolöschung den unumkehrbaren kryptografischen Hashwert (SHA-256) Ihrer E-Mail-Adresse dauerhaft auf Grundlage unseres berechtigten Interesses gemäß Art. 6 Abs. 1 lit. f DSGVO. Eine Zuordnung zu Ihrer Person oder eine Rekonstruktion der E-Mail-Adresse ist aus diesem Hashwert nicht möglich.
+                    Sie können Ihr Konto und alle hiermit verbundenen Daten jederzeit selbstständig über die Funktion „Konto löschen“ im Profilbereich unwiderruflich entfernen.
                 </p>
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Rechtsgrundlagen der Datenverarbeitung auf dieser Website</h3>
@@ -27738,7 +26785,7 @@ function renderDatenschutzPage(container) {
                 <p>
                     Wenn Sie über das Vermittlungsformular eine Anfrage für einen passenden Act einreichen, erfassen wir Ihre personenbezogenen Kontaktdaten (Name, E-Mail-Adresse und Telefonnummer). 
                     Deine Kontaktdaten bleiben geschützt und sind nicht öffentlich einsehbar. Sie werden ausschließlich an Musiker weitergegeben, an denen du Interesse zeigst. Das erstellte Event-Profil wird auf dem öffentlichen Event-Marktplatz ausschließlich in anonymisierter Form (ohne Ihren Namen, Ihre E-Mail-Adresse oder Ihre Telefonnummer) veröffentlicht.
-                    Erst bei beidseitigem Interesse (erfolgreiche Vermittlung, nachdem ein vorgeschlagener Musiker die Vermittlungsanfrage verbindlich bestätigt und ggf. die anfallende Gebühr entrichtet hat) werden die vollständigen Kontaktdaten (Name, Telefonnummer und E-Mail-Adresse) gegenseitig freigegeben und automatisch übermittelt, damit eine direkte Kontaktaufnahme zur Buchungsabsprache erfolgen kann.
+                    Erst bei beidseitigem Interesse (erfolgreiche Vermittlung, nachdem ein vorgeschlagener Musiker die Vermittlungsanfrage bestätigt hat) werden die vollständigen Kontaktdaten (Name, Telefonnummer und E-Mail-Adresse) gegenseitig freigegeben und automatisch übermittelt, damit eine direkte Kontaktaufnahme zur Buchungsabsprache erfolgen kann.
                     Für Musiker gilt entsprechend, dass deren Kontaktdaten ebenfalls erst bei beidseitigem Interesse (nach Bestätigung der Vermittlung) an den Veranstalter übermittelt werden. Diese Weitergabe basiert auf Art. 6 Abs. 1 lit. b DSGVO zur Durchführung der Vermittlungsdienstleistung.
                 </p>
 
@@ -27760,13 +26807,6 @@ function renderDatenschutzPage(container) {
                 <p>
                     Für den automatisierten Versand von System-E-Mails (z. B. Login-Links, Match-Empfehlungen und Chat-Benachrichtigungen) nutzen wir den Dienst <strong>Resend</strong> (Resend Labs Inc., 2261 Market St #4079, San Francisco, CA 94114, USA).
                     Hierbei wird Ihre E-Mail-Adresse und ggf. Ihr Vorname an Resend übertragen. Die Verarbeitung erfolgt zur Erfüllung unserer vertraglichen Pflichten (Art. 6 Abs. 1 lit. b DSGVO) sowie zur Gewährleistung der Kommunikationsgeschwindigkeit. Die Übertragung in die USA wird durch Standardvertragsklauseln abgesichert.
-                </p>
-
-                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Zahlungsabwicklung (Stripe)</h3>
-                <p>
-                    Zur Abwicklung von kostenpflichtigen Abonnements nutzen wir den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland).
-                    Wenn Sie ein Abonnement abschließen, werden Ihre Zahlungsdaten (z. B. Name, E-Mail-Adresse, IBAN/BIC oder Kreditkarteninformationen) verschlüsselt an Stripe übertragen. Stripe verarbeitet diese Daten als eigenständiger datenschutzrechtlich Verantwortlicher, um Zahlungen einzuziehen und Betrug vorzubeugen.
-                    Die Weitergabe erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO (Zahlungsabwicklung zur Vertragserfüllung). Stripe übermittelt Daten teilweise auch an das Mutterunternehmen Stripe, Inc. in den USA. Diese Übertragungen sind durch die Standardvertragsklauseln der EU-Kommission und die Zertifizierung unter dem EU-US Data Privacy Framework abgesichert. Weitere Informationen finden Sie in der Datenschutzerklärung von Stripe unter <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--color-purple); text-decoration: underline; word-break: break-all;">https://stripe.com/de/privacy</a>.
                 </p>
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Cookies & Einwilligungs-Management (Cookie-Banner)</h3>
@@ -27815,7 +26855,7 @@ function renderAgbPage(container) {
             
             <div style="line-height: 1.8; color: var(--text-main); font-size: 0.95rem; overflow-wrap: break-word; word-break: break-word;">
                 <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.5rem;">
-                    Stand: September 2026
+                    Stand: Dezember 2026
                 </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 1.5rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 1 Geltungsbereich und Anbieter</h2>
@@ -27851,49 +26891,26 @@ function renderAgbPage(container) {
                     (3) Der Nutzer ist verpflichtet, seine Zugangsdaten (Passwort) vertraulich zu behandeln und vor dem unbefugten Zugriff Dritter zu schützen. Bei Verdacht auf Missbrauch ist GigConnAct unverzüglich zu unterrichten.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Kostenfreie Nutzung für Veranstalter</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Kostenfreie Nutzung für Musiker und Veranstalter</h2>
                 <p>
-                    (1) Für Veranstalter ist die Registrierung, das Erstellen von Veranstalterprofilen, das Inserieren von Event-Ausschreibungen sowie die Nutzung des Such- und Vermittlungsservices auf GigConnAct dauerhaft <strong>kostenlos</strong>.
+                    (1) Die Nutzung der Plattform GigConnAct – einschließlich der Registrierung, der Erstellung von Musiker- und Veranstalterprofilen, dem Inserieren von Event-Ausschreibungen, der direkten Kontaktaufnahme sowie der Nutzung des Vermittlungsservices – ist sowohl für <strong>Veranstalter</strong> als auch für <strong>Musiker</strong> vollständig <strong>kostenlos</strong>.
                 </p>
                 <p>
-                    (2) Eventuelle Gagen oder Auslagen für den Auftritt vereinbart der Veranstalter direkt und eigenverantwortlich mit dem gebuchten Musiker.
-                </p>
-
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Musiker-Abonnements (Mitgliedschaften) & Zahlungsabwicklung</h2>
-                <p>
-                    (1) Musiker können auf GigConnAct kostenpflichtige Mitgliedschaften (Abonnements) in verschiedenen Tarifstufen (z. B. <em>Flex</em>, <em>Plus</em>, <em>Pro</em> oder <em>Premium</em>) abschließen, um ihre Profile zu veröffentlichen, im Marktplatz gelistet zu werden und Anfragen zu erhalten. Die jeweils aktuellen Leistungsmerkmale und Preise ergeben sich aus der Preisübersicht auf der Plattform.
+                    (2) Es bestehen weder kostenpflichtige Abonnements noch Vermittlungsgebühren oder Provisionen seitens GigConnAct.
                 </p>
                 <p>
-                    (2) <strong>Zahlungsdienstleister:</strong> Sämtliche Zahlungen für Abonnements werden sicher über unseren zertifizierten Zahlungsdienstleister <strong>Stripe Payments Europe, Ltd.</strong> abgewickelt. Es gelten die von Stripe angebotenen Zahlungsmethoden (z. B. Kreditkarte, SEPA-Lastschrift, PayPal, Apple Pay, Google Pay).
-                </p>
-                <p>
-                    (3) <strong>Laufzeit & Verlängerung:</strong> Abonnements werden, sofern im gewählten Tarif nicht abweichend vereinbart, für den jeweils gebuchten Abrechnungszeitraum (monatlich bzw. jährlich) geschlossen und verlängern sich automatisch um denselben Zeitraum, sofern sie nicht vor Ablauf des aktuellen Abrechnungszeitraums gekündigt werden.
-                </p>
-                <p>
-                    (4) <strong>Testphasen & Aktionscodes:</strong> Werden kostenlose Testphasen oder Promotion-Codes gewährt (z. B. 3 Monate kostenlos bei Aktionen), ist für die Aktivierung die Hinterlegung einer gültigen Zahlungsmethode bei Stripe erforderlich. Nach Ablauf des kostenlosen Testzeitraums wandelt sich das Abonnement automatisch in die reguläre kostenpflichtige Mitgliedschaft um, sofern der Nutzer nicht vor Ablauf der Testphase kündigt.
+                    (3) Eventuelle Gagen oder Auslagen für einen Auftritt vereinbaren Veranstalter und Musiker direkt und eigenverantwortlich miteinander.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 6 Vermittlungsdienst und Vermittlungsgebühren (Provision)</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Vermittlungsdienst</h2>
                 <p>
                     (1) Veranstalter können über das GigConnAct-Vermittlungsformular eine geführte Vermittlungsanfrage stellen. GigConnAct schlägt dem Veranstalter basierend auf den Kriterien passende Musiker vor und kontaktiert ausgewählte Wunsch-Acts.
                 </p>
                 <p>
-                    (2) <strong>Vermittlungsgebühr:</strong> Bestätigt ein vorgeschlagener Musiker das Interesse an einer Vermittlung und möchte er die Kontaktdaten des Veranstalters freischalten, fällt – abhängig von seinem gebuchten Mitgliedschafts-Tarif – eine einmalige Vermittlungsgebühr an:
-                </p>
-                <ul style="padding-left: 1.5rem; margin: 0.5rem 0 1rem;">
-                    <li>Tarif <strong>Flex:</strong> 35,00 € inkl. gesetzl. MwSt.</li>
-                    <li>Tarif <strong>Plus:</strong> 30,00 € inkl. gesetzl. MwSt.</li>
-                    <li>Tarif <strong>Pro:</strong> 25,00 € inkl. gesetzl. MwSt.</li>
-                    <li>Tarif <strong>Premium:</strong> 0,00 € (vollständig gebührenfrei enthalten)</li>
-                </ul>
-                <p>
-                    (3) <strong>Zahlung & Freischaltung:</strong> Die Vermittlungsgebühr wird vor Freischaltung der Kontaktdaten fällig und über Stripe entrichtet. Unmittelbar nach erfolgreicher Zahlung (bzw. bei Premium-Mitgliedern direkt mit Bestätigung) werden die Kontaktdaten (Name, Telefonnummer, E-Mail-Adresse) zwischen Musiker und Veranstalter freigeschaltet und per E-Mail übermittelt.
-                </p>
-                <p>
-                    (4) <strong>Geltung der AGB beim Bezahlvorgang:</strong> Der Musiker hat diesen AGB bereits im Rahmen seiner Registrierung zugestimmt. Vor der Bestätigung einer kostenpflichtigen Vermittlung wird er transparent auf die fällige Vermittlungsgebühr und diese AGB hingewiesen. Eine erneute gesonderte Checkbox ist nicht erforderlich; durch das Auslösen der Freischaltung bestätigt der Musiker den kostenpflichtigen Vermittlungsauftrag.
+                    (2) Bestätigt ein vorgeschlagener Musiker das Interesse an einer Vermittlung, werden die Kontaktdaten (Name, Telefonnummer, E-Mail-Adresse) zwischen Musiker und Veranstalter kostenlos freigeschaltet und per E-Mail übermittelt.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 7 Pflichten der Nutzer, Urheberrechte & Freistellung</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 6 Pflichten der Nutzer, Urheberrechte & Freistellung</h2>
                 <p>
                     (1) Der Nutzer ist für sämtliche Inhalte (Fotos, Audioaufnahmen, Videos, Profiltexte, Links, Bandnamen), die er auf GigConnAct hochlädt oder veröffentlicht, vollumfänglich selbst verantwortlich.
                 </p>
@@ -27907,7 +26924,7 @@ function renderAgbPage(container) {
                     (4) <strong>Freistellung:</strong> Der Nutzer stellt GigConnAct von allen Ansprüchen, Schäden, Kosten und Rechtsverfolgungskosten frei, die Dritte wegen einer Verletzung ihrer Rechte durch die vom Nutzer eingestellten Inhalte geltend machen, es sei denn, der Nutzer hat die Rechtsverletzung nicht zu vertreten.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 8 Haftungsbeschränkung von GigConnAct</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 7 Haftungsbeschränkung von GigConnAct</h2>
                 <p>
                     (1) GigConnAct haftet unbeschränkt bei Vorsatz, grober Fahrlässigkeit sowie bei Verletzung des Lebens, des Körpers oder der Gesundheit nach den gesetzlichen Bestimmungen.
                 </p>
@@ -27921,72 +26938,15 @@ function renderAgbPage(container) {
                     (4) GigConnAct bemüht sich um eine kontinuierliche Verfügbarkeit der Plattform, gewährleistet jedoch keine unterbrechungsfreie Erreichbarkeit (z. B. infolge von Server-Wartungen oder technischen Störungen außerhalb unseres Einflussbereichs).
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 9 Kündigung und Beendigung des Kontos</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 8 Kündigung und Beendigung des Kontos</h2>
                 <p>
-                    (1) <strong>Ordentliche Kündigung des Abonnements:</strong> Musiker können ihr kostenpflichtiges Abonnement jederzeit zum Ende des laufenden Abrechnungszeitraums kündigen. Die Kündigung kann direkt im Nutzerprofil über das Stripe-Kundenportal oder per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> erfolgen.
+                    (1) Sowohl Musiker als auch Veranstalter können ihr kostenloses Benutzerkonto jederzeit ohne Einhaltung einer Frist direkt in den Kontoeinstellungen („Konto löschen“) oder per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> löschen.
                 </p>
                 <p>
-                    (2) Veranstalter können ihr kostenloses Konto jederzeit ohne Einhaltung einer Frist über die Kontoeinstellungen löschen.
-                </p>
-                <p>
-                    (3) Das Recht beider Parteien zur fristlosen außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund für GigConnAct liegt insbesondere vor bei schwerwiegenden oder wiederholten Verstößen gegen diese AGB, Zahlungsverzug trotz Mahnung oder vorsätzlich falschen Profilangaben.
+                    (2) Das Recht beider Parteien zur fristlosen außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund für GigConnAct liegt insbesondere vor bei schwerwiegenden oder wiederholten Verstößen gegen diese AGB oder vorsätzlich falschen Profilangaben.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 10 Widerrufsbelehrung für Verbraucher</h2>
-                <p>
-                    Sofern Sie als Verbraucher (jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können, § 13 BGB) einen kostenpflichtigen Vertrag mit uns abschließen, steht Ihnen das folgende gesetzliche Widerrufsrecht zu:
-                </p>
-
-                <div style="background: rgba(124, 58, 237, 0.04); border-left: 4px solid var(--color-purple); padding: 1rem 1.25rem; margin: 1.2rem 0; border-radius: 4px;">
-                    <h3 style="margin-top: 0; font-size: 1.05rem; color: var(--text-main);">Widerrufsrecht</h3>
-                    <p>
-                        Sie haben das Recht, binnen vierzehn Tagen ohne Angabe von Gründen diesen Vertrag zu widerrufen.
-                    </p>
-                    <p>
-                        Die Widerrufsfrist beträgt vierzehn Tage ab dem Tag des Vertragsabschlusses.
-                    </p>
-                    <p>
-                        Um Ihr Widerrufsrecht auszuüben, müssen Sie uns:<br>
-                        <strong>Vibulan Sivanathan – GigConnAct</strong><br>
-                        Montanusstraße 49, 51065 Köln<br>
-                        E-Mail: <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a><br>
-                        mittels einer eindeutigen Erklärung (z. B. ein mit der Post versandter Brief oder eine E-Mail) über Ihren Entschluss, diesen Vertrag zu widerrufen, informieren. Sie können dafür das untenstehende Muster-Widerrufsformular verwenden, das jedoch nicht vorgeschrieben ist.
-                    </p>
-                    <p>
-                        Zur Wahrung der Widerrufsfrist reicht es aus, dass Sie die Mitteilung über die Ausübung des Widerrufsrechts vor Ablauf der Widerrufsfrist absenden.
-                    </p>
-
-                    <h3 style="margin-top: 1.2rem; font-size: 1.05rem; color: var(--text-main);">Folgen des Widerrufs</h3>
-                    <p>
-                        Wenn Sie diesen Vertrag widerrufen, haben wir Ihnen alle Zahlungen, die wir von Ihnen erhalten haben, einschließlich der Lieferkosten (mit Ausnahme der zusätzlichen Kosten, die sich daraus ergeben, dass Sie eine andere Art der Lieferung als die von uns angebotene, günstigste Standardlieferung gewählt haben), unverzüglich und spätestens binnen vierzehn Tagen ab dem Tag zurückzuzahlen, an dem die Mitteilung über Ihren Widerruf dieses Vertrags bei uns eingegangen ist. Für diese Rückzahlung verwenden wir dasselbe Zahlungsmittel, das Sie bei der ursprünglichen Transaktion eingesetzt haben, es sei denn, mit Ihnen wurde ausdrücklich etwas anderes vereinbart; in keinem Fall werden Ihnen wegen dieser Rückzahlung Entgelte berechnet.
-                    </p>
-                    <p>
-                        Haben Sie verlangt, dass die Dienstleistung während der Widerrufsfrist beginnen soll, so haben Sie uns einen angemessenen Betrag zu zahlen, der dem Anteil der bis zu dem Zeitpunkt, zu dem Sie uns von der Ausübung des Widerrufsrechts hinsichtlich dieses Vertrags unterrichten, bereits erbrachten Dienstleistungen im Vergleich zum Gesamtumfang der im Vertrag vorgesehenen Dienstleistungen entspricht.
-                    </p>
-
-                    <h3 style="margin-top: 1.2rem; font-size: 1.05rem; color: var(--text-main);">Vorzeitiges Erlöschen des Widerrufsrechts bei Vermittlungsleistungen</h3>
-                    <p>
-                        Das Widerrufsrecht erlischt bei einem Vertrag zur Erbringung von Dienstleistungen vorzeitig, wenn wir die Dienstleistung vollständig erbracht haben und mit der Ausführung der Dienstleistung erst begonnen haben, nachdem Sie dazu Ihre ausdrückliche Zustimmung gegeben haben und gleichzeitig Ihre Kenntnis davon bestätigt haben, dass Sie Ihr Widerrufsrecht bei vollständiger Vertragserfüllung durch uns verlieren (z. B. bei sofortiger Freischaltung der Kontaktdaten gegen Entrichtung der Vermittlungsgebühr).
-                    </p>
-                </div>
-
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 11 Muster-Widerrufsformular</h2>
-                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-color); border-radius: 8px; padding: 1.2rem; margin: 1rem 0; font-family: monospace; font-size: 0.88rem; line-height: 1.6;">
-                    (Wenn Sie den Vertrag widerrufen wollen, dann füllen Sie bitte dieses Formular aus und senden Sie es zurück.)<br><br>
-                    An:<br>
-                    Vibulan Sivanathan – GigConnAct<br>
-                    Montanusstraße 49, 51065 Köln<br>
-                    E-Mail: info@gigconnact.de<br><br>
-                    Hiermit widerrufe(n) ich/wir (*) den von mir/uns (*) abgeschlossenen Vertrag über die Erbringung der folgenden Dienstleistung (*):<br><br>
-                    Bestellt am (*) / erhalten am (*): ___________________________<br><br>
-                    Name des/der Verbraucher(s): ___________________________<br><br>
-                    Anschrift des/der Verbraucher(s): ___________________________<br><br>
-                    Unterschrift des/der Verbraucher(s) (nur bei Mitteilung auf Papier): ___________________________<br><br>
-                    Datum: ___________________________<br><br>
-                    (*) Unzutreffendes streichen.
-                </div>
-
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 12 Schlussbestimmungen</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 9 Schlussbestimmungen</h2>
                 <p>
                     (1) Auf Verträge zwischen GigConnAct und den Nutzern findet das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts Anwendung. Bei Verbrauchern gilt diese Rechtswahl nur insoweit, als nicht der gewährte Schutz durch zwingende Bestimmungen des Rechts des Staates, in dem der Verbraucher seinen gewöhnlichen Aufenthalt hat, entzogen wird.
                 </p>
@@ -28825,7 +27785,7 @@ window.renderRecommendationPage = async function(container, mediationId) {
 };
 
 window.requestMediationAct = function(event, mediationId, musicianId) {
-    if (!confirm("Bei Interesse und Verfügbarkeit wird der Musiker zur Zahlung der Vermittlungsgebühr aufgefordert. Nach erfolgreicher Vermittlung erhält der Musiker Deine Kontaktdaten und Du erhältst die Kontaktdaten des Musikers per E-Mail. Für Dich als Veranstalter ist die Vermittlung kostenlos.")) return;
+    if (!confirm("Bei Interesse und Verfügbarkeit erhält der Musiker Deine Kontaktdaten und Du erhältst die Kontaktdaten des Musikers per E-Mail. Die Vermittlung ist für beide Seiten komplett kostenlos.")) return;
     
     // Disable and keep the button blue immediately to prevent double-clicks
     const btn = event?.currentTarget || event?.target;
@@ -29352,19 +28312,9 @@ window.renderMediationResponsePage = function(container, mediationId) {
                         Absagen
                     </button>
 
-                    ${isPremiumFree ? `
-                        <button id="btn-accept-mediation" class="btn btn-primary" style="margin: 0; padding: 0.95rem; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; width: 100%; cursor: pointer; border-radius: 8px;">
-                            Kontaktdaten erhalten
-                        </button>
-                    ` : `
-                        <button id="btn-accept-mediation" class="btn btn-primary" style="margin: 0; padding: 0.95rem; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; width: 100%; cursor: pointer; border-radius: 8px;">
-                            Kontaktdaten erhalten
-                        </button>
-                    `}
-                    
-                    <p style="font-size: 0.72rem; color: var(--text-muted); text-align: center; margin: 0.2rem 0 0; line-height: 1.35;">
-                        *Mit dem Klick auf den Button „Kontaktdaten erhalten“ können – abhängig vom gewählten Tarif – Vermittlungsgebühren gemäß unseren <a href="#/agb" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">AGB</a> entstehen: Flex = 35 €; Plus = 30 €; Pro = 25 €; Premium = 0 €.
-                    </p>
+                    <button id="btn-accept-mediation" class="btn btn-primary" style="margin: 0; padding: 0.95rem; font-size: 1rem; font-weight: 800; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; width: 100%; cursor: pointer; border-radius: 8px;">
+                        Kontaktdaten kostenlos erhalten
+                    </button>
                 </div>
             </div>
         `;
@@ -29374,52 +28324,29 @@ window.renderMediationResponsePage = function(container, mediationId) {
             btn.disabled = true;
             btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Verarbeitung läuft...';
 
-            if (isPremiumFree) {
-                try {
-                    // Update status directly to completed
-                    const updateData = {
-                        status: 'completed',
-                        paymentStatus: 'free_premium',
-                        selectedMusicianId: targetMusicianId
-                    };
-                    updateData[`musicianStatuses.${targetMusicianId}`] = 'accepted';
-                    await db.collection('mediations').doc(mediationId).update(updateData);
+            try {
+                // Update status directly to completed (100% kostenlos)
+                const updateData = {
+                    status: 'completed',
+                    paymentStatus: 'free',
+                    selectedMusicianId: targetMusicianId
+                };
+                updateData[`musicianStatuses.${targetMusicianId}`] = 'accepted';
+                await db.collection('mediations').doc(mediationId).update(updateData);
 
-                    // Trigger the cloud function directly to send contact details (since webhook won't trigger for 0 €)
-                    const releaseMediationContactsFn = firebase.app().functions('europe-west3').httpsCallable('releaseMediationContacts');
-                    await releaseMediationContactsFn({ mediationId: mediationId, musicianId: targetMusicianId });
- 
-                    window.location.reload();
-                } catch (error) {
-                    console.error("Error accepting mediation:", error);
-                    alert("Ein Fehler ist aufgetreten: " + error.message);
-                    btn.disabled = false;
-                    btn.innerHTML = 'Kontaktdaten erhalten (0 €)';
-                }
-            } else {
-                try {
-                    // Call Cloud Function to get Stripe Checkout session for €25 fee
-                    const createMediationPaymentFn = firebase.app().functions('europe-west3').httpsCallable('createMediationPayment');
-                    const res = await createMediationPaymentFn({
-                        mediationId: mediationId,
-                        musicianId: targetMusicianId,
-                        baseUrl: window.location.origin
-                    });
- 
-                    if (res.data && res.data.url) {
-                        window.location.href = res.data.url;
-                    } else {
-                        throw new Error(res.data ? res.data.message : 'Keine Zahlungs-URL erhalten.');
-                    }
-                } catch (error) {
-                    console.error("Error creating payment:", error);
-                    alert("Zahlungsfehler: " + error.message);
-                    btn.disabled = false;
-                    btn.innerHTML = 'Kontaktdaten erhalten';
-                }
+                // Trigger the cloud function directly to send contact details
+                const releaseMediationContactsFn = firebase.app().functions('europe-west3').httpsCallable('releaseMediationContacts');
+                await releaseMediationContactsFn({ mediationId: mediationId, musicianId: targetMusicianId });
+
+                window.location.reload();
+            } catch (error) {
+                console.error("Error accepting mediation:", error);
+                alert("Ein Fehler ist aufgetreten: " + error.message);
+                btn.disabled = false;
+                btn.innerHTML = 'Kontaktdaten kostenlos erhalten';
             }
         });
- 
+
         container.querySelector('#btn-decline-mediation')?.addEventListener('click', async () => {
             if (!confirm("Bist du sicher, dass du diesen Gig absagen möchtest? Der Veranstalter wird benachrichtigt.")) return;
             
