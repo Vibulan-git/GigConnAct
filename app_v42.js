@@ -8641,10 +8641,17 @@ window.showMarketWelcomeOverlay = function(marketType) {
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
 
     const isGigMarket = marketType === 'events';
-    const title = isGigMarket ? 'Willkommen auf dem Gig-Markt' : 'Willkommen auf dem Act-Markt';
-    const subtitle = isGigMarket
-        ? 'Entdecke passende Events und Auftritte für dich und deine Band.'
-        : 'Entdecke passende Live-Musiker, Bands und DJs für dein Event.';
+    const isLoggedIn = Boolean(typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id);
+    const title = isLoggedIn
+        ? (isGigMarket ? 'Willkommen auf dem geschützten Gig-Markt' : 'Willkommen auf dem geschützten Act-Markt')
+        : (isGigMarket ? 'Willkommen auf dem öffentlichen Gig-Markt' : 'Willkommen auf dem öffentlichen Act-Markt');
+    const subtitle = isLoggedIn
+        ? (isGigMarket
+            ? 'Entdecke passende Events und kontaktiere Veranstalter direkt und kostenlos.'
+            : 'Entdecke passende Live-Musiker, Bands und DJs und kontaktiere Acts direkt und kostenlos.')
+        : (isGigMarket
+            ? 'Hier kannst du dich ganz einfach und unverbindlich umschauen. Sobald du Interesse hast, einen Veranstalter zu kontaktieren, erstelle einfach deinen kostenlosen Account und stelle dein Musiker-Profil online – damit erhältst du Zugang zum geschützten Gig-Markt.'
+            : 'Hier kannst du dich ganz einfach und unverbindlich umschauen. Sobald du Interesse hast, einen Musiker zu kontaktieren, erstelle einfach deinen kostenlosen Account und stelle dein Event-Profil online – damit erhältst du Zugang zum geschützten Act-Markt.');
     const iconClass = isGigMarket ? 'fa-solid fa-guitar' : 'fa-solid fa-music';
     const ctaText = isGigMarket ? 'Gigs entdecken' : 'Acts entdecken';
     const themeClass = isGigMarket ? 'theme-gig' : 'theme-act';
