@@ -18103,12 +18103,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     }
     wrapper.innerHTML = `
         <div class="modal-content">
-            <div class="modal-header" style="position: relative; flex-direction: column; padding: 2.3rem 2rem 1.2rem;">
-                <div id="reg-wizard-progress-badge" class="reg-wizard-progress-badge hidden" aria-live="polite"></div>
-                <h3 style="line-height: 1.2; text-align: center; margin: 0; font-family: var(--font-heading); width: 100%;">
-                    <span style="display: block; font-size: 0.95rem; font-weight: 700; opacity: 0.85; text-transform: uppercase; letter-spacing: 0.5px; color: #475569;">Anmelden/Registrieren</span>
-                    <span style="display: block; font-size: 1.45rem; font-weight: 900; color: #000000; margin-top: 0.25rem; letter-spacing: 0.5px;">ohne Passwort</span>
-                </h3>
+            <div class="modal-header auth-modal-compact-header">
                 <button class="close-modal-btn" id="btn-close-modal">&times;</button>
             </div>
             
@@ -18154,8 +18149,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <div class="reg-wizard-bar-fill" id="reg-wizard-bar-fill"></div>
                     </div>
                     <div class="role-picker-container" style="margin-bottom: 1.5rem; ${defaultRole === 'organizer_only' ? 'display: none !important;' : ''}">
-                        <h4 style="font-family: var(--font-heading); font-size: 1.05rem; margin: 0 0 0.85rem; color: #000000; font-weight: 800; text-align: center;">
-                            Wie möchtest du GigConnAct nutzen?
+                        <h4 class="reg-wizard-question-title" style="justify-content: center; text-align: center;">
+                            Wähle deine Rolle aus
                         </h4>
                         <div class="role-picker">
                             <div class="role-card active musician-role" id="role-picker-mus">
@@ -18696,7 +18691,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             Weiter <i class="fa-solid fa-arrow-right"></i>
                         </button>
                         <button type="submit" class="btn btn-secondary btn-wizard-submit hidden" id="btn-reg-wizard-submit">
-                            Kostenlos registrieren
+                            Registrieren
                         </button>
                     </div>
                 </form>
@@ -19425,7 +19420,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     function updateRegSubmitBtnText() {
         const submitBtn = registerForm ? registerForm.querySelector('button[type="submit"]') : null;
         if (!submitBtn) return;
-        submitBtn.innerHTML = 'Kostenlos registrieren';
+        submitBtn.innerHTML = 'Registrieren';
     }
 
     // Character Counter for Musician Description
@@ -20072,12 +20067,11 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     window.updateRegMediaPreview('organizer');
 
     // =========================================================================
-    // Step-by-Step Registration Wizard (1 question per page, top-left counter)
+    // Step-by-Step Registration Wizard (1 question per page)
     // =========================================================================
     (function initRegistrationWizard() {
         if (!registerForm) return;
 
-        const progressBadge = document.getElementById('reg-wizard-progress-badge');
         const progressBarFill = document.getElementById('reg-wizard-bar-fill');
         const btnPrev = document.getElementById('btn-reg-wizard-prev');
         const btnNext = document.getElementById('btn-reg-wizard-next');
@@ -20089,16 +20083,24 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         wizardStepsHost.id = 'reg-wizard-steps-host';
         registerForm.insertBefore(wizardStepsHost, document.getElementById('register-error-msg'));
 
-        function makeStep(key, role, elements, optionalLabel) {
+        function makeStep(key, role, elements, questionTitle, opts) {
             const stepEl = document.createElement('div');
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
             stepEl.dataset.stepRole = role;
-            if (optionalLabel) {
-                const header = document.createElement('div');
-                header.style.cssText = 'margin-bottom: 0.75rem;';
-                header.innerHTML = `<h4 style="font-family: var(--font-heading); font-size: 1rem; margin: 0 0 0.25rem; color: #000000; font-weight: 800; display: flex; align-items: center; flex-wrap: wrap;"><i class="fa-solid fa-share-nodes" style="margin-right: 0.45rem; color: #7c3aed;"></i> Social Media Links <span class="reg-wizard-optional-pill">Optional</span></h4><p class="reg-wizard-step-hint" style="margin: 0;">Du kannst diesen Schritt auch direkt überspringen und Links später im Profil ergänzen.</p>`;
-                stepEl.appendChild(header);
+            if (questionTitle) {
+                const h4 = document.createElement('h4');
+                h4.className = 'reg-wizard-question-title';
+                const isOptional = opts && opts.optional;
+                const pillClass = role === 'organizer' ? 'reg-wizard-optional-pill role-organizer' : 'reg-wizard-optional-pill';
+                h4.innerHTML = questionTitle + (isOptional ? ` <span class="${pillClass}">Optional</span>` : '');
+                stepEl.appendChild(h4);
+            }
+            if (opts && opts.hint) {
+                const p = document.createElement('p');
+                p.className = 'reg-wizard-step-hint';
+                p.textContent = opts.hint;
+                stepEl.appendChild(p);
             }
             elements.filter(Boolean).forEach(el => stepEl.appendChild(el));
             wizardStepsHost.appendChild(stepEl);
@@ -20116,81 +20118,80 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('role', 'common', [rolePickerEl]);
         }
 
-        // Musician steps (15 individual pages; only Social Media is optional)
+        // Musician steps (each with a clear question/prompt; Medien & Social Media are optional)
         const musFieldsRoot = document.getElementById('reg-fields-musician');
         if (musFieldsRoot) {
-            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')]);
-            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')]);
-            makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')]);
-            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')]);
-            makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')]);
-            makeStep('mus-genres', 'musician', [fgOf('#grid-genres')]);
-            makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')]);
-            makeStep('mus-duration', 'musician', [fgOf('#slider-spieldauer-container')]);
-            makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')]);
-            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')]);
-            makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')]);
-            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')]);
+            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')], 'Wie lautet dein Künstler- oder Bandname?');
+            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause & wie weit fährst du?');
+            makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du grundsätzlich verfügbar?');
+            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ passt zu dir?');
+            makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events möchtest du spielen?');
+            makeStep('mus-genres', 'musician', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
+            makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')], 'Welche Instrumente bringst du mit?');
+            makeStep('mus-duration', 'musician', [fgOf('#slider-spieldauer-container')], 'Wie lange spielst du üblicherweise?');
+            makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste möchtest du auftreten?');
+            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Wie sieht es mit deiner Technik aus?');
+            makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wie hoch ist deine Gagenvorstellung?');
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Erzähle kurz etwas über dich');
 
-            const musMediaHeader = document.createElement('div');
-            musMediaHeader.innerHTML = `<h4 style="font-family: var(--font-heading); font-size:1.05rem; margin: 0 0 0.3rem; color:var(--text-main);"><i class="fa-solid fa-photo-film"></i> Medien</h4><p class="reg-wizard-step-hint" style="margin: 0 0 1rem;">Füge mindestens ein Foto (sowie optional Videos oder Hörproben) für dein Profil hinzu.</p>`;
             makeStep('mus-media', 'musician', [
-                musMediaHeader,
                 fgOf('#reg-musician-photos-preview'),
                 fgOf('#reg-musician-videos-preview'),
                 fgOf('#reg-musician-audios-preview')
-            ]);
+            ], 'Möchtest du Fotos, Videos oder Hörproben hinzufügen?', {
+                optional: true,
+                hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
+            });
 
             makeStep('mus-social', 'musician', [
                 fgOf('input[name="musYoutube"]'),
                 fgOf('input[name="musSpotify"]'),
                 fgOf('input[name="musSoundcloud"]')
-            ], true);
+            ], 'Möchtest du deine Social Media Links hinterlegen?', {
+                optional: true,
+                hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
+            });
 
             musFieldsRoot.style.display = 'none';
         }
 
-        // Organizer steps (16 individual pages; all mandatory)
+        // Organizer steps (each with a clear question/prompt; Event-Fotos optional)
         const orgFieldsRoot = document.getElementById('reg-fields-organizer');
         if (orgFieldsRoot) {
-            makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')]);
-            makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')]);
-            makeStep('org-dates', 'organizer', [fgOf('#org-calendar-widget')]);
-            makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')]);
-            makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')]);
-            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')]);
-            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')]);
-            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')]);
-            makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')]);
-            makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')]);
-            makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')]);
-            makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')]);
-            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')]);
+            makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
+            makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')], 'Wo findet dein Event statt?');
+            makeStep('org-dates', 'organizer', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
+            makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')], 'Um welche Uhrzeit findet dein Event statt?');
+            makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
+            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welche Art von Act suchst du?');
+            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
+            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente sollen dabei sein?');
+            makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
+            makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
+            makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
+            makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')], 'Wie hoch ist dein Musik-Budget?');
+            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Erzähle kurz etwas über dein Event');
 
-            const orgMediaHeader = document.createElement('div');
-            orgMediaHeader.innerHTML = `<h4 style="font-family: var(--font-heading); font-size:1.05rem; margin: 0 0 0.3rem; color:var(--text-main);"><i class="fa-solid fa-photo-film"></i> Event-Fotos</h4><p class="reg-wizard-step-hint" style="margin: 0 0 1rem;">Füge mindestens ein Foto für dein Event hinzu (kann später jederzeit im Profil geändert werden).</p>`;
             makeStep('org-media', 'organizer', [
-                orgMediaHeader,
                 fgOf('#reg-organizer-photos-preview')
-            ]);
+            ], 'Möchtest du Fotos zu deinem Event hinzufügen?', {
+                optional: true,
+                hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
+            });
 
-            // Organizer-Type step
             const orgTypeEl = document.getElementById('reg-organizer-type-container');
             const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
             if (orgTypeEl) orgTypeEl.classList.remove('hidden');
-            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl]);
+            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Was für ein Veranstalter bist du?');
 
             orgFieldsRoot.style.display = 'none';
         }
 
         // Final common step: Personal contact details + Privacy/AGB
-        const contactHeader = document.createElement('h4');
-        contactHeader.style.cssText = 'font-family: var(--font-heading); font-size: 1rem; margin: 0 0 1rem; color: #000000; font-weight: 800;';
-        contactHeader.innerHTML = '<i class="fa-solid fa-user-lock" style="color: #000000; margin-right: 0.4rem;"></i> Persönliche Kontaktdaten';
         const fullNameFg = fgOf('#input-reg-fullname');
         const emailPhoneRow = registerForm.querySelector('.form-row');
         const privacyContainer = document.getElementById('reg-privacy-consent-container');
-        makeStep('contact', 'common', [contactHeader, fullNameFg, emailPhoneRow, privacyContainer]);
+        makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Wie können wir dich erreichen?');
 
         // Hide leftover static dividers/headers directly inside registerForm
         Array.from(registerForm.children).forEach(ch => {
@@ -20241,25 +20242,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             }
 
             const total = steps.length;
-            const remaining = Math.max(0, total - 1 - currentStepIdx);
-
-            // Top-left progress indicator showing how many pages remain
-            if (progressBadge) {
-                const isRegVisible = !registerForm.classList.contains('hidden');
-                progressBadge.classList.toggle('hidden', !isRegVisible);
-                progressBadge.classList.toggle('role-organizer', selectedRole === 'organizer');
-                if (remaining === 0) {
-                    progressBadge.innerHTML = '<i class="fa-solid fa-flag-checkered"></i> Letzte Seite';
-                } else if (remaining === 1) {
-                    progressBadge.innerHTML = '<i class="fa-solid fa-list-check"></i> Noch 1 Seite';
-                } else {
-                    progressBadge.innerHTML = `<i class="fa-solid fa-list-check"></i> Noch ${remaining} Seiten`;
-                }
-            }
+            const isOrg = selectedRole === 'organizer';
 
             if (progressBarFill) {
                 const pct = total > 1 ? Math.round(((currentStepIdx + 1) / total) * 100) : 100;
                 progressBarFill.style.width = pct + '%';
+                progressBarFill.style.background = isOrg
+                    ? 'linear-gradient(90deg, #2563eb 0%, #3b82f6 100%)'
+                    : 'linear-gradient(90deg, #7c3aed 0%, #a855f7 100%)';
             }
 
             // Prev / Next / Submit button visibility
@@ -20268,13 +20258,20 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             btnNext.classList.toggle('hidden', isLast);
             btnSubmit.classList.toggle('hidden', !isLast);
 
-            // Theme color on Next button
-            const isOrg = selectedRole === 'organizer';
-            btnNext.style.background = isOrg
+            // Force role-based theme colors (Blue for Veranstalter, Purple for Musiker)
+            const themeGrad = isOrg
                 ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
                 : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)';
-            btnNext.style.borderColor = isOrg ? '#2563eb' : '#7c3aed';
-            btnNext.style.color = '#ffffff';
+            const themeBorder = isOrg ? '#2563eb' : '#7c3aed';
+
+            btnNext.style.setProperty('background', themeGrad, 'important');
+            btnNext.style.setProperty('border-color', themeBorder, 'important');
+            btnNext.style.setProperty('color', '#ffffff', 'important');
+
+            btnSubmit.style.setProperty('background', themeGrad, 'important');
+            btnSubmit.style.setProperty('border-color', themeBorder, 'important');
+            btnSubmit.style.setProperty('color', '#ffffff', 'important');
+            btnSubmit.textContent = 'Registrieren';
 
             if (!isLast) {
                 if (activeStep && activeStep.dataset.stepKey === 'mus-social') {
@@ -20284,18 +20281,15 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 }
             }
 
-            // Re-render organizer calendar when entering org-dates step
             if (activeStep && activeStep.dataset.stepKey === 'org-dates' && typeof renderOrganizerCalendar === 'function') {
                 renderOrganizerCalendar();
             }
 
-            // Ensure organizer type select is visible when entering org-type step
             if (activeStep && activeStep.dataset.stepKey === 'org-type') {
                 const otc = document.getElementById('reg-organizer-type-container');
                 if (otc) otc.classList.remove('hidden');
             }
 
-            // Scroll modal body to top smoothly
             const modalBody = registerForm.closest('.modal-body');
             if (modalBody) modalBody.scrollTop = 0;
         }
@@ -20382,14 +20376,9 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     }
                     return true;
                 }
-                case 'mus-media': {
-                    const validPhotos = (window.registrationMedia?.musician?.photos || []).filter(p => typeof p === 'string' && !p.startsWith('loading') && p.trim().length > 0);
-                    if (validPhotos.length === 0) {
-                        showValidationError(document.getElementById('reg-musician-photos-preview'), null, 'Bitte lade mindestens ein Foto hoch.');
-                        return false;
-                    }
+                case 'mus-media':
+                    // OPTIONAL page
                     return true;
-                }
                 case 'mus-social': {
                     // OPTIONAL page: empty values allowed, validate URL only if entered
                     const yt = (registerForm.elements.musYoutube?.value || '').trim();
@@ -20488,14 +20477,9 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     }
                     return true;
                 }
-                case 'org-media': {
-                    const validPhotos = (window.registrationMedia?.organizer?.photos || []).filter(p => typeof p === 'string' && !p.startsWith('loading') && p.trim().length > 0);
-                    if (validPhotos.length === 0) {
-                        showValidationError(document.getElementById('reg-organizer-photos-preview'), null, 'Bitte lade mindestens ein Foto hoch.');
-                        return false;
-                    }
+                case 'org-media':
+                    // OPTIONAL page
                     return true;
-                }
                 case 'org-type': {
                     const orgType = registerForm.elements.organizerType?.value || '';
                     if (!orgType) {
@@ -20532,7 +20516,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             }
         });
 
-        // Pressing Enter in text inputs advances the wizard instead of prematurely submitting
         registerForm.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'submit') {
                 const steps = getActiveSteps();
@@ -20543,7 +20526,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             }
         });
 
-        // When role changes on step 0, re-sync counter & theme
         if (pickerMus) pickerMus.addEventListener('click', () => { currentStepIdx = 0; renderWizardStep(); });
         if (pickerOrg) pickerOrg.addEventListener('click', () => { currentStepIdx = 0; renderWizardStep(); });
 
@@ -26910,7 +26892,15 @@ function renderAgbPage(container) {
                     (2) Bestätigt ein vorgeschlagener Musiker das Interesse an einer Vermittlung, werden die Kontaktdaten (Name, Telefonnummer, E-Mail-Adresse) zwischen Musiker und Veranstalter kostenlos freigeschaltet und per E-Mail übermittelt.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 6 Pflichten der Nutzer, Urheberrechte & Freistellung</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 6 E-Mail-Benachrichtigungen, Matching-Updates &amp; Newsletter (Marketing-Einwilligung)</h2>
+                <p>
+                    (1) Mit der Registrierung auf GigConnAct und der Zustimmung zu diesen AGB willigt der Nutzer ein, von GigConnAct per E-Mail über passende neue Events, neue Musiker-Profile, persönliche Top-Matches, Umkreis-Benachrichtigungen sowie über Neuigkeiten, Aktionen und Newsletter rund um die Plattform informiert zu werden.
+                </p>
+                <p>
+                    (2) <strong>Widerruf / Abmeldung:</strong> Der Nutzer kann diese Einwilligung jederzeit mit Wirkung für die Zukunft formlos widerrufen – beispielsweise per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> oder über einen entsprechenden Abmeldehinweis in den jeweiligen E-Mails. Die kostenlose Nutzung der Plattform bleibt davon unberührt.
+                </p>
+
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 7 Pflichten der Nutzer, Urheberrechte &amp; Freistellung</h2>
                 <p>
                     (1) Der Nutzer ist für sämtliche Inhalte (Fotos, Audioaufnahmen, Videos, Profiltexte, Links, Bandnamen), die er auf GigConnAct hochlädt oder veröffentlicht, vollumfänglich selbst verantwortlich.
                 </p>
@@ -26924,7 +26914,7 @@ function renderAgbPage(container) {
                     (4) <strong>Freistellung:</strong> Der Nutzer stellt GigConnAct von allen Ansprüchen, Schäden, Kosten und Rechtsverfolgungskosten frei, die Dritte wegen einer Verletzung ihrer Rechte durch die vom Nutzer eingestellten Inhalte geltend machen, es sei denn, der Nutzer hat die Rechtsverletzung nicht zu vertreten.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 7 Haftungsbeschränkung von GigConnAct</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 8 Haftungsbeschränkung von GigConnAct</h2>
                 <p>
                     (1) GigConnAct haftet unbeschränkt bei Vorsatz, grober Fahrlässigkeit sowie bei Verletzung des Lebens, des Körpers oder der Gesundheit nach den gesetzlichen Bestimmungen.
                 </p>
@@ -26938,7 +26928,7 @@ function renderAgbPage(container) {
                     (4) GigConnAct bemüht sich um eine kontinuierliche Verfügbarkeit der Plattform, gewährleistet jedoch keine unterbrechungsfreie Erreichbarkeit (z. B. infolge von Server-Wartungen oder technischen Störungen außerhalb unseres Einflussbereichs).
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 8 Kündigung und Beendigung des Kontos</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 9 Kündigung und Beendigung des Kontos</h2>
                 <p>
                     (1) Sowohl Musiker als auch Veranstalter können ihr kostenloses Benutzerkonto jederzeit ohne Einhaltung einer Frist direkt in den Kontoeinstellungen („Konto löschen“) oder per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> löschen.
                 </p>
@@ -26946,7 +26936,7 @@ function renderAgbPage(container) {
                     (2) Das Recht beider Parteien zur fristlosen außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund für GigConnAct liegt insbesondere vor bei schwerwiegenden oder wiederholten Verstößen gegen diese AGB oder vorsätzlich falschen Profilangaben.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 9 Schlussbestimmungen</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 10 Schlussbestimmungen</h2>
                 <p>
                     (1) Auf Verträge zwischen GigConnAct und den Nutzern findet das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts Anwendung. Bei Verbrauchern gilt diese Rechtswahl nur insoweit, als nicht der gewährte Schutz durch zwingende Bestimmungen des Rechts des Staates, in dem der Verbraucher seinen gewöhnlichen Aufenthalt hat, entzogen wird.
                 </p>
