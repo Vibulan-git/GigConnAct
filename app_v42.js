@@ -8266,7 +8266,7 @@ function renderLandingPage(container, onNavigate) {
                     ? '<i class="fa-solid fa-guitar" style="font-size: 1rem;"></i>'
                     : '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>';
             }
-            const prefix = isSearchingMusicians ? 'Musiker' : 'Veranstalter';
+            const prefix = isSearchingMusicians ? 'Ich suche Musiker' : 'Ich suche Veranstalter';
             if (count === 0 || count === pool.length) {
                 roleLabel.textContent = `${prefix} (Alle)`;
             } else if (count === 1) {
@@ -18027,13 +18027,10 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     }
     wrapper.innerHTML = `
         <div class="modal-content">
-            <div class="modal-header auth-modal-compact-header">
-                <button class="close-modal-btn" id="btn-close-modal">&times;</button>
-            </div>
-            
-            <div class="auth-tabs">
+            <div class="auth-tabs auth-tabs-with-close">
                 <button class="auth-tab-btn active" id="tab-magic-btn">Anmelden</button>
                 <button class="auth-tab-btn" id="tab-register-btn">Registrieren</button>
+                <button class="close-modal-btn auth-tabs-close-btn" id="btn-close-modal" aria-label="Schließen">&times;</button>
             </div>
 
             <div class="modal-body">

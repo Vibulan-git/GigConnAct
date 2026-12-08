@@ -9291,6 +9291,32 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     transform: none !important;
 }
 
+.auth-tabs.auth-tabs-with-close {
+    display: flex !important;
+    align-items: center !important;
+    padding-right: 0.55rem !important;
+    gap: 0.25rem;
+}
+
+.auth-tabs.auth-tabs-with-close .auth-tab-btn {
+    flex: 1;
+}
+
+.auth-tabs-close-btn {
+    position: static !important;
+    transform: none !important;
+    flex-shrink: 0;
+    width: 36px;
+    height: 36px;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0.25rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    border-radius: 50%;
+}
+
 #auth-register-form .input-field::placeholder,
 #auth-register-form textarea.input-field::placeholder {
     color: #94a3b8 !important;
