@@ -4500,15 +4500,18 @@ body.theme-organizer .market-filter-card .tag-pill-checkbox.active span {
     
     .market-filter-card {
         position: fixed !important;
-        top: 130px !important;
+        top: 80px !important;
         left: 5% !important;
         width: 90% !important;
         height: auto !important;
-        max-height: 70vh !important;
+        max-height: calc(100vh - 160px) !important;
+        max-height: calc(100dvh - 160px - env(safe-area-inset-bottom, 0px)) !important;
         opacity: 0 !important;
         visibility: hidden !important;
         overflow-y: auto !important;
-        padding: 0 !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain !important;
+        padding: 0 0 0.75rem 0 !important;
         margin-top: 0 !important;
         margin-bottom: 0 !important;
         border-color: transparent !important;
