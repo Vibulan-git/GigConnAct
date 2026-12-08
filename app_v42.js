@@ -7898,7 +7898,7 @@ function renderLandingPage(container, onNavigate) {
                                     <span class="hero-search-icon" id="hero-role-icon" aria-hidden="true">
                                         <i class="fa-solid fa-user-tag" style="font-size: 1rem;"></i>
                                     </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Rolle auswählen</span>
+                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Bist du Musiker oder Veranstalter?</span>
                                     <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
                                 </button>
                                 <ul class="hero-search-dropdown hero-role-dropdown hidden" id="hero-role-dropdown" role="listbox">
@@ -8372,7 +8372,7 @@ function renderLandingPage(container, onNavigate) {
                     roleToggle.classList.remove('is-placeholder');
                     if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>';
                 } else {
-                    roleLabel.textContent = 'Rolle auswählen';
+                    roleLabel.textContent = 'Bist du Musiker oder Veranstalter?';
                     roleToggle.classList.add('is-placeholder');
                     if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-user-tag" style="font-size: 1rem;"></i>';
                 }
