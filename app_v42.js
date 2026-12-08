@@ -8143,10 +8143,10 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
 
-                <!-- 1/3: Headline (Die Plattform für Musiker und Veranstalter) -->
+                <!-- 1/3: Headline (Die kostenlose Plattform für Musiker und Veranstalter) -->
                 <div style="position: relative; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(0.15rem, 0.6vh, 0.35rem); width: 100%; max-width: 1040px; margin-top: clamp(3.1rem, 6vh, 4.5rem); margin-bottom: 0; box-sizing: border-box;">
                     <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                        <span style="display: block;">Die Plattform für</span>
+                        <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
                         <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                     </h1>
                 </div>
@@ -8251,7 +8251,7 @@ function renderLandingPage(container, onNavigate) {
                             <span class="hero-trust-tile-text">500+ Kontakte</span>
                         </div>
                         <div class="hero-trust-tile">
-                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-lock-open"></i></span>
+                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
                             <span class="hero-trust-tile-text">Unverbindlich</span>
                         </div>
                     </div>
@@ -9019,6 +9019,100 @@ function renderLandingPage(container, onNavigate) {
 window.renderLandingPage = renderLandingPage;
 window.renderLanding = renderLandingPage;
 
+// Konfigurierbarer Partner/Sponsor für das Willkommens-Fenster beim Betreten des Gig- oder Act-Markts
+window.MARKET_WELCOME_SPONSOR = {
+    name: 'MIAMI PINK',
+    logo: 'miami_pink_logo.jpg',
+    url: ''
+};
+
+window.closeMarketWelcomeOverlay = function() {
+    const existing = document.getElementById('market-welcome-overlay');
+    if (existing) {
+        existing.classList.add('is-closing');
+        setTimeout(() => {
+            if (existing.parentNode) existing.parentNode.removeChild(existing);
+        }, 180);
+    }
+    if (window._marketWelcomeEscHandler) {
+        document.removeEventListener('keydown', window._marketWelcomeEscHandler);
+        window._marketWelcomeEscHandler = null;
+    }
+};
+
+window.showMarketWelcomeOverlay = function(marketType) {
+    const prev = document.getElementById('market-welcome-overlay');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    const isGigMarket = marketType === 'events';
+    const title = isGigMarket ? 'Willkommen auf dem Gig-Markt' : 'Willkommen auf dem Act-Markt';
+    const subtitle = isGigMarket
+        ? 'Entdecke passende Events und Auftritte für dich und deine Band.'
+        : 'Entdecke passende Live-Musiker, Bands und DJs für dein Event.';
+    const iconClass = isGigMarket ? 'fa-solid fa-guitar' : 'fa-solid fa-music';
+    const ctaText = isGigMarket ? 'Gigs entdecken' : 'Acts entdecken';
+    const themeClass = isGigMarket ? 'theme-gig' : 'theme-act';
+    const sponsor = window.MARKET_WELCOME_SPONSOR || { name: 'MIAMI PINK', logo: 'miami_pink_logo.jpg' };
+
+    const sponsorContent = `
+        <div class="market-welcome-sponsor-logo-wrap">
+            <img src="${sponsor.logo}" alt="${sponsor.name}" class="market-welcome-sponsor-logo">
+        </div>
+        <div class="market-welcome-sponsor-name">${sponsor.name}</div>
+    `;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'market-welcome-overlay';
+    overlay.className = `market-welcome-overlay ${themeClass}`;
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'market-welcome-title');
+    overlay.innerHTML = `
+        <div class="market-welcome-card">
+            <button type="button" class="market-welcome-close-btn" id="market-welcome-close-btn" aria-label="Schließen">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="market-welcome-body">
+                <div class="market-welcome-icon-badge" aria-hidden="true">
+                    <i class="${iconClass}"></i>
+                </div>
+                <h2 class="market-welcome-title" id="market-welcome-title">${title}</h2>
+                <p class="market-welcome-subtitle">${subtitle}</p>
+                <button type="button" class="market-welcome-cta-btn" id="market-welcome-cta-btn">
+                    <span>${ctaText}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+            <div class="market-welcome-sponsor-footer">
+                <span class="market-welcome-powered-label">powered by</span>
+                ${sponsor.url
+                    ? `<a href="${sponsor.url}" target="_blank" rel="noopener noreferrer" class="market-welcome-sponsor-link">${sponsorContent}</a>`
+                    : `<div class="market-welcome-sponsor-link">${sponsorContent}</div>`
+                }
+            </div>
+        </div>
+    `;
+
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) window.closeMarketWelcomeOverlay();
+    });
+
+    document.body.appendChild(overlay);
+
+    const closeBtn = document.getElementById('market-welcome-close-btn');
+    const ctaBtn = document.getElementById('market-welcome-cta-btn');
+    if (closeBtn) closeBtn.addEventListener('click', window.closeMarketWelcomeOverlay);
+    if (ctaBtn) ctaBtn.addEventListener('click', window.closeMarketWelcomeOverlay);
+
+    if (window._marketWelcomeEscHandler) {
+        document.removeEventListener('keydown', window._marketWelcomeEscHandler);
+    }
+    window._marketWelcomeEscHandler = function(ev) {
+        if (ev.key === 'Escape') window.closeMarketWelcomeOverlay();
+    };
+    document.addEventListener('keydown', window._marketWelcomeEscHandler);
+};
+
 function getSelectOptions(list, selectedValues = []) {
     return list.map(item => `
         <option value="${item}" ${selectedValues.includes(item) ? 'selected' : ''}>${item}</option>
@@ -9785,6 +9879,14 @@ function renderMarket(container, type, onNavigate) {
             prefillMusicianTypes = [...hs.musicianTypes];
         }
         hs.isFresh = false;
+    }
+
+    if (window.pendingMarketWelcomeModal && window.pendingMarketWelcomeModal === type) {
+        const welcomeMarketType = window.pendingMarketWelcomeModal;
+        window.pendingMarketWelcomeModal = null;
+        if (typeof window.showMarketWelcomeOverlay === 'function') {
+            setTimeout(() => window.showMarketWelcomeOverlay(welcomeMarketType), 60);
+        }
     }
 
     const currentPrefillHash = JSON.stringify({
@@ -21850,6 +21952,12 @@ function navigate(page) {
     const mainContainer = document.getElementById('app-main');
     if (!mainContainer) return;
 
+    const wasOnLanding = document.body.classList.contains('landing-page-active');
+    const cleanTargetPage = (page || '').split('?')[0].replace(/^\/+/, '').toLowerCase();
+    if (wasOnLanding && (cleanTargetPage === 'events' || cleanTargetPage === 'musicians')) {
+        window.pendingMarketWelcomeModal = cleanTargetPage;
+    }
+
     const isLanding = !page || page === '' || page === '/';
     if (!isLanding) {
         document.body.classList.remove('landing-page-active');
@@ -22220,7 +22328,13 @@ window.updateBottomBar = function() {
         if (page.endsWith('/')) page = page.slice(0, -1);
         if (page === 'top-matches') page = 'matches';
 
-        const isLanding = !page || page === '' || page === '/';
+        const wasOnLanding = document.body.classList.contains('landing-page-active');
+    const cleanTargetPage = (page || '').split('?')[0].replace(/^\/+/, '').toLowerCase();
+    if (wasOnLanding && (cleanTargetPage === 'events' || cleanTargetPage === 'musicians')) {
+        window.pendingMarketWelcomeModal = cleanTargetPage;
+    }
+
+    const isLanding = !page || page === '' || page === '/';
         const isExternalPage = page.startsWith('recommendation/') || page.startsWith('mediation-response/') || page === 'feedback';
         const isMarketPage = page === 'events' || page === 'musicians';
         const u = (state && state.currentUser && state.currentUser.id) ? state.currentUser : null;
