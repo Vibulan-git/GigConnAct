@@ -18671,20 +18671,18 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     googleBtnText.textContent = 'Mit Google anmelden';
                 }
             } else {
-                googleContainer.style.display = 'none';
+                const isGoogleConnected = Boolean(window.googleRegistrationUser);
+                googleContainer.style.display = isGoogleConnected ? 'none' : 'block';
+                if (googleBtnText) {
+                    googleBtnText.textContent = 'Mit Google registrieren';
+                }
             }
         }
         if (typeof updateRegSubmitBtnText === 'function') {
             updateRegSubmitBtnText();
         }
-        const wizardBadgeEl = document.getElementById('reg-wizard-progress-badge');
-        if (wizardBadgeEl) {
-            if (activeForm === registerForm) {
-                wizardBadgeEl.classList.remove('hidden');
-                if (typeof window.__regWizardSync === 'function') window.__regWizardSync();
-            } else {
-                wizardBadgeEl.classList.add('hidden');
-            }
+        if (activeForm === registerForm && typeof window.__regWizardSync === 'function') {
+            window.__regWizardSync();
         }
     }
 
@@ -20218,6 +20216,19 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (activeStep && activeStep.dataset.stepKey === 'org-type') {
                 const otc = document.getElementById('reg-organizer-type-container');
                 if (otc) otc.classList.remove('hidden');
+            }
+
+            // Show "Mit Google registrieren / verbinden" on role step and contact step when not yet connected
+            const googleBox = document.getElementById('google-login-container');
+            const googleTxt = document.getElementById('btn-google-login-text');
+            if (googleBox && !registerForm.classList.contains('hidden')) {
+                const stepKey = activeStep ? activeStep.dataset.stepKey : '';
+                const isGoogleConnected = Boolean(window.googleRegistrationUser);
+                const showOnThisStep = !isGoogleConnected && (stepKey === 'role' || stepKey === 'contact');
+                googleBox.style.display = showOnThisStep ? 'block' : 'none';
+                if (googleTxt) {
+                    googleTxt.textContent = stepKey === 'contact' ? 'Mit Google verbinden' : 'Mit Google registrieren';
+                }
             }
 
             const modalBody = registerForm.closest('.modal-body');
