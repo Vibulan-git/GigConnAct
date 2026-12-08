@@ -23776,16 +23776,19 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
     modalWrapper.innerHTML = `
         <div class="modal-content">
-            <div class="modal-header" style="flex-direction: column; padding: 2.2rem 2rem 1.2rem; position: relative;">
-                <h3 style="line-height: 1.2; text-align: center; margin: 0; font-family: var(--font-heading); width: 100%;">
-                    <span style="display: block; font-size: 1.45rem; font-weight: 900; color: #000000; letter-spacing: 0.5px;">Vermittlungsanfrage</span>
+            <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
+                <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
+                    ${musicianId ? 'Anfrage senden' : 'Vermittlungsanfrage'}
                 </h3>
-                <button class="close-modal-btn" id="btn-close-modal" style="position: absolute; top: 1.2rem; right: 1.2rem; font-size: 1.8rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
+                <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
             
-            <div class="modal-body" style="padding: 1.5rem 2rem; max-height: 70vh; overflow-y: auto;">
+            <div class="modal-body" style="padding: 1.25rem 1.5rem 1.5rem; max-height: 75vh; overflow-y: auto;">
 
-                <form id="auth-register-form" class="role-organizer-active">
+                <form id="auth-register-form" class="role-organizer-active" novalidate>
+                    <div class="reg-wizard-bar-wrap" id="agency-wizard-bar-wrap">
+                        <div class="reg-wizard-bar-fill" id="agency-wizard-bar-fill" style="background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);"></div>
+                    </div>
                     <h4 style="font-family: var(--font-heading); font-size: 1rem; margin-bottom: 1rem; color: #000000; font-weight: 700;">
                         <i class="fa-solid fa-calendar-days" style="color: #000000;"></i> Daten zum Event
                     </h4>
@@ -24051,9 +24054,15 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         </label>
                     </div>
 
-                    <div style="display:flex; justify-content:center; margin-top:1.5rem;">
-                        <button type="submit" id="btn-submit-booking" class="btn btn-primary" style="width:100%; margin:0; padding:0.85rem; font-size:1rem; font-weight:800; background:linear-gradient(135deg,#1e40af 0%,#2563eb 100%) !important; border-color:#2563eb !important;">
-                            Vermittlung anfragen
+                    <div class="reg-wizard-nav" id="agency-wizard-nav">
+                        <button type="button" class="btn-wizard-prev hidden" id="btn-agency-wizard-prev">
+                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                        </button>
+                        <button type="button" class="btn btn-primary btn-wizard-next" id="btn-agency-wizard-next" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; border-color: #2563eb !important; color: #ffffff !important;">
+                            Weiter <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button type="submit" id="btn-submit-booking" class="btn btn-primary btn-wizard-submit hidden" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; border-color: #2563eb !important; color: #ffffff !important;">
+                            Anfrage senden
                         </button>
                     </div>
                 </form>
@@ -24273,8 +24282,206 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         });
     }
 
-    // 8. Submit Handler
+    // 7b. Step-by-Step Wizard for Anfrage senden / Vermittlungsanfrage (1 question per page)
     const form = modalWrapper.querySelector('#auth-register-form');
+    (function initAgencyWizard() {
+        if (!form) return;
+        const barFill = form.querySelector('#agency-wizard-bar-fill');
+        const btnPrev = form.querySelector('#btn-agency-wizard-prev');
+        const btnNext = form.querySelector('#btn-agency-wizard-next');
+        const btnSubmit = form.querySelector('#btn-submit-booking');
+        const navEl = form.querySelector('#agency-wizard-nav');
+        if (!btnPrev || !btnNext || !btnSubmit || !navEl) return;
+
+        const host = document.createElement('div');
+        host.id = 'agency-wizard-steps-host';
+        form.insertBefore(host, navEl);
+
+        const fgOf = (sel) => {
+            const el = form.querySelector(sel);
+            return el ? el.closest('.form-group') : null;
+        };
+
+        function makeStep(key, elements, questionTitle, opts) {
+            const stepEl = document.createElement('div');
+            stepEl.className = 'reg-wizard-step';
+            stepEl.dataset.stepKey = key;
+            if (questionTitle) {
+                const h4 = document.createElement('h4');
+                h4.className = 'reg-wizard-question-title';
+                const isOpt = opts && opts.optional;
+                h4.innerHTML = questionTitle + (isOpt ? ' <span class="reg-wizard-optional-pill role-organizer">Optional</span>' : '');
+                stepEl.appendChild(h4);
+            }
+            if (opts && opts.hint) {
+                const p = document.createElement('p');
+                p.className = 'reg-wizard-step-hint';
+                p.textContent = opts.hint;
+                stepEl.appendChild(p);
+            }
+            elements.filter(Boolean).forEach(el => stepEl.appendChild(el));
+            host.appendChild(stepEl);
+            return stepEl;
+        }
+
+        // Update placeholders to clear grey examples
+        const evNameInp = form.querySelector('input[name="eventName"]');
+        if (evNameInp) evNameInp.placeholder = 'z. B. Hochzeit Max und Sara';
+        const orgLocInp = form.querySelector('#input-org-location-search');
+        if (orgLocInp) orgLocInp.placeholder = 'z. B. Köln';
+        const orgDescInp = form.querySelector('#textarea-org-desc');
+        if (orgDescInp) orgDescInp.placeholder = 'z. B. Wir feiern unsere Hochzeit im Sommer mit ca. 100 Gästen und suchen eine Live-Band für den Abend...';
+
+        makeStep('agency-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
+        makeStep('agency-location', [fgOf('#input-org-location-search')], 'Wo findet dein Event statt?');
+        makeStep('agency-dates', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
+        makeStep('agency-time', [fgOf('input[name="eventStartTime"]')], 'Um welche Uhrzeit findet dein Event statt?');
+        makeStep('agency-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
+        makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Art von Act suchst du?');
+        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
+        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente sollen dabei sein?');
+        makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
+        makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
+        makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
+        makeStep('agency-budget', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
+        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Erzähle kurz etwas über dein Event');
+        makeStep('agency-media', [fgOf('#reg-organizer-photos-preview')], 'Möchtest du Fotos zu deinem Event hinzufügen?', {
+            optional: true,
+            hint: 'Du kannst diesen Schritt auch einfach überspringen.'
+        });
+        makeStep('agency-type', [
+            form.querySelector('#reg-organizer-type-container'),
+            form.querySelector('#reg-org-company-dynamic-container')
+        ], 'Was für ein Veranstalter bist du?');
+
+        const consentChk = form.querySelector('#chk-agency-publish-consent');
+        const consentRow = consentChk ? consentChk.parentElement : null;
+        makeStep('agency-contact', [
+            fgOf('#input-reg-fullname'),
+            form.querySelector('.form-row'),
+            consentRow
+        ], 'Welche Kontaktdaten darf der Musiker bei Zusage erhalten?');
+
+        // Hide leftover static headers/dividers directly in form
+        Array.from(form.children).forEach(ch => {
+            if (ch !== host && ch.id !== 'agency-wizard-bar-wrap' && ch.id !== 'agency-wizard-nav') {
+                ch.style.display = 'none';
+            }
+        });
+
+        const steps = Array.from(host.querySelectorAll('.reg-wizard-step'));
+        let idx = 0;
+
+        function renderStep() {
+            if (idx < 0) idx = 0;
+            if (idx >= steps.length) idx = steps.length - 1;
+            steps.forEach((s, i) => s.classList.toggle('is-active', i === idx));
+
+            if (barFill) {
+                barFill.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
+            }
+            btnPrev.classList.toggle('hidden', idx === 0);
+            const isLast = idx === steps.length - 1;
+            btnNext.classList.toggle('hidden', isLast);
+            btnSubmit.classList.toggle('hidden', !isLast);
+
+            if (steps[idx] && steps[idx].dataset.stepKey === 'agency-dates' && typeof renderModalOrganizerCalendar === 'function') {
+                renderModalOrganizerCalendar();
+            }
+            const mb = form.closest('.modal-body');
+            if (mb) mb.scrollTop = 0;
+        }
+
+        function validateStep() {
+            const step = steps[idx];
+            if (!step) return true;
+            clearAllValidationErrors(step);
+            const key = step.dataset.stepKey;
+            switch (key) {
+                case 'agency-name': {
+                    const v = (form.elements.eventName?.value || '').trim();
+                    if (!v) { showValidationError(form.elements.eventName, null, 'Bitte gib einen Eventnamen ein.'); return false; }
+                    return true;
+                }
+                case 'agency-location': {
+                    const v = (form.querySelector('#input-org-location-search')?.value || '').trim();
+                    if (!v) { showValidationError(form.querySelector('#input-org-location-search'), null, 'Bitte gib den Veranstaltungsort an.'); return false; }
+                    return true;
+                }
+                case 'agency-dates': {
+                    if (selectedEventDates.length === 0) { showValidationError(form.querySelector('#org-calendar-days-grid'), null, 'Bitte wähle mindestens ein Veranstaltungsdatum im Kalender aus.'); return false; }
+                    return true;
+                }
+                case 'agency-time': {
+                    if (!form.elements.eventStartTime?.value || !form.elements.eventEndTime?.value) {
+                        showValidationError(form.elements.eventStartTime, null, 'Bitte gib Start- und Endzeit an.');
+                        return false;
+                    }
+                    return true;
+                }
+                case 'agency-event-types': {
+                    if (form.querySelectorAll('input[name="orgEventTypes"]:checked').length === 0) { showValidationError(form.querySelector('#grid-org-event-types'), null, 'Bitte wähle mindestens einen Event-Typ aus.'); return false; }
+                    return true;
+                }
+                case 'agency-musician-types': {
+                    if (form.querySelectorAll('input[name="orgMusicianTypes"]:checked').length === 0) { showValidationError(form.querySelector('#grid-org-musician-types'), null, 'Bitte wähle mindestens einen gesuchten Musiker-Typ aus.'); return false; }
+                    return true;
+                }
+                case 'agency-genres': {
+                    if (form.querySelectorAll('input[name="orgGenres"]:checked').length === 0) { showValidationError(form.querySelector('#grid-org-genres'), null, 'Bitte wähle mindestens ein Genre aus.'); return false; }
+                    return true;
+                }
+                case 'agency-instruments': {
+                    if (form.querySelectorAll('input[name="orgInstruments"]:checked').length === 0) { showValidationError(form.querySelector('#grid-org-instruments'), null, 'Bitte wähle mindestens ein Instrument aus.'); return false; }
+                    return true;
+                }
+                case 'agency-technik': {
+                    if (form.querySelectorAll('input[name="orgTechnik"]:checked').length === 0) { showValidationError(form.querySelector('#grid-org-technik'), null, 'Bitte wähle mindestens eine Technik-Option aus.'); return false; }
+                    return true;
+                }
+                case 'agency-desc': {
+                    const v = (form.querySelector('#textarea-org-desc')?.value || '').trim();
+                    if (!v) { showValidationError(form.querySelector('#textarea-org-desc'), null, 'Bitte erzähle kurz etwas über das Event.'); return false; }
+                    return true;
+                }
+                case 'agency-media':
+                    return true; // Optional
+                case 'agency-type': {
+                    const t = form.elements.organizerType?.value || '';
+                    if (!t) { showValidationError(form.elements.organizerType, null, 'Bitte wähle deinen Veranstalter-Typ aus.'); return false; }
+                    if (t !== 'Privater Veranstalter' && !(form.elements.company?.value || '').trim()) {
+                        showValidationError(form.elements.company, null, 'Bitte gib den Namen deiner Organisation/Firma an.');
+                        return false;
+                    }
+                    return true;
+                }
+                default:
+                    return true;
+            }
+        }
+
+        btnNext.addEventListener('click', () => {
+            if (!validateStep()) return;
+            if (idx < steps.length - 1) { idx++; renderStep(); }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (idx > 0) { idx--; renderStep(); }
+        });
+
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'submit') {
+                if (idx < steps.length - 1) {
+                    e.preventDefault();
+                    btnNext.click();
+                }
+            }
+        });
+
+        renderStep();
+    })();
+
+    // 8. Submit Handler
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         
@@ -24466,6 +24673,10 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
             // 2. Automatically create the mediation document
             const mediationId = 'med_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
+            const finalMusicianIds = musicianId
+                ? [musicianId, ...top5MusicianIds.filter(id => id !== musicianId)]
+                : top5MusicianIds;
+
             const mediationData = {
                 id: mediationId,
                 organizerEmail: emailVal,
@@ -24473,11 +24684,11 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 eventDate: tempEventForMatch.date || null,
                 eventLocation: orgLocVal || '',
                 eventId: eventIds[0],
-                musicianIds: top5MusicianIds,
-                status: 'pending_selection',
+                musicianIds: finalMusicianIds,
+                status: musicianId ? 'pending_availability' : 'pending_selection',
                 createdAt: new Date().toISOString(),
-                selectedMusicianId: null,
-                paymentStatus: 'pending',
+                selectedMusicianId: musicianId || null,
+                paymentStatus: 'free',
                 clientName: fullNameVal,
                 clientPhone: form.elements.phone.value.trim()
             };
@@ -24489,31 +24700,51 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             try {
                 await db.collection('mediations').doc(mediationId).set(mediationData);
             } catch (medErr) {
-                console.warn("Could not write mediation document directly (Cloud Function will create it):", medErr);
+                console.warn("Could not write mediation document directly:", medErr);
             }
 
-            // 3. Call the Cloud Function to send the recommendation email to the organizer
-            try {
-                const sendRecommendationListFn = firebase.app().functions('europe-west3').httpsCallable('sendRecommendationList');
-                const dateStr = tempEventForMatch.date ? ` am ${tempEventForMatch.date.split('-').reverse().join('.')}` : '';
-                await sendRecommendationListFn({
-                    mediationId: mediationId,
-                    organizerEmail: emailVal,
-                    eventName: tempEventForMatch.name,
-                    eventDate: tempEventForMatch.date || null,
-                    musicianIds: top5MusicianIds,
-                    baseUrl: window.location.origin,
-                    subject: `Dein Event ist online! Hier ist unsere Musiker-Auswahl für Dein Event: ${tempEventForMatch.name}${dateStr}`,
-                    customMessage: `Wir haben eine passende Auswahl an Musikern für Dein Event "${tempEventForMatch.name}" zusammengestellt! Klicke auf den Button unten, um Dir die Vorschläge inkl. Fotos, Videos und Hörproben anzusehen. Du kannst mehrere Wunsch-Acts über GigConnAct-Vermittlungen anfragen. Wir übernehmen für Dich die Kontaktaufnahme zu den Musikern.`,
-                    mediationData: mediationData,
-                    eventData: primaryNewEvent
+            if (musicianId) {
+                // Direct inquiry to this specific musician: automatically send email from info@gigconnact.de!
+                try {
+                    const requestMusicianFn = firebase.app().functions('europe-west3').httpsCallable('requestMusician');
+                    await requestMusicianFn({
+                        mediationId: mediationId,
+                        musicianId: musicianId,
+                        baseUrl: window.location.origin
+                    });
+                } catch (reqErr) {
+                    console.error("Could not call requestMusician Cloud Function:", reqErr);
+                }
+
+                closeModal();
+                showToast({
+                    title: "Anfrage erfolgreich gesendet! 🚀",
+                    message: "Wir haben den Musiker per E-Mail informiert. Sobald er zusagt, erhaltet ihr beide automatisch eine E-Mail mit euren Kontaktdaten."
                 });
-            } catch (fnErr) {
-                console.warn("Could not call sendRecommendationList Cloud Function:", fnErr);
-            }
+            } else {
+                // General mediation request: send recommendation list email to organizer
+                try {
+                    const sendRecommendationListFn = firebase.app().functions('europe-west3').httpsCallable('sendRecommendationList');
+                    const dateStr = tempEventForMatch.date ? ` am ${tempEventForMatch.date.split('-').reverse().join('.')}` : '';
+                    await sendRecommendationListFn({
+                        mediationId: mediationId,
+                        organizerEmail: emailVal,
+                        eventName: tempEventForMatch.name,
+                        eventDate: tempEventForMatch.date || null,
+                        musicianIds: finalMusicianIds,
+                        baseUrl: window.location.origin,
+                        subject: `Dein Event ist online! Hier ist unsere Musiker-Auswahl für Dein Event: ${tempEventForMatch.name}${dateStr}`,
+                        customMessage: `Wir haben eine passende Auswahl an Musikern für Dein Event "${tempEventForMatch.name}" zusammengestellt! Klicke auf den Button unten, um Dir die Vorschläge inkl. Fotos, Videos und Hörproben anzusehen.`,
+                        mediationData: mediationData,
+                        eventData: primaryNewEvent
+                    });
+                } catch (fnErr) {
+                    console.warn("Could not call sendRecommendationList Cloud Function:", fnErr);
+                }
 
-            closeModal();
-            showAgencySuccessModal(emailVal, mediationId);
+                closeModal();
+                showAgencySuccessModal(emailVal, mediationId);
+            }
 
         } catch (err) {
             console.error("Agency request submission failed:", err);
@@ -25135,13 +25366,24 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     </div>
                 ` : `
                     <div class="tile-action-container" style="padding: 0 1.3rem 1.1rem; width: 100%; box-sizing: border-box;">
-                        <button class="btn btn-primary" onclick="event.stopPropagation(); ${
-                            state && state.currentUser 
-                                ? `window.unlockListing('${item.id}', '${(item.name || item.title || '').replace(/'/g, "\\'")}')` 
-                                : (isEvents ? `showModal('auth', null, 'musician')` : `showModal('auth', null, 'organizer')`)
-                        }" style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.02rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
-                            <i class="fa-solid fa-lock"></i> <span>Kontaktdaten freischalten</span>
-                        </button>
+                        ${(!isEvents && !(state && state.currentUser)) ? `
+                            <div class="act-tile-dual-actions">
+                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.loginRedirectHash = window.location.hash || '#/musicians'; showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, 'organizer');" style="background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; color: #ffffff !important; box-shadow: ${btnBoxShadow} !important;">
+                                    <i class="fa-solid fa-comments"></i> <span>Direkt kontaktieren</span>
+                                </button>
+                                <button type="button" class="btn btn-act-inquiry" onclick="event.stopPropagation(); window.showAgencyBookingForm('${item.id}', '${(item.name || item.title || '').replace(/'/g, "\\'")}')">
+                                    <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span>
+                                </button>
+                            </div>
+                        ` : `
+                            <button class="btn btn-primary" onclick="event.stopPropagation(); ${
+                                state && state.currentUser 
+                                    ? `window.unlockListing('${item.id}', '${(item.name || item.title || '').replace(/'/g, "\\'")}')` 
+                                    : (isEvents ? `window.loginRedirectHash = window.location.hash || '#/events'; showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, 'musician')` : `window.loginRedirectHash = window.location.hash || '#/musicians'; showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, 'organizer')`)
+                            }" style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 1.02rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
+                                <i class="fa-solid fa-lock"></i> <span>Kontaktdaten freischalten</span>
+                            </button>
+                        `}
                     </div>
                 `)}
             </div>
