@@ -8035,7 +8035,7 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     position: relative;
     z-index: 40;
     width: 100%;
-    max-width: 920px;
+    max-width: 1080px;
     margin: 0 auto;
     padding: 0 0.25rem;
     box-sizing: border-box;
@@ -8127,20 +8127,32 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     80% { transform: translateX(4px); }
 }
 
-/* Tablet widths: compact role buttons so fields don't truncate */
-@media (min-width: 641px) and (max-width: 960px) {
+/* Tablet widths: compact role buttons and fields so nothing truncates */
+@media (min-width: 781px) and (max-width: 1080px) {
     .hero-role-btn {
-        padding: 0 0.75rem;
-        font-size: 0.9rem;
+        padding: 0 0.72rem;
+        font-size: 0.88rem;
     }
     .hero-role-btn i {
         display: none;
     }
     .hero-search-field {
-        padding: 0 0.5rem 0 0.6rem;
+        padding: 0 0.45rem 0 0.55rem;
+    }
+    .hero-search-occasion-field,
+    .hero-search-target-field {
+        padding: 0;
+    }
+    .hero-search-occasion-toggle {
+        padding: 0 0.65rem;
+        font-size: 0.9rem;
+    }
+    .hero-search-input {
+        font-size: 0.9rem;
     }
     .hero-search-submit-btn {
-        padding: 0 1.1rem;
+        padding: 0 1.05rem;
+        font-size: 0.94rem;
     }
 }
 
@@ -8227,7 +8239,8 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     margin: 0 0.15rem;
 }
 
-.hero-search-occasion-field {
+.hero-search-occasion-field,
+.hero-search-target-field {
     padding: 0;
 }
 
@@ -8426,8 +8439,189 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     font-weight: 500;
 }
 
-/* Responsive: Mobile Stacked Card (mirrors SofaConcerts flex-column below 640px) */
-@media (max-width: 640px) {
+/* Field 3: Multi-Select Target Type Dropdown (Event-Typ / Musiker-Typ) */
+.hero-target-dropdown {
+    min-width: 260px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 310px;
+}
+
+.hero-target-dropdown-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    background: #f8fafc;
+    flex-shrink: 0;
+}
+
+.hero-target-dropdown-title {
+    font-family: var(--font-heading);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: 0.1px;
+}
+
+.hero-target-select-all-btn {
+    border: none;
+    background: transparent;
+    padding: 0.15rem 0.25rem;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #7c3aed;
+    text-decoration: underline;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.hero-search-wrapper.mode-organizer .hero-target-select-all-btn {
+    color: #2563eb;
+}
+
+.hero-target-list {
+    overflow-y: auto;
+    padding: 0.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.hero-target-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.48rem 0.65rem;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: #0f172a;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    user-select: none;
+}
+
+.hero-target-opt input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+    width: 0;
+    height: 0;
+}
+
+.hero-target-check-box {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    border: 1.5px solid #cbd5e1;
+    background: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #ffffff;
+    font-size: 0.68rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.hero-target-check-box i {
+    opacity: 0;
+    transform: scale(0.7);
+    transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.hero-target-opt:hover {
+    background: rgba(124, 58, 237, 0.07);
+}
+
+.hero-search-wrapper.mode-organizer .hero-target-opt:hover {
+    background: rgba(37, 99, 235, 0.07);
+}
+
+.hero-target-opt.is-selected {
+    background: rgba(124, 58, 237, 0.09);
+    color: #5b21b6;
+    font-weight: 600;
+}
+
+.hero-target-opt.is-selected .hero-target-check-box {
+    background: #7c3aed;
+    border-color: #7c3aed;
+}
+
+.hero-target-opt.is-selected .hero-target-check-box i {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.hero-search-wrapper.mode-organizer .hero-target-opt.is-selected {
+    background: rgba(37, 99, 235, 0.09);
+    color: #1e40af;
+}
+
+.hero-search-wrapper.mode-organizer .hero-target-opt.is-selected .hero-target-check-box {
+    background: #2563eb;
+    border-color: #2563eb;
+}
+
+.hero-target-empty {
+    padding: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-align: center;
+}
+
+.hero-target-empty-text {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #475569;
+}
+
+.hero-target-empty-actions {
+    display: flex;
+    gap: 0.45rem;
+}
+
+.hero-target-quick-role {
+    flex: 1 1 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 10px;
+    font-family: var(--font-heading);
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    color: #ffffff;
+    transition: transform 0.15s ease, filter 0.15s ease;
+}
+
+.hero-target-quick-role.is-musician {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+}
+
+.hero-target-quick-role.is-organizer {
+    background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%);
+}
+
+.hero-target-quick-role:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+/* Responsive: Mobile / Small Tablet Stacked Card */
+@media (max-width: 780px) {
     .hero-search-wrapper {
         max-width: 540px;
         padding: 0 0.3rem;
@@ -8464,7 +8658,8 @@ body.theme-organizer .tile-type-flag span[style*="color"],
         padding: 0 0.55rem;
     }
 
-    .hero-search-occasion-field {
+    .hero-search-occasion-field,
+    .hero-search-target-field {
         padding: 0;
         border-top: 1px solid rgba(15, 23, 42, 0.1);
     }
@@ -8492,12 +8687,13 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     .hero-search-dropdown {
         width: 100%;
         max-width: 100%;
+        min-width: 100%;
         left: 0;
     }
 }
 
-/* Allow vertical scrolling on compact viewports so search bar + marquee never clip */
-@media (max-height: 700px), (max-width: 640px) {
+/* Allow vertical scrolling on compact viewports so search bar + tiles + marquee never clip */
+@media (max-height: 780px), (max-width: 780px) {
     body.landing-page-active,
     html.landing-page-active,
     body.landing-page-active .app-container,
@@ -8518,81 +8714,77 @@ body.theme-organizer .tile-type-flag span[style*="color"],
 }
 
 /* ============================================================================
-   Landing Page Static Hero Trust Bar (100 % Kostenlos | Direkter Kontakt | Schnelle Vermittlung)
+   Landing Page 3 Square Benefits Tiles (Gradient from Suche button)
    ============================================================================ */
-.hero-trust-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
+.hero-trust-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 152px));
+    justify-content: center;
+    gap: clamp(0.65rem, 2.2vw, 1.35rem);
     width: 100%;
-    padding: 0.9rem 1.5rem;
-    background: rgba(15, 18, 34, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 9999px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    box-sizing: border-box;
+}
+
+.hero-trust-tile {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.45rem, 1.3vw, 0.72rem);
+    padding: clamp(0.65rem, 1.8vw, 1.05rem) clamp(0.45rem, 1.2vw, 0.8rem);
+    background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+    border: 1.5px solid rgba(255, 255, 255, 0.26);
+    border-radius: clamp(16px, 2.8vw, 22px);
+    box-shadow: 0 12px 28px rgba(79, 70, 229, 0.36), 0 4px 12px rgba(0, 0, 0, 0.28);
+    text-align: center;
     box-sizing: border-box;
     user-select: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
-.hero-trust-item {
+.hero-trust-tile:hover {
+    transform: translateY(-3px);
+    filter: brightness(1.06);
+    box-shadow: 0 16px 34px rgba(79, 70, 229, 0.46), 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+
+.hero-trust-tile-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 0.65rem;
-    padding: 0.15rem 0.75rem;
-    white-space: nowrap;
-}
-
-.hero-trust-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(124, 58, 237, 0.32) 0%, rgba(37, 99, 235, 0.32) 100%);
-    border: 1px solid rgba(196, 181, 253, 0.35);
-    color: #c4b5fd;
-    font-size: 0.95rem;
-    flex-shrink: 0;
-}
-
-.hero-trust-text {
-    font-family: var(--font-heading);
-    font-size: clamp(0.95rem, 1.8vw, 1.12rem);
-    font-weight: 700;
     color: #ffffff;
+    font-size: clamp(1.95rem, 4.4vw, 2.75rem);
+    line-height: 1;
+    filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.26));
+}
+
+.hero-trust-tile-text {
+    font-family: var(--font-heading);
+    font-size: clamp(0.76rem, 1.6vw, 0.98rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
     letter-spacing: 0.1px;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
 }
 
-.hero-trust-divider {
-    width: 1px;
-    height: 26px;
-    background: rgba(255, 255, 255, 0.18);
-    flex-shrink: 0;
-}
-
-@media (max-width: 720px) {
-    .hero-trust-bar {
-        flex-direction: column;
-        align-items: stretch;
+@media (max-width: 480px) {
+    .hero-trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 118px));
         gap: 0.55rem;
-        padding: 0.85rem 1.1rem;
-        border-radius: 20px;
-        max-width: 540px;
-        margin: 0 auto;
     }
 
-    .hero-trust-item {
-        justify-content: flex-start;
-        padding: 0.1rem 0.25rem;
+    .hero-trust-tile {
+        padding: 0.6rem 0.35rem;
+        border-radius: 16px;
     }
 
-    .hero-trust-divider {
-        width: 100%;
-        height: 1px;
+    .hero-trust-tile-icon {
+        font-size: 1.85rem;
+    }
+
+    .hero-trust-tile-text {
+        font-size: 0.74rem;
     }
 }

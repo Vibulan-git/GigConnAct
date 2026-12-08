@@ -8152,8 +8152,8 @@ function renderLandingPage(container, onNavigate) {
                 </div>
 
                 <!-- 2/3: Search Bar with Role Toggle -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; margin: clamp(1.4rem, 3.5vh, 2.6rem) auto 0; box-sizing: border-box;">
-                    <!-- SofaConcerts-style Pill Search Bar -->
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; margin: clamp(1rem, 2.5vh, 2rem) auto 0; box-sizing: border-box;">
+                    <!-- Pill Search Bar -->
                     <div class="hero-search-wrapper mode-initial" id="hero-search-wrapper">
                         <form class="hero-search-bar" id="hero-search-form" autocomplete="off">
                             <!-- Field 0: Role Toggle (Musiker -> Gig-Markt, Veranstalter -> Act-Markt) -->
@@ -8184,7 +8184,7 @@ function renderLandingPage(container, onNavigate) {
 
                             <div class="hero-search-divider" aria-hidden="true"></div>
 
-                            <!-- Field 2: Occasion -->
+                            <!-- Field 2: Anlass (GigConnAct Event-Typen) -->
                             <div class="hero-search-field hero-search-occasion-field" id="hero-search-occasion-field">
                                 <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-occasion-toggle" aria-haspopup="listbox" aria-expanded="false">
                                     <span class="hero-search-icon" id="hero-occasion-icon" aria-hidden="true">
@@ -8195,53 +8195,24 @@ function renderLandingPage(container, onNavigate) {
                                             <line x1="3" y1="10" x2="21" y2="10"></line>
                                         </svg>
                                     </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-occasion-label">Anlass wählen</span>
+                                    <span class="hero-search-occasion-label" id="hero-search-occasion-label">Anlass</span>
                                     <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
                                 </button>
-                                <ul class="hero-search-dropdown hero-occasion-dropdown hidden" id="hero-occasion-dropdown" role="listbox">
-                                    <li>
-                                        <button type="button" class="hero-search-opt hero-search-opt-clear" data-occasion-value="">
-                                            <span class="hero-search-opt-icon"><i class="fa-regular fa-calendar"></i></span>
-                                            <span>Anlass wählen</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt" data-occasion-value="hochzeit">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-ring"></i></span>
-                                            <span>Hochzeit</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt" data-occasion-value="geburtstag">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-cake-candles"></i></span>
-                                            <span>Geburtstag</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt" data-occasion-value="firmenfeier">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-briefcase"></i></span>
-                                            <span>Firmenfeier</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt" data-occasion-value="festival">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-music"></i></span>
-                                            <span>Konzert &amp; Festival</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt" data-occasion-value="club">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-champagne-glasses"></i></span>
-                                            <span>Bar / Kneipe / Club</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt" data-occasion-value="other">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></span>
-                                            <span>Anderer Anlass</span>
-                                        </button>
-                                    </li>
-                                </ul>
+                                <ul class="hero-search-dropdown hero-occasion-dropdown hidden" id="hero-occasion-dropdown" role="listbox"></ul>
+                            </div>
+
+                            <div class="hero-search-divider" aria-hidden="true"></div>
+
+                            <!-- Field 3: Gesuchter Typ (Musiker -> Event-Typ, Veranstalter -> Musiker-Typ; alles auswählen als Default) -->
+                            <div class="hero-search-field hero-search-target-field" id="hero-search-target-field">
+                                <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-target-toggle" aria-haspopup="listbox" aria-expanded="false">
+                                    <span class="hero-search-icon" id="hero-target-icon" aria-hidden="true">
+                                        <i class="fa-solid fa-sliders" style="font-size: 1rem;"></i>
+                                    </span>
+                                    <span class="hero-search-occasion-label" id="hero-search-target-label">Was suchst du?</span>
+                                    <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
+                                </button>
+                                <div class="hero-search-dropdown hero-target-dropdown hidden" id="hero-target-dropdown" role="listbox"></div>
                             </div>
 
                             <!-- Submit CTA -->
@@ -8255,23 +8226,142 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 3/3: Static Hero Trust & Benefits Bar -->
-                <div class="hero-trust-bar-wrapper" style="position: relative; z-index: 3; margin: clamp(0.9rem, 2.2vh, 1.8rem) auto 0; width: 100%; max-width: 920px; padding: 0 0.25rem; box-sizing: border-box;">
-                    <div class="hero-trust-bar">
-                        <div class="hero-trust-item">
-                            <span class="hero-trust-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
-                            <span class="hero-trust-text">100 % Kostenlos</span>
+                <!-- 3/3: 3 Square Benefits Tiles (Gradient from Suche button) -->
+                <div class="hero-trust-bar-wrapper" style="position: relative; z-index: 3; margin: clamp(0.85rem, 2vh, 1.5rem) auto 0; width: 100%; max-width: 600px; padding: 0 0.25rem; box-sizing: border-box;">
+                    <div class="hero-trust-grid">
+                        <div class="hero-trust-tile">
+                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                            <span class="hero-trust-tile-text">100 % Kostenlos</span>
                         </div>
-                        <div class="hero-trust-divider" aria-hidden="true"></div>
-                        <div class="hero-trust-item">
-                            <span class="hero-trust-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
-                            <span class="hero-trust-text">Direkter Kontakt</span>
+                        <div class="hero-trust-tile">
+                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
+                            <span class="hero-trust-tile-text">Direkter Kontakt</span>
                         </div>
-                        <div class="hero-trust-divider" aria-hidden="true"></div>
-                        <div class="hero-trust-item">
-                            <span class="hero-trust-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
-                            <span class="hero-trust-text">Schnelle Vermittlung</span>
+                        <div class="hero-trust-tile">
+                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
+                            <span class="hero-trust-tile-text">Schnelle Vermittlung</span>
                         </div>
+                    </div>
+                </div>
+
+                <!-- 4/5: Infinite Scrolling Partner & Band Logos Marquee -->
+                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(0.75rem, 1.8vh, 1.35rem) auto 0; width: 100%; max-width: 1020px; padding: 0.25rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
+                    <div class="logo-marquee-track" style="animation-duration: 36s; gap: 0; align-items: center;">
+                        ${[1, 2].map(() => `
+                        <!-- 1. MIAMI PINK (Band Logo) -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.75rem; user-select: none; cursor: default; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
+                            <div style="width: 68px; height: 68px; border-radius: 50%; overflow: hidden; flex-shrink: 0; box-shadow: 0 0 18px rgba(236, 72, 153, 0.4); border: 1.5px solid rgba(244, 114, 182, 0.45); background: #000;">
+                                <img src="miami_pink_logo.jpg" alt="Miami Pink" style="width: 100%; height: 100%; object-fit: cover; transform: scale(1.03); display: block;">
+                            </div>
+                        </div>
+
+                        <!-- 2. AURELIA – Weddings & Fine Events (Hochzeitsplaner) -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.5rem 1.1rem; background: rgba(15, 17, 26, 0.72); border: 1px solid rgba(212, 175, 55, 0.38); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
+                            <svg width="36" height="36" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                                <circle cx="18" cy="22" r="10" stroke="#e5c158" stroke-width="2.2"/>
+                                <circle cx="26" cy="22" r="10" stroke="#f3e5ab" stroke-width="2.2"/>
+                                <path d="M22 9L23.8 12.6L27.8 13.2L24.9 16L25.6 20L22 18.1L18.4 20L19.1 16L16.2 13.2L20.2 12.6L22 9Z" fill="#e5c158"/>
+                            </svg>
+                            <div style="text-align: left; line-height: 1.15;">
+                                <div style="font-family: Georgia, 'Times New Roman', serif; font-size: 1.02rem; font-weight: 700; letter-spacing: 2.5px; color: #f8fafc;">AURELIA</div>
+                                <div style="font-size: 0.58rem; font-weight: 700; letter-spacing: 1.8px; color: #e5c158; text-transform: uppercase; margin-top: 2px;">Weddings &amp; Events</div>
+                            </div>
+                        </div>
+
+                        <!-- 3. NORDLICHT – Eventagentur -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.5rem 1.1rem; background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
+                            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                                <polygon points="20,3 35,31 20,25 5,31" fill="url(#nordGrad)" stroke="#38bdf8" stroke-width="1.5"/>
+                                <defs>
+                                    <linearGradient id="nordGrad" x1="5" y1="3" x2="35" y2="31" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#38bdf8"/>
+                                        <stop offset="1" stop-color="#6366f1"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div style="text-align: left; line-height: 1.15;">
+                                <div style="font-family: var(--font-heading); font-size: 1rem; font-weight: 900; letter-spacing: 1.5px; color: #ffffff;">NORDLICHT</div>
+                                <div style="font-size: 0.58rem; font-weight: 700; letter-spacing: 1.6px; color: #38bdf8; text-transform: uppercase; margin-top: 2px;">Eventagentur</div>
+                            </div>
+                        </div>
+
+                        <!-- 4. THE VELVET GROOVES (Live Soul & Funk Band Emblem) -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; user-select: none; cursor: default; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
+                            <svg width="68" height="68" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="velvetBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#3b0764"/>
+                                        <stop offset="1" stop-color="#831843"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="40" cy="40" r="38" fill="url(#velvetBg)" stroke="#f59e0b" stroke-width="2.5"/>
+                                <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(245,158,11,0.4)" stroke-width="1" stroke-dasharray="3 2"/>
+                                <circle cx="40" cy="27" r="9" fill="#1e1b4b" stroke="#fbbf24" stroke-width="1.5"/>
+                                <circle cx="40" cy="27" r="3" fill="#fbbf24"/>
+                                <text x="40" y="49" text-anchor="middle" fill="#fef3c7" font-family="Outfit, sans-serif" font-weight="900" font-size="9.5" letter-spacing="0.8">VELVET</text>
+                                <text x="40" y="59" text-anchor="middle" fill="#fbbf24" font-family="Outfit, sans-serif" font-weight="800" font-size="8" letter-spacing="1.2">GROOVES</text>
+                                <text x="40" y="67.5" text-anchor="middle" fill="#f9a8d4" font-family="Inter, sans-serif" font-weight="700" font-size="5" letter-spacing="1.4">LIVE BAND</text>
+                            </svg>
+                        </div>
+
+                        <!-- 5. HERZBLATT – Hochzeitsplanung -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.5rem 1.1rem; background: rgba(24, 16, 28, 0.75); border: 1px solid rgba(244, 114, 182, 0.35); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
+                            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                                <path d="M20 33C20 33 8 24.5 8 15.5C8 11.4 11.2 8 15.2 8C17.6 8 19.7 9.2 20 11C20.3 9.2 22.4 8 24.8 8C28.8 8 32 11.4 32 15.5C32 24.5 20 33 20 33Z" stroke="#f472b6" stroke-width="2.2" fill="rgba(244,114,182,0.15)"/>
+                                <path d="M20 14V28M20 20L15 16M20 23L25 18" stroke="#fbcfe8" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                            <div style="text-align: left; line-height: 1.15;">
+                                <div style="font-family: Georgia, serif; font-size: 1rem; font-weight: 700; letter-spacing: 1.8px; color: #fdf2f8;">HERZBLATT</div>
+                                <div style="font-size: 0.58rem; font-weight: 700; letter-spacing: 1.4px; color: #f472b6; text-transform: uppercase; margin-top: 2px;">Hochzeitsplanung</div>
+                            </div>
+                        </div>
+
+                        <!-- 6. KLANGWERK – Events & Booking -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.5rem 1.1rem; background: rgba(17, 15, 32, 0.75); border: 1px solid rgba(168, 85, 247, 0.4); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
+                            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                                <rect x="5" y="16" width="4" height="10" rx="2" fill="#a855f7"/>
+                                <rect x="12" y="9" width="4" height="22" rx="2" fill="#c084fc"/>
+                                <rect x="19" y="5" width="4" height="30" rx="2" fill="#3b82f6"/>
+                                <rect x="26" y="11" width="4" height="18" rx="2" fill="#a855f7"/>
+                                <rect x="33" y="15" width="4" height="10" rx="2" fill="#60a5fa"/>
+                            </svg>
+                            <div style="text-align: left; line-height: 1.15;">
+                                <div style="font-family: var(--font-heading); font-size: 1rem; font-weight: 900; letter-spacing: 1.4px; color: #ffffff;">KLANGWERK</div>
+                                <div style="font-size: 0.58rem; font-weight: 700; letter-spacing: 1.5px; color: #c084fc; text-transform: uppercase; margin-top: 2px;">Events &amp; Booking</div>
+                            </div>
+                        </div>
+
+                        <!-- 7. SUNSET ACOUSTICS (Duo Emblem) -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; user-select: none; cursor: default; filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));">
+                            <svg width="68" height="68" viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+                                <defs>
+                                    <linearGradient id="sunsetDuoBg" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#0f172a"/>
+                                        <stop offset="1" stop-color="#134e4a"/>
+                                    </linearGradient>
+                                </defs>
+                                <circle cx="40" cy="40" r="38" fill="url(#sunsetDuoBg)" stroke="#2dd4bf" stroke-width="2.5"/>
+                                <circle cx="40" cy="40" r="33" fill="none" stroke="rgba(45,212,191,0.35)" stroke-width="1"/>
+                                <path d="M28 28 Q40 16 52 28" stroke="#f59e0b" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+                                <circle cx="40" cy="27" r="5" fill="#f59e0b"/>
+                                <text x="40" y="48" text-anchor="middle" fill="#ffffff" font-family="Outfit, sans-serif" font-weight="900" font-size="9.5" letter-spacing="1">SUNSET</text>
+                                <text x="40" y="58" text-anchor="middle" fill="#2dd4bf" font-family="Outfit, sans-serif" font-weight="800" font-size="7.5" letter-spacing="1.1">ACOUSTICS</text>
+                                <text x="40" y="67" text-anchor="middle" fill="#cbd5e1" font-family="Inter, sans-serif" font-weight="700" font-size="5" letter-spacing="1.4">LIVE DUO</text>
+                            </svg>
+                        </div>
+
+                        <!-- 8. LUMINA – Gala & Eventdesign -->
+                        <div class="hero-brand-logo" style="flex-shrink: 0; margin-right: 2.8rem; display: inline-flex; align-items: center; gap: 0.7rem; padding: 0.5rem 1.1rem; background: rgba(15, 20, 32, 0.75); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 14px; backdrop-filter: blur(10px); box-shadow: 0 8px 20px rgba(0,0,0,0.4); user-select: none; cursor: default;">
+                            <svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+                                <polygon points="20,4 25,15 36,20 25,25 20,36 15,25 4,20 15,15" stroke="#e2e8f0" stroke-width="1.8" fill="rgba(59,130,246,0.25)"/>
+                                <circle cx="20" cy="20" r="3.5" fill="#ffffff"/>
+                            </svg>
+                            <div style="text-align: left; line-height: 1.15;">
+                                <div style="font-family: var(--font-heading); font-size: 1rem; font-weight: 800; letter-spacing: 2.2px; color: #ffffff;">LUMINA</div>
+                                <div style="font-size: 0.58rem; font-weight: 700; letter-spacing: 1.5px; color: #93c5fd; text-transform: uppercase; margin-top: 2px;">Gala &amp; Eventdesign</div>
+                            </div>
+                        </div>
+                        `).join('')}
                     </div>
                 </div>
 
@@ -8338,7 +8428,7 @@ function renderLandingPage(container, onNavigate) {
 
 
 
-    // Initialize Hero Search Bar (City Autocomplete, Occasion Dropdown & Search Submit)
+    // Initialize Hero Search Bar (City Autocomplete, Anlass Dropdown, Gesuchter Typ Multi-Select & Search Submit)
     (function initHeroSearchBar() {
         const form = document.getElementById('hero-search-form');
         const cityInput = document.getElementById('hero-search-city-input');
@@ -8347,52 +8437,198 @@ function renderLandingPage(container, onNavigate) {
         const occasionDropdown = document.getElementById('hero-occasion-dropdown');
         const occasionLabel = document.getElementById('hero-search-occasion-label');
         const occasionIcon = document.getElementById('hero-occasion-icon');
-        if (!form || !cityInput || !cityDropdown || !occasionToggle || !occasionDropdown) return;
+        const targetToggle = document.getElementById('hero-search-target-toggle');
+        const targetDropdown = document.getElementById('hero-target-dropdown');
+        const targetLabel = document.getElementById('hero-search-target-label');
+        const targetIcon = document.getElementById('hero-target-icon');
+        if (!form || !cityInput || !cityDropdown || !occasionToggle || !occasionDropdown || !targetToggle || !targetDropdown) return;
 
         const DEFAULT_CALENDAR_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
 
-        const HERO_OCCASION_MAP = {
-            hochzeit: {
-                label: 'Hochzeit',
-                iconClass: 'fa-solid fa-ring',
-                eventTypes: ['Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party']
-            },
-            geburtstag: {
-                label: 'Geburtstag',
-                iconClass: 'fa-solid fa-cake-candles',
-                eventTypes: ['Geburtstag']
-            },
-            firmenfeier: {
-                label: 'Firmenfeier',
-                iconClass: 'fa-solid fa-briefcase',
-                eventTypes: ['Firmenfeier']
-            },
-            festival: {
-                label: 'Konzert & Festival',
-                iconClass: 'fa-solid fa-music',
-                eventTypes: ['Konzert', 'Festival', 'Stadtfest', 'Sommerfest']
-            },
-            club: {
-                label: 'Bar / Kneipe / Club',
-                iconClass: 'fa-solid fa-champagne-glasses',
-                eventTypes: ['Bar/Kneipe/Club']
-            },
-            other: {
-                label: 'Anderer Anlass',
-                iconClass: 'fa-solid fa-wand-magic-sparkles',
-                eventTypes: ['Polterabend', 'Öffentliches Event', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Sonstige']
-            }
-        };
+        const HERO_EVENT_TYPES = [
+            { value: 'Geburtstag', icon: 'fa-solid fa-cake-candles' },
+            { value: 'Hochzeit – Trauung', icon: 'fa-solid fa-ring' },
+            { value: 'Hochzeit - Sektempfang', icon: 'fa-solid fa-champagne-glasses' },
+            { value: 'Hochzeit – Party', icon: 'fa-solid fa-heart' },
+            { value: 'Polterabend', icon: 'fa-solid fa-glasses' },
+            { value: 'Firmenfeier', icon: 'fa-solid fa-briefcase' },
+            { value: 'Sommerfest', icon: 'fa-solid fa-sun' },
+            { value: 'Öffentliches Event', icon: 'fa-solid fa-bullhorn' },
+            { value: 'Stadtfest', icon: 'fa-solid fa-city' },
+            { value: 'Kirmes', icon: 'fa-solid fa-star' },
+            { value: 'Karnevalsparty', icon: 'fa-solid fa-masks-theater' },
+            { value: 'Oktoberfest', icon: 'fa-solid fa-beer-mug-empty' },
+            { value: 'Schützenfest', icon: 'fa-solid fa-award' },
+            { value: 'Vereinsfest', icon: 'fa-solid fa-people-group' },
+            { value: 'Sportveranstaltung', icon: 'fa-solid fa-trophy' },
+            { value: 'Jubiläum', icon: 'fa-solid fa-medal' },
+            { value: 'Festival', icon: 'fa-solid fa-music' },
+            { value: 'Konzert', icon: 'fa-solid fa-guitar' },
+            { value: 'Bar/Kneipe/Club', icon: 'fa-solid fa-martini-glass-citrus' },
+            { value: 'Sonstige', icon: 'fa-solid fa-wand-magic-sparkles' }
+        ];
 
-        let selectedOccasionKey = '';
+        const HERO_MUSICIAN_TYPES = [
+            'Sänger', 'Solokünstler', 'Duo', 'Trio', 'Band', 'Coverband', 'Big Band',
+            'Ensemble', 'Chor', 'Orchester', 'DJ', 'Alleinunterhalter', 'Showkünstler',
+            'Tänzer', 'Sonstige'
+        ];
+
+        const ALL_EVENT_VALUES = HERO_EVENT_TYPES.map(e => e.value);
+
+        // Populate Anlass dropdown with GigConnAct Event-Typen
+        occasionDropdown.innerHTML = `
+            <li>
+                <button type="button" class="hero-search-opt hero-search-opt-clear" data-occasion-value="">
+                    <span class="hero-search-opt-icon"><i class="fa-regular fa-calendar"></i></span>
+                    <span>Alle Anlässe</span>
+                </button>
+            </li>
+            ${HERO_EVENT_TYPES.map(ev => `
+                <li>
+                    <button type="button" class="hero-search-opt" data-occasion-value="${ev.value.replace(/"/g, '&quot;')}">
+                        <span class="hero-search-opt-icon"><i class="${ev.icon}"></i></span>
+                        <span>${ev.value}</span>
+                    </button>
+                </li>
+            `).join('')}
+        `;
+
+        let selectedOccasionValue = '';
         let selectedCityFull = '';
         let cityDebounce = null;
         let cityActiveIdx = -1;
         let selectedRole = '';
+        let selectedTargetTypes = new Set();
+
+        function getActiveTargetPool() {
+            if (selectedRole === 'musician') return ALL_EVENT_VALUES;
+            if (selectedRole === 'organizer') return HERO_MUSICIAN_TYPES;
+            return [];
+        }
+
+        function updateTargetSummary() {
+            if (!selectedRole) {
+                targetLabel.textContent = 'Was suchst du?';
+                targetToggle.classList.add('is-placeholder');
+                if (targetIcon) targetIcon.innerHTML = '<i class="fa-solid fa-sliders" style="font-size: 1rem;"></i>';
+                return;
+            }
+            const pool = getActiveTargetPool();
+            const isMus = selectedRole === 'musician';
+            if (targetIcon) {
+                targetIcon.innerHTML = isMus
+                    ? '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>'
+                    : '<i class="fa-solid fa-users" style="font-size: 1rem;"></i>';
+            }
+            const count = selectedTargetTypes.size;
+            if (count === 0) {
+                targetLabel.textContent = isMus ? 'Event-Typ' : 'Musiker-Typ';
+                targetToggle.classList.add('is-placeholder');
+            } else if (count === pool.length) {
+                targetLabel.textContent = isMus ? 'Event-Typ (Alle)' : 'Musiker-Typ (Alle)';
+                targetToggle.classList.remove('is-placeholder');
+            } else if (count === 1) {
+                targetLabel.textContent = Array.from(selectedTargetTypes)[0];
+                targetToggle.classList.remove('is-placeholder');
+            } else {
+                targetLabel.textContent = isMus ? `${count} Event-Typen` : `${count} Musiker-Typen`;
+                targetToggle.classList.remove('is-placeholder');
+            }
+        }
+
+        function renderTargetDropdown() {
+            if (!selectedRole) {
+                targetDropdown.innerHTML = `
+                    <div class="hero-target-empty">
+                        <div class="hero-target-empty-text">Bitte wähle zuerst deine Rolle:</div>
+                        <div class="hero-target-empty-actions">
+                            <button type="button" class="hero-target-quick-role is-musician" data-quick-role="musician">
+                                <i class="fa-solid fa-guitar"></i> Musiker
+                            </button>
+                            <button type="button" class="hero-target-quick-role is-organizer" data-quick-role="organizer">
+                                <i class="fa-solid fa-calendar-check"></i> Veranstalter
+                            </button>
+                        </div>
+                    </div>
+                `;
+                targetDropdown.querySelectorAll('.hero-target-quick-role').forEach(btn => {
+                    btn.addEventListener('click', (ev) => {
+                        ev.stopPropagation();
+                        setHeroRole(btn.getAttribute('data-quick-role'));
+                        renderTargetDropdown();
+                    });
+                });
+                return;
+            }
+
+            const pool = getActiveTargetPool();
+            const isMus = selectedRole === 'musician';
+            const allSelected = selectedTargetTypes.size === pool.length;
+
+            targetDropdown.innerHTML = `
+                <div class="hero-target-dropdown-header">
+                    <span class="hero-target-dropdown-title">${isMus ? 'Gesuchte Event-Typen' : 'Gesuchte Musiker-Typen'}</span>
+                    <button type="button" class="hero-target-select-all-btn" id="hero-target-select-all-btn">
+                        ${allSelected ? 'Alle abwählen' : 'Alle auswählen'}
+                    </button>
+                </div>
+                <div class="hero-target-list">
+                    ${pool.map(item => {
+                        const checked = selectedTargetTypes.has(item);
+                        return `
+                            <label class="hero-target-opt ${checked ? 'is-selected' : ''}">
+                                <input type="checkbox" value="${item.replace(/"/g, '&quot;')}" ${checked ? 'checked' : ''}>
+                                <span class="hero-target-check-box"><i class="fa-solid fa-check"></i></span>
+                                <span class="hero-target-opt-label">${item}</span>
+                            </label>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+
+            const selectAllBtn = targetDropdown.querySelector('#hero-target-select-all-btn');
+            if (selectAllBtn) {
+                selectAllBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    if (selectedTargetTypes.size === pool.length) {
+                        selectedTargetTypes = new Set();
+                    } else {
+                        selectedTargetTypes = new Set(pool);
+                    }
+                    updateTargetSummary();
+                    renderTargetDropdown();
+                });
+            }
+
+            targetDropdown.querySelectorAll('.hero-target-opt input[type="checkbox"]').forEach(cb => {
+                cb.addEventListener('change', (ev) => {
+                    ev.stopPropagation();
+                    const val = cb.value;
+                    if (cb.checked) {
+                        selectedTargetTypes.add(val);
+                    } else {
+                        selectedTargetTypes.delete(val);
+                    }
+                    const lbl = cb.closest('.hero-target-opt');
+                    if (lbl) lbl.classList.toggle('is-selected', cb.checked);
+                    const btn = targetDropdown.querySelector('#hero-target-select-all-btn');
+                    if (btn) btn.textContent = selectedTargetTypes.size === pool.length ? 'Alle abwählen' : 'Alle auswählen';
+                    updateTargetSummary();
+                });
+            });
+
+            targetDropdown.querySelectorAll('.hero-target-opt').forEach(lbl => {
+                lbl.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                });
+            });
+        }
 
         const roleButtons = form.querySelectorAll('.hero-role-btn');
         const searchWrapperEl = document.getElementById('hero-search-wrapper');
         function setHeroRole(role) {
+            const prevRole = selectedRole;
             selectedRole = role || '';
             roleButtons.forEach(b => {
                 const active = b.getAttribute('data-role') === selectedRole;
@@ -8405,6 +8641,17 @@ function renderLandingPage(container, onNavigate) {
             }
             const toggle = document.getElementById('hero-search-role-toggle');
             if (toggle) toggle.classList.remove('needs-choice');
+
+            // Default: select all Event-Typen (Musiker) or all Musiker-Typen (Veranstalter)
+            if (selectedRole && selectedRole !== prevRole) {
+                selectedTargetTypes = new Set(getActiveTargetPool());
+            } else if (!selectedRole) {
+                selectedTargetTypes = new Set();
+            }
+            updateTargetSummary();
+            if (!targetDropdown.classList.contains('hidden')) {
+                renderTargetDropdown();
+            }
         }
         roleButtons.forEach(b => {
             b.addEventListener('click', (e) => {
@@ -8415,12 +8662,20 @@ function renderLandingPage(container, onNavigate) {
         // Preselect role for logged-in users
         if (state && state.currentUser && (state.currentUser.role === 'musician' || state.currentUser.role === 'organizer')) {
             setHeroRole(state.currentUser.role);
+        } else {
+            updateTargetSummary();
         }
 
         function closeOccasionMenu() {
             occasionDropdown.classList.add('hidden');
             occasionToggle.classList.remove('is-open');
             occasionToggle.setAttribute('aria-expanded', 'false');
+        }
+
+        function closeTargetMenu() {
+            targetDropdown.classList.add('hidden');
+            targetToggle.classList.remove('is-open');
+            targetToggle.setAttribute('aria-expanded', 'false');
         }
 
         function closeCityMenu() {
@@ -8457,6 +8712,7 @@ function renderLandingPage(container, onNavigate) {
 
         cityInput.addEventListener('focus', () => {
             closeOccasionMenu();
+            closeTargetMenu();
         });
 
         cityInput.addEventListener('input', () => {
@@ -8520,7 +8776,6 @@ function renderLandingPage(container, onNavigate) {
 
                 const combined = [];
                 const seen = new Set();
-                // Skip late async results if the user already picked a city or left the field
                 if (selectedCityFull || document.activeElement !== cityInput || cityInput.value.trim() !== rawQuery) return;
                 localMatches.forEach(m => {
                     const k = m.display.toLowerCase();
@@ -8564,6 +8819,7 @@ function renderLandingPage(container, onNavigate) {
         occasionToggle.addEventListener('click', (e) => {
             e.stopPropagation();
             closeCityMenu();
+            closeTargetMenu();
             const isHidden = occasionDropdown.classList.contains('hidden');
             if (isHidden) {
                 occasionDropdown.classList.remove('hidden');
@@ -8577,22 +8833,37 @@ function renderLandingPage(container, onNavigate) {
         occasionDropdown.querySelectorAll('.hero-search-opt').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.stopPropagation();
-                const key = btn.getAttribute('data-occasion-value') || '';
-                selectedOccasionKey = key;
+                const val = btn.getAttribute('data-occasion-value') || '';
+                selectedOccasionValue = val;
                 occasionDropdown.querySelectorAll('.hero-search-opt').forEach(b => b.classList.remove('is-selected'));
-                if (!key || !HERO_OCCASION_MAP[key]) {
-                    occasionLabel.textContent = 'Anlass wählen';
+                const matched = HERO_EVENT_TYPES.find(ev => ev.value === val);
+                if (!val || !matched) {
+                    occasionLabel.textContent = 'Anlass';
                     occasionToggle.classList.add('is-placeholder');
                     if (occasionIcon) occasionIcon.innerHTML = DEFAULT_CALENDAR_SVG;
                 } else {
-                    const cfg = HERO_OCCASION_MAP[key];
-                    occasionLabel.textContent = cfg.label;
+                    occasionLabel.textContent = matched.value;
                     occasionToggle.classList.remove('is-placeholder');
                     btn.classList.add('is-selected');
-                    if (occasionIcon) occasionIcon.innerHTML = `<i class="${cfg.iconClass}" style="font-size: 1.05rem;"></i>`;
+                    if (occasionIcon) occasionIcon.innerHTML = `<i class="${matched.icon}" style="font-size: 1.05rem;"></i>`;
                 }
                 closeOccasionMenu();
             });
+        });
+
+        targetToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeCityMenu();
+            closeOccasionMenu();
+            const isHidden = targetDropdown.classList.contains('hidden');
+            if (isHidden) {
+                renderTargetDropdown();
+                targetDropdown.classList.remove('hidden');
+                targetToggle.classList.add('is-open');
+                targetToggle.setAttribute('aria-expanded', 'true');
+            } else {
+                closeTargetMenu();
+            }
         });
 
         if (window._heroSearchDocClick) {
@@ -8602,6 +8873,7 @@ function renderLandingPage(container, onNavigate) {
             const wrapper = document.getElementById('hero-search-wrapper');
             if (!wrapper || !wrapper.contains(ev.target)) {
                 closeOccasionMenu();
+                closeTargetMenu();
                 closeCityMenu();
             }
         };
@@ -8610,6 +8882,7 @@ function renderLandingPage(container, onNavigate) {
         form.addEventListener('submit', (e) => {
             e.preventDefault();
             closeOccasionMenu();
+            closeTargetMenu();
             closeCityMenu();
 
             const rawCity = cityInput.value.trim();
@@ -8617,8 +8890,6 @@ function renderLandingPage(container, onNavigate) {
             if (finalLocation && !selectedCityFull && typeof window.normalizeCityName === 'function') {
                 finalLocation = window.normalizeCityName(finalLocation);
             }
-
-            const occCfg = selectedOccasionKey && HERO_OCCASION_MAP[selectedOccasionKey] ? HERO_OCCASION_MAP[selectedOccasionKey] : null;
 
             // Musiker -> Gig-Markt (events), Veranstalter -> Act-Markt (musicians)
             if (!selectedRole) {
@@ -8638,10 +8909,35 @@ function renderLandingPage(container, onNavigate) {
             }
             const targetMarket = selectedRole === 'musician' ? 'events' : 'musicians';
 
+            let finalEventTypes = null;
+            let finalMusicianTypes = null;
+
+            if (selectedRole === 'musician') {
+                const targetArr = Array.from(selectedTargetTypes);
+                const isAllTarget = targetArr.length === ALL_EVENT_VALUES.length || targetArr.length === 0;
+                if (selectedOccasionValue && isAllTarget) {
+                    finalEventTypes = [selectedOccasionValue];
+                } else if (selectedOccasionValue && !isAllTarget) {
+                    finalEventTypes = Array.from(new Set([selectedOccasionValue, ...targetArr]));
+                } else if (!isAllTarget) {
+                    finalEventTypes = targetArr;
+                } else {
+                    finalEventTypes = [...ALL_EVENT_VALUES];
+                }
+            } else {
+                // Organizer -> searching musicians
+                if (selectedOccasionValue) {
+                    finalEventTypes = [selectedOccasionValue];
+                }
+                const targetArr = Array.from(selectedTargetTypes);
+                finalMusicianTypes = targetArr.length > 0 ? targetArr : [...HERO_MUSICIAN_TYPES];
+            }
+
             window.pendingHeroSearch = {
                 target: targetMarket,
                 location: finalLocation,
-                eventTypes: occCfg ? [...occCfg.eventTypes] : null,
+                eventTypes: finalEventTypes,
+                musicianTypes: finalMusicianTypes,
                 radius: finalLocation ? 100 : 500,
                 isFresh: true
             };
@@ -9420,6 +9716,9 @@ function renderMarket(container, type, onNavigate) {
         }
         if (Array.isArray(hs.eventTypes) && hs.eventTypes.length > 0) {
             prefillEventTypes = [...hs.eventTypes];
+        }
+        if (Array.isArray(hs.musicianTypes) && hs.musicianTypes.length > 0) {
+            prefillMusicianTypes = [...hs.musicianTypes];
         }
         hs.isFresh = false;
     }
