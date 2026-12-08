@@ -18174,13 +18174,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 1. Musikername -->
                         <div class="form-group">
                             <label>Musikername</label>
-                            <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="Name des Acts">
+                            <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="z. B. The Velvet Grooves">
                         </div>
 
                         <!-- 2. Ort -->
                         <div class="form-group">
                             <label>Standort (Stadt)</label>
-                            <input type="text" name="musLocation" id="input-mus-location-search" class="input-field" placeholder="z.B. München" autocomplete="off" style="width: 100%;">
+                            <input type="text" name="musLocation" id="input-mus-location-search" class="input-field" placeholder="z. B. München" autocomplete="off" style="width: 100%;">
                         </div>
 
                         <div class="form-group">
@@ -18352,7 +18352,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <label>Erzähle etwas über dich</label>
                                 <span id="desc-char-counter" style="font-size:0.75rem; color:var(--text-muted);">0 / 500</span>
                             </div>
-                            <textarea name="musDescription" id="textarea-mus-desc" class="input-field" rows="3" maxlength="500" placeholder="Erzähle etwas über dich/eure Band..."></textarea>
+                            <textarea name="musDescription" id="textarea-mus-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Wir sind eine 4-köpfige Live-Band mit Pop, Funk und 90er-Klassikern für Hochzeiten und Firmenfeiern..."></textarea>
                         </div>
 
                         <!-- Media & Links Section -->
@@ -18394,19 +18394,19 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                                 <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                             </label>
-                            <input type="text" inputmode="url" name="musYoutube" data-optional="true" class="input-field" placeholder="https://www.youtube.com/...">
+                            <input type="text" inputmode="url" name="musYoutube" data-optional="true" class="input-field" placeholder="z. B. https://www.youtube.com/@deineband">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                                 <i class="fa-brands fa-spotify" style="color: #1db954; font-size: 1.05rem;"></i> Spotify-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                             </label>
-                            <input type="text" inputmode="url" name="musSpotify" data-optional="true" class="input-field" placeholder="https://open.spotify.com/...">
+                            <input type="text" inputmode="url" name="musSpotify" data-optional="true" class="input-field" placeholder="z. B. https://open.spotify.com/artist/...">
                         </div>
                         <div class="form-group" style="margin-bottom: 1.2rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                                 <i class="fa-brands fa-soundcloud" style="color: #ff5500; font-size: 1.05rem;"></i> SoundCloud-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                             </label>
-                            <input type="text" inputmode="url" name="musSoundcloud" data-optional="true" class="input-field" placeholder="https://soundcloud.com/...">
+                            <input type="text" inputmode="url" name="musSoundcloud" data-optional="true" class="input-field" placeholder="z. B. https://soundcloud.com/deineband">
                         </div>
                     </div>
 
@@ -18418,13 +18418,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 1. Eventname -->
                         <div class="form-group">
                             <label>Eventname</label>
-                            <input type="text" name="eventName" class="input-field" maxlength="50" placeholder="Name des Events">
+                            <input type="text" name="eventName" class="input-field" maxlength="50" placeholder="z. B. Hochzeit Max und Sara">
                         </div>
 
                         <!-- 2. Ort -->
                         <div class="form-group">
                             <label>Veranstaltungsort</label>
-                            <input type="text" name="orgLocation" id="input-org-location-search" class="input-field" placeholder="z.B. München" autocomplete="off" style="width: 100%;">
+                            <input type="text" name="orgLocation" id="input-org-location-search" class="input-field" placeholder="z. B. Köln" autocomplete="off" style="width: 100%;">
                         </div>
 
                         <!-- 3. Datum & Standard-Uhrzeit -->
@@ -18601,7 +18601,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <label>Erzähle kurz etwas über das Event</label>
                                 <span id="org-desc-char-counter" style="font-size:0.75rem; color:var(--text-muted);">0 / 500</span>
                             </div>
-                            <textarea name="orgDescription" id="textarea-org-desc" class="input-field" rows="3" maxlength="500" placeholder="Erzähle kurz etwas über das Event..."></textarea>
+                            <textarea name="orgDescription" id="textarea-org-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Wir feiern unsere Hochzeit im Sommer mit ca. 100 Gästen und suchen eine Live-Band für die Party am Abend..."></textarea>
                         </div>
 
                         <!-- Media Section -->
@@ -18650,22 +18650,22 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     <!-- Dynamic field for non-private organizers -->
                     <div class="form-group hidden" id="reg-org-company-dynamic-container" style="margin-top: 1rem;">
                         <label id="reg-org-company-dynamic-label">Name Organisation</label>
-                        <input type="text" name="company" id="reg-org-company-input" class="input-field" maxlength="50" placeholder="Name eingeben">
+                        <input type="text" name="company" id="reg-org-company-input" class="input-field" maxlength="50" placeholder="z. B. Nordlicht Events GmbH">
                     </div>
 
                     <div class="form-group">
                         <label>Vor- und Nachname</label>
-                        <input type="text" name="fullName" id="input-reg-fullname" class="input-field" maxlength="50" placeholder="z.B. Max Mustermann" required>
+                        <input type="text" name="fullName" id="input-reg-fullname" class="input-field" maxlength="50" placeholder="z. B. Max Mustermann" required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>E-Mail-Adresse</label>
-                            <input type="email" name="email" class="input-field" maxlength="80" placeholder="z.B. max.mustermann@gmail.com" required>
+                            <input type="email" name="email" class="input-field" maxlength="80" placeholder="z. B. max.mustermann@gmail.com" required>
                         </div>
                         <div class="form-group">
                             <label>Telefonnummer</label>
-                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z.B. 01761234567" required>
+                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678" required>
                             <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem;">
                                 <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="width: auto; margin: 0; cursor: pointer;">
                                 <label for="input-reg-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
@@ -20169,7 +20169,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
-            makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')], 'Wie hoch ist dein Musik-Budget?');
+            makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
             makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Erzähle kurz etwas über dein Event');
 
             makeStep('org-media', 'organizer', [
@@ -20191,7 +20191,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         const fullNameFg = fgOf('#input-reg-fullname');
         const emailPhoneRow = registerForm.querySelector('.form-row');
         const privacyContainer = document.getElementById('reg-privacy-consent-container');
-        makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Wie können wir dich erreichen?');
+        const contactStepEl = makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Welche Kontaktdaten dürfen Musiker mit einem Profil sehen?');
 
         // Hide leftover static dividers/headers directly inside registerForm
         Array.from(registerForm.children).forEach(ch => {
@@ -20283,6 +20283,15 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
             if (activeStep && activeStep.dataset.stepKey === 'org-dates' && typeof renderOrganizerCalendar === 'function') {
                 renderOrganizerCalendar();
+            }
+
+            if (contactStepEl) {
+                const contactTitleEl = contactStepEl.querySelector('.reg-wizard-question-title');
+                if (contactTitleEl) {
+                    contactTitleEl.textContent = isOrg
+                        ? 'Welche Kontaktdaten dürfen Musiker mit einem Profil sehen?'
+                        : 'Welche Kontaktdaten dürfen Veranstalter mit einem Profil sehen?';
+                }
             }
 
             if (activeStep && activeStep.dataset.stepKey === 'org-type') {
@@ -24083,22 +24092,22 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <!-- Dynamic field for non-private organizers -->
                     <div class="form-group hidden" id="reg-org-company-dynamic-container" style="margin-top: 1rem;">
                         <label id="reg-org-company-dynamic-label">Name Organisation</label>
-                        <input type="text" name="company" id="reg-org-company-input" class="input-field" maxlength="50" placeholder="Name eingeben">
+                        <input type="text" name="company" id="reg-org-company-input" class="input-field" maxlength="50" placeholder="z. B. Nordlicht Events GmbH">
                     </div>
 
                     <div class="form-group">
                         <label>Vor- und Nachname</label>
-                        <input type="text" name="fullName" id="input-reg-fullname" class="input-field" maxlength="50" placeholder="z.B. Max Mustermann" required>
+                        <input type="text" name="fullName" id="input-reg-fullname" class="input-field" maxlength="50" placeholder="z. B. Max Mustermann" required>
                     </div>
 
                     <div class="form-row">
                         <div class="form-group">
                             <label>E-Mail-Adresse</label>
-                            <input type="email" name="email" class="input-field" maxlength="80" placeholder="z.B. max.mustermann@gmail.com" required>
+                            <input type="email" name="email" class="input-field" maxlength="80" placeholder="z. B. max.mustermann@gmail.com" required>
                         </div>
                         <div class="form-group">
                             <label>Telefonnummer</label>
-                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z.B. 01761234567" required>
+                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678" required>
                             <input type="checkbox" name="hidePhone" style="display:none;" checked>
                         </div>
                     </div>

@@ -9282,6 +9282,13 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     transform: none !important;
 }
 
+#auth-register-form .input-field::placeholder,
+#auth-register-form textarea.input-field::placeholder {
+    color: #94a3b8 !important;
+    opacity: 1 !important;
+    font-weight: 400;
+}
+
 @media (max-width: 480px) {
     .reg-wizard-progress-badge {
         top: 0.85rem;
