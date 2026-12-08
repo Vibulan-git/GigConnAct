@@ -8236,11 +8236,11 @@ function renderLandingPage(container, onNavigate) {
                     <div style="padding: 0.3rem;">
                         <button type="button" class="hero-search-opt hero-role-opt is-musician ${selectedRole === 'organizer' ? 'is-selected' : ''}" data-search-role="organizer">
                             <span class="hero-search-opt-icon"><i class="fa-solid fa-guitar"></i></span>
-                            <span>Musiker</span>
+                            <span>Ich suche Musiker (Acts)</span>
                         </button>
                         <button type="button" class="hero-search-opt hero-role-opt is-organizer ${selectedRole === 'musician' ? 'is-selected' : ''}" data-search-role="musician">
                             <span class="hero-search-opt-icon"><i class="fa-solid fa-calendar-check"></i></span>
-                            <span>Veranstalter</span>
+                            <span>Ich suche Veranstalter (Gigs)</span>
                         </button>
                     </div>
                 `;
