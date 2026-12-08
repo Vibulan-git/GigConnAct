@@ -3099,6 +3099,264 @@ exports.restoreMusicianProfilesHttp = functions
         res.json({ success: true, message: 'Musician profiles restored successfully', profiles: [p1.id, p2.id] });
     });
 
+// ==========================================
+// Musician -> Organizer Inquiry (ohne Account)
+// ==========================================
+exports.requestOrganizer = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        const { mediationId, eventId, musicianData, baseUrl } = data || {};
+        if (!mediationId || !eventId || !musicianData) {
+            throw new functions.https.HttpsError('invalid-argument', 'Fehlende Parameter für die Anfrage.');
+        }
+
+        const cleanBaseUrl = (baseUrl && (baseUrl.startsWith('http://localhost') || baseUrl.startsWith('http://127.0.0.1') || baseUrl.startsWith('https://')))
+            ? baseUrl.replace(/\/$/, '')
+            : 'https://www.gigconnact.de';
+
+        try {
+            const db = admin.firestore();
+            const evtDoc = await db.collection('events').doc(eventId).get();
+            if (!evtDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Event wurde nicht gefunden.');
+            }
+            const evt = evtDoc.data();
+
+            // Resolve organizer email & details (support both direct events and agency events)
+            let orgEmail = evt.clientEmail || evt.email || null;
+            let orgName = evt.clientName || evt.contactName || 'Veranstalter';
+            let orgPhone = evt.clientPhone || evt.phone || '';
+
+            if ((!orgEmail || orgEmail === 'info@gigconnact.de') && evt.creatorId) {
+                const uDoc = await db.collection('users').doc(evt.creatorId).get().catch(() => null);
+                if (uDoc && uDoc.exists) {
+                    const uData = uDoc.data();
+                    if (uData.email && (!orgEmail || orgEmail === 'info@gigconnact.de')) orgEmail = uData.email;
+                    if (!orgName || orgName === 'GigConnAct Team') orgName = `${uData.firstName || ''} ${uData.lastName || ''}`.trim() || orgName;
+                    if (!orgPhone) orgPhone = uData.phone || '';
+                }
+            }
+
+            if (!orgEmail) {
+                throw new functions.https.HttpsError('failed-precondition', 'Keine E-Mail-Adresse für den Veranstalter hinterlegt.');
+            }
+
+            const eventName = evt.name || evt.title || 'Dein Event';
+            const eventDate = evt.date || (Array.isArray(evt.dates) && evt.dates[0]) || '';
+            const eventLocation = evt.location || (Array.isArray(evt.locations) && evt.locations[0]) || '';
+
+            const medRecord = {
+                id: mediationId,
+                direction: 'musician_to_organizer',
+                eventId: eventId,
+                eventName: eventName,
+                eventDate: eventDate,
+                eventLocation: eventLocation,
+                organizerEmail: orgEmail,
+                organizerName: orgName,
+                organizerPhone: orgPhone,
+                musicianData: musicianData,
+                musicianName: musicianData.bandName || musicianData.name || 'Musiker',
+                musicianContactName: musicianData.contactName || '',
+                musicianEmail: musicianData.email || '',
+                musicianPhone: musicianData.phone || '',
+                status: 'pending_organizer_response',
+                paymentStatus: 'free',
+                createdAt: new Date().toISOString()
+            };
+
+            await db.collection('mediations').doc(mediationId).set(medRecord, { merge: true });
+
+            const responseLink = `${cleanBaseUrl}/#/organizer-inquiry-response/${mediationId}`;
+            const genresStr = Array.isArray(musicianData.genres) ? musicianData.genres.join(', ') : (musicianData.genres || 'Keine Angabe');
+            const typesStr = Array.isArray(musicianData.musicianTypes) ? musicianData.musicianTypes.join(', ') : (musicianData.musicianType || 'Musiker');
+            const gageStr = (musicianData.minBudget !== undefined && musicianData.maxBudget !== undefined)
+                ? `${musicianData.minBudget} – ${musicianData.maxBudget} €`
+                : 'Nach Vereinbarung';
+
+            const subject = `Neue Musiker-Anfrage für dein Event: ${eventName} 🎸`;
+            const emailHtml = `
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                    <div style="text-align: center; margin-bottom: 20px;">
+                        <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 70px; height: 70px; object-fit: contain;">
+                    </div>
+                    <h2 style="color: #2563eb; margin-top: 0; font-size: 1.4rem; text-align: center;">Neue Musiker-Anfrage erhalten! 🎵</h2>
+                    <p>Hallo ${orgName},</p>
+                    <p>ein Musiker/Act hat Interesse an deinem Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} bekundet und dir eine Anfrage über GigConnAct gesendet:</p>
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px 16px; margin: 16px 0; font-size: 0.92rem; line-height: 1.55;">
+                        <div><strong>Act:</strong> ${medRecord.musicianName}</div>
+                        <div><strong>Typ:</strong> ${typesStr}</div>
+                        <div><strong>Standort:</strong> ${musicianData.location || 'Keine Angabe'}</div>
+                        <div><strong>Genres:</strong> ${genresStr}</div>
+                        <div><strong>Gage:</strong> ${gageStr}</div>
+                    </div>
+                    <p>Klicke auf den Button unten, um dir alle Details anzusehen. Wenn der Act zu deinem Event passt, kannst du dort <strong>kostenlos</strong> zusagen – im Anschluss erhaltet ihr beide automatisch eine E-Mail mit euren Kontaktdaten.</p>
+                    <p style="text-align: center; margin-top: 25px;">
+                        <a href="${responseLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block; box-shadow: 0 4px 10px rgba(37,99,235,0.25);">Anfrage ansehen &amp; antworten</a>
+                    </p>
+                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
+                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                </div>
+            `;
+
+            await sendEmail({ to: orgEmail, subject, html: emailHtml, headers: { 'Reply-To': 'info@gigconnact.de' } });
+
+            // Notify Admin
+            const adminHtml = `
+                <p>Ein Musiker (ohne Account) hat eine Anfrage an einen Veranstalter gesendet.</p>
+                <p><strong>Event:</strong> ${eventName} (${orgEmail})</p>
+                <p><strong>Musiker:</strong> ${medRecord.musicianName} (${medRecord.musicianEmail})</p>
+                <p><strong>Mediation ID:</strong> ${mediationId}</p>
+            `;
+            await sendEmail({ to: 'info@gigconnact.de', subject: `[ANFRAGE MUSIKER->VERANSTALTER] ${medRecord.musicianName} -> ${eventName}`, html: adminHtml });
+
+            return { success: true };
+        } catch (error) {
+            console.error("Error in requestOrganizer:", error);
+            throw new functions.https.HttpsError('internal', error.message);
+        }
+    });
+
+exports.releaseOrganizerInquiryContacts = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        const { mediationId } = data || {};
+        if (!mediationId) {
+            throw new functions.https.HttpsError('invalid-argument', 'Fehlende mediationId.');
+        }
+
+        try {
+            const db = admin.firestore();
+            const medRef = db.collection('mediations').doc(mediationId);
+            const medDoc = await medRef.get();
+            if (!medDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Anfrage wurde nicht gefunden.');
+            }
+            const med = medDoc.data();
+
+            await medRef.update({
+                status: 'completed',
+                completedAt: new Date().toISOString()
+            });
+
+            const orgEmail = med.organizerEmail;
+            const orgName = med.organizerName || 'Veranstalter';
+            const orgPhone = med.organizerPhone || 'Nicht angegeben';
+            const musEmail = med.musicianEmail;
+            const musName = med.musicianName || 'Musiker';
+            const musContact = med.musicianContactName || musName;
+            const musPhone = med.musicianPhone || 'Nicht angegeben';
+            const eventName = med.eventName || 'Event';
+
+            // 1. Mail an den Veranstalter mit den Kontaktdaten des Musikers
+            if (orgEmail) {
+                const orgHtml = `
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 70px; height: 70px; object-fit: contain;">
+                        </div>
+                        <h2 style="color: #2563eb; margin-top: 0; font-size: 1.4rem; text-align: center;">Kontaktdaten freigeschaltet! 🎉</h2>
+                        <p>Hallo ${orgName},</p>
+                        <p>du hast die Anfrage für dein Event <strong>"${eventName}"</strong> bestätigt. Hier sind die Kontaktdaten des Musikers, damit ihr alle Details direkt klären könnt:</p>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.6;">
+                            <div><strong>Act / Band:</strong> ${musName}</div>
+                            <div><strong>Ansprechpartner:</strong> ${musContact}</div>
+                            <div><strong>E-Mail:</strong> <a href="mailto:${musEmail}" style="color: #2563eb;">${musEmail}</a></div>
+                            <div><strong>Telefon:</strong> ${musPhone}</div>
+                        </div>
+                        <p>Wir wünschen euch ein großartiges Event!</p>
+                        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
+                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    </div>
+                `;
+                await sendEmail({ to: orgEmail, subject: `Kontaktdaten von ${musName} für dein Event: ${eventName} 🎉`, html: orgHtml });
+            }
+
+            // 2. Mail an den Musiker mit den Kontaktdaten des Veranstalters
+            if (musEmail) {
+                const musHtml = `
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 70px; height: 70px; object-fit: contain;">
+                        </div>
+                        <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.4rem; text-align: center;">Der Veranstalter hat zugesagt! 🎉</h2>
+                        <p>Hallo ${musContact},</p>
+                        <p>tolle Neuigkeiten! Der Veranstalter für das Event <strong>"${eventName}"</strong> hat deine Anfrage angenommen. Hier sind die Kontaktdaten für eure direkte Absprache:</p>
+                        <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.6;">
+                            <div><strong>Event:</strong> ${eventName}</div>
+                            <div><strong>Veranstalter:</strong> ${orgName}</div>
+                            <div><strong>E-Mail:</strong> <a href="mailto:${orgEmail}" style="color: #7c3aed;">${orgEmail}</a></div>
+                            <div><strong>Telefon:</strong> ${orgPhone}</div>
+                        </div>
+                        <p>Wir wünschen dir viel Erfolg und einen fantastischen Gig!</p>
+                        <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
+                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    </div>
+                `;
+                await sendEmail({ to: musEmail, subject: `Zusage & Kontaktdaten für das Event: ${eventName} 🎉`, html: musHtml });
+            }
+
+            // 3. Admin-Benachrichtigung
+            await sendEmail({
+                to: 'info@gigconnact.de',
+                subject: `[VERMITTLUNG ERFOLGREICH M->V] ${musName} <-> ${eventName}`,
+                html: `<p><strong>Event:</strong> ${eventName}</p><p><strong>Veranstalter:</strong> ${orgName} (${orgEmail})</p><p><strong>Musiker:</strong> ${musName} (${musEmail})</p><p><strong>Mediation ID:</strong> ${mediationId}</p>`
+            });
+
+            return { success: true };
+        } catch (error) {
+            console.error("Error in releaseOrganizerInquiryContacts:", error);
+            throw new functions.https.HttpsError('internal', error.message);
+        }
+    });
+
+exports.declineOrganizerInquiry = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        const { mediationId } = data || {};
+        if (!mediationId) {
+            throw new functions.https.HttpsError('invalid-argument', 'Fehlende mediationId.');
+        }
+
+        try {
+            const db = admin.firestore();
+            const medRef = db.collection('mediations').doc(mediationId);
+            const medDoc = await medRef.get();
+            if (!medDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Anfrage wurde nicht gefunden.');
+            }
+            const med = medDoc.data();
+
+            await medRef.update({
+                status: 'declined',
+                declinedAt: new Date().toISOString()
+            });
+
+            if (med.musicianEmail) {
+                const html = `
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                        <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.35rem;">Update zu deiner Event-Anfrage</h2>
+                        <p>Hallo ${med.musicianContactName || med.musicianName || 'Musiker'},</p>
+                        <p>der Veranstalter des Events <strong>"${med.eventName}"</strong> hat sich für dieses Event leider anders entschieden.</p>
+                        <p>Schau gerne weiter auf dem Gig-Markt vorbei – es kommen täglich neue Events dazu!</p>
+                        <p style="text-align: center; margin-top: 20px;">
+                            <a href="https://www.gigconnact.de/#/events" style="background: #7c3aed; color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Weitere Gigs entdecken</a>
+                        </p>
+                    </div>
+                `;
+                await sendEmail({ to: med.musicianEmail, subject: `Update zu deiner Anfrage für: ${med.eventName}`, html });
+            }
+
+            return { success: true };
+        } catch (error) {
+            console.error("Error in declineOrganizerInquiry:", error);
+            throw new functions.https.HttpsError('internal', error.message);
+        }
+    });
+
 
 
 

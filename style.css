@@ -9416,6 +9416,17 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     background: rgba(37, 99, 235, 0.08) !important;
 }
 
+.act-tile-dual-actions .btn-mus-inquiry {
+    background: #ffffff !important;
+    color: #7c3aed !important;
+    border: 2px solid #7c3aed !important;
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.12) !important;
+}
+
+.act-tile-dual-actions .btn-mus-inquiry:hover {
+    background: rgba(124, 58, 237, 0.08) !important;
+}
+
 @media (max-width: 390px) {
     .act-tile-dual-actions .btn {
         font-size: 0.76rem !important;
