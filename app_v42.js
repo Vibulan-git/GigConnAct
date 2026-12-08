@@ -7861,14 +7861,14 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-medal-flip-scene">
                     <div class="hero-medal-flip-card" id="hero-medal-flip-card">
                         <!-- Front: Headline -->
-                        <div class="hero-medal-face hero-medal-face-front">
+                        <div class="hero-medal-face hero-medal-face-front" id="hero-medal-front">
                             <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
                                 <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
                                 <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
                         </div>
                         <!-- Back: 3 Square Benefits Tiles -->
-                        <div class="hero-medal-face hero-medal-face-back">
+                        <div class="hero-medal-face hero-medal-face-back" id="hero-medal-back">
                             <div class="hero-trust-grid">
                                 <div class="hero-trust-tile">
                                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
@@ -8076,22 +8076,80 @@ function renderLandingPage(container, onNavigate) {
         heroBgVideo.play().catch(() => {});
     }
 
-    // 3D Medal Flip: 5s Headline -> 5s 3 Tiles -> 5s Headline (repeats cleanly)
+    // 3D Medal Flip (4-stage cycle, 5s each):
+    // 0: Headline 1 -> 1: Tiles 1 -> 2: Headline 2 -> 3: Tiles 2 -> repeats cleanly
     if (window.__heroMedalFlipInterval) {
         clearInterval(window.__heroMedalFlipInterval);
         window.__heroMedalFlipInterval = null;
     }
     const heroMedalCard = document.getElementById('hero-medal-flip-card');
     if (heroMedalCard) {
+        const frontSlides = [
+            `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
+                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+            </h1>`,
+            `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Kontakte</span> für</span>
+                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Events</span></span>
+            </h1>`
+        ];
+        const backSlides = [
+            `<div class="hero-trust-grid">
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                    <span class="hero-trust-tile-text">100 % Kostenlos</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                    <span class="hero-trust-tile-text">500+ Kontakte</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                    <span class="hero-trust-tile-text">Unverbindlich</span>
+                </div>
+            </div>`,
+            `<div class="hero-trust-grid">
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-ring"></i></span>
+                    <span class="hero-trust-tile-text">Hochzeiten</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-cake-candles"></i></span>
+                    <span class="hero-trust-tile-text">Geburtstage</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-champagne-glasses"></i></span>
+                    <span class="hero-trust-tile-text">Firmenfeiern &amp; Co.</span>
+                </div>
+            </div>`
+        ];
+
+        let flipStep = 0;
         heroMedalCard.classList.remove('is-flipped');
         window.__heroMedalFlipInterval = setInterval(() => {
             const card = document.getElementById('hero-medal-flip-card');
-            if (!card || !document.body.contains(card)) {
+            const frontEl = document.getElementById('hero-medal-front');
+            const backEl = document.getElementById('hero-medal-back');
+            if (!card || !frontEl || !backEl || !document.body.contains(card)) {
                 clearInterval(window.__heroMedalFlipInterval);
                 window.__heroMedalFlipInterval = null;
                 return;
             }
-            card.classList.toggle('is-flipped');
+            flipStep = (flipStep + 1) % 4;
+            if (flipStep === 1) {
+                backEl.innerHTML = backSlides[0];
+                card.classList.add('is-flipped');
+            } else if (flipStep === 2) {
+                frontEl.innerHTML = frontSlides[1];
+                card.classList.remove('is-flipped');
+            } else if (flipStep === 3) {
+                backEl.innerHTML = backSlides[1];
+                card.classList.add('is-flipped');
+            } else {
+                frontEl.innerHTML = frontSlides[0];
+                card.classList.remove('is-flipped');
+            }
         }, 5000);
     }
 
