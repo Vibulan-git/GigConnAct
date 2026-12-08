@@ -9292,6 +9292,59 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     font-weight: 400;
 }
 
+/* Unified 2-step Hero Search Dropdown ("Suchst du Musiker oder Veranstalter?" -> Types) */
+.hero-role-dropdown.is-types-step {
+    min-width: 275px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    max-height: 340px;
+}
+
+.hero-role-back-btn {
+    border: none;
+    background: transparent;
+    padding: 0.15rem 0.35rem 0.15rem 0;
+    color: #64748b;
+    font-family: var(--font-body);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.hero-role-back-btn:hover {
+    color: #0f172a;
+}
+
+.hero-role-dropdown-footer {
+    padding: 0.55rem 0.75rem;
+    border-top: 1px solid rgba(15, 23, 42, 0.08);
+    background: #f8fafc;
+    display: flex;
+    justify-content: flex-end;
+    flex-shrink: 0;
+}
+
+.hero-role-done-btn {
+    border: none;
+    border-radius: 999px;
+    padding: 0.42rem 1rem;
+    font-family: var(--font-heading);
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #ffffff;
+    background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+    cursor: pointer;
+}
+
+.hero-role-done-btn:hover {
+    filter: brightness(1.06);
+}
+
 @media (max-width: 480px) {
     .reg-wizard-progress-badge {
         top: 0.85rem;

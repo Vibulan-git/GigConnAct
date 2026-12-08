@@ -7892,29 +7892,16 @@ function renderLandingPage(container, onNavigate) {
                     <!-- Pill Search Bar -->
                     <div class="hero-search-wrapper mode-initial" id="hero-search-wrapper">
                         <form class="hero-search-bar" id="hero-search-form" autocomplete="off">
-                            <!-- Field 0: Rolle auswählen (Musiker -> Gig-Markt, Veranstalter -> Act-Markt) -->
+                            <!-- Field 0: Suchst du Musiker oder Veranstalter? (+ Typ-Auswahl im selben Prozess) -->
                             <div class="hero-search-field hero-search-role-field" id="hero-search-role-field">
                                 <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-role-toggle" aria-haspopup="listbox" aria-expanded="false">
                                     <span class="hero-search-icon" id="hero-role-icon" aria-hidden="true">
-                                        <i class="fa-solid fa-user-tag" style="font-size: 1rem;"></i>
+                                        <i class="fa-solid fa-magnifying-glass" style="font-size: 0.95rem;"></i>
                                     </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Bist du Musiker oder Veranstalter?</span>
+                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Suchst du Musiker oder Veranstalter?</span>
                                     <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
                                 </button>
-                                <ul class="hero-search-dropdown hero-role-dropdown hidden" id="hero-role-dropdown" role="listbox">
-                                    <li>
-                                        <button type="button" class="hero-search-opt hero-role-opt is-musician" data-role="musician">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-guitar"></i></span>
-                                            <span>Musiker</span>
-                                        </button>
-                                    </li>
-                                    <li>
-                                        <button type="button" class="hero-search-opt hero-role-opt is-organizer" data-role="organizer">
-                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-calendar-check"></i></span>
-                                            <span>Veranstalter</span>
-                                        </button>
-                                    </li>
-                                </ul>
+                                <div class="hero-search-dropdown hero-role-dropdown hidden" id="hero-role-dropdown" role="listbox"></div>
                             </div>
 
                             <div class="hero-search-divider hero-search-divider-role" aria-hidden="true"></div>
@@ -7929,20 +7916,6 @@ function renderLandingPage(container, onNavigate) {
                                 </span>
                                 <input type="search" id="hero-search-city-input" class="hero-search-input" placeholder="Ort" autocomplete="off" aria-label="Ort">
                                 <div class="hero-search-dropdown hero-city-dropdown hidden" id="hero-city-dropdown" role="listbox"></div>
-                            </div>
-
-                            <div class="hero-search-divider" aria-hidden="true"></div>
-
-                            <!-- Field 3: Gesuchter Typ (Musiker -> Event-Typ, Veranstalter -> Musiker-Typ; alles auswählen als Default) -->
-                            <div class="hero-search-field hero-search-target-field" id="hero-search-target-field">
-                                <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-target-toggle" aria-haspopup="listbox" aria-expanded="false">
-                                    <span class="hero-search-icon" id="hero-target-icon" aria-hidden="true">
-                                        <i class="fa-solid fa-sliders" style="font-size: 1rem;"></i>
-                                    </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-target-label">Was suchst du?</span>
-                                    <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
-                                </button>
-                                <div class="hero-search-dropdown hero-target-dropdown hidden" id="hero-target-dropdown" role="listbox"></div>
                             </div>
 
                             <!-- Submit CTA -->
@@ -8159,22 +8132,18 @@ function renderLandingPage(container, onNavigate) {
 
 
 
-    // Initialize Hero Search Bar (City Autocomplete, Anlass Dropdown, Gesuchter Typ Multi-Select & Search Submit)
+    // Initialize Hero Search Bar (Unified "Suchst du Musiker oder Veranstalter?" -> Types, City Autocomplete & Search Submit)
     (function initHeroSearchBar() {
         const form = document.getElementById('hero-search-form');
         const cityInput = document.getElementById('hero-search-city-input');
         const cityDropdown = document.getElementById('hero-city-dropdown');
-        const occasionToggle = document.getElementById('hero-search-occasion-toggle');
-        const occasionDropdown = document.getElementById('hero-occasion-dropdown');
-        const occasionLabel = document.getElementById('hero-search-occasion-label');
-        const occasionIcon = document.getElementById('hero-occasion-icon');
-        const targetToggle = document.getElementById('hero-search-target-toggle');
-        const targetDropdown = document.getElementById('hero-target-dropdown');
-        const targetLabel = document.getElementById('hero-search-target-label');
-        const targetIcon = document.getElementById('hero-target-icon');
-        if (!form || !cityInput || !cityDropdown || !targetToggle || !targetDropdown) return;
-
-        const DEFAULT_CALENDAR_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
+        const roleToggle = document.getElementById('hero-search-role-toggle');
+        const roleDropdown = document.getElementById('hero-role-dropdown');
+        const roleLabel = document.getElementById('hero-search-role-label');
+        const roleIcon = document.getElementById('hero-role-icon');
+        const roleField = document.getElementById('hero-search-role-field');
+        const searchWrapperEl = document.getElementById('hero-search-wrapper');
+        if (!form || !cityInput || !cityDropdown || !roleToggle || !roleDropdown) return;
 
         const HERO_EVENT_TYPES = [
             { value: 'Geburtstag', icon: 'fa-solid fa-cake-candles' },
@@ -8211,8 +8180,10 @@ function renderLandingPage(container, onNavigate) {
         let selectedCityFull = '';
         let cityDebounce = null;
         let cityActiveIdx = -1;
+        // selectedRole: 'organizer' = user searches for Musiker (Act-Markt); 'musician' = user searches for Veranstalter/Events (Gig-Markt)
         let selectedRole = '';
         let selectedTargetTypes = new Set();
+        let dropdownStep = 'choice'; // 'choice' | 'types'
 
         function getActiveTargetPool() {
             if (selectedRole === 'musician') return ALL_EVENT_VALUES;
@@ -8220,71 +8191,88 @@ function renderLandingPage(container, onNavigate) {
             return [];
         }
 
-        function updateTargetSummary() {
+        function updateRolePillLabel() {
+            if (!roleLabel || !roleToggle) return;
             if (!selectedRole) {
-                targetLabel.textContent = 'Was suchst du?';
-                targetToggle.classList.add('is-placeholder');
-                if (targetIcon) targetIcon.innerHTML = '<i class="fa-solid fa-sliders" style="font-size: 1rem;"></i>';
+                roleLabel.textContent = 'Suchst du Musiker oder Veranstalter?';
+                roleToggle.classList.add('is-placeholder');
+                if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-magnifying-glass" style="font-size: 0.95rem;"></i>';
                 return;
             }
+            const isSearchingMusicians = selectedRole === 'organizer';
             const pool = getActiveTargetPool();
-            const isMus = selectedRole === 'musician';
-            if (targetIcon) {
-                targetIcon.innerHTML = isMus
-                    ? '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>'
-                    : '<i class="fa-solid fa-users" style="font-size: 1rem;"></i>';
-            }
             const count = selectedTargetTypes.size;
-            if (count === 0) {
-                targetLabel.textContent = isMus ? 'Event-Typ' : 'Musiker-Typ';
-                targetToggle.classList.add('is-placeholder');
-            } else if (count === pool.length) {
-                targetLabel.textContent = isMus ? 'Event-Typ (Alle)' : 'Musiker-Typ (Alle)';
-                targetToggle.classList.remove('is-placeholder');
+            roleToggle.classList.remove('is-placeholder');
+            if (roleIcon) {
+                roleIcon.innerHTML = isSearchingMusicians
+                    ? '<i class="fa-solid fa-guitar" style="font-size: 1rem;"></i>'
+                    : '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>';
+            }
+            const prefix = isSearchingMusicians ? 'Musiker' : 'Veranstalter';
+            if (count === 0 || count === pool.length) {
+                roleLabel.textContent = `${prefix} (Alle)`;
             } else if (count === 1) {
-                targetLabel.textContent = Array.from(selectedTargetTypes)[0];
-                targetToggle.classList.remove('is-placeholder');
+                roleLabel.textContent = `${prefix}: ${Array.from(selectedTargetTypes)[0]}`;
             } else {
-                targetLabel.textContent = isMus ? `${count} Event-Typen` : `${count} Musiker-Typen`;
-                targetToggle.classList.remove('is-placeholder');
+                roleLabel.textContent = `${prefix} (${count} Typen)`;
             }
         }
 
-        function renderTargetDropdown() {
-            if (!selectedRole) {
-                targetDropdown.innerHTML = `
-                    <div class="hero-target-empty">
-                        <div class="hero-target-empty-text">Bitte wähle zuerst deine Rolle:</div>
-                        <div class="hero-target-empty-actions">
-                            <button type="button" class="hero-target-quick-role is-musician" data-quick-role="musician">
-                                <i class="fa-solid fa-guitar"></i> Musiker
-                            </button>
-                            <button type="button" class="hero-target-quick-role is-organizer" data-quick-role="organizer">
-                                <i class="fa-solid fa-calendar-check"></i> Veranstalter
-                            </button>
-                        </div>
+        function closeRoleMenu() {
+            if (roleDropdown) roleDropdown.classList.add('hidden');
+            if (roleToggle) {
+                roleToggle.classList.remove('is-open');
+                roleToggle.setAttribute('aria-expanded', 'false');
+            }
+        }
+
+        function closeOccasionMenu() {}
+        function closeTargetMenu() {}
+
+        function renderUnifiedDropdown() {
+            if (dropdownStep === 'choice' || !selectedRole) {
+                roleDropdown.classList.remove('is-types-step');
+                roleDropdown.innerHTML = `
+                    <div style="padding: 0.3rem;">
+                        <button type="button" class="hero-search-opt hero-role-opt is-musician ${selectedRole === 'organizer' ? 'is-selected' : ''}" data-search-role="organizer">
+                            <span class="hero-search-opt-icon"><i class="fa-solid fa-guitar"></i></span>
+                            <span>Musiker</span>
+                        </button>
+                        <button type="button" class="hero-search-opt hero-role-opt is-organizer ${selectedRole === 'musician' ? 'is-selected' : ''}" data-search-role="musician">
+                            <span class="hero-search-opt-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                            <span>Veranstalter</span>
+                        </button>
                     </div>
                 `;
-                targetDropdown.querySelectorAll('.hero-target-quick-role').forEach(btn => {
+                roleDropdown.querySelectorAll('.hero-role-opt').forEach(btn => {
                     btn.addEventListener('click', (ev) => {
                         ev.stopPropagation();
-                        setHeroRole(btn.getAttribute('data-quick-role'));
-                        renderTargetDropdown();
+                        setHeroRole(btn.getAttribute('data-search-role'));
+                        dropdownStep = 'types';
+                        renderUnifiedDropdown();
                     });
                 });
                 return;
             }
 
             const pool = getActiveTargetPool();
-            const isMus = selectedRole === 'musician';
+            const isSearchingMusicians = selectedRole === 'organizer';
             const allSelected = selectedTargetTypes.size === pool.length;
 
-            targetDropdown.innerHTML = `
-                <div class="hero-target-dropdown-header">
-                    <span class="hero-target-dropdown-title">${isMus ? 'Gesuchte Event-Typen' : 'Gesuchte Musiker-Typen'}</span>
-                    <button type="button" class="hero-target-select-all-btn" id="hero-target-select-all-btn">
-                        ${allSelected ? 'Alle abwählen' : 'Alle auswählen'}
-                    </button>
+            roleDropdown.classList.add('is-types-step');
+            roleDropdown.innerHTML = `
+                <div class="hero-target-dropdown-header" style="flex-wrap: wrap; gap: 0.4rem;">
+                    <div style="display: flex; align-items: center; gap: 0.35rem; width: 100%; justify-content: space-between;">
+                        <button type="button" class="hero-role-back-btn" id="hero-role-back-btn">
+                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                        </button>
+                        <button type="button" class="hero-target-select-all-btn" id="hero-target-select-all-btn">
+                            ${allSelected ? 'Alle abwählen' : 'Alle auswählen'}
+                        </button>
+                    </div>
+                    <span class="hero-target-dropdown-title" style="width: 100%; text-align: left;">
+                        ${isSearchingMusicians ? 'Welche Musiker-Typen suchst du?' : 'Welche Veranstalter- / Event-Typen suchst du?'}
+                    </span>
                 </div>
                 <div class="hero-target-list">
                     ${pool.map(item => {
@@ -8298,9 +8286,21 @@ function renderLandingPage(container, onNavigate) {
                         `;
                     }).join('')}
                 </div>
+                <div class="hero-role-dropdown-footer">
+                    <button type="button" class="hero-role-done-btn" id="hero-role-done-btn">Übernehmen</button>
+                </div>
             `;
 
-            const selectAllBtn = targetDropdown.querySelector('#hero-target-select-all-btn');
+            const backBtn = roleDropdown.querySelector('#hero-role-back-btn');
+            if (backBtn) {
+                backBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    dropdownStep = 'choice';
+                    renderUnifiedDropdown();
+                });
+            }
+
+            const selectAllBtn = roleDropdown.querySelector('#hero-target-select-all-btn');
             if (selectAllBtn) {
                 selectAllBtn.addEventListener('click', (ev) => {
                     ev.stopPropagation();
@@ -8309,12 +8309,12 @@ function renderLandingPage(container, onNavigate) {
                     } else {
                         selectedTargetTypes = new Set(pool);
                     }
-                    updateTargetSummary();
-                    renderTargetDropdown();
+                    updateRolePillLabel();
+                    renderUnifiedDropdown();
                 });
             }
 
-            targetDropdown.querySelectorAll('.hero-target-opt input[type="checkbox"]').forEach(cb => {
+            roleDropdown.querySelectorAll('.hero-target-opt input[type="checkbox"]').forEach(cb => {
                 cb.addEventListener('change', (ev) => {
                     ev.stopPropagation();
                     const val = cb.value;
@@ -8325,31 +8325,24 @@ function renderLandingPage(container, onNavigate) {
                     }
                     const lbl = cb.closest('.hero-target-opt');
                     if (lbl) lbl.classList.toggle('is-selected', cb.checked);
-                    const btn = targetDropdown.querySelector('#hero-target-select-all-btn');
+                    const btn = roleDropdown.querySelector('#hero-target-select-all-btn');
                     if (btn) btn.textContent = selectedTargetTypes.size === pool.length ? 'Alle abwählen' : 'Alle auswählen';
-                    updateTargetSummary();
+                    updateRolePillLabel();
                 });
             });
 
-            targetDropdown.querySelectorAll('.hero-target-opt').forEach(lbl => {
+            roleDropdown.querySelectorAll('.hero-target-opt').forEach(lbl => {
                 lbl.addEventListener('click', (ev) => {
                     ev.stopPropagation();
                 });
             });
-        }
 
-        const roleToggle = document.getElementById('hero-search-role-toggle');
-        const roleDropdown = document.getElementById('hero-role-dropdown');
-        const roleLabel = document.getElementById('hero-search-role-label');
-        const roleIcon = document.getElementById('hero-role-icon');
-        const roleField = document.getElementById('hero-search-role-field');
-        const searchWrapperEl = document.getElementById('hero-search-wrapper');
-
-        function closeRoleMenu() {
-            if (roleDropdown) roleDropdown.classList.add('hidden');
-            if (roleToggle) {
-                roleToggle.classList.remove('is-open');
-                roleToggle.setAttribute('aria-expanded', 'false');
+            const doneBtn = roleDropdown.querySelector('#hero-role-done-btn');
+            if (doneBtn) {
+                doneBtn.addEventListener('click', (ev) => {
+                    ev.stopPropagation();
+                    closeRoleMenu();
+                });
             }
         }
 
@@ -8357,87 +8350,40 @@ function renderLandingPage(container, onNavigate) {
             const prevRole = selectedRole;
             selectedRole = role || '';
 
-            if (roleDropdown) {
-                roleDropdown.querySelectorAll('.hero-role-opt').forEach(opt => {
-                    opt.classList.toggle('is-selected', opt.getAttribute('data-role') === selectedRole);
-                });
-            }
-            if (roleLabel && roleToggle) {
-                if (selectedRole === 'musician') {
-                    roleLabel.textContent = 'Musiker';
-                    roleToggle.classList.remove('is-placeholder');
-                    if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-guitar" style="font-size: 1rem;"></i>';
-                } else if (selectedRole === 'organizer') {
-                    roleLabel.textContent = 'Veranstalter';
-                    roleToggle.classList.remove('is-placeholder');
-                    if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>';
-                } else {
-                    roleLabel.textContent = 'Bist du Musiker oder Veranstalter?';
-                    roleToggle.classList.add('is-placeholder');
-                    if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-user-tag" style="font-size: 1rem;"></i>';
-                }
-            }
             if (searchWrapperEl) {
                 searchWrapperEl.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
                 searchWrapperEl.classList.add('mode-' + (selectedRole || 'initial'));
             }
             if (roleField) roleField.classList.remove('needs-choice');
 
-            // Default: select all Event-Typen (Musiker) or all Musiker-Typen (Veranstalter)
             if (selectedRole && selectedRole !== prevRole) {
                 selectedTargetTypes = new Set(getActiveTargetPool());
             } else if (!selectedRole) {
                 selectedTargetTypes = new Set();
             }
-            updateTargetSummary();
-            if (!targetDropdown.classList.contains('hidden')) {
-                renderTargetDropdown();
+            updateRolePillLabel();
+        }
+
+        roleToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            closeCityMenu();
+            const isHidden = roleDropdown.classList.contains('hidden');
+            if (isHidden) {
+                dropdownStep = selectedRole ? 'types' : 'choice';
+                renderUnifiedDropdown();
+                roleDropdown.classList.remove('hidden');
+                roleToggle.classList.add('is-open');
+                roleToggle.setAttribute('aria-expanded', 'true');
+            } else {
+                closeRoleMenu();
             }
-        }
+        });
 
-        if (roleToggle && roleDropdown) {
-            roleToggle.addEventListener('click', (e) => {
-                e.stopPropagation();
-                closeCityMenu();
-                closeOccasionMenu();
-                closeTargetMenu();
-                const isHidden = roleDropdown.classList.contains('hidden');
-                if (isHidden) {
-                    roleDropdown.classList.remove('hidden');
-                    roleToggle.classList.add('is-open');
-                    roleToggle.setAttribute('aria-expanded', 'true');
-                } else {
-                    closeRoleMenu();
-                }
-            });
-
-            roleDropdown.querySelectorAll('.hero-role-opt').forEach(btn => {
-                btn.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    setHeroRole(btn.getAttribute('data-role'));
-                    closeRoleMenu();
-                });
-            });
-        }
-        // Preselect role for logged-in users
+        // Preselect for logged-in users
         if (state && state.currentUser && (state.currentUser.role === 'musician' || state.currentUser.role === 'organizer')) {
             setHeroRole(state.currentUser.role);
         } else {
-            updateTargetSummary();
-        }
-
-        function closeOccasionMenu() {
-            if (occasionDropdown) occasionDropdown.classList.add('hidden');
-            if (occasionToggle) {
-                occasionToggle.classList.remove('is-open');
-                occasionToggle.setAttribute('aria-expanded', 'false');
-            }
-        }
-
-        function closeTargetMenu() {
-            targetDropdown.classList.add('hidden');
-            targetToggle.classList.remove('is-open');
-            targetToggle.setAttribute('aria-expanded', 'false');
+            updateRolePillLabel();
         }
 
         function closeCityMenu() {
@@ -8579,22 +8525,6 @@ function renderLandingPage(container, onNavigate) {
             }
         });
 
-        targetToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeRoleMenu();
-            closeCityMenu();
-            closeOccasionMenu();
-            const isHidden = targetDropdown.classList.contains('hidden');
-            if (isHidden) {
-                renderTargetDropdown();
-                targetDropdown.classList.remove('hidden');
-                targetToggle.classList.add('is-open');
-                targetToggle.setAttribute('aria-expanded', 'true');
-            } else {
-                closeTargetMenu();
-            }
-        });
-
         if (window._heroSearchDocClick) {
             document.removeEventListener('click', window._heroSearchDocClick);
         }
@@ -8632,7 +8562,7 @@ function renderLandingPage(container, onNavigate) {
                 if (typeof showToast === 'function') {
                     showToast({
                         title: "Bitte auswählen",
-                        message: "Bist du Musiker oder Veranstalter?"
+                        message: "Suchst du Musiker oder Veranstalter?"
                     });
                 }
                 return;
