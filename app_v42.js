@@ -7933,25 +7933,6 @@ function renderLandingPage(container, onNavigate) {
 
                             <div class="hero-search-divider" aria-hidden="true"></div>
 
-                            <!-- Field 2: Anlass (GigConnAct Event-Typen) -->
-                            <div class="hero-search-field hero-search-occasion-field" id="hero-search-occasion-field">
-                                <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-occasion-toggle" aria-haspopup="listbox" aria-expanded="false">
-                                    <span class="hero-search-icon" id="hero-occasion-icon" aria-hidden="true">
-                                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                                            <line x1="16" y1="2" x2="16" y2="6"></line>
-                                            <line x1="8" y1="2" x2="8" y2="6"></line>
-                                            <line x1="3" y1="10" x2="21" y2="10"></line>
-                                        </svg>
-                                    </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-occasion-label">Anlass</span>
-                                    <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
-                                </button>
-                                <ul class="hero-search-dropdown hero-occasion-dropdown hidden" id="hero-occasion-dropdown" role="listbox"></ul>
-                            </div>
-
-                            <div class="hero-search-divider" aria-hidden="true"></div>
-
                             <!-- Field 3: Gesuchter Typ (Musiker -> Event-Typ, Veranstalter -> Musiker-Typ; alles auswählen als Default) -->
                             <div class="hero-search-field hero-search-target-field" id="hero-search-target-field">
                                 <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-target-toggle" aria-haspopup="listbox" aria-expanded="false">
@@ -8191,7 +8172,7 @@ function renderLandingPage(container, onNavigate) {
         const targetDropdown = document.getElementById('hero-target-dropdown');
         const targetLabel = document.getElementById('hero-search-target-label');
         const targetIcon = document.getElementById('hero-target-icon');
-        if (!form || !cityInput || !cityDropdown || !occasionToggle || !occasionDropdown || !targetToggle || !targetDropdown) return;
+        if (!form || !cityInput || !cityDropdown || !targetToggle || !targetDropdown) return;
 
         const DEFAULT_CALENDAR_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>`;
 
@@ -8225,24 +8206,6 @@ function renderLandingPage(container, onNavigate) {
         ];
 
         const ALL_EVENT_VALUES = HERO_EVENT_TYPES.map(e => e.value);
-
-        // Populate Anlass dropdown with GigConnAct Event-Typen
-        occasionDropdown.innerHTML = `
-            <li>
-                <button type="button" class="hero-search-opt hero-search-opt-clear" data-occasion-value="">
-                    <span class="hero-search-opt-icon"><i class="fa-regular fa-calendar"></i></span>
-                    <span>Alle Anlässe</span>
-                </button>
-            </li>
-            ${HERO_EVENT_TYPES.map(ev => `
-                <li>
-                    <button type="button" class="hero-search-opt" data-occasion-value="${ev.value.replace(/"/g, '&quot;')}">
-                        <span class="hero-search-opt-icon"><i class="${ev.icon}"></i></span>
-                        <span>${ev.value}</span>
-                    </button>
-                </li>
-            `).join('')}
-        `;
 
         let selectedOccasionValue = '';
         let selectedCityFull = '';
@@ -8464,9 +8427,11 @@ function renderLandingPage(container, onNavigate) {
         }
 
         function closeOccasionMenu() {
-            occasionDropdown.classList.add('hidden');
-            occasionToggle.classList.remove('is-open');
-            occasionToggle.setAttribute('aria-expanded', 'false');
+            if (occasionDropdown) occasionDropdown.classList.add('hidden');
+            if (occasionToggle) {
+                occasionToggle.classList.remove('is-open');
+                occasionToggle.setAttribute('aria-expanded', 'false');
+            }
         }
 
         function closeTargetMenu() {
@@ -8612,42 +8577,6 @@ function renderLandingPage(container, onNavigate) {
             } else if (e.key === 'Escape') {
                 closeCityMenu();
             }
-        });
-
-        occasionToggle.addEventListener('click', (e) => {
-            e.stopPropagation();
-            closeRoleMenu();
-            closeCityMenu();
-            closeTargetMenu();
-            const isHidden = occasionDropdown.classList.contains('hidden');
-            if (isHidden) {
-                occasionDropdown.classList.remove('hidden');
-                occasionToggle.classList.add('is-open');
-                occasionToggle.setAttribute('aria-expanded', 'true');
-            } else {
-                closeOccasionMenu();
-            }
-        });
-
-        occasionDropdown.querySelectorAll('.hero-search-opt').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const val = btn.getAttribute('data-occasion-value') || '';
-                selectedOccasionValue = val;
-                occasionDropdown.querySelectorAll('.hero-search-opt').forEach(b => b.classList.remove('is-selected'));
-                const matched = HERO_EVENT_TYPES.find(ev => ev.value === val);
-                if (!val || !matched) {
-                    occasionLabel.textContent = 'Anlass';
-                    occasionToggle.classList.add('is-placeholder');
-                    if (occasionIcon) occasionIcon.innerHTML = DEFAULT_CALENDAR_SVG;
-                } else {
-                    occasionLabel.textContent = matched.value;
-                    occasionToggle.classList.remove('is-placeholder');
-                    btn.classList.add('is-selected');
-                    if (occasionIcon) occasionIcon.innerHTML = `<i class="${matched.icon}" style="font-size: 1.05rem;"></i>`;
-                }
-                closeOccasionMenu();
-            });
         });
 
         targetToggle.addEventListener('click', (e) => {
