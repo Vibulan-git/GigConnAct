@@ -8156,21 +8156,34 @@ function renderLandingPage(container, onNavigate) {
                     <!-- Pill Search Bar -->
                     <div class="hero-search-wrapper mode-initial" id="hero-search-wrapper">
                         <form class="hero-search-bar" id="hero-search-form" autocomplete="off">
-                            <!-- Field 0: Role Toggle (Musiker -> Gig-Markt, Veranstalter -> Act-Markt) -->
-                            <div class="hero-search-role-toggle" id="hero-search-role-toggle" role="radiogroup" aria-label="Ich bin">
-                                <button type="button" class="hero-role-btn hero-role-musician" data-role="musician" role="radio" aria-checked="false" title="Als Musiker Gigs finden">
-                                    <i class="fa-solid fa-guitar" aria-hidden="true"></i>
-                                    <span>Musiker</span>
+                            <!-- Field 0: Rolle auswählen (Musiker -> Gig-Markt, Veranstalter -> Act-Markt) -->
+                            <div class="hero-search-field hero-search-role-field" id="hero-search-role-field">
+                                <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-role-toggle" aria-haspopup="listbox" aria-expanded="false">
+                                    <span class="hero-search-icon" id="hero-role-icon" aria-hidden="true">
+                                        <i class="fa-solid fa-user-tag" style="font-size: 1rem;"></i>
+                                    </span>
+                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Rolle auswählen</span>
+                                    <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
                                 </button>
-                                <button type="button" class="hero-role-btn hero-role-organizer" data-role="organizer" role="radio" aria-checked="false" title="Als Veranstalter Acts finden">
-                                    <i class="fa-solid fa-calendar-check" aria-hidden="true"></i>
-                                    <span>Veranstalter</span>
-                                </button>
+                                <ul class="hero-search-dropdown hero-role-dropdown hidden" id="hero-role-dropdown" role="listbox">
+                                    <li>
+                                        <button type="button" class="hero-search-opt hero-role-opt is-musician" data-role="musician">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-guitar"></i></span>
+                                            <span>Musiker</span>
+                                        </button>
+                                    </li>
+                                    <li>
+                                        <button type="button" class="hero-search-opt hero-role-opt is-organizer" data-role="organizer">
+                                            <span class="hero-search-opt-icon"><i class="fa-solid fa-calendar-check"></i></span>
+                                            <span>Veranstalter</span>
+                                        </button>
+                                    </li>
+                                </ul>
                             </div>
 
                             <div class="hero-search-divider hero-search-divider-role" aria-hidden="true"></div>
 
-                            <!-- Field 1: City -->
+                            <!-- Field 1: Ort -->
                             <div class="hero-search-field hero-search-city-field" id="hero-search-city-field">
                                 <span class="hero-search-icon" aria-hidden="true">
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -8178,7 +8191,7 @@ function renderLandingPage(container, onNavigate) {
                                         <circle cx="12" cy="10" r="3"></circle>
                                     </svg>
                                 </span>
-                                <input type="search" id="hero-search-city-input" class="hero-search-input" placeholder="Deine Stadt" autocomplete="off" aria-label="Deine Stadt">
+                                <input type="search" id="hero-search-city-input" class="hero-search-input" placeholder="Ort" autocomplete="off" aria-label="Ort">
                                 <div class="hero-search-dropdown hero-city-dropdown hidden" id="hero-city-dropdown" role="listbox"></div>
                             </div>
 
@@ -8234,12 +8247,12 @@ function renderLandingPage(container, onNavigate) {
                             <span class="hero-trust-tile-text">100 % Kostenlos</span>
                         </div>
                         <div class="hero-trust-tile">
-                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
-                            <span class="hero-trust-tile-text">Direkter Kontakt</span>
+                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                            <span class="hero-trust-tile-text">500+ Kontakte</span>
                         </div>
                         <div class="hero-trust-tile">
-                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-bolt"></i></span>
-                            <span class="hero-trust-tile-text">Schnelle Vermittlung</span>
+                            <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-lock-open"></i></span>
+                            <span class="hero-trust-tile-text">Unverbindlich</span>
                         </div>
                     </div>
                 </div>
@@ -8625,22 +8638,50 @@ function renderLandingPage(container, onNavigate) {
             });
         }
 
-        const roleButtons = form.querySelectorAll('.hero-role-btn');
+        const roleToggle = document.getElementById('hero-search-role-toggle');
+        const roleDropdown = document.getElementById('hero-role-dropdown');
+        const roleLabel = document.getElementById('hero-search-role-label');
+        const roleIcon = document.getElementById('hero-role-icon');
+        const roleField = document.getElementById('hero-search-role-field');
         const searchWrapperEl = document.getElementById('hero-search-wrapper');
+
+        function closeRoleMenu() {
+            if (roleDropdown) roleDropdown.classList.add('hidden');
+            if (roleToggle) {
+                roleToggle.classList.remove('is-open');
+                roleToggle.setAttribute('aria-expanded', 'false');
+            }
+        }
+
         function setHeroRole(role) {
             const prevRole = selectedRole;
             selectedRole = role || '';
-            roleButtons.forEach(b => {
-                const active = b.getAttribute('data-role') === selectedRole;
-                b.classList.toggle('is-active', active);
-                b.setAttribute('aria-checked', active ? 'true' : 'false');
-            });
+
+            if (roleDropdown) {
+                roleDropdown.querySelectorAll('.hero-role-opt').forEach(opt => {
+                    opt.classList.toggle('is-selected', opt.getAttribute('data-role') === selectedRole);
+                });
+            }
+            if (roleLabel && roleToggle) {
+                if (selectedRole === 'musician') {
+                    roleLabel.textContent = 'Musiker';
+                    roleToggle.classList.remove('is-placeholder');
+                    if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-guitar" style="font-size: 1rem;"></i>';
+                } else if (selectedRole === 'organizer') {
+                    roleLabel.textContent = 'Veranstalter';
+                    roleToggle.classList.remove('is-placeholder');
+                    if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-calendar-check" style="font-size: 1rem;"></i>';
+                } else {
+                    roleLabel.textContent = 'Rolle auswählen';
+                    roleToggle.classList.add('is-placeholder');
+                    if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-user-tag" style="font-size: 1rem;"></i>';
+                }
+            }
             if (searchWrapperEl) {
                 searchWrapperEl.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
                 searchWrapperEl.classList.add('mode-' + (selectedRole || 'initial'));
             }
-            const toggle = document.getElementById('hero-search-role-toggle');
-            if (toggle) toggle.classList.remove('needs-choice');
+            if (roleField) roleField.classList.remove('needs-choice');
 
             // Default: select all Event-Typen (Musiker) or all Musiker-Typen (Veranstalter)
             if (selectedRole && selectedRole !== prevRole) {
@@ -8653,12 +8694,31 @@ function renderLandingPage(container, onNavigate) {
                 renderTargetDropdown();
             }
         }
-        roleButtons.forEach(b => {
-            b.addEventListener('click', (e) => {
-                e.preventDefault();
-                setHeroRole(b.getAttribute('data-role'));
+
+        if (roleToggle && roleDropdown) {
+            roleToggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                closeCityMenu();
+                closeOccasionMenu();
+                closeTargetMenu();
+                const isHidden = roleDropdown.classList.contains('hidden');
+                if (isHidden) {
+                    roleDropdown.classList.remove('hidden');
+                    roleToggle.classList.add('is-open');
+                    roleToggle.setAttribute('aria-expanded', 'true');
+                } else {
+                    closeRoleMenu();
+                }
             });
-        });
+
+            roleDropdown.querySelectorAll('.hero-role-opt').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    setHeroRole(btn.getAttribute('data-role'));
+                    closeRoleMenu();
+                });
+            });
+        }
         // Preselect role for logged-in users
         if (state && state.currentUser && (state.currentUser.role === 'musician' || state.currentUser.role === 'organizer')) {
             setHeroRole(state.currentUser.role);
@@ -8711,6 +8771,7 @@ function renderLandingPage(container, onNavigate) {
         }
 
         cityInput.addEventListener('focus', () => {
+            closeRoleMenu();
             closeOccasionMenu();
             closeTargetMenu();
         });
@@ -8818,6 +8879,7 @@ function renderLandingPage(container, onNavigate) {
 
         occasionToggle.addEventListener('click', (e) => {
             e.stopPropagation();
+            closeRoleMenu();
             closeCityMenu();
             closeTargetMenu();
             const isHidden = occasionDropdown.classList.contains('hidden');
@@ -8853,6 +8915,7 @@ function renderLandingPage(container, onNavigate) {
 
         targetToggle.addEventListener('click', (e) => {
             e.stopPropagation();
+            closeRoleMenu();
             closeCityMenu();
             closeOccasionMenu();
             const isHidden = targetDropdown.classList.contains('hidden');
@@ -8872,6 +8935,7 @@ function renderLandingPage(container, onNavigate) {
         window._heroSearchDocClick = function(ev) {
             const wrapper = document.getElementById('hero-search-wrapper');
             if (!wrapper || !wrapper.contains(ev.target)) {
+                closeRoleMenu();
                 closeOccasionMenu();
                 closeTargetMenu();
                 closeCityMenu();
@@ -8881,6 +8945,7 @@ function renderLandingPage(container, onNavigate) {
 
         form.addEventListener('submit', (e) => {
             e.preventDefault();
+            closeRoleMenu();
             closeOccasionMenu();
             closeTargetMenu();
             closeCityMenu();
@@ -8893,11 +8958,10 @@ function renderLandingPage(container, onNavigate) {
 
             // Musiker -> Gig-Markt (events), Veranstalter -> Act-Markt (musicians)
             if (!selectedRole) {
-                const toggle = document.getElementById('hero-search-role-toggle');
-                if (toggle) {
-                    toggle.classList.remove('needs-choice');
-                    void toggle.offsetWidth;
-                    toggle.classList.add('needs-choice');
+                if (roleField) {
+                    roleField.classList.remove('needs-choice');
+                    void roleField.offsetWidth;
+                    roleField.classList.add('needs-choice');
                 }
                 if (typeof showToast === 'function') {
                     showToast({

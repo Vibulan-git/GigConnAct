@@ -8139,6 +8139,7 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     .hero-search-field {
         padding: 0 0.45rem 0 0.55rem;
     }
+    .hero-search-role-field,
     .hero-search-occasion-field,
     .hero-search-target-field {
         padding: 0;
@@ -8239,9 +8240,33 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     margin: 0 0.15rem;
 }
 
+.hero-search-role-field,
 .hero-search-occasion-field,
 .hero-search-target-field {
     padding: 0;
+}
+
+.hero-search-role-field.needs-choice .hero-search-occasion-toggle {
+    animation: heroRoleShake 0.45s ease;
+    box-shadow: inset 0 0 0 2px rgba(239, 68, 68, 0.55);
+}
+
+.hero-role-opt.is-musician .hero-search-opt-icon {
+    color: #7c3aed !important;
+}
+.hero-role-opt.is-musician:hover,
+.hero-role-opt.is-musician.is-selected {
+    background: rgba(124, 58, 237, 0.11) !important;
+    color: #6d28d9 !important;
+}
+
+.hero-role-opt.is-organizer .hero-search-opt-icon {
+    color: #2563eb !important;
+}
+.hero-role-opt.is-organizer:hover,
+.hero-role-opt.is-organizer.is-selected {
+    background: rgba(37, 99, 235, 0.11) !important;
+    color: #1d4ed8 !important;
 }
 
 .hero-search-occasion-toggle {
@@ -8656,6 +8681,10 @@ body.theme-organizer .tile-type-flag span[style*="color"],
         flex: none;
         height: 46px;
         padding: 0 0.55rem;
+    }
+
+    .hero-search-role-field {
+        padding: 0;
     }
 
     .hero-search-occasion-field,
