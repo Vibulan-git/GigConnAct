@@ -15250,7 +15250,7 @@ function renderMyEventsContent(container) {
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Active Events -->
             <div class="profile-section-card contact-details">
-                <div class="profile-section-header">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
                     <div style="display: flex; align-items: center; gap: 0.85rem;">
                         <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
                             <i class="fa-solid fa-calendar-check"></i>
@@ -15259,6 +15259,9 @@ function renderMyEventsContent(container) {
                             <h3>${sectionTitle}</h3>
                         </div>
                     </div>
+                    <button type="button" id="btn-create-event-modal" title="Neues Event erstellen" aria-label="Neues Event erstellen" style="width: 36px; height: 36px; border-radius: 50%; background: #2563eb; color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
                 </div>
                 
                 <div class="my-events-list">
@@ -15268,15 +15271,10 @@ function renderMyEventsContent(container) {
                             <p>${selectedEvent ? 'Dieses Event-Profil ist aktuell nicht aktiv.' : 'Keine aktiven Events vorhanden.'}</p>
                         </div>
                     ` : `
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 1rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 0.5rem;">
                             ${displayActiveEvents.map(e => renderOrganizerEventItem(e, true)).join('')}
                         </div>
                     `}
-                    <div style="display: flex; justify-content: center; margin-top: 1.5rem; flex-direction: column; align-items: center; gap: 0.5rem;">
-                        <button class="btn btn-primary" id="btn-create-event-modal" style="margin:0; background: #2563eb; border-color: #2563eb; color: #ffffff;">
-                            <i class="fa-solid fa-plus"></i> Neues Event erstellen
-                        </button>
-                    </div>
                 </div>
             </div>
 
@@ -15888,7 +15886,7 @@ function renderMyMusiciansContent(container) {
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Active Musicians -->
             <div class="profile-section-card musician-profile">
-                <div class="profile-section-header">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
                     <div style="display: flex; align-items: center; gap: 0.85rem;">
                         <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed;">
                             <i class="fa-solid fa-guitar"></i>
@@ -15897,6 +15895,9 @@ function renderMyMusiciansContent(container) {
                             <h3>${sectionTitle}</h3>
                         </div>
                     </div>
+                    <button type="button" id="btn-create-musician-modal" title="Neues Musiker-Profil erstellen" aria-label="Neues Musiker-Profil erstellen" style="width: 36px; height: 36px; border-radius: 50%; background: #7c3aed; color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
                 </div>
                 
                 <div class="my-musicians-list">
@@ -15906,15 +15907,10 @@ function renderMyMusiciansContent(container) {
                             <p>${selectedMusician ? 'Dieses Musiker-Profil ist aktuell pausiert.' : 'Keine aktiven Musiker vorhanden.'}</p>
                         </div>
                     ` : `
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 1rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 0.5rem;">
                             ${displayActiveMusicians.map(m => renderMyMusicianItem(m, true)).join('')}
                         </div>
                     `}
-                    <div style="display: flex; justify-content: center; margin-top: 1.5rem; flex-direction: column; align-items: center; gap: 0.5rem;">
-                        <button class="btn btn-primary" id="btn-create-musician-modal" style="margin:0; background: #7c3aed; border-color: #7c3aed; color: #ffffff;">
-                            <i class="fa-solid fa-plus"></i> Musiker hinzufügen
-                        </button>
-                    </div>
                 </div>
             </div>
 
@@ -21922,7 +21918,7 @@ window.updateHeaderActionPills = function() {
             if (activeProfileId && state) state.activeEventId = activeProfileId;
         }
 
-        const truncateProfileLabel = (name, maxLen = 18) => {
+        const truncateProfileLabel = (name, maxLen = 36) => {
             if (!name) return '';
             const trimmed = String(name).trim();
             return trimmed.length > maxLen ? trimmed.substring(0, maxLen - 2).trim() + '...' : trimmed;
@@ -21937,7 +21933,7 @@ window.updateHeaderActionPills = function() {
         } else if (currentActiveProfile) {
             activeProfileName = currentActiveProfile.name || currentActiveProfile.title || currentActiveProfile.contactName || fallbackProfileTitle;
         }
-        const shortActiveProfileName = truncateProfileLabel(activeProfileName, 18);
+        const shortActiveProfileName = truncateProfileLabel(activeProfileName, 36);
 
         const themeColor = isMusicianRole ? '#7c3aed' : '#2563eb';
         let profileItemsHtml = '';
@@ -21951,7 +21947,7 @@ window.updateHeaderActionPills = function() {
         } else {
             profileItemsHtml = userProfiles.map(p => {
                 const rawName = p.name || p.title || p.contactName || (isMusicianRole ? 'Mein Profil' : 'Mein Event');
-                const shortName = truncateProfileLabel(rawName, 22);
+                const shortName = truncateProfileLabel(rawName, 32);
                 const isActive = p.id === activeProfileId;
                 return `
                     <button type="button" class="header-profile-dropdown-item ${isActive ? 'active' : ''}" data-profile-id="${p.id}">
@@ -30355,12 +30351,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }, 30);
     };
 
-    // Universeller Schritt-für-Schritt-Wizard für Profil- & Event-Editor (1 Frage pro Seite, wie bei der Registrierung)
+    // Universeller Schritt-für-Schritt-Wizard für Profil- & Event-Editor (1:1 wie beim Registrierungsprozess)
     window.initEditorFormWizard = function(form, opts = {}) {
         if (!form || form.dataset.wizardInitialized === 'true') return;
         form.dataset.wizardInitialized = 'true';
 
         const isOrg = opts.role === 'organizer';
+        const roleKey = isOrg ? 'organizer' : 'musician';
         const themeGrad = isOrg
             ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
             : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)';
@@ -30370,134 +30367,154 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             : 'linear-gradient(90deg, #7c3aed 0%, #a855f7 100%)';
 
         const submitBtn = form.querySelector('button[type="submit"]');
-        const submitWrapper = submitBtn ? submitBtn.parentElement : null;
         const deleteBtn = form.querySelector('#btn-modal-delete-musician, #btn-modal-delete-event');
 
-        // Direkte form-group Elemente sammeln (und Medien bzw. Links sinnvoll in je einen Schritt gruppieren)
-        const directGroups = Array.from(form.children).filter(el => el.classList && el.classList.contains('form-group'));
-        if (directGroups.length <= 1) return;
+        const fgOf = (sel) => {
+            const el = form.querySelector(sel);
+            return el ? el.closest('.form-group') : null;
+        };
 
-        const groupedSteps = [];
-        let mediaBucket = [];
-        let socialBucket = [];
-
-        const isMediaGroup = (el) => Boolean(el.querySelector('#modal-photos-preview, #modal-videos-preview, #modal-audios-preview, input[type="file"]'));
-        const isSocialGroup = (el) => Boolean(el.querySelector('input[name="website"], input[name="youtube"], input[name="spotify"], input[name="soundcloud"]'));
-        const isLocationRadiusGroup = (el) => Boolean(el.querySelector('input[name="radius"]'));
-
-        directGroups.forEach((fg) => {
-            if (isMediaGroup(fg)) {
-                mediaBucket.push(fg);
-            } else if (isSocialGroup(fg)) {
-                socialBucket.push(fg);
-            } else if (isLocationRadiusGroup(fg) && groupedSteps.length > 0) {
-                // Radius direkt mit dem Standort-Schritt kombinieren
-                groupedSteps[groupedSteps.length - 1].elements.push(fg);
-            } else {
-                groupedSteps.push({ elements: [fg], title: null });
-            }
-        });
-
-        if (mediaBucket.length > 0) {
-            groupedSteps.push({
-                elements: mediaBucket,
-                title: isOrg ? 'Möchtest du Fotos zu deinem Event hinzufügen?' : 'Möchtest du Fotos, Videos oder Hörproben hinzufügen?',
-                optional: true
-            });
-        }
-        if (socialBucket.length > 0) {
-            groupedSteps.push({
-                elements: socialBucket,
-                title: 'Möchtest du deine Webseite oder Social Media Links hinterlegen?',
-                optional: true
-            });
-        }
-
-        // Fortschrittsbalken oben
+        // Fortschrittsbalken oben (exakt wie in der Registrierung)
         const barWrap = document.createElement('div');
         barWrap.className = 'reg-wizard-bar-wrap';
-        barWrap.style.marginBottom = '1.15rem';
-        barWrap.innerHTML = `
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">
-                <span class="editor-wizard-step-label">Schritt 1 von ${groupedSteps.length}</span>
-            </div>
-            <div class="reg-wizard-bar-track" style="height: 6px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden;">
-                <div class="reg-wizard-bar-fill" style="height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease; background: ${barGrad};"></div>
-            </div>
-        `;
-        form.insertBefore(barWrap, form.firstChild);
+        barWrap.innerHTML = `<div class="reg-wizard-bar-fill" style="width: 0%; background: ${barGrad};"></div>`;
 
         const stepsHost = document.createElement('div');
         stepsHost.className = 'editor-wizard-steps-host';
-        form.insertBefore(stepsHost, submitWrapper || null);
 
-        const stepEls = groupedSteps.map((s) => {
-            const stepDiv = document.createElement('div');
-            stepDiv.className = 'reg-wizard-step';
-            if (s.title) {
+        const stepEls = [];
+        function makeStep(key, elements, questionTitle, stepOpts) {
+            const validEls = elements.filter(Boolean);
+            if (validEls.length === 0) return null;
+            const stepEl = document.createElement('div');
+            stepEl.className = 'reg-wizard-step';
+            stepEl.dataset.stepKey = key;
+            stepEl.dataset.stepRole = roleKey;
+            if (questionTitle) {
                 const h4 = document.createElement('h4');
                 h4.className = 'reg-wizard-question-title';
+                const isOptional = stepOpts && stepOpts.optional;
                 const pillClass = isOrg ? 'reg-wizard-optional-pill role-organizer' : 'reg-wizard-optional-pill';
-                h4.innerHTML = s.title + (s.optional ? ` <span class="${pillClass}">Optional</span>` : '');
-                stepDiv.appendChild(h4);
+                h4.innerHTML = questionTitle + (isOptional ? ` <span class="${pillClass}">Optional</span>` : '');
+                stepEl.appendChild(h4);
             }
-            s.elements.forEach(el => stepDiv.appendChild(el));
-            stepsHost.appendChild(stepDiv);
-            return stepDiv;
-        });
+            if (stepOpts && stepOpts.hint) {
+                const p = document.createElement('p');
+                p.className = 'reg-wizard-step-hint';
+                p.textContent = stepOpts.hint;
+                stepEl.appendChild(p);
+            }
+            validEls.forEach(el => stepEl.appendChild(el));
+            stepsHost.appendChild(stepEl);
+            stepEls.push(stepEl);
+            return stepEl;
+        }
 
-        // Navigation unten (Zurück / Weiter / Speichern)
+        if (!isOrg) {
+            // Exakte Reihenfolge & Fragen wie in der Musiker-Registrierung
+            makeStep('mus-name', [fgOf('input[name="bandName"]')], 'Wie lautet dein Künstler- oder Bandname?');
+            makeStep('mus-location', [fgOf('input[name="location"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause & wie weit fährst du?');
+            makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du grundsätzlich verfügbar?');
+            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ passt zu dir?');
+            makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events möchtest du spielen?');
+            makeStep('mus-genres', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
+            makeStep('mus-instruments', [fgOf('#grid-instruments')], 'Welche Instrumente bringst du mit?');
+            makeStep('mus-duration', [fgOf('#edit-slider-spieldauer-container')], 'Wie lange spielst du üblicherweise?');
+            makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste möchtest du auftreten?');
+            makeStep('mus-technik', [fgOf('#grid-technik')], 'Wie sieht es mit deiner Technik aus?');
+            makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wie hoch ist deine Gagenvorstellung?');
+            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Erzähle kurz etwas über dich');
+            makeStep('mus-media', [
+                fgOf('#modal-photos-preview'),
+                fgOf('#modal-videos-preview'),
+                fgOf('#modal-audios-preview')
+            ], 'Möchtest du Fotos, Videos oder Hörproben hinzufügen?', {
+                optional: true,
+                hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
+            });
+            makeStep('mus-social', [
+                fgOf('input[name="website"]'),
+                fgOf('input[name="youtube"]'),
+                fgOf('input[name="spotify"]'),
+                fgOf('input[name="soundcloud"]')
+            ], 'Möchtest du deine Webseite oder Social Media Links hinterlegen?', {
+                optional: true,
+                hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
+            });
+        } else {
+            // Exakte Reihenfolge & Fragen wie in der Veranstalter-Registrierung (Veranstalter-Typ zuerst vor Eventname)
+            const timeRowEl = form.querySelector('input[name="eventStartTime"]')?.closest('.form-group')?.parentElement || null;
+            makeStep('org-type', [fgOf('select[name="organizerType"]')], 'Was für ein Veranstalter bist du?');
+            makeStep('org-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
+            makeStep('org-location', [fgOf('#modal-input-org-location-search')], 'Wo findet dein Event statt?');
+            makeStep('org-dates', [fgOf('#modal-org-calendar-widget')], 'Wann findet dein Event statt?');
+            makeStep('org-time', [timeRowEl], 'Um welche Uhrzeit findet dein Event statt?');
+            makeStep('org-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
+            makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Art von Act suchst du?');
+            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
+            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente sollen dabei sein?');
+            makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
+            makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
+            makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
+            makeStep('org-budget', [fgOf('#edit-slider-org-gage-container')], 'Wo liegt dein Budget?');
+            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Erzähle kurz etwas über dein Event');
+            makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos zu deinem Event hinzufügen?', {
+                optional: true,
+                hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
+            });
+        }
+
+        if (stepEls.length <= 1) return;
+
+        // Navigation unten (exakt wie in der Registrierung)
         const navDiv = document.createElement('div');
         navDiv.className = 'reg-wizard-nav';
-        navDiv.style.display = 'flex';
-        navDiv.style.justifyContent = 'space-between';
-        navDiv.style.alignItems = 'center';
-        navDiv.style.gap = '0.75rem';
-        navDiv.style.marginTop = '1.4rem';
-        navDiv.style.flexWrap = 'wrap';
 
         const btnPrev = document.createElement('button');
         btnPrev.type = 'button';
-        btnPrev.className = 'btn btn-secondary';
-        btnPrev.style.margin = '0';
+        btnPrev.className = 'btn-wizard-prev';
         btnPrev.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Zurück';
-
-        const rightGroup = document.createElement('div');
-        rightGroup.style.display = 'flex';
-        rightGroup.style.alignItems = 'center';
-        rightGroup.style.gap = '0.65rem';
-        rightGroup.style.marginLeft = 'auto';
 
         const btnNext = document.createElement('button');
         btnNext.type = 'button';
-        btnNext.className = 'btn btn-primary';
-        btnNext.style.margin = '0';
-        btnNext.style.padding = '0.8rem 1.8rem';
-        btnNext.style.fontWeight = '800';
+        btnNext.className = 'btn btn-primary btn-wizard-next';
         btnNext.style.setProperty('background', themeGrad, 'important');
         btnNext.style.setProperty('border-color', themeBorder, 'important');
         btnNext.style.setProperty('color', '#ffffff', 'important');
         btnNext.innerHTML = 'Weiter <i class="fa-solid fa-arrow-right"></i>';
 
         navDiv.appendChild(btnPrev);
-        if (deleteBtn) {
-            navDiv.appendChild(deleteBtn);
-        }
-        rightGroup.appendChild(btnNext);
+        navDiv.appendChild(btnNext);
+
         if (submitBtn) {
+            submitBtn.classList.add('btn-wizard-submit');
             submitBtn.style.setProperty('background', themeGrad, 'important');
             submitBtn.style.setProperty('border-color', themeBorder, 'important');
-            rightGroup.appendChild(submitBtn);
+            submitBtn.style.setProperty('color', '#ffffff', 'important');
+            submitBtn.style.setProperty('margin', '0', 'important');
+            navDiv.appendChild(submitBtn);
         }
-        navDiv.appendChild(rightGroup);
-        form.appendChild(navDiv);
 
-        if (submitWrapper && submitWrapper !== form && submitWrapper.children.length === 0) {
-            submitWrapper.style.display = 'none';
+        let deleteRow = null;
+        if (deleteBtn) {
+            deleteRow = document.createElement('div');
+            deleteRow.style.display = 'flex';
+            deleteRow.style.justifyContent = 'center';
+            deleteRow.style.marginTop = '0.85rem';
+            deleteRow.appendChild(deleteBtn);
         }
+
+        // Übrige statische Trennlinien, Überschriften (z.B. "Medien & Links") und leere Wrapper ausblenden
+        Array.from(form.children).forEach(ch => {
+            ch.style.display = 'none';
+        });
+
+        form.insertBefore(barWrap, form.firstChild);
+        form.insertBefore(stepsHost, barWrap.nextSibling);
+        form.appendChild(navDiv);
+        if (deleteRow) form.appendChild(deleteRow);
 
         let currentIdx = 0;
-        const stepLabelEl = barWrap.querySelector('.editor-wizard-step-label');
         const barFillEl = barWrap.querySelector('.reg-wizard-bar-fill');
 
         function renderStep() {
@@ -30507,9 +30524,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             stepEls.forEach((el, idx) => el.classList.toggle('is-active', idx === currentIdx));
 
             const total = stepEls.length;
-            const pct = Math.round(((currentIdx + 1) / total) * 100);
+            const pct = total > 1 ? Math.round(((currentIdx + 1) / total) * 100) : 100;
             if (barFillEl) barFillEl.style.width = `${pct}%`;
-            if (stepLabelEl) stepLabelEl.textContent = `Schritt ${currentIdx + 1} von ${total}`;
 
             btnPrev.classList.toggle('hidden', currentIdx === 0);
             const isLast = currentIdx === total - 1;

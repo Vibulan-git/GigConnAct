@@ -235,9 +235,9 @@ body {
 
 /* Header Profile Switcher Pill - matches exactly all action pills */
 .header-action-pill.header-profile-pill {
-    padding: 0 1.85rem !important;
-    min-width: 160px !important;
-    max-width: 320px !important;
+    padding: 0 1.25rem !important;
+    min-width: 140px !important;
+    max-width: 90vw !important;
     cursor: pointer !important;
 }
 
@@ -248,7 +248,7 @@ body {
     overflow: hidden !important;
     text-overflow: ellipsis !important;
     white-space: nowrap !important;
-    max-width: 240px !important;
+    max-width: 84vw !important;
     text-align: center !important;
 }
 
@@ -380,11 +380,12 @@ body {
         font-size: 1.05rem !important;
     }
     .header-action-pill.header-profile-pill {
-        padding: 0 1.15rem !important;
+        padding: 0 0.75rem !important;
         min-width: auto !important;
+        max-width: 92vw !important;
     }
     .header-profile-name-text {
-        max-width: 150px !important;
+        max-width: 86vw !important;
         font-size: 1.05rem !important;
     }
     .logo-title-nav {
