@@ -21335,6 +21335,14 @@ function navigate(page) {
             }
             break;
         case 'favorites':
+            if (!state.currentUser) {
+                navigate('');
+                showModal('auth');
+            } else {
+                const isMus = state.currentUser.role === 'musician';
+                window.location.hash = isMus ? '#/events?fav=true' : '#/musicians?fav=true';
+            }
+            break;
         case 'matches':
         case 'top-matches':
         case 'vermittlungen':
@@ -21509,7 +21517,7 @@ window.updateBottomBar = function() {
             isFavActive = false;
         }
 
-        const isMarketActive = isMarketPage;
+        const isMarketActive = isMarketPage && !isFavActive;
         const isAnfragenActive = page === 'vermittlungen' || page === 'matches';
         const isPostboxActive = page === 'postbox';
         const isProfileActive = page === 'profile' || page === 'dashboard';
@@ -21550,7 +21558,15 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">${marketTitle}</span>
                     </button>
 
-                    <!-- 2. Anfragen (inkl. Matches & Vermittlungen) -->
+                    <!-- 2. Favoriten (Herz) -->
+                    <button class="bottom-bar-item tab-favorites ${isFavActive ? 'active' : ''}" id="bottom-bar-tab-favorites" aria-label="Favoriten" title="Favoriten">
+                        <div class="bottom-bar-icon-wrapper">
+                            <i class="fa-solid fa-heart"></i>
+                        </div>
+                        <span class="bottom-bar-label">Favoriten</span>
+                    </button>
+
+                    <!-- 3. Anfragen (inkl. Matches & Vermittlungen) -->
                     <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Anfragen" title="Anfragen">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-paper-plane"></i>
@@ -21559,7 +21575,7 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Anfragen</span>
                     </button>
 
-                    <!-- 3. Postfach (nur freigeschaltete Chats) -->
+                    <!-- 4. Postfach (nur freigeschaltete Chats) -->
                     <button class="bottom-bar-item tab-postbox ${isPostboxActive ? 'active' : ''}" id="bottom-bar-tab-postbox" aria-label="Chat" title="Chat">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-comments"></i>
@@ -21568,7 +21584,7 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Chat</span>
                     </button>
 
-                    <!-- 4. Profil / Anmelden -->
+                    <!-- 5. Profil / Anmelden -->
                     <button class="bottom-bar-item tab-profile ${isProfileActive ? 'active' : ''}" id="bottom-bar-tab-profile" aria-label="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}" title="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="${isLoggedIn ? 'fa-regular fa-circle-user' : 'fa-solid fa-right-to-bracket'}"></i>
@@ -21595,6 +21611,31 @@ window.updateBottomBar = function() {
                     }
                 } catch (e) {
                     window.location.hash = marketHash;
+                }
+            });
+        }
+
+        // Click handler: Favorites
+        const btnFavorites = bar.querySelector('#bottom-bar-tab-favorites');
+        if (btnFavorites) {
+            btnFavorites.addEventListener('click', () => {
+                try {
+                    if (!isLoggedIn) {
+                        if (typeof showModal === 'function') showModal('auth');
+                        return;
+                    }
+                    const targetBase = isMusician ? '#/events' : '#/musicians';
+                    const favHash = `${targetBase}?fav=true`;
+                    if (window.location.hash !== favHash) {
+                        window.location.hash = favHash;
+                    } else {
+                        window.currentActivePage = null;
+                        if (typeof handleRouting === 'function') {
+                            handleRouting();
+                        }
+                    }
+                } catch (e) {
+                    console.error("Favorites click error:", e);
                 }
             });
         }
@@ -25212,12 +25253,25 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                 <!-- Tile Body Content -->
                 <div class="tile-body-content" style="padding: 1.3rem 1.3rem 0.8rem; flex: 1; display: flex; flex-direction: column;">
                     
-                    <!-- Band/Event Name unter dem Bild (Fett gedruckt) -->
+                    <!-- Band/Event Name unter dem Bild (Fett gedruckt) + Favoriten-Herz rechts -->
                     <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.3rem;">
                         <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 0.35rem; flex: 1; min-width: 0;">
                             <h3 id="tile-title-${item.id}" class="tile-card-title" style="font-family: var(--font-heading); font-size: 1.25rem; font-weight: 800; color: var(--text-main); margin: 0; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 1; line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; transition: all 0.2s ease;">${displayName}</h3>
                             ${lockIconHtml}
                             ${demoTagHtml}
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: center; flex-shrink: 0; min-width: 28px;">
+                            <button class="tile-favorite-heart-btn" data-item-id="${item.id}" onclick="event.stopPropagation(); window.toggleFavorite('${item.id}')" style="background: none; border: none; padding: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform 0.2s; outline: none; width: 28px; height: 28px;" onmouseover="this.style.transform='scale(1.2)'" onmouseout="this.style.transform='scale(1)'" title="Zu Favoriten hinzufügen/entfernen">
+                                ${(state && typeof state.isFavorite === 'function' && state.isFavorite(item.id)) ? `
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#ef4444" width="26" height="26" style="display: block;">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                ` : `
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ef4444" stroke-width="2" width="26" height="26" style="display: block;">
+                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                    </svg>
+                                `}
+                            </button>
                         </div>
                     </div>
 
@@ -29867,14 +29921,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     photos: ['https://picsum.photos/id/453/400/300']
                 });
 
-                const subtitleInfo = isMusician
-                    ? `Für dein Profil: ${escapeHtmlSafe(m.musicianName || 'Musiker')}`
-                    : `Für dein Event: ${escapeHtmlSafe(m.eventName || 'Event')}`;
-
                 window.__anfragenCardActionOverride = () => {
                     if (mode === 'received') {
                         return `
-                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.55rem; text-align: center;">${subtitleInfo}</div>
                             <div style="display: flex; gap: 0.55rem;">
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; padding: 0.75rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
                                     <i class="fa-solid fa-check"></i> <span>Akzeptieren</span>
@@ -29887,7 +29936,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     }
                     if (mode === 'sent') {
                         return `
-                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem; text-align: center;">${subtitleInfo}</div>
                             <div style="width: 100%; background: rgba(100,116,139,0.18); color: var(--text-main); border: 1px solid var(--border-glass); font-weight: 800; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; box-sizing: border-box;">
                                 <i class="fa-solid fa-check" style="color: ${accentColor};"></i> <span>Anfrage gesendet</span>
                             </div>
@@ -30010,12 +30058,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         };
 
         container.innerHTML = `
-            <div style="max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
-                <div style="margin-bottom: 1.25rem; text-align: center;">
-                    <h1 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 800; color: var(--text-main);">Anfragen</h1>
-                    <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">1. Anfrage → 2. Match → 3. Vermittlung (Kontaktdaten &amp; Chat nach Freischaltung)</p>
-                </div>
-
+            <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
                 <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 1.2rem;">
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests&dir=${activeSubFilter}'" style="${tabBtnStyle('requests')}">
                         <span>Anfragen</span>
@@ -30026,7 +30069,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <span style="font-size: 0.78rem; opacity: 0.9;">(${matches.length})</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
-                        <span>Vermittelt</span>
+                        <span>Vermittlungen</span>
                         <span style="font-size: 0.78rem; opacity: 0.9;">(${unlocked.length})</span>
                     </button>
                 </div>
