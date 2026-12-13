@@ -15221,7 +15221,6 @@ function renderMyEventsContent(container) {
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0;">
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
-                            ${primaryEvent && !primaryIsActive ? `<p style="font-size: 0.75rem; color: #64748b; margin: 0.1rem 0 0;">Pausiert – aktuell im Markt nicht sichtbar</p>` : ''}
                         </div>
                     </div>
                     <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
@@ -15821,7 +15820,6 @@ function renderMyMusiciansContent(container) {
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0;">
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
-                            ${primaryMusician && !primaryIsActive ? `<p style="font-size: 0.75rem; color: #64748b; margin: 0.1rem 0 0;">Pausiert – aktuell im Markt ausgeblendet</p>` : ''}
                         </div>
                     </div>
                     <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
