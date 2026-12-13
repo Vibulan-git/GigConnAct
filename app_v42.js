@@ -11547,6 +11547,114 @@ function renderMarket(container, type, onNavigate) {
         applyAllFiltersAndSort();
     });
 
+    // Persistente Filter-Einstellungen (bleiben über Reiter-Wechsel & Logout/Login erhalten;
+    // beim allerersten Login eines Nutzers gelten jedoch die Profil-Grundeinstellungen)
+    const filterStorageKey = `GigConnAct_persisted_filters_${type}`;
+    const filterWrapperEl = container.querySelector('#market-filters-wrapper');
+    let isRestoringPersistedFilters = false;
+
+    function savePersistedMarketFilters() {
+        if (isRestoringPersistedFilters || !filterWrapperEl) return;
+        try {
+            const valuesById = {};
+            filterWrapperEl.querySelectorAll('input:not([type="checkbox"]):not([type="radio"]), select').forEach(el => {
+                if (el.id) valuesById[el.id] = el.value;
+            });
+            const checkboxState = {};
+            filterWrapperEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                const key = `${cb.name || ''}::${cb.value || ''}`;
+                checkboxState[key] = Boolean(cb.checked);
+            });
+            const payload = {
+                valuesById,
+                checkboxState,
+                selectedDates: Array.isArray(selectedFilterDates) ? selectedFilterDates : (Array.isArray(window.selectedFilterDates) ? window.selectedFilterDates : null),
+                savedAt: Date.now()
+            };
+            localStorage.setItem(filterStorageKey, JSON.stringify(payload));
+        } catch (e) {
+            console.warn('[FilterPersistence] Save failed:', e);
+        }
+    }
+
+    function restorePersistedMarketFilters() {
+        if (!filterWrapperEl) return false;
+        try {
+            const uId = state && state.currentUser && state.currentUser.id ? state.currentUser.id : null;
+            const firstLoginKey = uId ? `GigConnAct_first_login_prefill_${uId}` : null;
+            const isVeryFirstLogin = Boolean(uId && firstLoginKey && !localStorage.getItem(firstLoginKey));
+
+            if (isVeryFirstLogin) {
+                // Beim allerersten Login die Profil-Grundeinstellungen behalten und merken
+                localStorage.setItem(firstLoginKey, '1');
+                savePersistedMarketFilters();
+                return false;
+            }
+
+            if (window.pendingHeroSearch && window.pendingHeroSearch.isFresh) {
+                // Frische Suche von der Startseite hat Vorrang und wird gespeichert
+                savePersistedMarketFilters();
+                return false;
+            }
+
+            const raw = localStorage.getItem(filterStorageKey);
+            if (!raw) return false;
+            const saved = JSON.parse(raw);
+            if (!saved || typeof saved !== 'object') return false;
+
+            isRestoringPersistedFilters = true;
+            if (saved.valuesById && typeof saved.valuesById === 'object') {
+                Object.entries(saved.valuesById).forEach(([id, val]) => {
+                    const el = filterWrapperEl.querySelector(`#${CSS.escape(id)}`);
+                    if (el && val !== undefined && val !== null) {
+                        el.value = val;
+                        if (el.type === 'range') {
+                            el.dispatchEvent(new Event('input', { bubbles: true }));
+                        }
+                    }
+                });
+            }
+            if (saved.checkboxState && typeof saved.checkboxState === 'object') {
+                filterWrapperEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+                    const key = `${cb.name || ''}::${cb.value || ''}`;
+                    if (Object.prototype.hasOwnProperty.call(saved.checkboxState, key)) {
+                        cb.checked = Boolean(saved.checkboxState[key]);
+                    }
+                });
+                filterWrapperEl.querySelectorAll('.checkbox-tag-grid').forEach(g => {
+                    if (typeof window.syncSelectAllPill === 'function') window.syncSelectAllPill(g);
+                });
+            }
+            if (Array.isArray(saved.selectedDates)) {
+                selectedFilterDates = [...saved.selectedDates];
+                window.selectedFilterDates = [...saved.selectedDates];
+                if (typeof renderFilterCalendar === 'function') renderFilterCalendar();
+            }
+            isRestoringPersistedFilters = false;
+            return true;
+        } catch (e) {
+            isRestoringPersistedFilters = false;
+            console.warn('[FilterPersistence] Restore failed:', e);
+            return false;
+        }
+    }
+
+    if (filterWrapperEl) {
+        let saveFilterDebounce = null;
+        const triggerSave = () => {
+            if (isRestoringPersistedFilters) return;
+            if (saveFilterDebounce) clearTimeout(saveFilterDebounce);
+            saveFilterDebounce = setTimeout(savePersistedMarketFilters, 150);
+        };
+        filterWrapperEl.addEventListener('change', triggerSave);
+        filterWrapperEl.addEventListener('input', triggerSave);
+        filterWrapperEl.querySelector('#filter-calendar-days-grid')?.addEventListener('click', () => setTimeout(savePersistedMarketFilters, 80));
+        filterWrapperEl.querySelector('#btn-close-filters-bottom')?.addEventListener('click', () => setTimeout(savePersistedMarketFilters, 50));
+        filterWrapperEl.querySelector('#btn-reset-filters')?.addEventListener('click', () => setTimeout(savePersistedMarketFilters, 120));
+    }
+
+    restorePersistedMarketFilters();
+
     window.marketApplyFilters = applyAllFiltersAndSort;
 
     // Run sorting and filtering initially on page load

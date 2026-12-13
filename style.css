@@ -3050,11 +3050,11 @@ body {
 }
 
 
-/* Left Sidebar Filter Layout */
+/* Unified Single-Column Market Layout (Filter opens as centered modal on all screen sizes) */
 .market-layout-container {
     display: grid;
-    grid-template-columns: 280px 1fr;
-    column-gap: 3rem;
+    grid-template-columns: 1fr !important;
+    column-gap: 2rem;
     row-gap: 2rem;
     align-items: start;
 }
@@ -4975,12 +4975,45 @@ input[type="range"].input-field {
     pointer-events: none;
 }
 
-@media (max-width: 900px) {
-    .market-filter-card.open ~ .market-filters-overlay,
-    .market-filters-overlay.open {
+.market-filter-card.open ~ .market-filters-overlay,
+.market-filters-overlay.open {
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+}
+
+/* Desktop & Laptop (> 900px): Filter als mittiges Modal-Fenster mit geblurrtem Hintergrund wie auf dem Handy */
+@media (min-width: 901px) {
+    .market-filter-card {
+        position: fixed !important;
+        top: 50% !important;
+        left: 50% !important;
+        transform: translate(-50%, -48%) scale(0.96) !important;
+        width: min(560px, 92vw) !important;
+        max-width: 560px !important;
+        max-height: 84vh !important;
+        overflow-y: auto !important;
+        z-index: 1001 !important;
+        border-radius: 20px !important;
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s ease !important;
+        margin: 0 !important;
+    }
+
+    .market-filter-card.open {
         opacity: 1 !important;
         visibility: visible !important;
         pointer-events: auto !important;
+        transform: translate(-50%, -50%) scale(1) !important;
+    }
+
+    .btn-close-filters-m,
+    .btn-close-filters-bottom,
+    #btn-close-filters-top,
+    #btn-close-filters-bottom {
+        display: inline-flex !important;
     }
 }
 
@@ -6077,13 +6110,10 @@ body[data-page="favorites"] #btn-market-bottom-reset {
     }
 }
 
-/* Desktop & Laptop (> 900px):
-   Die Filter-Sidebar ist links ausgeklappt (280px + 3rem Gap = 328px).
-   Der Filter-Button soll genau mittig über dem Event- und Musiker-Markt (den Kacheln rechts) schweben,
-   nicht über den gesamten Bildschirm. Der Mittelpunkt des Marktes liegt bei calc(50% + 164px). */
+/* Desktop & Laptop (> 900px): Filter-Pill exakt mittig über dem Markt */
 @media (min-width: 901px) {
     .market-floating-filter-pill {
-        left: calc(50% + 164px);
+        left: 50% !important;
         transform: translateX(-50%);
     }
     .market-floating-filter-pill:hover {
