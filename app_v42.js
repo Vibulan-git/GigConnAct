@@ -21901,6 +21901,7 @@ window.updateHeaderActionPills = function() {
                 ((u && m.creatorId === u.id) || (u && u.profileId && m.id === u.profileId) || (u && u.email && m.email === u.email))
             ) : [];
             activeProfileId = (state ? state.activeMusicianId : null) || (userProfiles[0]?.id || (u ? u.profileId : '') || '');
+            if (activeProfileId === 'all') activeProfileId = userProfiles[0]?.id || (u ? u.profileId : '') || '';
             if (activeProfileId && state) state.activeMusicianId = activeProfileId;
         } else {
             const isAdmin = u && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(u.email);
@@ -21915,6 +21916,7 @@ window.updateHeaderActionPills = function() {
                 )
             ) : [];
             activeProfileId = (state ? state.activeEventId : null) || (userProfiles[0]?.id || (u ? u.profileId : '') || '');
+            if (activeProfileId === 'all') activeProfileId = userProfiles[0]?.id || (u ? u.profileId : '') || '';
             if (activeProfileId && state) state.activeEventId = activeProfileId;
         }
 
@@ -21928,9 +21930,7 @@ window.updateHeaderActionPills = function() {
         const fallbackProfileTitle = isMusicianRole ? ((u && u.bandName) || 'Mein Profil') : organizerEventFallback;
         const currentActiveProfile = userProfiles.find(p => p.id === activeProfileId);
         let activeProfileName = fallbackProfileTitle;
-        if (activeProfileId === 'all') {
-            activeProfileName = 'Alle Profile';
-        } else if (currentActiveProfile) {
+        if (currentActiveProfile) {
             activeProfileName = currentActiveProfile.name || currentActiveProfile.title || currentActiveProfile.contactName || fallbackProfileTitle;
         }
         const shortActiveProfileName = truncateProfileLabel(activeProfileName, 36);
@@ -21956,16 +21956,6 @@ window.updateHeaderActionPills = function() {
                     </button>
                 `;
             }).join('');
-            if (userProfiles.length > 1) {
-                const isAllActive = activeProfileId === 'all';
-                profileItemsHtml += `
-                    <div style="height: 1px; background: rgba(0,0,0,0.08); margin: 0.35rem 0;"></div>
-                    <button type="button" class="header-profile-dropdown-item ${isAllActive ? 'active' : ''}" data-profile-id="all">
-                        <span class="header-profile-item-name">Alle Profile</span>
-                        ${isAllActive ? `<i class="fa-solid fa-check" style="color: ${themeColor}; font-size: 0.85rem;"></i>` : ''}
-                    </button>
-                `;
-            }
         }
 
         authArea.innerHTML = `
