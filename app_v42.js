@@ -25192,8 +25192,8 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                             </div>
                         `).join('')}
 
-                        <!-- Last Slide: Beschreibung (schwarz mit weisser Schrift, genug Abstand zu den Punkten unten) -->
-                        <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.15rem 1.75rem 2.75rem; box-sizing: border-box; text-align: center;">
+                        <!-- Last Slide: Beschreibung (schwarz mit weisser Schrift, genug Abstand zu Fit-Kachel rechts und Punkten unten) -->
+                        <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.15rem 4.5rem 2.75rem; box-sizing: border-box; text-align: center;">
                             <p style="font-size: 0.84rem; font-weight: 500; color: #f8fafc; line-height: 1.5; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
                                 ${description}
                             </p>
