@@ -7907,7 +7907,7 @@ function renderLandingPage(container, onNavigate) {
                                     <span class="hero-search-icon" id="hero-role-icon" aria-hidden="true">
                                         <i class="fa-solid fa-magnifying-glass" style="font-size: 0.95rem;"></i>
                                     </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Suchst du Musiker oder Veranstalter?</span>
+                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Musiker oder Veranstalter</span>
                                     <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
                                 </button>
                                 <div class="hero-search-dropdown hero-role-dropdown hidden" id="hero-role-dropdown" role="listbox"></div>
@@ -8290,7 +8290,7 @@ function renderLandingPage(container, onNavigate) {
         function updateRolePillLabel() {
             if (!roleLabel || !roleToggle) return;
             if (!selectedRole) {
-                roleLabel.textContent = 'Suchst du Musiker oder Veranstalter?';
+                roleLabel.textContent = 'Musiker oder Veranstalter';
                 roleToggle.classList.add('is-placeholder');
                 if (roleIcon) roleIcon.innerHTML = '<i class="fa-solid fa-magnifying-glass" style="font-size: 0.95rem;"></i>';
                 return;
