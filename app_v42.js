@@ -16973,6 +16973,10 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             renderMyMusicians(mainContainer);
         }
     });
+
+    if (typeof window.initEditorFormWizard === 'function') {
+        window.initEditorFormWizard(form, { role: 'musician' });
+    }
 }
 
 function showEventModal(eventObj = null, isDuplication = false) {
@@ -17837,6 +17841,17 @@ function showEventModal(eventObj = null, isDuplication = false) {
             renderMyEvents(mainContainer);
         }
     });
+
+    if (typeof window.initEditorFormWizard === 'function') {
+        window.initEditorFormWizard(form, {
+            role: 'organizer',
+            onStepChange: () => {
+                if (typeof renderModalOrganizerCalendar === 'function') {
+                    renderModalOrganizerCalendar();
+                }
+            }
+        });
+    }
 }
 
 function validateEmailAddress(email) {
@@ -30207,6 +30222,201 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 window.__regWizardSync();
             }
         }, 30);
+    };
+
+    // Universeller Schritt-für-Schritt-Wizard für Profil- & Event-Editor (1 Frage pro Seite, wie bei der Registrierung)
+    window.initEditorFormWizard = function(form, opts = {}) {
+        if (!form || form.dataset.wizardInitialized === 'true') return;
+        form.dataset.wizardInitialized = 'true';
+
+        const isOrg = opts.role === 'organizer';
+        const themeGrad = isOrg
+            ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
+            : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)';
+        const themeBorder = isOrg ? '#2563eb' : '#7c3aed';
+        const barGrad = isOrg
+            ? 'linear-gradient(90deg, #2563eb 0%, #3b82f6 100%)'
+            : 'linear-gradient(90deg, #7c3aed 0%, #a855f7 100%)';
+
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const submitWrapper = submitBtn ? submitBtn.parentElement : null;
+        const deleteBtn = form.querySelector('#btn-modal-delete-musician, #btn-modal-delete-event');
+
+        // Direkte form-group Elemente sammeln (und Medien bzw. Links sinnvoll in je einen Schritt gruppieren)
+        const directGroups = Array.from(form.children).filter(el => el.classList && el.classList.contains('form-group'));
+        if (directGroups.length <= 1) return;
+
+        const groupedSteps = [];
+        let mediaBucket = [];
+        let socialBucket = [];
+
+        const isMediaGroup = (el) => Boolean(el.querySelector('#modal-photos-preview, #modal-videos-preview, #modal-audios-preview, input[type="file"]'));
+        const isSocialGroup = (el) => Boolean(el.querySelector('input[name="website"], input[name="youtube"], input[name="spotify"], input[name="soundcloud"]'));
+        const isLocationRadiusGroup = (el) => Boolean(el.querySelector('input[name="radius"]'));
+
+        directGroups.forEach((fg) => {
+            if (isMediaGroup(fg)) {
+                mediaBucket.push(fg);
+            } else if (isSocialGroup(fg)) {
+                socialBucket.push(fg);
+            } else if (isLocationRadiusGroup(fg) && groupedSteps.length > 0) {
+                // Radius direkt mit dem Standort-Schritt kombinieren
+                groupedSteps[groupedSteps.length - 1].elements.push(fg);
+            } else {
+                groupedSteps.push({ elements: [fg], title: null });
+            }
+        });
+
+        if (mediaBucket.length > 0) {
+            groupedSteps.push({
+                elements: mediaBucket,
+                title: isOrg ? 'Möchtest du Fotos zu deinem Event hinzufügen?' : 'Möchtest du Fotos, Videos oder Hörproben hinzufügen?',
+                optional: true
+            });
+        }
+        if (socialBucket.length > 0) {
+            groupedSteps.push({
+                elements: socialBucket,
+                title: 'Möchtest du deine Webseite oder Social Media Links hinterlegen?',
+                optional: true
+            });
+        }
+
+        // Fortschrittsbalken oben
+        const barWrap = document.createElement('div');
+        barWrap.className = 'reg-wizard-bar-wrap';
+        barWrap.style.marginBottom = '1.15rem';
+        barWrap.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem; font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">
+                <span class="editor-wizard-step-label">Schritt 1 von ${groupedSteps.length}</span>
+            </div>
+            <div class="reg-wizard-bar-track" style="height: 6px; border-radius: 999px; background: rgba(148,163,184,0.22); overflow: hidden;">
+                <div class="reg-wizard-bar-fill" style="height: 100%; width: 0%; border-radius: 999px; transition: width 0.25s ease; background: ${barGrad};"></div>
+            </div>
+        `;
+        form.insertBefore(barWrap, form.firstChild);
+
+        const stepsHost = document.createElement('div');
+        stepsHost.className = 'editor-wizard-steps-host';
+        form.insertBefore(stepsHost, submitWrapper || null);
+
+        const stepEls = groupedSteps.map((s) => {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'reg-wizard-step';
+            if (s.title) {
+                const h4 = document.createElement('h4');
+                h4.className = 'reg-wizard-question-title';
+                const pillClass = isOrg ? 'reg-wizard-optional-pill role-organizer' : 'reg-wizard-optional-pill';
+                h4.innerHTML = s.title + (s.optional ? ` <span class="${pillClass}">Optional</span>` : '');
+                stepDiv.appendChild(h4);
+            }
+            s.elements.forEach(el => stepDiv.appendChild(el));
+            stepsHost.appendChild(stepDiv);
+            return stepDiv;
+        });
+
+        // Navigation unten (Zurück / Weiter / Speichern)
+        const navDiv = document.createElement('div');
+        navDiv.className = 'reg-wizard-nav';
+        navDiv.style.display = 'flex';
+        navDiv.style.justifyContent = 'space-between';
+        navDiv.style.alignItems = 'center';
+        navDiv.style.gap = '0.75rem';
+        navDiv.style.marginTop = '1.4rem';
+        navDiv.style.flexWrap = 'wrap';
+
+        const btnPrev = document.createElement('button');
+        btnPrev.type = 'button';
+        btnPrev.className = 'btn btn-secondary';
+        btnPrev.style.margin = '0';
+        btnPrev.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Zurück';
+
+        const rightGroup = document.createElement('div');
+        rightGroup.style.display = 'flex';
+        rightGroup.style.alignItems = 'center';
+        rightGroup.style.gap = '0.65rem';
+        rightGroup.style.marginLeft = 'auto';
+
+        const btnNext = document.createElement('button');
+        btnNext.type = 'button';
+        btnNext.className = 'btn btn-primary';
+        btnNext.style.margin = '0';
+        btnNext.style.padding = '0.8rem 1.8rem';
+        btnNext.style.fontWeight = '800';
+        btnNext.style.setProperty('background', themeGrad, 'important');
+        btnNext.style.setProperty('border-color', themeBorder, 'important');
+        btnNext.style.setProperty('color', '#ffffff', 'important');
+        btnNext.innerHTML = 'Weiter <i class="fa-solid fa-arrow-right"></i>';
+
+        navDiv.appendChild(btnPrev);
+        if (deleteBtn) {
+            navDiv.appendChild(deleteBtn);
+        }
+        rightGroup.appendChild(btnNext);
+        if (submitBtn) {
+            submitBtn.style.setProperty('background', themeGrad, 'important');
+            submitBtn.style.setProperty('border-color', themeBorder, 'important');
+            rightGroup.appendChild(submitBtn);
+        }
+        navDiv.appendChild(rightGroup);
+        form.appendChild(navDiv);
+
+        if (submitWrapper && submitWrapper !== form && submitWrapper.children.length === 0) {
+            submitWrapper.style.display = 'none';
+        }
+
+        let currentIdx = 0;
+        const stepLabelEl = barWrap.querySelector('.editor-wizard-step-label');
+        const barFillEl = barWrap.querySelector('.reg-wizard-bar-fill');
+
+        function renderStep() {
+            if (currentIdx < 0) currentIdx = 0;
+            if (currentIdx >= stepEls.length) currentIdx = stepEls.length - 1;
+
+            stepEls.forEach((el, idx) => el.classList.toggle('is-active', idx === currentIdx));
+
+            const total = stepEls.length;
+            const pct = Math.round(((currentIdx + 1) / total) * 100);
+            if (barFillEl) barFillEl.style.width = `${pct}%`;
+            if (stepLabelEl) stepLabelEl.textContent = `Schritt ${currentIdx + 1} von ${total}`;
+
+            btnPrev.classList.toggle('hidden', currentIdx === 0);
+            const isLast = currentIdx === total - 1;
+            btnNext.classList.toggle('hidden', isLast);
+            if (submitBtn) submitBtn.classList.toggle('hidden', !isLast);
+
+            if (typeof opts.onStepChange === 'function') {
+                opts.onStepChange(currentIdx, stepEls[currentIdx]);
+            }
+
+            const modalContent = form.closest('.modal-content');
+            if (modalContent) modalContent.scrollTop = 0;
+        }
+
+        btnNext.addEventListener('click', () => {
+            if (currentIdx < stepEls.length - 1) {
+                currentIdx++;
+                renderStep();
+            }
+        });
+
+        btnPrev.addEventListener('click', () => {
+            if (currentIdx > 0) {
+                currentIdx--;
+                renderStep();
+            }
+        });
+
+        form.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && e.target && e.target.tagName === 'INPUT' && e.target.type !== 'submit') {
+                if (currentIdx < stepEls.length - 1) {
+                    e.preventDefault();
+                    btnNext.click();
+                }
+            }
+        });
+
+        renderStep();
     };
 })();
 

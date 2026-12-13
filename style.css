@@ -2660,7 +2660,7 @@ body {
 
 .profile-section-card {
     background: #ffffff !important;
-    border: 1.5px solid rgba(203, 213, 225, 0.85) !important;
+    border: none !important;
     border-radius: 18px !important;
     box-shadow: 0 10px 28px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04) !important;
     padding: 2rem 2.2rem !important;
@@ -2670,14 +2670,10 @@ body {
     transition: transform 0.2s ease, box-shadow 0.2s ease !important;
 }
 
-.profile-page.theme-musician .profile-section-card {
-    border: 1px solid rgba(124, 58, 237, 0.12) !important;
-    box-shadow: 0 6px 20px -3px rgba(124, 58, 237, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
-}
-
+.profile-page.theme-musician .profile-section-card,
 .profile-page.theme-organizer .profile-section-card {
-    border: 1px solid rgba(37, 99, 235, 0.12) !important;
-    box-shadow: 0 6px 20px -3px rgba(37, 99, 235, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
+    border: none !important;
+    box-shadow: 0 6px 20px -3px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03) !important;
 }
 
 .profile-section-header {
@@ -7527,21 +7523,24 @@ body[data-page="musicians"] .market-tile-card:hover {
     min-height: auto !important;
 }
 
-/* Musician Profile: The own musician cards in profile MUST glow purple (lila), NOT blue */
+/* Profile own cards without border */
+.profile-page .market-tile-card,
 .profile-page.theme-musician .market-tile-card,
 .profile-page.theme-musician .market-tile-card.musician-card,
+.profile-page.theme-organizer .market-tile-card,
 .my-musicians-list .market-tile-card,
-.my-musicians-list .market-tile-card.musician-card {
-    border: 1px solid rgba(124, 58, 237, 0.18) !important;
-    box-shadow: 0 6px 18px -3px rgba(124, 58, 237, 0.10), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
+.my-musicians-list .market-tile-card.musician-card,
+.my-events-list .market-tile-card {
+    border: none !important;
+    box-shadow: 0 6px 18px -3px rgba(15, 23, 42, 0.08), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
 }
 
 .profile-page.theme-musician .market-tile-card:hover,
 .profile-page.theme-musician .market-tile-card.musician-card:hover,
 .my-musicians-list .market-tile-card:hover,
 .my-musicians-list .market-tile-card.musician-card:hover {
-    border-color: rgba(124, 58, 237, 0.4) !important;
-    box-shadow: 0 10px 24px -3px rgba(124, 58, 237, 0.18), 0 3px 8px -1px rgba(15, 23, 42, 0.06) !important;
+    border: none !important;
+    box-shadow: 0 10px 24px -3px rgba(15, 23, 42, 0.12), 0 3px 8px -1px rgba(15, 23, 42, 0.06) !important;
     transform: translateY(-3px) !important;
 }
 
