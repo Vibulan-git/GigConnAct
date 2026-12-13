@@ -7871,9 +7871,10 @@ function renderLandingPage(container, onNavigate) {
                     <div class="hero-medal-flip-card" id="hero-medal-flip-card">
                         <!-- Front: Headline -->
                         <div class="hero-medal-face hero-medal-face-front" id="hero-medal-front">
-                            <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span> für</span>
-                                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+                            <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.35rem, 4.8vw, 3.2rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                                <span style="display: block; font-size: 0.72em; font-weight: 800; opacity: 0.95; margin-bottom: 0.1rem;">Deine</span>
+                                <span style="display: block; font-size: clamp(1.18rem, 5.1vw, 3.35rem); letter-spacing: 0.02em; white-space: nowrap; background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span>
+                                <span style="display: block; margin-top: 0.15rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
                         </div>
                         <!-- Back: Erste 3 Kacheln (Hochzeiten, Geburtstage, Firmenfeiern & Co.) -->
@@ -8094,12 +8095,13 @@ function renderLandingPage(container, onNavigate) {
     const heroMedalCard = document.getElementById('hero-medal-flip-card');
     if (heroMedalCard) {
         const frontSlides = [
-            `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span> für</span>
-                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+            `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.35rem, 4.8vw, 3.2rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                <span style="display: block; font-size: 0.72em; font-weight: 800; opacity: 0.95; margin-bottom: 0.1rem;">Deine</span>
+                <span style="display: block; font-size: clamp(1.18rem, 5.1vw, 3.35rem); letter-spacing: 0.02em; white-space: nowrap; background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span>
+                <span style="display: block; margin-top: 0.15rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
             </h1>`,
             `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Kontakte</span> für</span>
+                <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">KONTAKTE</span> für</span>
                 <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Events</span></span>
             </h1>`
         ];
@@ -11616,6 +11618,24 @@ function formatEventDateWithTime(item) {
         return dateDisplay;
     }
     return 'Termin nach Absprache';
+}
+
+function formatEventDateOnly(item) {
+    const dateArr = item.dates && item.dates.length > 0 ? item.dates : (item.date ? [item.date] : []);
+    if (dateArr.length > 0) {
+        return dateArr.map(d => {
+            const parts = String(d).split('-');
+            return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : d;
+        }).join(', ');
+    }
+    return 'Termin nach Absprache';
+}
+
+function formatEventTimeOnly(item) {
+    const start = item.eventStartTime || item.startTime || '';
+    const end = item.eventEndTime || item.endTime || '';
+    if (!start) return '';
+    return end ? `${start} - ${end} Uhr` : `${start} Uhr`;
 }
 
 function formatMusicianAvailabilityHelper(item) {
@@ -25047,8 +25067,9 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
             ? item.technik 
             : (typeof item.technik === 'string' && item.technik.trim() !== '' ? item.technik.split(',').map(s => s.trim()) : []);
         
-        // Date formatting (German)
-        let dateDisplay = isEvents ? formatEventDateWithTime(item) : formatMusicianAvailabilityHelper(item);
+        // Date formatting (German) - Uhrzeit bei Events erst unter "Mehr Details" anzeigen
+        let dateDisplay = isEvents ? formatEventDateOnly(item) : formatMusicianAvailabilityHelper(item);
+        const eventTimeDisplay = isEvents ? formatEventTimeOnly(item) : '';
 
         // Duration formatting (ends with "Stunden")
         let durationDisplay = '';
@@ -25290,6 +25311,12 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
 
                     <!-- Collapsible details wrapper (opens on click with all remaining infos) für Events -->
                     <div id="collapsible-details-${item.id}" style="display: none; flex-direction: column; gap: 0.5rem; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem;">
+                        ${eventTimeDisplay ? `
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                            <i class="fa-regular fa-clock" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                            <span style="flex: 1;">${eventTimeDisplay}</span>
+                        </div>
+                        ` : ''}
                         ${((Array.isArray(item.eventTypes) && item.eventTypes.length > 0) || item.eventType || item.type) ? `
                         <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
                             <i class="fa-solid fa-calendar-check" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
