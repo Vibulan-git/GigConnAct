@@ -11624,7 +11624,7 @@ function formatMusicianAvailabilityHelper(item) {
     if (typeof avail === 'string') return avail;
 
     const dayKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-    const dayLabels = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'];
+    const dayLabels = ['Montags', 'Dienstags', 'Mittwochs', 'Donnerstags', 'Freitags', 'Samstags', 'Sonntags'];
 
     let activeIndices = [];
 
@@ -11663,31 +11663,10 @@ function formatMusicianAvailabilityHelper(item) {
         return 'Nicht angegeben';
     }
     if (activeIndices.length === 7) {
-        return 'Jeden Tag (Mo-So)';
+        return 'Jeden Tag';
     }
 
-    let groups = [];
-    let currentGroup = [activeIndices[0]];
-
-    for (let i = 1; i < activeIndices.length; i++) {
-        if (activeIndices[i] === activeIndices[i - 1] + 1) {
-            currentGroup.push(activeIndices[i]);
-        } else {
-            groups.push(currentGroup);
-            currentGroup = [activeIndices[i]];
-        }
-    }
-    groups.push(currentGroup);
-
-    const formattedGroups = groups.map(group => {
-        if (group.length >= 3) {
-            return `${dayLabels[group[0]]}-${dayLabels[group[group.length - 1]]}`;
-        } else {
-            return group.map(idx => dayLabels[idx]).join(', ');
-        }
-    });
-
-    return formattedGroups.join(', ');
+    return activeIndices.map(idx => dayLabels[idx]).join(', ');
 }
 
 window.openItemDetailModal = function(id, isEvents) {
@@ -21926,39 +21905,38 @@ window.updateHeaderActionPills = function() {
         return;
     }
 
-    // --- CASE 3: TOP-MATCHES (Nur Matches-Button) ---
+    // --- CASE 3: ANFRAGEN / MATCHES / VERMITTLUNGEN ---
     if (isMatchesView) {
-        let matchesCount = 0;
-        const matchesCountEl = document.getElementById('top-matches-count');
-        if (matchesCountEl && matchesCountEl.textContent !== undefined && matchesCountEl.textContent.trim() !== '') {
-            const parsed = parseInt(matchesCountEl.textContent, 10);
-            if (!isNaN(parsed)) matchesCount = parsed;
-        } else if (typeof window.lastTopMatchesCount === 'number') {
-            matchesCount = window.lastTopMatchesCount;
+        let activeTab = window.vermittlungenActiveTab || 'requests';
+        try {
+            const q = hash.includes('?') ? hash.split('?')[1] : '';
+            const p = new URLSearchParams(q);
+            const t = p.get('tab');
+            if (t && ['requests', 'matches', 'unlocked'].includes(t)) activeTab = t;
+        } catch (e) {}
+
+        const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
+        let headerCount = 0;
+        let headerLabel = 'Anfragen';
+        if (activeTab === 'matches') {
+            headerCount = allMeds.filter(m => m.status === 'matched').length;
+            headerLabel = headerCount === 1 ? 'Match' : 'Matches';
+        } else if (activeTab === 'unlocked') {
+            headerCount = allMeds.filter(m => m.status === 'unlocked').length;
+            headerLabel = headerCount === 1 ? 'Vermittlung' : 'Vermittlungen';
         } else {
-            if (isOrganizer) {
-                matchesCount = (state && Array.isArray(state.musicians)) ? state.musicians.filter(m => (m.matchScore === undefined || m.matchScore >= 70)).length : 0;
-            } else {
-                matchesCount = (state && Array.isArray(state.events)) ? state.events.filter(e => (e.matchScore === undefined || e.matchScore >= 70)).length : 0;
-            }
+            headerCount = allMeds.filter(m => m.status === 'requested').length;
+            headerLabel = headerCount === 1 ? 'Anfrage' : 'Anfragen';
         }
 
         authArea.innerHTML = `
             <div class="header-action-pills ${themeClass}">
-                <button class="header-action-pill ${themeClass}" id="btn-header-matches" title="Top-Matches">
-                    <span class="header-pill-count" id="header-matches-count">${matchesCount}</span>
-                    <span class="header-pill-label">Top-Matches</span>
-                </button>
+                <div class="header-action-pill ${themeClass}" id="btn-header-matches" title="${headerLabel}">
+                    <span class="header-pill-count" id="header-matches-count">${headerCount}</span>
+                    <span class="header-pill-label">${headerLabel}</span>
+                </div>
             </div>
         `;
-
-        const btnMatches = document.getElementById('btn-header-matches');
-        if (btnMatches) {
-            btnMatches.addEventListener('click', (e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-        }
         return;
     }
 
@@ -25220,9 +25198,9 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                             </div>
                         `).join('')}
 
-                        <!-- Last Slide: Beschreibung (schwarz mit weisser Schrift) -->
-                        <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0.3rem 4.2rem 0.5rem; box-sizing: border-box; text-align: center;">
-                            <p style="font-size: 0.84rem; font-weight: 500; color: #f8fafc; line-height: 1.5; margin: 0; max-height: 145px; overflow-y: auto; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
+                        <!-- Last Slide: Beschreibung (schwarz mit weisser Schrift, genug Abstand zu den Punkten unten) -->
+                        <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.15rem 1.75rem 2.75rem; box-sizing: border-box; text-align: center;">
+                            <p style="font-size: 0.84rem; font-weight: 500; color: #f8fafc; line-height: 1.5; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
                                 ${description}
                             </p>
                         </div>
@@ -29590,13 +29568,22 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (med && med.status === 'requested') {
             const isReceived = (isMusician && med.initiatedBy === 'organizer') || (!isMusician && med.initiatedBy === 'musician');
             const label = isReceived ? 'Anfrage erhalten – Antworten' : 'Anfrage gesendet';
-            const bg = isReceived ? 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%)' : 'rgba(100,116,139,0.22)';
-            const color = isReceived ? '#ffffff' : 'var(--text-main)';
+            if (isReceived) {
+                return `
+                    <button type="button" class="btn btn-primary"
+                        onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests';"
+                        style="width: 100%; background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%) !important; color: #ffffff !important; border: none !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.92rem; cursor: pointer;">
+                        <i class="fa-solid fa-inbox"></i> <span>${label}</span>
+                    </button>
+                `;
+            }
+            const tagColor = isEvents ? '#7c3aed' : '#2563eb';
+            const tagShadow = isEvents ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
             return `
-                <button type="button" class="btn btn-primary"
-                    onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests';"
-                    style="width: 100%; background: ${bg} !important; color: ${color} !important; border: 1px solid var(--border-glass) !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.92rem; cursor: pointer; box-shadow: none !important;">
-                    <i class="fa-solid ${isReceived ? 'fa-inbox' : 'fa-check'}"></i> <span>${label}</span>
+                <button type="button" class="btn"
+                    onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests&dir=sent';"
+                    style="width: 100%; background: #ffffff !important; color: ${tagColor} !important; border: 1.5px solid ${tagColor} !important; box-shadow: ${tagShadow} !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
+                    <i class="fa-solid fa-check" style="color: ${tagColor} !important;"></i> <span>${label}</span>
                 </button>
             `;
         }
@@ -29931,8 +29918,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         `;
                     }
                     if (mode === 'sent') {
+                        const tagShadow = isMusician ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
                         return `
-                            <div style="width: 100%; background: rgba(100,116,139,0.18); color: var(--text-main); border: 1px solid var(--border-glass); font-weight: 800; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; box-sizing: border-box;">
+                            <div style="width: 100%; background: #ffffff; color: ${accentColor}; border: 1.5px solid ${accentColor}; box-shadow: ${tagShadow}; font-weight: 800; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; box-sizing: border-box;">
                                 <i class="fa-solid fa-check" style="color: ${accentColor};"></i> <span>Anfrage gesendet</span>
                             </div>
                         `;
@@ -30074,6 +30062,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 <div>${tabContentHtml}</div>
             </div>
         `;
+
+        if (typeof window.updateHeaderActionPills === 'function') {
+            window.updateHeaderActionPills();
+        }
     };
 
     // 3-Varianten-Auswahlmodal beim Klick auf "Anfrage senden" (ohne Login)

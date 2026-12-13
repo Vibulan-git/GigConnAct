@@ -163,13 +163,19 @@ body {
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    cursor: pointer !important;
+    cursor: default !important;
+    pointer-events: none !important;
     text-decoration: none !important;
     white-space: nowrap !important;
     user-select: none !important;
     transition: opacity 0.2s ease !important;
     box-sizing: border-box !important;
     outline: none !important;
+}
+
+.header-action-pill.header-profile-pill {
+    cursor: pointer !important;
+    pointer-events: auto !important;
 }
 
 /* Musician & Organizer Theme: Transparent text-only header links */
