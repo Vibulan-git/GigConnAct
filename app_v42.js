@@ -14327,6 +14327,13 @@ function renderProfilePage(container) {
             </div>
             ` : ''}
 
+            <!-- Ausloggen-Button unter Profil -->
+            <div style="display: flex; justify-content: center; margin-top: 1.25rem; margin-bottom: 1rem;">
+                <button type="button" id="btn-profile-page-logout" onclick="window.handleLogoutRedirect()" class="btn btn-secondary" style="padding: 0.8rem 2rem; border-radius: 12px; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer;">
+                    <i class="fa-solid fa-right-from-bracket"></i> <span>Ausloggen</span>
+                </button>
+            </div>
+
             </div>
             </div>
         </div>
@@ -21788,11 +21795,6 @@ window.updateHeaderActionPills = function() {
                     <div class="header-profile-dropdown-list">
                         ${profileItemsHtml}
                     </div>
-                    <div class="header-profile-dropdown-divider"></div>
-                    <button type="button" id="header-profile-logout-btn" class="header-profile-logout-btn" title="Abmelden">
-                        <i class="fa-solid fa-right-from-bracket"></i>
-                        <span>Abmelden</span>
-                    </button>
                 </div>
             </div>
         `;
