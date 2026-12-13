@@ -20524,16 +20524,16 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 if (otc) otc.classList.remove('hidden');
             }
 
-            // Show "Mit Google registrieren / verbinden" on role step and contact step when not yet connected (hide in passwordless inquiry mode)
+            // Show "Mit Google registrieren" only on the final contact step when not yet connected (hide in passwordless inquiry mode)
             const googleBox = document.getElementById('google-login-container');
             const googleTxt = document.getElementById('btn-google-login-text');
             if (googleBox && !registerForm.classList.contains('hidden')) {
                 const stepKey = activeStep ? activeStep.dataset.stepKey : '';
                 const isGoogleConnected = Boolean(window.googleRegistrationUser);
-                const showOnThisStep = !isPasswordlessInquiry && !isGoogleConnected && (stepKey === 'role' || stepKey === 'contact');
+                const showOnThisStep = !isPasswordlessInquiry && !isGoogleConnected && stepKey === 'contact';
                 googleBox.style.display = showOnThisStep ? 'block' : 'none';
                 if (googleTxt) {
-                    googleTxt.textContent = stepKey === 'contact' ? 'Mit Google verbinden' : 'Mit Google registrieren';
+                    googleTxt.textContent = 'Mit Google registrieren';
                 }
             }
 
@@ -21629,9 +21629,10 @@ window.updateBottomBar = function() {
         const isMarketPage = page === 'events' || page === 'musicians';
         const u = (state && state.currentUser && state.currentUser.id) ? state.currentUser : null;
         const isLoggedIn = !!u;
+        const isMusicianContext = isLoggedIn ? (u.role === 'musician') : (page !== 'musicians');
         document.body.classList.toggle('user-logged-in', isLoggedIn);
-        document.body.classList.toggle('user-role-musician', isLoggedIn && u.role === 'musician');
-        document.body.classList.toggle('user-role-organizer', isLoggedIn && u.role !== 'musician');
+        document.body.classList.toggle('user-role-musician', isMusicianContext);
+        document.body.classList.toggle('user-role-organizer', !isMusicianContext);
 
         // Show on market pages OR any page when user is logged in (excluding external standalone recommendation pages and unauthenticated landing)
         const shouldShow = !isExternalPage && (isMarketPage || (isLoggedIn && !isLanding));
