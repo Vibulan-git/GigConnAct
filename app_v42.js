@@ -7876,20 +7876,20 @@ function renderLandingPage(container, onNavigate) {
                                 <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
                         </div>
-                        <!-- Back: Erste 3 Kacheln (Anfragen, Matches, Vermittlungen) -->
+                        <!-- Back: Erste 3 Kacheln (Hochzeiten, Geburtstage, Firmenfeiern & Co.) -->
                         <div class="hero-medal-face hero-medal-face-back" id="hero-medal-back">
                             <div class="hero-trust-grid">
                                 <div class="hero-trust-tile">
-                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
-                                    <span class="hero-trust-tile-text">Anfragen</span>
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-ring"></i></span>
+                                    <span class="hero-trust-tile-text">Hochzeiten</span>
                                 </div>
                                 <div class="hero-trust-tile">
-                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
-                                    <span class="hero-trust-tile-text">Matches</span>
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-cake-candles"></i></span>
+                                    <span class="hero-trust-tile-text">Geburtstage</span>
                                 </div>
                                 <div class="hero-trust-tile">
-                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
-                                    <span class="hero-trust-tile-text">Vermittlungen</span>
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-champagne-glasses"></i></span>
+                                    <span class="hero-trust-tile-text">Firmenfeiern &amp; Co.</span>
                                 </div>
                             </div>
                         </div>
@@ -8104,22 +8104,7 @@ function renderLandingPage(container, onNavigate) {
             </h1>`
         ];
         const backSlides = [
-            // 1. Erste 3 Kacheln: Anfragen, Matches, Vermittlungen
-            `<div class="hero-trust-grid">
-                <div class="hero-trust-tile">
-                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
-                    <span class="hero-trust-tile-text">Anfragen</span>
-                </div>
-                <div class="hero-trust-tile">
-                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
-                    <span class="hero-trust-tile-text">Matches</span>
-                </div>
-                <div class="hero-trust-tile">
-                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
-                    <span class="hero-trust-tile-text">Vermittlungen</span>
-                </div>
-            </div>`,
-            // 2. Event-Kategorien
+            // 1. Event-Kategorien zuerst
             `<div class="hero-trust-grid">
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-ring"></i></span>
@@ -8132,6 +8117,21 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-champagne-glasses"></i></span>
                     <span class="hero-trust-tile-text">Firmenfeiern &amp; Co.</span>
+                </div>
+            </div>`,
+            // 2. 3-Stufen-Vermittlungsmodell: Anfragen, Matches, Vermittlungen
+            `<div class="hero-trust-grid">
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
+                    <span class="hero-trust-tile-text">Anfragen</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
+                    <span class="hero-trust-tile-text">Matches</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
+                    <span class="hero-trust-tile-text">Vermittlungen</span>
                 </div>
             </div>`,
             // 3. Als letztes die anderen 3 Vorteilskacheln
@@ -9574,13 +9574,8 @@ function renderMarket(container, type, onNavigate) {
         hs.isFresh = false;
     }
 
-    if (window.pendingMarketWelcomeModal && window.pendingMarketWelcomeModal === type) {
-        const welcomeMarketType = window.pendingMarketWelcomeModal;
-        window.pendingMarketWelcomeModal = null;
-        if (typeof window.showMarketWelcomeOverlay === 'function') {
-            setTimeout(() => window.showMarketWelcomeOverlay(welcomeMarketType), 60);
-        }
-    }
+    // Zwischenseite "Willkommen auf dem öffentlichen Markt" deaktiviert
+    window.pendingMarketWelcomeModal = null;
 
     const currentPrefillHash = JSON.stringify({
         location: prefillLocation,
@@ -29536,22 +29531,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const safeId = escapeHtmlSafe(item.id);
 
         if (!u) {
-            if (!isEvents) {
-                // Nicht eingeloggter Veranstalter im Act-Markt -> passwortloses Event-First-Formular statt Login-Hürde
-                const safeName = escapeHtmlSafe(item.name || item.title || 'Musiker').replace(/'/g, "\\'");
-                return `
-                    <button type="button" class="btn btn-primary"
-                        onclick="event.stopPropagation(); window.openPasswordlessOrganizerEventModal('${safeId}', '${safeName}');"
-                        style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
-                        <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span>
-                    </button>
-                `;
-            }
-            const targetRole = 'musician';
-            const redirectHash = '#/events';
+            const safeName = escapeHtmlSafe(item.name || item.title || (isEvents ? 'Event' : 'Musiker')).replace(/'/g, "\\'");
             return `
                 <button type="button" class="btn btn-primary"
-                    onclick="event.stopPropagation(); window.loginRedirectHash = '${redirectHash}'; showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, '${targetRole}');"
+                    onclick="event.stopPropagation(); window.openInquiryOptionsModal('${safeId}', '${safeName}', ${Boolean(isEvents)});"
                     style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
                     <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span>
                 </button>
@@ -30069,6 +30052,98 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 <div>${tabContentHtml}</div>
             </div>
         `;
+    };
+
+    // 3-Varianten-Auswahlmodal beim Klick auf "Anfrage senden" (ohne Login)
+    window.openInquiryOptionsModal = function(itemId, itemName, isTargetEvent) {
+        const modalContainer = document.getElementById('modal-container');
+        if (!modalContainer) return;
+
+        const targetRole = isTargetEvent ? 'musician' : 'organizer';
+        const redirectHash = isTargetEvent ? '#/events' : '#/musicians';
+        const accentGrad = isTargetEvent
+            ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
+            : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
+        const accentColor = isTargetEvent ? '#7c3aed' : '#2563eb';
+        const safeName = escapeHtmlSafe(itemName || (isTargetEvent ? 'dieses Event' : 'diesen Act'));
+
+        modalContainer.classList.remove('hidden');
+        modalContainer.innerHTML = `
+            <div class="modal-content" style="max-width: 460px; width: 92%; padding: 1.65rem 1.5rem; border-radius: 18px; position: relative; text-align: center;">
+                <button type="button" id="btn-close-inquiry-options" style="position: absolute; top: 14px; right: 14px; background: transparent; border: none; font-size: 1.35rem; color: var(--text-muted); cursor: pointer;" aria-label="Schließen">✕</button>
+
+                <div style="width: 52px; height: 52px; border-radius: 14px; background: ${accentGrad}; color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.35rem; margin-bottom: 0.85rem; box-shadow: 0 6px 18px rgba(0,0,0,0.18);">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.35rem; font-weight: 800; color: var(--text-main);">Anfrage senden</h2>
+                <p style="margin: 0 0 1.35rem; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
+                    Wie möchtest du deine Anfrage für <strong>${safeName}</strong> senden?
+                </p>
+
+                <!-- Mit Account -->
+                <div style="text-align: left; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); margin-bottom: 0.5rem;">Mit Account</div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.65rem; margin-bottom: 1.2rem;">
+                    <button type="button" id="btn-inq-opt-login" class="btn btn-secondary" style="padding: 0.8rem 0.75rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span>Anmelden</span>
+                    </button>
+                    <button type="button" id="btn-inq-opt-register" class="btn btn-primary" style="background: ${accentGrad}; border: none; padding: 0.8rem 0.75rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <i class="fa-solid fa-user-plus"></i> <span>Registrieren</span>
+                    </button>
+                </div>
+
+                <!-- Trenner -->
+                <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1.1rem; color: var(--text-muted); font-size: 0.8rem; font-weight: 600;">
+                    <div style="flex: 1; height: 1px; background: var(--border-glass);"></div>
+                    <span>oder ohne Account</span>
+                    <div style="flex: 1; height: 1px; background: var(--border-glass);"></div>
+                </div>
+
+                <!-- Ohne Account -->
+                <button type="button" id="btn-inq-opt-guest" class="btn" style="width: 100%; background: transparent; border: 2px solid ${accentColor}; color: ${accentColor}; padding: 0.85rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
+                    <i class="fa-solid fa-paper-plane"></i> <span>Ohne Account: Anfrage senden</span>
+                </button>
+            </div>
+        `;
+
+        const closeOpts = () => {
+            modalContainer.classList.add('hidden');
+            modalContainer.innerHTML = '';
+        };
+
+        modalContainer.querySelector('#btn-close-inquiry-options')?.addEventListener('click', closeOpts);
+
+        modalContainer.querySelector('#btn-inq-opt-login')?.addEventListener('click', () => {
+            closeOpts();
+            window.pendingOrganizerInquiryTarget = null;
+            window.loginRedirectHash = redirectHash;
+            if (typeof showModal === 'function') {
+                showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, targetRole);
+            }
+        });
+
+        modalContainer.querySelector('#btn-inq-opt-register')?.addEventListener('click', () => {
+            closeOpts();
+            window.pendingOrganizerInquiryTarget = null;
+            window.loginRedirectHash = redirectHash;
+            if (typeof showModal === 'function') {
+                showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, targetRole);
+                setTimeout(() => {
+                    const tabReg = document.getElementById('tab-register-btn');
+                    if (tabReg) tabReg.click();
+                }, 30);
+            }
+        });
+
+        modalContainer.querySelector('#btn-inq-opt-guest')?.addEventListener('click', () => {
+            closeOpts();
+            if (isTargetEvent) {
+                if (typeof window.showMusicianInquiryForm === 'function') {
+                    window.showMusicianInquiryForm(itemId, itemName);
+                }
+            } else {
+                window.openPasswordlessOrganizerEventModal(itemId, itemName);
+            }
+        });
     };
 
     // Passwortloses Schritt-für-Schritt Event-Formular (exakt der gleiche Fragen-Wizard wie bei der Account-Erstellung, nur ohne Account-Maske)
