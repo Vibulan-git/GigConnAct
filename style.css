@@ -7246,13 +7246,10 @@ body.landing-page-active #app-bottom-bar,
 .bottom-bar-item.active.tab-market {
     color: #ffffff;
 }
-.bottom-bar-item.active.tab-market.theme-purple .bottom-bar-icon-wrapper i {
-    color: #c4b5fd !important;
-    filter: drop-shadow(0 0 8px rgba(196, 181, 253, 0.9));
-}
+.bottom-bar-item.active.tab-market.theme-purple .bottom-bar-icon-wrapper i,
 .bottom-bar-item.active.tab-market.theme-blue .bottom-bar-icon-wrapper i {
-    color: #93c5fd !important;
-    filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.9));
+    color: #fb923c !important;
+    filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.9));
 }
 
 .bottom-bar-item.active.tab-favorites .bottom-bar-icon-wrapper i {
@@ -7272,8 +7269,30 @@ body.landing-page-active #app-bottom-bar,
 }
 
 .bottom-bar-item.active.tab-profile .bottom-bar-icon-wrapper i {
-    color: #34d399 !important;
-    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.85));
+    color: #e879f9 !important;
+    filter: drop-shadow(0 0 8px rgba(232, 121, 249, 0.9));
+}
+
+/* Logo nur auf der Homepage sichtbar; auf allen anderen Seiten (Markt / eingeloggt) ausgeblendet & Header-Schrift zentriert + größer */
+body:not(.landing-page-active) #logo-link {
+    display: none !important;
+}
+body:not(.landing-page-active) .header-container {
+    justify-content: center !important;
+}
+body:not(.landing-page-active) #main-nav {
+    display: none !important;
+}
+body:not(.landing-page-active) #auth-area {
+    margin: 0 auto !important;
+    justify-content: center !important;
+}
+body:not(.landing-page-active) .header-action-pill .header-pill-count {
+    font-size: 1.75rem !important;
+}
+body:not(.landing-page-active) .header-action-pill .header-pill-label,
+body:not(.landing-page-active) .header-profile-name-text {
+    font-size: 1.38rem !important;
 }
 
 .bottom-bar-label {

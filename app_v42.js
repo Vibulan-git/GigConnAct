@@ -7871,10 +7871,9 @@ function renderLandingPage(container, onNavigate) {
                     <div class="hero-medal-flip-card" id="hero-medal-flip-card">
                         <!-- Front: Headline -->
                         <div class="hero-medal-face hero-medal-face-front" id="hero-medal-front">
-                            <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.35rem, 4.8vw, 3.2rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                                <span style="display: block; font-size: 0.72em; font-weight: 800; opacity: 0.95; margin-bottom: 0.1rem;">Deine</span>
-                                <span style="display: block; font-size: clamp(1.18rem, 5.1vw, 3.35rem); letter-spacing: 0.02em; white-space: nowrap; background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span>
-                                <span style="display: block; margin-top: 0.15rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+                            <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 5vw, 3.35rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungs-PLATTFORM</span></span>
+                                <span style="display: block; margin-top: 0.1rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
                         </div>
                         <!-- Back: Erste 3 Kacheln (Hochzeiten, Geburtstage, Firmenfeiern & Co.) -->
@@ -8095,14 +8094,13 @@ function renderLandingPage(container, onNavigate) {
     const heroMedalCard = document.getElementById('hero-medal-flip-card');
     if (heroMedalCard) {
         const frontSlides = [
-            `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.35rem, 4.8vw, 3.2rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                <span style="display: block; font-size: 0.72em; font-weight: 800; opacity: 0.95; margin-bottom: 0.1rem;">Deine</span>
-                <span style="display: block; font-size: clamp(1.18rem, 5.1vw, 3.35rem); letter-spacing: 0.02em; white-space: nowrap; background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span>
-                <span style="display: block; margin-top: 0.15rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+            `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 5vw, 3.35rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungs-PLATTFORM</span></span>
+                <span style="display: block; margin-top: 0.1rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
             </h1>`,
             `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
                 <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">KONTAKTE</span> für</span>
-                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Events</span></span>
+                <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Events</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Live-Musik</span></span>
             </h1>`
         ];
         const backSlides = [
@@ -8140,7 +8138,7 @@ function renderLandingPage(container, onNavigate) {
             `<div class="hero-trust-grid">
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
-                    <span class="hero-trust-tile-text">100 % Kostenlos</span>
+                    <span class="hero-trust-tile-text">Unkompliziert</span>
                 </div>
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
