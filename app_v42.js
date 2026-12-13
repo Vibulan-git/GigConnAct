@@ -25190,8 +25190,21 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
         const chatRecName = (item.name || item.title || '').replace(/"/g, '&quot;');
         const chatEvId = isEvents ? item.id : '';
 
+        const createdAtRaw = item.createdAt;
+        let createdMs = 0;
+        if (createdAtRaw) {
+            if (typeof createdAtRaw === 'number') {
+                createdMs = createdAtRaw;
+            } else if (typeof createdAtRaw === 'string') {
+                createdMs = new Date(createdAtRaw).getTime() || 0;
+            } else if (typeof createdAtRaw === 'object' && typeof createdAtRaw.seconds === 'number') {
+                createdMs = createdAtRaw.seconds * 1000;
+            }
+        }
+        const isNewListing = Boolean(createdMs && (Date.now() - createdMs) <= 28 * 24 * 60 * 60 * 1000);
+
         return `
-            <div class="market-tile-card ${isEvents ? 'event-card' : 'musician-card'}" ${isMediation && (!state || !state.currentUser) ? `onclick="window.showMediationNoticeBeforeAuth('${item.id}')"` : ''} style="cursor: ${isMediation && (!state || !state.currentUser) ? 'pointer' : 'default'}; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); will-change: transform; transform: translateZ(0);">
+            <div class="market-tile-card ${isEvents ? 'event-card' : 'musician-card'}" ${isMediation && (!state || !state.currentUser) ? `onclick="window.showMediationNoticeBeforeAuth('${item.id}')"` : ''} style="cursor: ${isMediation && (!state || !state.currentUser) ? 'pointer' : 'default'}; background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); will-change: transform; transform: translateZ(0);">
                 
                 <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
                 <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 235px; background: #0f172a; overflow: hidden;">
@@ -25203,10 +25216,12 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                         </span>
                     </div>
 
-                    <!-- Fullscreen Expand Button -->
-                    <button class="btn-tile-fullscreen" onclick="event.stopPropagation(); window.openFullscreenFromSlider('${item.id}');" style="position: absolute; top: 10px; left: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: ${photos.length > 0 ? 'flex' : 'none'}; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Vollbild öffnen">
-                        <i class="fa-solid fa-expand" style="font-size: 1.15rem; color: #ffffff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.85)) drop-shadow(0 2px 6px rgba(0,0,0,0.7));"></i>
-                    </button>
+                    <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
+                    ${isNewListing ? `
+                    <div class="tile-new-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
+                        NEU
+                    </div>
+                    ` : ''}
 
                     <div id="combo-slider-${item.id}" data-idx="0" style="display: flex; width: 100%; height: 100%; transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);">
                         

@@ -7436,46 +7436,36 @@ body.has-bottom-bar .toast-container {
  * ============================================================= */
 .market-tile-card {
     background: #ffffff !important;
-    border: 1.5px solid rgba(203, 213, 225, 0.9) !important;
+    border: none !important;
     border-radius: 18px !important;
     box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04) !important;
     color: #0f172a !important;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease !important;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
 }
 
-/* Event Cards: Ambient Violet / Purple Glow & High-Contrast Border */
+/* Event & Musician Cards: Clean neutral depth without colored border */
 .market-tile-card.event-card,
 .theme-musician .market-tile-card,
 .marquee-content-events .market-tile-card,
-body[data-page="events"] .market-tile-card {
-    border: 1.5px solid rgba(124, 58, 237, 0.24) !important;
-    box-shadow: 0 12px 30px -4px rgba(124, 58, 237, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
+body[data-page="events"] .market-tile-card,
+.market-tile-card.musician-card,
+.theme-organizer .market-tile-card,
+.marquee-content-musicians .market-tile-card,
+body[data-page="musicians"] .market-tile-card {
+    border: none !important;
+    box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.09), 0 4px 10px -2px rgba(15, 23, 42, 0.05) !important;
 }
 
 .market-tile-card.event-card:hover,
 .theme-musician .market-tile-card:hover,
 .marquee-content-events .market-tile-card:hover,
-body[data-page="events"] .market-tile-card:hover {
-    border-color: rgba(124, 58, 237, 0.45) !important;
-    box-shadow: 0 18px 40px -4px rgba(124, 58, 237, 0.28), 0 6px 16px -2px rgba(15, 23, 42, 0.10) !important;
-    transform: translateY(-4px) !important;
-}
-
-/* Musician Cards: Ambient Royal Blue Glow & High-Contrast Border */
-.market-tile-card.musician-card,
-.theme-organizer .market-tile-card,
-.marquee-content-musicians .market-tile-card,
-body[data-page="musicians"] .market-tile-card {
-    border: 1.5px solid rgba(37, 99, 235, 0.24) !important;
-    box-shadow: 0 12px 30px -4px rgba(37, 99, 235, 0.18), 0 4px 12px -2px rgba(15, 23, 42, 0.08) !important;
-}
-
+body[data-page="events"] .market-tile-card:hover,
 .market-tile-card.musician-card:hover,
 .theme-organizer .market-tile-card:hover,
 .marquee-content-musicians .market-tile-card:hover,
 body[data-page="musicians"] .market-tile-card:hover {
-    border-color: rgba(37, 99, 235, 0.45) !important;
-    box-shadow: 0 18px 40px -4px rgba(37, 99, 235, 0.28), 0 6px 16px -2px rgba(15, 23, 42, 0.10) !important;
+    border: none !important;
+    box-shadow: 0 16px 34px -4px rgba(15, 23, 42, 0.14), 0 6px 14px -2px rgba(15, 23, 42, 0.07) !important;
     transform: translateY(-4px) !important;
 }
 
