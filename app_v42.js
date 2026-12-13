@@ -25120,14 +25120,10 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
 
         let singleType = '';
         if (isEvents) {
-            if (Array.isArray(item.eventTypes) && item.eventTypes.length > 0) {
-                singleType = item.eventTypes[0];
-            } else if (item.eventType) {
-                singleType = String(item.eventType).split(',')[0].split('/')[0].trim();
-            } else if (item.type) {
-                singleType = String(item.type).split(',')[0].split('/')[0].trim();
+            if (item.organizerType && String(item.organizerType).trim()) {
+                singleType = String(item.organizerType).trim();
             } else {
-                singleType = 'Event';
+                singleType = 'Privater Veranstalter';
             }
         } else {
             if (Array.isArray(item.musicianTypes) && item.musicianTypes.length > 0) {
@@ -25312,10 +25308,10 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
 
                     <!-- Collapsible details wrapper (opens on click with all remaining infos) für Events -->
                     <div id="collapsible-details-${item.id}" style="display: none; flex-direction: column; gap: 0.5rem; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem;">
-                        ${(Array.isArray(item.eventTypes) && item.eventTypes.length > 1) ? `
+                        ${((Array.isArray(item.eventTypes) && item.eventTypes.length > 0) || item.eventType || item.type) ? `
                         <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
                             <i class="fa-solid fa-calendar-check" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${formatTruncatedValue(item.eventTypes.join(', '), themeColor, item.id, 'allevents')}</span>
+                            <span style="flex: 1;">${formatTruncatedValue(Array.isArray(item.eventTypes) && item.eventTypes.length > 0 ? item.eventTypes.join(', ') : (item.eventType || item.type), themeColor, item.id, 'allevents')}</span>
                         </div>
                         ` : ''}
 

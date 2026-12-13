@@ -7241,12 +7241,12 @@ body.landing-page-active #app-bottom-bar,
     color: #ffffff;
 }
 .bottom-bar-item.active.tab-market.theme-purple .bottom-bar-icon-wrapper i {
-    color: #ffffff !important;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+    color: #c4b5fd !important;
+    filter: drop-shadow(0 0 8px rgba(196, 181, 253, 0.9));
 }
 .bottom-bar-item.active.tab-market.theme-blue .bottom-bar-icon-wrapper i {
-    color: #ffffff !important;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+    color: #93c5fd !important;
+    filter: drop-shadow(0 0 8px rgba(147, 197, 253, 0.9));
 }
 
 .bottom-bar-item.active.tab-favorites .bottom-bar-icon-wrapper i {
@@ -7254,7 +7254,8 @@ body.landing-page-active #app-bottom-bar,
     filter: drop-shadow(0 0 8px rgba(255, 107, 129, 0.85));
 }
 
-.bottom-bar-item.active.tab-matches .bottom-bar-icon-wrapper i {
+.bottom-bar-item.active.tab-matches .bottom-bar-icon-wrapper i,
+.bottom-bar-item.active.tab-vermittlungen .bottom-bar-icon-wrapper i {
     color: #facc15 !important;
     filter: drop-shadow(0 0 8px rgba(250, 204, 21, 0.85));
 }
@@ -7265,8 +7266,8 @@ body.landing-page-active #app-bottom-bar,
 }
 
 .bottom-bar-item.active.tab-profile .bottom-bar-icon-wrapper i {
-    color: #ffffff !important;
-    filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.85));
+    color: #34d399 !important;
+    filter: drop-shadow(0 0 8px rgba(52, 211, 153, 0.85));
 }
 
 .bottom-bar-label {
