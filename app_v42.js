@@ -15160,18 +15160,10 @@ function renderOrganizerEventItem(e, isActive) {
             </div>
 
             <!-- Actions Footer at the Bottom -->
-            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: ${isActive ? '1fr' : '1fr 1fr 1fr'}; gap: 0.5rem; background: #ffffff;">
+            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
                 <button type="button" class="btn btn-primary btn-edit-my-event" data-id="${e.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.7rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);">
                     <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
-                ${!isActive ? `
-                <button type="button" class="btn btn-primary btn-pause-my-event" data-id="${e.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #16a34a; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
-                    <i class="fa-solid fa-play" style="color: #ffffff;"></i> Aktivieren
-                </button>
-                <button type="button" class="btn btn-primary btn-delete-my-event" data-id="${e.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #ef4444; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
-                    <i class="fa-solid fa-trash" style="color: #ffffff;"></i> Löschen
-                </button>
-                ` : ''}
             </div>
         </div>
     `;
@@ -15223,16 +15215,11 @@ function renderMyEventsContent(container) {
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
-                        ${primaryEvent ? `
-                        <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" aria-label="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="width: 30px; height: 30px; border-radius: 50%; background: ${primaryIsActive ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#2563eb' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(37, 99, 235, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
-                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i>
-                        </button>
-                        ` : ''}
-                        <button type="button" id="btn-create-event-modal" title="Neues Event erstellen" aria-label="Neues Event erstellen" style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                    </div>
+                    ${primaryEvent ? `
+                    <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" aria-label="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.36rem 0.78rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#2563eb' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(37, 99, 235, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                    </button>
+                    ` : ''}
                 </div>
                 
                 <div class="my-events-list">
@@ -15769,18 +15756,10 @@ function renderMyMusicianItem(m, isActive) {
             </div>
 
             <!-- Actions Footer at the Bottom -->
-            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: ${isActive ? '1fr' : '1fr 1fr 1fr'}; gap: 0.5rem; background: #ffffff;">
+            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
                 <button type="button" class="btn btn-primary btn-edit-my-musician" data-id="${m.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.7rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);">
                     <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
-                ${!isActive ? `
-                <button type="button" class="btn btn-primary btn-pause-my-musician" data-id="${m.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #16a34a; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
-                    <i class="fa-solid fa-play" style="color: #ffffff;"></i> Aktivieren
-                </button>
-                <button type="button" class="btn btn-primary btn-delete-my-musician" data-id="${m.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #ef4444; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
-                    <i class="fa-solid fa-trash" style="color: #ffffff;"></i> Löschen
-                </button>
-                ` : ''}
             </div>
         </div>
     `;
@@ -15822,16 +15801,11 @@ function renderMyMusiciansContent(container) {
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
-                        ${primaryMusician ? `
-                        <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" aria-label="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="width: 30px; height: 30px; border-radius: 50%; background: ${primaryIsActive ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#7c3aed' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
-                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i>
-                        </button>
-                        ` : ''}
-                        <button type="button" id="btn-create-musician-modal" title="Neues Musiker-Profil erstellen" aria-label="Neues Musiker-Profil erstellen" style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28);">
-                            <i class="fa-solid fa-plus"></i>
-                        </button>
-                    </div>
+                    ${primaryMusician ? `
+                    <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" aria-label="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.36rem 0.78rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#7c3aed' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                    </button>
+                    ` : ''}
                 </div>
                 
                 <div class="my-musicians-list">
@@ -16340,12 +16314,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                         <input type="text" inputmode="url" name="soundcloud" data-optional="true" class="input-field" placeholder="https://soundcloud.com/..." value="${musicianObj?.soundcloud || musicianObj?.socialLinks?.soundcloud || ''}">
                     </div>
 
-                    <div style="display: flex; justify-content: ${isInactiveMusician ? 'space-between' : 'center'}; align-items: center; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
-                        ${isInactiveMusician ? `
-                        <button type="button" id="btn-modal-delete-musician" class="btn btn-glass" style="margin: 0; color: #ef4444; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
-                            <i class="fa-solid fa-trash"></i> Profil löschen
-                        </button>
-                        ` : ''}
+                    <div style="display: flex; justify-content: center; align-items: center; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
                         <button type="submit" class="btn btn-primary" style="margin:0; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 800; background: var(--color-purple); border-color: var(--color-purple);">
                             ${isEdit ? 'Änderungen speichern' : 'Profil erstellen'}
                         </button>
@@ -17281,12 +17250,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
 
 
 
-                    <div style="display: flex; justify-content: ${isInactiveEvent ? 'space-between' : 'center'}; align-items: center; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
-                        ${isInactiveEvent ? `
-                        <button type="button" id="btn-modal-delete-event" class="btn btn-glass" style="margin: 0; color: #ef4444; border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08); font-weight: 700; display: inline-flex; align-items: center; gap: 0.4rem;">
-                            <i class="fa-solid fa-trash"></i> Event löschen
-                        </button>
-                        ` : ''}
+                    <div style="display: flex; justify-content: center; align-items: center; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
                         <button type="submit" id="btn-submit-event" class="btn btn-primary btn-event-submit" style="margin:0; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 800; background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important; border-color: #1e40af !important; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important; color: #ffffff !important;">
                             ${isEdit ? 'Änderungen speichern' : 'Event ausschreiben'}
                         </button>
@@ -21884,6 +21848,13 @@ window.updateHeaderActionPills = function() {
                 <div id="header-profile-dropdown-menu" class="header-profile-dropdown-menu" style="display: none;">
                     <div class="header-profile-dropdown-list">
                         ${profileItemsHtml}
+                        <div style="height: 1px; background: rgba(15, 23, 42, 0.08); margin: 0.35rem 0;"></div>
+                        <button type="button" class="header-profile-dropdown-item" id="header-profile-create-new-btn" style="color: ${themeColor}; font-weight: 700;">
+                            <span class="header-profile-item-name" style="display: inline-flex; align-items: center; gap: 0.45rem; color: ${themeColor};">
+                                <i class="fa-solid fa-plus" style="font-size: 0.85rem; color: ${themeColor};"></i>
+                                ${isMusicianRole ? 'Neues Musiker-Profil' : 'Neues Event erstellen'}
+                            </span>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -21892,6 +21863,7 @@ window.updateHeaderActionPills = function() {
         const pickerWrapper = document.getElementById('header-profile-picker-wrapper');
         const dropdownMenu = document.getElementById('header-profile-dropdown-menu');
         const logoutBtn = document.getElementById('header-profile-logout-btn');
+        const createNewProfileBtn = document.getElementById('header-profile-create-new-btn');
 
         if (pickerWrapper && dropdownMenu) {
             pickerWrapper.addEventListener('click', function(e) {
@@ -21900,7 +21872,7 @@ window.updateHeaderActionPills = function() {
                 dropdownMenu.style.display = isCurrentlyOpen ? 'none' : 'block';
             });
 
-            dropdownMenu.querySelectorAll('.header-profile-dropdown-item').forEach(itemBtn => {
+            dropdownMenu.querySelectorAll('.header-profile-dropdown-item[data-profile-id]').forEach(itemBtn => {
                 itemBtn.addEventListener('click', function(e) {
                     e.stopPropagation();
                     const val = this.getAttribute('data-profile-id');
@@ -21923,6 +21895,34 @@ window.updateHeaderActionPills = function() {
                     }
                 });
             });
+
+            if (createNewProfileBtn) {
+                createNewProfileBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.style.display = 'none';
+                    if (isMusicianRole) {
+                        if (userProfiles.length >= 5) {
+                            showToast({
+                                title: "Limit erreicht ⚠️",
+                                message: "In deinem Musiker-Account können maximal 5 Musiker-Profile erstellt werden.",
+                                type: "warning"
+                            });
+                            return;
+                        }
+                        if (typeof showMusicianModal === 'function') showMusicianModal(null);
+                    } else {
+                        if (userProfiles.length >= 200) {
+                            showToast({
+                                title: "Limit erreicht ⚠️",
+                                message: "In deinem Veranstalter-Account können maximal 200 Events erstellt werden.",
+                                type: "warning"
+                            });
+                            return;
+                        }
+                        if (typeof showEventModal === 'function') showEventModal(null);
+                    }
+                });
+            }
 
             if (logoutBtn) {
                 logoutBtn.addEventListener('click', function(e) {
