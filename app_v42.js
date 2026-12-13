@@ -15159,23 +15159,19 @@ function renderOrganizerEventItem(e, isActive) {
                 </div>
             </div>
 
-            <!-- Actions Grid at the Bottom (Organizer Blue theme with white text) -->
-            <div style="border-top: 1px solid rgba(255, 255, 255, 0.15); padding: 0.6rem 0.6rem; display: grid; grid-template-columns: ${isActive ? '1fr 1fr' : '1fr 1fr 1fr'}; gap: 0.35rem; background: #2563eb;">
-                <button class="btn btn-sm btn-glass btn-edit-my-event" data-id="${e.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.3rem; color: #ffffff; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);">
+            <!-- Actions Footer at the Bottom -->
+            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: ${isActive ? '1fr' : '1fr 1fr 1fr'}; gap: 0.5rem; background: #ffffff;">
+                <button type="button" class="btn btn-primary btn-edit-my-event" data-id="${e.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.7rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);">
                     <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
-                ${isActive ? `
-                <button class="btn btn-sm btn-glass btn-pause-my-event" data-id="${e.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
-                    <i class="fa-solid fa-pause" style="color: #ffffff;"></i> Pausieren
-                </button>
-                ` : `
-                <button class="btn btn-sm btn-glass btn-pause-my-event" data-id="${e.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
+                ${!isActive ? `
+                <button type="button" class="btn btn-primary btn-pause-my-event" data-id="${e.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #16a34a; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                     <i class="fa-solid fa-play" style="color: #ffffff;"></i> Aktivieren
                 </button>
-                <button class="btn btn-sm btn-glass btn-delete-my-event" data-id="${e.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); background: rgba(239, 68, 68, 0.3); display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
+                <button type="button" class="btn btn-primary btn-delete-my-event" data-id="${e.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #ef4444; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                     <i class="fa-solid fa-trash" style="color: #ffffff;"></i> Löschen
                 </button>
-                `}
+                ` : ''}
             </div>
         </div>
     `;
@@ -15236,18 +15232,25 @@ function renderMyEventsContent(container) {
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Active Events -->
             <div class="profile-section-card contact-details">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                    <div style="display: flex; align-items: center; gap: 0.85rem;">
-                        <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
+                        <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
                             <i class="fa-solid fa-calendar-check"></i>
                         </div>
-                        <div class="profile-section-title-group">
-                            <h3>${sectionTitle}</h3>
+                        <div class="profile-section-title-group" style="min-width: 0;">
+                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    <button type="button" id="btn-create-event-modal" title="Neues Event erstellen" aria-label="Neues Event erstellen" style="width: 36px; height: 36px; border-radius: 50%; background: #2563eb; color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
+                    <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
+                        ${displayActiveEvents.length > 0 ? `
+                        <button type="button" class="btn-pause-my-event" data-id="${displayActiveEvents[0].id}" title="Event pausieren" aria-label="Event pausieren" style="width: 30px; height: 30px; border-radius: 50%; background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
+                            <i class="fa-solid fa-pause"></i>
+                        </button>
+                        ` : ''}
+                        <button type="button" id="btn-create-event-modal" title="Neues Event erstellen" aria-label="Neues Event erstellen" style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="my-events-list">
@@ -15806,23 +15809,19 @@ function renderMyMusicianItem(m, isActive) {
                 </div>
             </div>
 
-            <!-- Actions Grid at the Bottom (Lila theme with white text for musicians) -->
-            <div style="border-top: 1px solid rgba(255, 255, 255, 0.15); padding: 0.6rem 0.6rem; display: grid; grid-template-columns: ${isActive ? '1fr 1fr' : '1fr 1fr 1fr'}; gap: 0.35rem; background: #7c3aed;">
-                <button class="btn btn-sm btn-glass btn-edit-my-musician" data-id="${m.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; display: flex; align-items: center; justify-content: center; gap: 0.3rem; color: #ffffff; border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.1);">
+            <!-- Actions Footer at the Bottom -->
+            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: ${isActive ? '1fr' : '1fr 1fr 1fr'}; gap: 0.5rem; background: #ffffff;">
+                <button type="button" class="btn btn-primary btn-edit-my-musician" data-id="${m.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.7rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);">
                     <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
-                ${isActive ? `
-                <button class="btn btn-sm btn-glass btn-pause-my-musician" data-id="${m.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
-                    <i class="fa-solid fa-pause" style="color: #ffffff;"></i> Pausieren
-                </button>
-                ` : `
-                <button class="btn btn-sm btn-glass btn-pause-my-musician" data-id="${m.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
+                ${!isActive ? `
+                <button type="button" class="btn btn-primary btn-pause-my-musician" data-id="${m.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #16a34a; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                     <i class="fa-solid fa-play" style="color: #ffffff;"></i> Aktivieren
                 </button>
-                <button class="btn btn-sm btn-glass btn-delete-my-musician" data-id="${m.id}" style="font-size: 0.75rem; font-weight: 700; padding: 0.45rem 0.2rem; margin: 0; color: #ffffff; border-color: rgba(255, 255, 255, 0.4); background: rgba(239, 68, 68, 0.3); display: flex; align-items: center; justify-content: center; gap: 0.3rem;">
+                <button type="button" class="btn btn-primary btn-delete-my-musician" data-id="${m.id}" style="font-size: 0.82rem; font-weight: 700; padding: 0.65rem 0.5rem; margin: 0; border-radius: 10px; color: #ffffff; border: none; background: #ef4444; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                     <i class="fa-solid fa-trash" style="color: #ffffff;"></i> Löschen
                 </button>
-                `}
+                ` : ''}
             </div>
         </div>
     `;
@@ -15872,18 +15871,25 @@ function renderMyMusiciansContent(container) {
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Active Musicians -->
             <div class="profile-section-card musician-profile">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                    <div style="display: flex; align-items: center; gap: 0.85rem;">
-                        <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed;">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                    <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
+                        <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
                             <i class="fa-solid fa-guitar"></i>
                         </div>
-                        <div class="profile-section-title-group">
-                            <h3>${sectionTitle}</h3>
+                        <div class="profile-section-title-group" style="min-width: 0;">
+                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    <button type="button" id="btn-create-musician-modal" title="Neues Musiker-Profil erstellen" aria-label="Neues Musiker-Profil erstellen" style="width: 36px; height: 36px; border-radius: 50%; background: #7c3aed; color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
+                    <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
+                        ${displayActiveMusicians.length > 0 ? `
+                        <button type="button" class="btn-pause-my-musician" data-id="${displayActiveMusicians[0].id}" title="Profil pausieren" aria-label="Profil pausieren" style="width: 30px; height: 30px; border-radius: 50%; background: rgba(124, 58, 237, 0.12); color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
+                            <i class="fa-solid fa-pause"></i>
+                        </button>
+                        ` : ''}
+                        <button type="button" id="btn-create-musician-modal" title="Neues Musiker-Profil erstellen" aria-label="Neues Musiker-Profil erstellen" style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28);">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="my-musicians-list">
