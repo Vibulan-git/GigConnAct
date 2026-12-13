@@ -1228,6 +1228,34 @@ exports.sendChatMessage = functions
                     updatedAt: now
                 });
             } else {
+                // Guard: New chats can only be created if an unlocked (paid) mediation exists between the parties
+                const isAdminSender = isAdminEmail(context.auth.token && context.auth.token.email);
+                let hasUnlockedMediation = isAdminSender;
+
+                if (!hasUnlockedMediation && effectiveRecipientId) {
+                    const pairIds = [
+                        `med_pair_${senderId}_${effectiveRecipientId}`,
+                        `med_pair_${effectiveRecipientId}_${senderId}`
+                    ];
+                    for (const pid of pairIds) {
+                        const medSnap = await admin.firestore().collection('mediations').doc(pid).get();
+                        if (medSnap.exists) {
+                            const mData = medSnap.data();
+                            if (mData.status === 'unlocked' && mData.paymentStatus === 'paid') {
+                                hasUnlockedMediation = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (!hasUnlockedMediation) {
+                    throw new functions.https.HttpsError(
+                        'failed-precondition',
+                        'Direkter Kontakt ist erst nach einem Match und freigeschalteter Vermittlung (25 €) möglich.'
+                    );
+                }
+
                 const partsSet = new Set([senderId, uid]);
                 if (effectiveRecipientId) partsSet.add(effectiveRecipientId);
 
@@ -3356,6 +3384,896 @@ exports.declineOrganizerInquiry = functions
             throw new functions.https.HttpsError('internal', error.message);
         }
     });
+
+// ============================================================================
+// NEUES 3-STUFEN-VERMITTLUNGSMODELL:
+// 1. Anfrage (requested) -> 2. Match (matched) -> 3. Vermittlung (unlocked, 25 € Stripe)
+// ============================================================================
+
+const MEDIATION_FEE_CENTS = 2500; // 25,00 EUR
+
+function sanitizeBaseUrl(baseUrl) {
+    if (baseUrl && (baseUrl.startsWith('http://localhost') || baseUrl.startsWith('http://127.0.0.1') || baseUrl.startsWith('https://'))) {
+        return baseUrl.replace(/\/$/, '');
+    }
+    return 'https://www.gigconnact.de';
+}
+
+async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
+    let email = evt.clientEmail || evt.email || '';
+    let name = evt.clientName || evt.contactName || '';
+    let phone = evt.clientPhone || evt.phone || '';
+    const creatorId = evt.creatorId || fallbackCreatorId || null;
+
+    if (creatorId) {
+        const uDoc = await db.collection('users').doc(creatorId).get().catch(() => null);
+        if (uDoc && uDoc.exists) {
+            const uData = uDoc.data();
+            if (!email || email === 'info@gigconnact.de') email = uData.email || email;
+            if (!name || name === 'GigConnAct Team') {
+                name = `${uData.firstName || ''} ${uData.lastName || ''}`.trim() || uData.name || name;
+            }
+            if (!phone) phone = uData.phone || '';
+        }
+    }
+    return {
+        name: name || 'Veranstalter',
+        email: email || '',
+        phone: phone || 'Nicht angegeben'
+    };
+}
+
+async function resolveMusicianContactInfo(db, mus, fallbackCreatorId) {
+    let email = mus.email || '';
+    let name = mus.contactName || mus.name || mus.title || '';
+    let phone = mus.phone || '';
+    const creatorId = mus.creatorId || fallbackCreatorId || null;
+
+    if (creatorId) {
+        const uDoc = await db.collection('users').doc(creatorId).get().catch(() => null);
+        if (uDoc && uDoc.exists) {
+            const uData = uDoc.data();
+            if (!email) email = uData.email || '';
+            if (!name) name = `${uData.firstName || ''} ${uData.lastName || ''}`.trim() || uData.name || '';
+            if (!phone) phone = uData.phone || '';
+        }
+    }
+    return {
+        actName: mus.name || mus.title || 'Musiker',
+        name: name || mus.name || 'Musiker',
+        email: email || '',
+        phone: phone || 'Nicht angegeben'
+    };
+}
+
+// Idempotent helper: Unlocks contacts + creates chat + sends emails after 25 € Stripe payment
+async function unlockMediationAfterPayment(mediationId, stripeSession) {
+    const db = admin.firestore();
+    const medRef = db.collection('mediations').doc(mediationId);
+    const medDoc = await medRef.get();
+
+    if (!medDoc.exists) {
+        throw new Error(`Vermittlung ${mediationId} nicht gefunden.`);
+    }
+
+    const med = medDoc.data();
+    if (med.status === 'unlocked' && med.paymentStatus === 'paid' && med.chatId) {
+        return { alreadyUnlocked: true, chatId: med.chatId, mediation: med };
+    }
+
+    const [evtDoc, musDoc] = await Promise.all([
+        db.collection('events').doc(med.eventId).get(),
+        db.collection('musicians').doc(med.musicianId).get()
+    ]);
+
+    const evt = evtDoc.exists ? evtDoc.data() : {};
+    const mus = musDoc.exists ? musDoc.data() : {};
+
+    const orgContact = await resolveOrganizerContactInfo(db, evt, med.eventCreatorId);
+    const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId);
+
+    // Find existing chat or create a new one between musicianId and eventId
+    let chatId = med.chatId || null;
+    if (!chatId) {
+        const existingSnap = await db.collection('chats')
+            .where('participants', 'array-contains', med.musicianId)
+            .get();
+        const found = existingSnap.docs.find(d => {
+            const parts = d.data().participants || [];
+            return parts.includes(med.eventId);
+        });
+        if (found) {
+            chatId = found.id;
+        }
+    }
+
+    const now = new Date().toISOString();
+    if (!chatId) {
+        chatId = `chat_${med.musicianId}_${med.eventId}_${Date.now()}`;
+        const participants = Array.from(new Set([
+            med.musicianId,
+            med.eventId,
+            med.musicianCreatorId,
+            med.eventCreatorId
+        ].filter(Boolean)));
+
+        await db.collection('chats').doc(chatId).set({
+            id: chatId,
+            participants: participants,
+            eventId: med.eventId,
+            musicianId: med.musicianId,
+            mediationId: mediationId,
+            unlockedByPayment: true,
+            updatedAt: now,
+            initiatorId: med.musicianId,
+            messages: [
+                {
+                    senderId: 'system',
+                    text: `Vermittlung abgeschlossen! Die Kontaktdaten wurden freigegeben und ihr könnt jetzt direkt hier miteinander chatten.`,
+                    timestamp: now
+                }
+            ]
+        });
+    }
+
+    const unlockedContacts = {
+        organizer: {
+            name: orgContact.name,
+            email: orgContact.email,
+            phone: orgContact.phone
+        },
+        musician: {
+            actName: musContact.actName,
+            name: musContact.name,
+            email: musContact.email,
+            phone: musContact.phone
+        }
+    };
+
+    const updatePayload = {
+        status: 'unlocked',
+        paymentStatus: 'paid',
+        paidAt: now,
+        unlockedAt: now,
+        chatId: chatId,
+        unlockedContacts: unlockedContacts,
+        stripeSessionId: (stripeSession && stripeSession.id) || med.stripeSessionId || null,
+        stripePaymentIntentId: (stripeSession && stripeSession.payment_intent) || med.stripePaymentIntentId || null,
+        feeAmountCents: MEDIATION_FEE_CENTS,
+        feeCurrency: 'eur'
+    };
+
+    await medRef.update(updatePayload);
+
+    const baseUrl = sanitizeBaseUrl(med.baseUrl);
+    const chatUrl = `${baseUrl}/#/postbox?chatId=${chatId}`;
+    const eventName = med.eventName || evt.name || 'Event';
+
+    // 1. E-Mail an Musiker mit Kontaktdaten des Veranstalters + Chat-Link
+    if (musContact.email) {
+        const musHtml = `
+            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 64px; height: 64px; object-fit: contain;">
+                </div>
+                <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.4rem; text-align: center;">Vermittlung freigeschaltet! 🎉</h2>
+                <p>Hallo ${musContact.name},</p>
+                <p>vielen Dank für deine Vermittlungsgebühr (25,00 €). Die Kontaktdaten für das Event <strong>"${eventName}"</strong> und der Chat sind ab sofort freigeschaltet:</p>
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
+                    <div><strong>Event:</strong> ${eventName}</div>
+                    <div><strong>Veranstalter:</strong> ${orgContact.name}</div>
+                    <div><strong>E-Mail:</strong> <a href="mailto:${orgContact.email}" style="color: #7c3aed;">${orgContact.email}</a></div>
+                    <div><strong>Telefon:</strong> ${orgContact.phone}</div>
+                </div>
+                <p style="text-align: center; margin-top: 24px;">
+                    <a href="${chatUrl}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkt zum Chat</a>
+                </p>
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 28px; margin-bottom: 14px;">
+                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Vermittlungsplattform für Live-Musik</p>
+            </div>
+        `;
+        await sendEmail({
+            to: musContact.email,
+            subject: `Kontaktdaten & Chat freigeschaltet: ${eventName} 🎉`,
+            html: musHtml
+        });
+    }
+
+    // 2. E-Mail an Veranstalter mit Kontaktdaten des Musikers + Chat-Link
+    if (orgContact.email) {
+        const orgHtml = `
+            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 64px; height: 64px; object-fit: contain;">
+                </div>
+                <h2 style="color: #2563eb; margin-top: 0; font-size: 1.4rem; text-align: center;">Kontaktdaten &amp; Chat freigeschaltet! 🎉</h2>
+                <p>Hallo ${orgContact.name},</p>
+                <p>die Vermittlung mit <strong>${musContact.actName}</strong> für dein Event <strong>"${eventName}"</strong> ist abgeschlossen. Hier sind die Kontaktdaten für eure direkte Abstimmung:</p>
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
+                    <div><strong>Act / Band:</strong> ${musContact.actName}</div>
+                    <div><strong>Ansprechpartner:</strong> ${musContact.name}</div>
+                    <div><strong>E-Mail:</strong> <a href="mailto:${musContact.email}" style="color: #2563eb;">${musContact.email}</a></div>
+                    <div><strong>Telefon:</strong> ${musContact.phone}</div>
+                </div>
+                <p style="text-align: center; margin-top: 24px;">
+                    <a href="${chatUrl}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkt zum Chat</a>
+                </p>
+                <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 28px; margin-bottom: 14px;">
+                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Vermittlungsplattform für Live-Musik</p>
+            </div>
+        `;
+        await sendEmail({
+            to: orgContact.email,
+            subject: `Kontaktdaten von ${musContact.actName} für dein Event: ${eventName} 🎉`,
+            html: orgHtml
+        });
+    }
+
+    // 3. Admin-Benachrichtigung
+    await sendEmail({
+        to: 'info@gigconnact.de',
+        subject: `[VERMITTLUNG BEZAHLT 25€] ${musContact.actName} <-> ${eventName}`,
+        html: `
+            <p>Eine 25 € Vermittlung wurde erfolgreich über Stripe bezahlt und freigeschaltet.</p>
+            <p><strong>Mediation ID:</strong> ${mediationId}</p>
+            <p><strong>Event:</strong> ${eventName} (${orgContact.name} / ${orgContact.email})</p>
+            <p><strong>Musiker:</strong> ${musContact.actName} (${musContact.email})</p>
+            <p><strong>Chat ID:</strong> ${chatId}</p>
+        `
+    });
+
+    return { alreadyUnlocked: false, chatId, unlockedContacts };
+}
+
+// 1. ANFRAGE SENDEN (Musiker <-> Veranstalter, ohne Kontaktdaten)
+exports.createPlatformInquiry = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth) {
+            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an, um eine Anfrage zu senden.');
+        }
+
+        const { eventId, musicianId, baseUrl } = data || {};
+        if (!eventId || !musicianId) {
+            throw new functions.https.HttpsError('invalid-argument', 'Fehlende eventId oder musicianId.');
+        }
+
+        const uid = context.auth.uid;
+        const userEmail = (context.auth.token && context.auth.token.email) || '';
+        const isAdmin = isAdminEmail(userEmail);
+        const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+
+        try {
+            const db = admin.firestore();
+            const [evtDoc, musDoc] = await Promise.all([
+                db.collection('events').doc(eventId).get(),
+                db.collection('musicians').doc(musicianId).get()
+            ]);
+
+            if (!evtDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Event wurde nicht gefunden.');
+            }
+            if (!musDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Musiker-Profil wurde nicht gefunden.');
+            }
+
+            const evt = evtDoc.data();
+            const mus = musDoc.data();
+
+            const isEventOwner = evt.creatorId === uid || (userEmail && (evt.email === userEmail || evt.clientEmail === userEmail));
+            const isMusicianOwner = mus.creatorId === uid || (userEmail && mus.email === userEmail);
+
+            if (!isEventOwner && !isMusicianOwner && !isAdmin) {
+                throw new functions.https.HttpsError('permission-denied', 'Du kannst nur für dein eigenes Profil oder Event Anfragen senden.');
+            }
+
+            const initiatedBy = isMusicianOwner ? 'musician' : 'organizer';
+            const mediationId = `med_pair_${musicianId}_${eventId}`;
+            const medRef = db.collection('mediations').doc(mediationId);
+            const existingDoc = await medRef.get();
+
+            if (existingDoc.exists) {
+                const existing = existingDoc.data();
+                if (['requested', 'matched', 'unlocked'].includes(existing.status)) {
+                    return { success: true, mediationId, status: existing.status, alreadyExists: true };
+                }
+            }
+
+            const now = new Date().toISOString();
+            const eventName = evt.name || evt.title || 'Event';
+            const eventDate = evt.date || (Array.isArray(evt.dates) && evt.dates[0]) || '';
+            const eventLocation = evt.location || (Array.isArray(evt.locations) && evt.locations[0]) || '';
+            const musicianName = mus.name || mus.title || 'Musiker';
+
+            // WICHTIG: Vor Bezahlung KEINE Kontaktdaten (keine E-Mail, kein Telefon, kein Veranstalter-Klarname) speichern!
+            const record = {
+                id: mediationId,
+                platformFlow: true,
+                eventId: eventId,
+                musicianId: musicianId,
+                eventCreatorId: evt.creatorId || null,
+                musicianCreatorId: mus.creatorId || null,
+                initiatedBy: initiatedBy,
+                eventName: eventName,
+                eventDate: eventDate,
+                eventLocation: eventLocation,
+                eventBudget: evt.budget || evt.maxBudget || null,
+                musicianName: musicianName,
+                status: 'requested',
+                paymentStatus: 'unpaid',
+                chatId: null,
+                unlockedContacts: null,
+                baseUrl: cleanBaseUrl,
+                createdAt: now,
+                updatedAt: now
+            };
+
+            await medRef.set(record, { merge: true });
+
+            // E-Mail-Benachrichtigung an die Empfängerseite (ohne Kontaktdaten)
+            const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
+            if (initiatedBy === 'musician') {
+                const orgContact = await resolveOrganizerContactInfo(db, evt, evt.creatorId);
+                if (orgContact.email) {
+                    await sendEmail({
+                        to: orgContact.email,
+                        subject: `Neue Anfrage von ${musicianName} für dein Event: ${eventName} 🎵`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #2563eb; margin-top: 0;">Neue Musiker-Anfrage erhalten 🎵</h2>
+                                <p>Hallo ${orgContact.name},</p>
+                                <p><strong>${musicianName}</strong> hat eine Anfrage für dein Event <strong>"${eventName}"</strong> gesendet.</p>
+                                <p>Logge dich auf GigConnAct ein, um dir alle Details anzusehen und die Anfrage anzunehmen (Match) oder abzulehnen.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${inboxLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
+            } else {
+                const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
+                if (musContact.email) {
+                    await sendEmail({
+                        to: musContact.email,
+                        subject: `Neue Event-Anfrage erhalten: ${eventName} 🎸`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
+                                <p>Hallo ${musContact.name},</p>
+                                <p>ein Veranstalter hat eine Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} an dich gesendet.</p>
+                                <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
+            }
+
+            return { success: true, mediationId, status: 'requested', alreadyExists: false };
+        } catch (error) {
+            if (error instanceof functions.https.HttpsError) throw error;
+            console.error("Error in createPlatformInquiry:", error);
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Senden der Anfrage.');
+        }
+    });
+
+// 2. ANFRAGE ANNEHMEN (-> MATCH) ODER ABLEHNEN
+exports.respondToPlatformInquiry = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth) {
+            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
+        }
+
+        const { mediationId, action, baseUrl } = data || {};
+        if (!mediationId || !['accept', 'decline'].includes(action)) {
+            throw new functions.https.HttpsError('invalid-argument', 'Ungültige Parameter.');
+        }
+
+        const uid = context.auth.uid;
+        const userEmail = (context.auth.token && context.auth.token.email) || '';
+        const isAdmin = isAdminEmail(userEmail);
+        const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+
+        try {
+            const db = admin.firestore();
+            const medRef = db.collection('mediations').doc(mediationId);
+            const medDoc = await medRef.get();
+            if (!medDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Anfrage wurde nicht gefunden.');
+            }
+            const med = medDoc.data();
+
+            if (med.status !== 'requested') {
+                throw new functions.https.HttpsError('failed-precondition', 'Diese Anfrage wurde bereits bearbeitet.');
+            }
+
+            const [evtDoc, musDoc] = await Promise.all([
+                db.collection('events').doc(med.eventId).get(),
+                db.collection('musicians').doc(med.musicianId).get()
+            ]);
+            const evt = evtDoc.exists ? evtDoc.data() : {};
+            const mus = musDoc.exists ? musDoc.data() : {};
+
+            const isEventOwner = med.eventCreatorId === uid || evt.creatorId === uid || (userEmail && (evt.email === userEmail || evt.clientEmail === userEmail));
+            const isMusicianOwner = med.musicianCreatorId === uid || mus.creatorId === uid || (userEmail && mus.email === userEmail);
+
+            // Nur die Empfängerseite darf akzeptieren/ablehnen
+            const canRespond = isAdmin || (med.initiatedBy === 'musician' ? isEventOwner : isMusicianOwner);
+            if (!canRespond) {
+                throw new functions.https.HttpsError('permission-denied', 'Du bist nicht berechtigt, auf diese Anfrage zu antworten.');
+            }
+
+            const now = new Date().toISOString();
+            const orgContact = await resolveOrganizerContactInfo(db, evt, med.eventCreatorId);
+            const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId);
+
+            if (action === 'accept') {
+                await medRef.update({
+                    status: 'matched',
+                    matchedAt: now,
+                    updatedAt: now
+                });
+
+                const matchesLink = `${cleanBaseUrl}/#/vermittlungen?tab=matches`;
+
+                // Mail an Musiker: Match entstanden -> jetzt 25 € freischalten
+                if (musContact.email) {
+                    await sendEmail({
+                        to: musContact.email,
+                        subject: `Match! Jetzt Kontaktdaten für "${med.eventName}" freischalten 🎉`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
+                                <p>Hallo ${musContact.name},</p>
+                                <p>beide Seiten haben Interesse für das Event <strong>"${med.eventName}"</strong> bestätigt.</p>
+                                <p>Sobald du die einmalige Vermittlungsgebühr von <strong>25,00 €</strong> bezahlst, werden die Kontaktdaten beider Parteien sowie die Chatfunktion sofort freigeschaltet.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${matchesLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zum Match &amp; Freischalten (25 €)</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
+
+                // Mail an Veranstalter: Match entstanden -> Musiker schaltet nun frei
+                if (orgContact.email) {
+                    await sendEmail({
+                        to: orgContact.email,
+                        subject: `Match mit ${musContact.actName} für dein Event: ${med.eventName} 🎉`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #2563eb; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
+                                <p>Hallo ${orgContact.name},</p>
+                                <p>du und <strong>${musContact.actName}</strong> habt ein Match für dein Event <strong>"${med.eventName}"</strong>.</p>
+                                <p>Wir haben den Musiker benachrichtigt. Sobald die Vermittlung abgeschlossen ist, erhältst du automatisch die Kontaktdaten und der Chat wird freigeschaltet.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${matchesLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Match ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
+
+                return { success: true, status: 'matched' };
+            } else {
+                await medRef.update({
+                    status: 'declined',
+                    declinedAt: now,
+                    updatedAt: now
+                });
+
+                const recipientEmail = med.initiatedBy === 'musician' ? musContact.email : orgContact.email;
+                const recipientName = med.initiatedBy === 'musician' ? musContact.name : orgContact.name;
+                if (recipientEmail) {
+                    await sendEmail({
+                        to: recipientEmail,
+                        subject: `Update zu deiner Anfrage: ${med.eventName}`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #64748b; margin-top: 0;">Anfrage abgelehnt</h2>
+                                <p>Hallo ${recipientName},</p>
+                                <p>deine Anfrage für <strong>"${med.eventName}"</strong> wurde leider abgelehnt. Schau gerne weiter auf dem Markt vorbei!</p>
+                            </div>
+                        `
+                    });
+                }
+
+                return { success: true, status: 'declined' };
+            }
+        } catch (error) {
+            if (error instanceof functions.https.HttpsError) throw error;
+            console.error("Error in respondToPlatformInquiry:", error);
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler bei der Antwort auf die Anfrage.');
+        }
+    });
+
+// 3A. STRIPE CHECKOUT SESSION ERSTELLEN (Nur Musiker, 25,00 € nach Match)
+exports.createMediationCheckoutSession = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['STRIPE_SECRET_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth) {
+            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
+        }
+
+        const { mediationId, baseUrl } = data || {};
+        if (!mediationId) {
+            throw new functions.https.HttpsError('invalid-argument', 'Fehlende mediationId.');
+        }
+
+        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        if (!stripeKey) {
+            throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig noch nicht konfiguriert (STRIPE_SECRET_KEY fehlt).');
+        }
+
+        const uid = context.auth.uid;
+        const userEmail = (context.auth.token && context.auth.token.email) || '';
+        const isAdmin = isAdminEmail(userEmail);
+        const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+
+        try {
+            const db = admin.firestore();
+            const medRef = db.collection('mediations').doc(mediationId);
+            const medDoc = await medRef.get();
+            if (!medDoc.exists) {
+                throw new functions.https.HttpsError('not-found', 'Match wurde nicht gefunden.');
+            }
+            const med = medDoc.data();
+
+            if (med.status === 'unlocked' && med.paymentStatus === 'paid') {
+                return { alreadyPaid: true, chatId: med.chatId || null };
+            }
+            if (med.status !== 'matched') {
+                throw new functions.https.HttpsError('failed-precondition', 'Eine Freischaltung ist erst nach einem bestätigten Match möglich.');
+            }
+
+            const musDoc = await db.collection('musicians').doc(med.musicianId).get();
+            const mus = musDoc.exists ? musDoc.data() : {};
+            const isMusicianOwner = med.musicianCreatorId === uid || mus.creatorId === uid || (userEmail && mus.email === userEmail);
+
+            if (!isMusicianOwner && !isAdmin) {
+                throw new functions.https.HttpsError('permission-denied', 'Nur der beteiligte Musiker kann die Vermittlungsgebühr bezahlen.');
+            }
+
+            const Stripe = require('stripe');
+            const stripe = Stripe(stripeKey);
+
+            const session = await stripe.checkout.sessions.create({
+                mode: 'payment',
+                customer_email: userEmail || undefined,
+                line_items: [
+                    {
+                        price_data: {
+                            currency: 'eur',
+                            unit_amount: MEDIATION_FEE_CENTS,
+                            product_data: {
+                                name: `Vermittlungsgebühr – ${med.eventName || 'Event'}`,
+                                description: 'Einmalige Gebühr zur Freischaltung der Kontaktdaten beider Parteien & Chatfunktion auf GigConnAct.'
+                            }
+                        },
+                        quantity: 1
+                    }
+                ],
+                metadata: {
+                    mediationId: mediationId,
+                    eventId: med.eventId || '',
+                    musicianId: med.musicianId || '',
+                    musicianCreatorId: med.musicianCreatorId || uid
+                },
+                success_url: `${cleanBaseUrl}/#/vermittlungen?tab=unlocked&payment=success&mediationId=${encodeURIComponent(mediationId)}&session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${cleanBaseUrl}/#/vermittlungen?tab=matches&payment=cancelled&mediationId=${encodeURIComponent(mediationId)}`
+            });
+
+            await medRef.update({
+                stripeSessionId: session.id,
+                paymentStatus: 'pending',
+                baseUrl: cleanBaseUrl,
+                updatedAt: new Date().toISOString()
+            });
+
+            return { url: session.url, sessionId: session.id };
+        } catch (error) {
+            if (error instanceof functions.https.HttpsError) throw error;
+            console.error("Error in createMediationCheckoutSession:", error);
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Stripe-Checkouts.');
+        }
+    });
+
+// 3B. VERIFY CHECKOUT SESSION (Sofort-Fallback bei Rückkehr von Stripe)
+exports.verifyMediationCheckoutSession = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth) {
+            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
+        }
+
+        const { mediationId, sessionId } = data || {};
+        if (!mediationId || !sessionId) {
+            throw new functions.https.HttpsError('invalid-argument', 'Fehlende mediationId oder sessionId.');
+        }
+
+        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        if (!stripeKey) {
+            throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
+        }
+
+        try {
+            const Stripe = require('stripe');
+            const stripe = Stripe(stripeKey);
+            const session = await stripe.checkout.sessions.retrieve(sessionId);
+
+            if (!session || session.payment_status !== 'paid') {
+                return { success: false, paid: false };
+            }
+
+            const metaMedId = session.metadata && session.metadata.mediationId;
+            if (metaMedId && metaMedId !== mediationId) {
+                throw new functions.https.HttpsError('permission-denied', 'Checkout-Session passt nicht zur Vermittlung.');
+            }
+
+            const result = await unlockMediationAfterPayment(mediationId, session);
+            return { success: true, paid: true, chatId: result.chatId };
+        } catch (error) {
+            if (error instanceof functions.https.HttpsError) throw error;
+            console.error("Error in verifyMediationCheckoutSession:", error);
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Prüfen der Zahlung.');
+        }
+    });
+
+// 3C. STRIPE WEBHOOK (Serverseitige Freischaltung bei checkout.session.completed)
+exports.stripeMediationWebhook = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['STRIPE_SECRET_KEY', 'STRIPE_WEBHOOK_SECRET', 'RESEND_API_KEY'] })
+    .https.onRequest(async (req, res) => {
+        if (req.method !== 'POST') {
+            return res.status(405).send('Method Not Allowed');
+        }
+
+        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
+        if (!stripeKey || !webhookSecret) {
+            console.error("Stripe webhook secrets missing.");
+            return res.status(500).send('Stripe webhook not configured.');
+        }
+
+        const Stripe = require('stripe');
+        const stripe = Stripe(stripeKey);
+        const sig = req.headers['stripe-signature'];
+
+        let event;
+        try {
+            event = stripe.webhooks.constructEvent(req.rawBody, sig, webhookSecret);
+        } catch (err) {
+            console.error("Stripe webhook signature verification failed:", err.message);
+            return res.status(400).send(`Webhook Error: ${err.message}`);
+        }
+
+        try {
+            if (event.type === 'checkout.session.completed') {
+                const session = event.data.object;
+                const mediationId = session && session.metadata && session.metadata.mediationId;
+                if (mediationId && session.payment_status === 'paid') {
+                    await unlockMediationAfterPayment(mediationId, session);
+                }
+            }
+            return res.status(200).json({ received: true });
+        } catch (err) {
+            console.error("Error processing stripeMediationWebhook:", err);
+            return res.status(500).send('Internal Server Error');
+        }
+    });
+
+// ============================================================================
+// PASSWORTLOSES VERANSTALTER-ONBOARDING ("Event-First" + Magic-Link)
+// ============================================================================
+exports.createOrganizerEventPasswordless = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        const { eventData, organizerContact, targetMusicianId, baseUrl } = data || {};
+        const emailRaw = organizerContact && organizerContact.email ? String(organizerContact.email).trim().toLowerCase() : '';
+        const nameRaw = organizerContact && organizerContact.name ? String(organizerContact.name).trim() : '';
+        const phoneRaw = organizerContact && organizerContact.phone ? String(organizerContact.phone).trim() : '';
+
+        if (!emailRaw || !emailRaw.includes('@')) {
+            throw new functions.https.HttpsError('invalid-argument', 'Bitte gib eine gültige E-Mail-Adresse an.');
+        }
+        if (!nameRaw) {
+            throw new functions.https.HttpsError('invalid-argument', 'Bitte gib deinen Namen an.');
+        }
+        if (!eventData || !eventData.location) {
+            throw new functions.https.HttpsError('invalid-argument', 'Bitte gib mindestens den Ort deines Events an.');
+        }
+
+        const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+        const db = admin.firestore();
+        const now = new Date().toISOString();
+
+        try {
+            let userRecord = null;
+            let isNewAccount = false;
+
+            try {
+                userRecord = await admin.auth().getUserByEmail(emailRaw);
+            } catch (lookupErr) {
+                if (lookupErr.code === 'auth/user-not-found') {
+                    isNewAccount = true;
+                    userRecord = await admin.auth().createUser({
+                        email: emailRaw,
+                        displayName: nameRaw,
+                        emailVerified: false
+                    });
+                } else {
+                    throw lookupErr;
+                }
+            }
+
+            const uid = userRecord.uid;
+            const eventId = `evt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
+            // Minimales Veranstalter-User-Dokument anlegen/ergänzen (Kontaktdaten geschützt im User-Doc)
+            const nameParts = nameRaw.split(/\s+/);
+            const firstName = nameParts[0] || nameRaw;
+            const lastName = nameParts.slice(1).join(' ');
+
+            const userDocRef = db.collection('users').doc(uid);
+            const existingUserDoc = await userDocRef.get();
+            if (!existingUserDoc.exists) {
+                await userDocRef.set({
+                    id: uid,
+                    role: 'organizer',
+                    email: emailRaw,
+                    firstName: firstName,
+                    lastName: lastName,
+                    contactName: nameRaw,
+                    phone: phoneRaw,
+                    profileId: eventId,
+                    passwordlessOrganizer: true,
+                    createdAt: now,
+                    updatedAt: now
+                });
+            } else {
+                const uUpdate = { updatedAt: now };
+                if (!existingUserDoc.data().profileId) uUpdate.profileId = eventId;
+                if (phoneRaw && !existingUserDoc.data().phone) uUpdate.phone = phoneRaw;
+                await userDocRef.update(uUpdate);
+            }
+
+            // Event-Dokument mit den 10 Kriterien (OHNE Klarnamen / E-Mail / Telefon im öffentlichen Event)
+            const eventTitle = (eventData.name && String(eventData.name).trim()) || `${eventData.eventType || 'Event'} in ${eventData.location}`;
+            const eventRecord = {
+                id: eventId,
+                creatorId: uid,
+                name: eventTitle,
+                title: eventTitle,
+                type: eventData.eventType || 'Hochzeit',
+                eventType: eventData.eventType || 'Hochzeit',
+                eventTypes: [eventData.eventType || 'Hochzeit'],
+                location: String(eventData.location).trim(),
+                date: eventData.date || '',
+                dates: eventData.date ? [eventData.date] : [],
+                budget: Number(eventData.budget) || 0,
+                minBudget: Number(eventData.budget) || 0,
+                maxBudget: Number(eventData.budget) || 0,
+                duration: Number(eventData.duration) || 3,
+                minDuration: Number(eventData.duration) || 3,
+                maxDuration: Number(eventData.duration) || 3,
+                minPublikum: Number(eventData.minPublikum) || 50,
+                maxPublikum: Number(eventData.maxPublikum) || 150,
+                genres: Array.isArray(eventData.genres) && eventData.genres.length > 0 ? eventData.genres : ['Pop'],
+                musicianTypes: Array.isArray(eventData.musicianTypes) && eventData.musicianTypes.length > 0 ? eventData.musicianTypes : ['Band'],
+                instruments: Array.isArray(eventData.instruments) ? eventData.instruments : [],
+                technik: Array.isArray(eventData.technik) && eventData.technik.length > 0 ? eventData.technik : ['nach Vereinbarung'],
+                description: eventData.description ? String(eventData.description).trim() : '',
+                createdAt: now,
+                updatedAt: now
+            };
+
+            await db.collection('events').doc(eventId).set(eventRecord);
+
+            // Optional: Direkt die Anfrage an den ausgewählten Musiker erstellen
+            let createdMediationId = null;
+            if (targetMusicianId) {
+                const musDoc = await db.collection('musicians').doc(targetMusicianId).get();
+                if (musDoc.exists) {
+                    const mus = musDoc.data();
+                    createdMediationId = `med_pair_${targetMusicianId}_${eventId}`;
+                    await db.collection('mediations').doc(createdMediationId).set({
+                        id: createdMediationId,
+                        platformFlow: true,
+                        eventId: eventId,
+                        musicianId: targetMusicianId,
+                        eventCreatorId: uid,
+                        musicianCreatorId: mus.creatorId || null,
+                        initiatedBy: 'organizer',
+                        eventName: eventTitle,
+                        eventDate: eventRecord.date,
+                        eventLocation: eventRecord.location,
+                        eventBudget: eventRecord.budget || null,
+                        musicianName: mus.name || mus.title || 'Musiker',
+                        status: 'requested',
+                        paymentStatus: 'unpaid',
+                        chatId: null,
+                        unlockedContacts: null,
+                        baseUrl: cleanBaseUrl,
+                        createdAt: now,
+                        updatedAt: now
+                    });
+
+                    const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
+                    if (musContact.email) {
+                        const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
+                        await sendEmail({
+                            to: musContact.email,
+                            subject: `Neue Event-Anfrage erhalten: ${eventTitle} 🎸`,
+                            html: `
+                                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                    <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
+                                    <p>Hallo ${musContact.name},</p>
+                                    <p>ein Veranstalter hat eine Anfrage für das Event <strong>"${eventTitle}"</strong> in <strong>${eventRecord.location}</strong> an dich gesendet.</p>
+                                    <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen.</p>
+                                    <p style="text-align: center; margin-top: 24px;">
+                                        <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                    </p>
+                                </div>
+                            `
+                        });
+                    }
+                }
+            }
+
+            // 1-Klick Magic-Link an den Veranstalter senden (für Rückkehr & Gerätewechsel)
+            const actionCodeSettings = {
+                url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=organizer`,
+                handleCodeInApp: true
+            };
+            const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
+            await sendEmail({
+                to: emailRaw,
+                subject: targetMusicianId
+                    ? `Deine Anfrage wurde gesendet – dein persönlicher GigConnAct-Zugang 🎵`
+                    : `Dein Event ist online – dein persönlicher GigConnAct-Zugang 🎵`,
+                html: `
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                        <h2 style="color: #2563eb; margin-top: 0;">Dein Event auf GigConnAct 🎵</h2>
+                        <p>Hallo ${nameRaw},</p>
+                        <p>${targetMusicianId ? 'deine Anfrage wurde erfolgreich gesendet und dein Event wurde hinterlegt.' : 'dein Event wurde erfolgreich auf GigConnAct eingestellt.'}</p>
+                        <p>Über diesen persönlichen 1-Klick-Link kommst du jederzeit – auch von einem anderen Gerät – wieder zu deinen gesendeten Anfragen, Matches und freigeschalteten Chats (ganz ohne Passwort):</p>
+                        <p style="text-align: center; margin-top: 24px;">
+                            <a href="${magicLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Anfragen &amp; Matches</a>
+                        </p>
+                        <p style="font-size: 0.82rem; color: #64748b; margin-top: 20px;">Deine Kontaktdaten bleiben geschützt und werden erst freigegeben, nachdem du ein Match bestätigt und der Musiker die Vermittlung abgeschlossen hat.</p>
+                    </div>
+                `
+            });
+
+            // Sicherheitsregel: Nur für neu angelegte Accounts sofortigen Custom-Token für nahtlosen Auto-Login ausgeben
+            let customToken = null;
+            if (isNewAccount) {
+                customToken = await admin.auth().createCustomToken(uid);
+            }
+
+            return {
+                success: true,
+                eventId: eventId,
+                mediationId: createdMediationId,
+                isNewAccount: isNewAccount,
+                customToken: customToken
+            };
+        } catch (error) {
+            if (error instanceof functions.https.HttpsError) throw error;
+            console.error("Error in createOrganizerEventPasswordless:", error);
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Speichern des Events.');
+        }
+    });
+
 
 
 

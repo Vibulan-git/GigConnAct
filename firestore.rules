@@ -68,12 +68,19 @@ service cloud.firestore {
 
     // 4.1 Mediations (Vermittlungen)
     match /mediations/{mediationId} {
-      allow read, create, update: if true;
+      allow read: if true;
+      allow create, update: if request.auth != null && (
+        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'] ||
+        !(request.resource.data.platformFlow == true)
+      );
     }
 
     // 5. Chats
     match /chats/{chatId} {
-      allow read, write: if request.auth != null; // Logged-in users can participate in chats
+      allow read: if request.auth != null;
+      allow update: if request.auth != null;
+      allow create: if request.auth != null && request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'];
+      allow delete: if request.auth != null && request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'];
     }
 
     // 6. Interests
