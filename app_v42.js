@@ -10101,21 +10101,7 @@ function renderMarket(container, type, onNavigate) {
         floatingFilterBtn.addEventListener('click', function(e) {
             e.preventDefault();
             window.lastMarketScrollBeforeFilter = window.scrollY || document.documentElement.scrollTop;
-            if (window.innerWidth > 900) {
-                const desktopFilter = document.getElementById('market-filters-wrapper');
-                if (desktopFilter) {
-                    desktopFilter.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    desktopFilter.style.transition = 'box-shadow 0.3s ease';
-                    desktopFilter.style.boxShadow = isOrganizerTheme ? '0 0 25px rgba(37, 99, 235, 0.5)' : '0 0 25px rgba(124, 58, 237, 0.5)';
-                    setTimeout(() => {
-                        desktopFilter.style.boxShadow = '';
-                    }, 1200);
-                } else {
-                    toggleBtn?.click();
-                }
-            } else {
-                toggleBtn?.click();
-            }
+            toggleBtn?.click();
         });
     }
 
