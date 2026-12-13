@@ -21885,15 +21885,18 @@ window.updateHeaderActionPills = function() {
     const themeClass = isOrganizer ? 'theme-organizer' : 'theme-musician';
 
     // 1. Determine current view mode:
-    const isFavoritesView = hash.includes('fav=true') || 
-                            hash.includes('showOnlyFavorites=true') || 
-                            cleanHash === 'favorites' || 
-                            Boolean(window.currentMarketShowFavorites) ||
-                            Boolean(document.querySelector('.market-page')?.classList.contains('favorites-mode'));
-
     const isMatchesView = cleanHash === 'matches' || cleanHash === 'vermittlungen';
     const isPostboxView = cleanHash === 'postbox';
     const isProfileView = cleanHash === 'profile' || cleanHash === 'dashboard';
+    if (isMatchesView || isPostboxView || isProfileView) {
+        window.currentMarketShowFavorites = false;
+    }
+    const isFavoritesView = !isMatchesView && !isPostboxView && !isProfileView && (
+                            hash.includes('fav=true') || 
+                            hash.includes('showOnlyFavorites=true') || 
+                            cleanHash === 'favorites' || 
+                            Boolean(window.currentMarketShowFavorites) ||
+                            Boolean(document.querySelector('.market-page')?.classList.contains('favorites-mode')));
 
     // --- CASE 1: PROFIL-REITER (Profil-auswählen Button) ---
     if (isProfileView) {

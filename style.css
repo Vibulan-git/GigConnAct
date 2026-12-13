@@ -219,7 +219,7 @@ body {
 
 .header-action-pill .header-pill-count {
     font-weight: 900 !important;
-    font-size: 1.55rem !important;
+    font-size: 1.75rem !important;
     color: #ffffff !important;
     line-height: 1 !important;
     letter-spacing: -0.3px !important;
@@ -227,7 +227,7 @@ body {
 
 .header-action-pill .header-pill-label {
     font-weight: 700 !important;
-    font-size: 1.18rem !important;
+    font-size: 1.34rem !important;
     color: #ffffff !important;
     line-height: 1 !important;
     opacity: 0.98 !important;
@@ -243,7 +243,7 @@ body {
 
 .header-profile-name-text {
     font-weight: 700 !important;
-    font-size: 1.18rem !important;
+    font-size: 1.34rem !important;
     color: #ffffff !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;
@@ -374,10 +374,10 @@ body {
         font-size: 1.05rem !important;
     }
     .header-action-pill .header-pill-count {
-        font-size: 1.3rem !important;
+        font-size: 1.48rem !important;
     }
     .header-action-pill .header-pill-label {
-        font-size: 1.05rem !important;
+        font-size: 1.18rem !important;
     }
     .header-action-pill.header-profile-pill {
         padding: 0 0.5rem !important;
@@ -386,7 +386,7 @@ body {
     }
     .header-profile-name-text {
         max-width: 54vw !important;
-        font-size: 1.05rem !important;
+        font-size: 1.18rem !important;
     }
     .logo-title-nav {
         font-size: 1.45rem !important;
