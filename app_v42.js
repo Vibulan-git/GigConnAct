@@ -25196,7 +25196,7 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     <div class="tile-match-score-badge" style="position: absolute; top: 12px; right: 12px; z-index: 25; pointer-events: none; transform: translateZ(10px); will-change: transform; display: flex; flex-direction: column; align-items: center;">
                         <div style="background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #1e40af 0%, #2563eb 100%)'}; color: #fff; padding: 0.35rem 0.45rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 4px 10px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-width: 48px;">
                             <span style="font-size: 0.95rem; font-weight: 900;">${item.matchScore !== undefined ? item.matchScore : '96'}%</span>
-                            <span style="font-size: 0.45rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; opacity: 0.95; margin-top: 1px;">Fit</span>
+                            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px; opacity: 0.95; margin-top: 2px;">Fit</span>
                         </div>
                     </div>
                     ` : ''}

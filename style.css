@@ -5968,18 +5968,18 @@ input[type="range"].input-field {
     align-items: center;
     justify-content: center;
     gap: 0.6rem;
-    padding: 0.7rem 1.45rem;
-    min-width: 124px;
+    padding: 0.7rem 1.55rem;
+    min-width: 128px;
     height: 46px;
     box-sizing: border-box;
     border-radius: 9999px;
-    background: #ffffff;
-    color: #0f172a;
+    background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
     font-family: var(--font-heading);
     font-size: 0.95rem;
     font-weight: 800;
-    border: 1.5px solid #e2e8f0;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18), 0 2px 6px rgba(0, 0, 0, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
+    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35), 0 4px 12px rgba(37, 99, 235, 0.25) !important;
     cursor: pointer;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -5994,38 +5994,33 @@ body:not(.has-bottom-bar) .market-floating-filter-pill {
 
 .market-floating-filter-pill:hover {
     transform: translateX(-50%) translateY(-2px);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), 0 3px 10px rgba(0, 0, 0, 0.1);
-    border-color: #cbd5e1;
+    background: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%) !important;
+    box-shadow: 0 14px 32px rgba(124, 58, 237, 0.45), 0 6px 14px rgba(37, 99, 235, 0.3) !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 .market-floating-filter-pill:active {
     transform: translateX(-50%) scale(0.96);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3) !important;
 }
 
 .market-floating-filter-pill .floating-filter-icon {
     font-size: 1.05rem;
+    color: #ffffff !important;
     transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.market-floating-filter-pill.theme-musician {
-    border: 2px solid #7c3aed !important;
-}
-.market-floating-filter-pill.theme-musician:hover {
-    border-color: #6d28d9 !important;
-}
-.market-floating-filter-pill.theme-musician .floating-filter-icon {
-    color: #7c3aed;
-}
-
+.market-floating-filter-pill.theme-musician,
 .market-floating-filter-pill.theme-organizer {
-    border: 2px solid #2563eb !important;
+    border: 1px solid rgba(255, 255, 255, 0.25) !important;
 }
+.market-floating-filter-pill.theme-musician:hover,
 .market-floating-filter-pill.theme-organizer:hover {
-    border-color: #1d4ed8 !important;
+    border-color: rgba(255, 255, 255, 0.4) !important;
 }
+.market-floating-filter-pill.theme-musician .floating-filter-icon,
 .market-floating-filter-pill.theme-organizer .floating-filter-icon {
-    color: #2563eb;
+    color: #ffffff !important;
 }
 
 .market-floating-filter-pill .floating-filter-text {
