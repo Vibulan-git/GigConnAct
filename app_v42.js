@@ -25121,14 +25121,8 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
         }
         const typeTagText = singleType || (isEvents ? 'Event' : 'Musiker');
 
-        const nameContent = (state && state.currentUser)
-            ? `<span style="vertical-align: middle;">${bandName}</span>`
-            : isEvents
-                ? `<span style="filter: blur(5.5px); user-select: none; pointer-events: none; display: inline-block; vertical-align: middle;">Privates Event</span>`
-                : `<span style="filter: blur(5.5px); user-select: none; pointer-events: none; display: inline-block; vertical-align: middle;">Band / Künstler</span>`;
-        const lockIconHtml = !(state && state.currentUser)
-            ? `<i class="fa-solid fa-lock" style="color: ${isEvents ? '#7c3aed' : '#2563eb'}; font-size: 1.15rem; flex-shrink: 0; margin-left: 0.15rem; filter: none !important; vertical-align: middle;" title="Name geschützt"></i>`
-            : '';
+        const nameContent = `<span style="vertical-align: middle;">${bandName}</span>`;
+        const lockIconHtml = '';
         const demoTagHtml = isDemoTile
             ? `<span class="tile-demo-text" style="color: #000000 !important; font-weight: 800; font-size: 0.92rem; vertical-align: middle; filter: none !important; -webkit-text-fill-color: #000000 !important; user-select: none; white-space: nowrap;">(Demo)</span>`
             : '';
@@ -25252,11 +25246,10 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     ${isEvents ? `
                     <!-- 2. Einspaltige Informationen mit Icons (Immer sichtbar: Tag, Ort, Datum, Gesuchte Musiker-Typen) für Events -->
                     <div class="tile-info-list" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.6rem;">
-                        <!-- 1. Event-Typ als Tag (oben über Ort) -->
-                        <div style="margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-                            <span class="tile-type-flag" style="background: ${tagThemeBg}; border: 1.5px solid ${tagThemeBorder}; border-radius: 8px; padding: 0.22rem 0.62rem; display: inline-flex; align-items: center; box-shadow: ${tagThemeShadow};">
-                                <span style="color: ${tagThemeColor}; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; font-family: var(--font-heading);">${typeTagText}</span>
-                            </span>
+                        <!-- 1. Veranstalter-Typ (wie die anderen Kriterien, als Erstes) -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35;">
+                            <i class="fa-solid fa-user-tie" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                            <span style="flex: 1;">${typeTagText}</span>
                         </div>
 
                         <!-- 2. Ort -->
@@ -25332,11 +25325,10 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     ` : `
                     <!-- 2. Einspaltige Informationen mit Icons (Immer sichtbar: Tag, Ort, Verfügbarkeit, Event-Typen) für Musiker -->
                     <div class="tile-info-list" style="display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.6rem;">
-                        <!-- 1. Musiker-Typ als Tag (oben über Ort) -->
-                        <div style="margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-                            <span class="tile-type-flag" style="background: ${tagThemeBg}; border: 1.5px solid ${tagThemeBorder}; border-radius: 8px; padding: 0.22rem 0.62rem; display: inline-flex; align-items: center; box-shadow: ${tagThemeShadow};">
-                                <span style="color: ${tagThemeColor}; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; font-family: var(--font-heading);">${typeTagText}</span>
-                            </span>
+                        <!-- 1. Musiker-Typ (wie die anderen Kriterien, als Erstes) -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35;">
+                            <i class="fa-solid fa-guitar" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                            <span style="flex: 1;">${typeTagText}</span>
                         </div>
 
                         <!-- 2. Ort -->
