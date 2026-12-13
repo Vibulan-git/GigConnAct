@@ -17002,6 +17002,16 @@ function showEventModal(eventObj = null, isDuplication = false) {
             <div class="modal-body">
                 <form id="event-editor-form">
                     
+                    <!-- 0. Veranstalter-Typ (zuerst, vor Eventname) -->
+                    <div class="form-group">
+                        <label>Was für ein Veranstalter bist du?</label>
+                        <select name="organizerType" class="input-field" required>
+                            ${['Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation', 'Firma', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter', 'Verein', 'Sonstige'].map(ot => {
+                                const curOt = eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter';
+                                return `<option value="${ot}" ${curOt === ot ? 'selected' : ''}>${ot}</option>`;
+                            }).join('')}
+                        </select>
+                    </div>
                     
                     <!-- 1. Eventname -->
                     <div class="form-group">
@@ -17720,6 +17730,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
         }
 
         const data = {
+            organizerType: formData.get('organizerType') || state.currentUser?.organizerType || 'Privater Veranstalter',
             name: formData.get('eventName'),
             type: Array.from(form.querySelectorAll('input[name="orgEventTypes"]:checked')).map(el => el.value).join(', ') || 'Sonstige',
             location: window.normalizeCityName((orgLocationInput?.value || '').trim() || 'München'),
@@ -20212,9 +20223,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             musFieldsRoot.style.display = 'none';
         }
 
-        // Organizer steps (each with a clear question/prompt; Event-Fotos optional)
+        // Organizer steps (each with a clear question/prompt; Veranstalter-Typ zuerst vor Eventname; Event-Fotos optional)
         const orgFieldsRoot = document.getElementById('reg-fields-organizer');
         if (orgFieldsRoot) {
+            const orgTypeEl = document.getElementById('reg-organizer-type-container');
+            const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
+            if (orgTypeEl) orgTypeEl.classList.remove('hidden');
+            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Was für ein Veranstalter bist du?');
+
             makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')], 'Wo findet dein Event statt?');
             makeStep('org-dates', 'organizer', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
@@ -20235,11 +20251,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 optional: true,
                 hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
             });
-
-            const orgTypeEl = document.getElementById('reg-organizer-type-container');
-            const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
-            if (orgTypeEl) orgTypeEl.classList.remove('hidden');
-            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Was für ein Veranstalter bist du?');
 
             orgFieldsRoot.style.display = 'none';
         }
