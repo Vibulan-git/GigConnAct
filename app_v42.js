@@ -21502,27 +21502,15 @@ window.updateBottomBar = function() {
             isFavActive = false;
         }
 
-        const currentTabParam = (() => {
-            try {
-                const q = hash.includes('?') ? hash.split('?')[1] : '';
-                return new URLSearchParams(q).get('tab') || '';
-            } catch (e) { return ''; }
-        })();
-
         const isMarketActive = isMarketPage;
-        const isMatchesActive = (page === 'matches') || (page === 'vermittlungen' && currentTabParam === 'matches');
-        const isVermittlungenActive = page === 'vermittlungen' && currentTabParam !== 'matches';
+        const isAnfragenActive = page === 'vermittlungen' || page === 'matches';
         const isPostboxActive = page === 'postbox';
         const isProfileActive = page === 'profile' || page === 'dashboard';
 
-        // Separate badge counts for Matches and Vermittlungen (Anfragen)
-        let matchesBadgeCount = 0;
-        let vermittlungenBadgeCount = 0;
-        if (isLoggedIn && Array.isArray(window.platformMediations)) {
-            matchesBadgeCount = window.platformMediations.filter(m => m.status === 'matched').length;
-            vermittlungenBadgeCount = window.platformMediations.filter(m =>
-                m.status === 'requested' && ((isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'))
-            ).length;
+        // Combined badge count for Anfragen (received requests + unpaid matches for musicians)
+        let anfragenBadgeCount = 0;
+        if (isLoggedIn && typeof window.getPlatformMediationBadgeCount === 'function') {
+            anfragenBadgeCount = window.getPlatformMediationBadgeCount() || 0;
         }
 
         // Calculate unread count for postbox
@@ -21555,25 +21543,16 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">${marketTitle}</span>
                     </button>
 
-                    <!-- 2. Matches -->
-                    <button class="bottom-bar-item tab-matches ${themeClass} ${isMatchesActive ? 'active' : ''}" id="bottom-bar-tab-matches" aria-label="Matches" title="Matches">
-                        <div class="bottom-bar-icon-wrapper">
-                            <i class="fa-solid fa-handshake"></i>
-                            ${matchesBadgeCount > 0 ? `<span class="bottom-bar-badge">${matchesBadgeCount}</span>` : ''}
-                        </div>
-                        <span class="bottom-bar-label">Matches</span>
-                    </button>
-
-                    <!-- 3. Vermittlungen (Anfragen & Vermittelt) -->
-                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isVermittlungenActive ? 'active' : ''}" id="bottom-bar-tab-vermittlungen" aria-label="Vermittlungen" title="Vermittlungen">
+                    <!-- 2. Anfragen (inkl. Matches & Vermittlungen) -->
+                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Anfragen" title="Anfragen">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-paper-plane"></i>
-                            ${vermittlungenBadgeCount > 0 ? `<span class="bottom-bar-badge">${vermittlungenBadgeCount}</span>` : ''}
+                            ${anfragenBadgeCount > 0 ? `<span class="bottom-bar-badge">${anfragenBadgeCount}</span>` : ''}
                         </div>
-                        <span class="bottom-bar-label">Vermittlungen</span>
+                        <span class="bottom-bar-label">Anfragen</span>
                     </button>
 
-                    <!-- 4. Postfach (nur freigeschaltete Chats) -->
+                    <!-- 3. Postfach (nur freigeschaltete Chats) -->
                     <button class="bottom-bar-item tab-postbox ${isPostboxActive ? 'active' : ''}" id="bottom-bar-tab-postbox" aria-label="Chat" title="Chat">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-comments"></i>
@@ -21582,7 +21561,7 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Chat</span>
                     </button>
 
-                    <!-- 5. Profil / Anmelden -->
+                    <!-- 4. Profil / Anmelden -->
                     <button class="bottom-bar-item tab-profile ${isProfileActive ? 'active' : ''}" id="bottom-bar-tab-profile" aria-label="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}" title="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="${isLoggedIn ? 'fa-regular fa-circle-user' : 'fa-solid fa-right-to-bracket'}"></i>
@@ -21613,46 +21592,23 @@ window.updateBottomBar = function() {
             });
         }
 
-        // Click handler: Matches
-        const btnMatches = bar.querySelector('#bottom-bar-tab-matches');
-        if (btnMatches) {
-            btnMatches.addEventListener('click', () => {
+        // Click handler: Anfragen
+        const btnAnfragen = bar.querySelector('#bottom-bar-tab-anfragen');
+        if (btnAnfragen) {
+            btnAnfragen.addEventListener('click', () => {
                 try {
                     if (!isLoggedIn) {
-                        window.loginRedirectHash = '#/vermittlungen?tab=matches';
+                        window.loginRedirectHash = '#/vermittlungen';
                         if (typeof showModal === 'function') showModal('auth');
                         return;
                     }
-                    window.vermittlungenActiveTab = 'matches';
-                    if (window.location.hash !== '#/vermittlungen?tab=matches') {
-                        window.location.hash = '#/vermittlungen?tab=matches';
+                    if (!window.location.hash.startsWith('#/vermittlungen')) {
+                        window.location.hash = '#/vermittlungen';
                     } else if (typeof handleRouting === 'function') {
                         handleRouting();
                     }
                 } catch (e) {
-                    window.location.hash = '#/vermittlungen?tab=matches';
-                }
-            });
-        }
-
-        // Click handler: Vermittlungen
-        const btnVermittlungen = bar.querySelector('#bottom-bar-tab-vermittlungen');
-        if (btnVermittlungen) {
-            btnVermittlungen.addEventListener('click', () => {
-                try {
-                    if (!isLoggedIn) {
-                        window.loginRedirectHash = '#/vermittlungen?tab=requests';
-                        if (typeof showModal === 'function') showModal('auth');
-                        return;
-                    }
-                    window.vermittlungenActiveTab = 'requests';
-                    if (window.location.hash !== '#/vermittlungen?tab=requests') {
-                        window.location.hash = '#/vermittlungen?tab=requests';
-                    } else if (typeof handleRouting === 'function') {
-                        handleRouting();
-                    }
-                } catch (e) {
-                    window.location.hash = '#/vermittlungen?tab=requests';
+                    window.location.hash = '#/vermittlungen';
                 }
             });
         }
@@ -29527,6 +29483,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
     };
 
     window.renderMarketTileMediationButton = function(item, isEvents, btnGradient, btnBorderColor, btnBoxShadow) {
+        // Wenn wir gerade innerhalb der Anfragen-Seite eine volle Marktkarte rendern, nutze den dortigen Status-Action-Block
+        if (typeof window.__anfragenCardActionOverride === 'function') {
+            return window.__anfragenCardActionOverride(item, isEvents);
+        }
         const u = getCurrentUser();
         const safeId = escapeHtmlSafe(item.id);
 
@@ -29850,6 +29810,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
 
         const isMusician = u.role === 'musician';
+        const isTargetEvent = isMusician; // Musiker sehen Event-Karten, Veranstalter sehen Musiker-Karten
         const accentColor = isMusician ? '#7c3aed' : '#2563eb';
         const accentGradient = isMusician
             ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
@@ -29862,6 +29823,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (!['requests', 'matches', 'unlocked'].includes(activeTab)) activeTab = 'requests';
         window.vermittlungenActiveTab = activeTab;
 
+        let activeSubFilter = params.get('dir') || window.anfragenSubFilter || 'received';
+        if (!['received', 'sent'].includes(activeSubFilter)) activeSubFilter = 'received';
+        window.anfragenSubFilter = activeSubFilter;
+
         const all = Array.isArray(window.platformMediations) ? window.platformMediations : [];
         const requests = all.filter(m => m.status === 'requested');
         const matches = all.filter(m => m.status === 'matched');
@@ -29873,58 +29838,143 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const marketHash = isMusician ? '#/events' : '#/musicians';
         const marketLabel = isMusician ? 'Zum Gig-Markt' : 'Zum Act-Markt';
 
+        // Helper: Baut aus einem Mediation-Datensatz das zugehörige volle Markt-Objekt (Event oder Musiker) + rendert 1:1 Marktkarte
+        const renderFullMarketCardsForMediations = (medList, mode) => {
+            if (!medList || medList.length === 0) return '';
+
+            const itemsHtml = medList.map(m => {
+                const sourceList = isTargetEvent ? (state.events || []) : (state.musicians || []);
+                const targetId = isTargetEvent ? m.eventId : m.musicianId;
+                const foundItem = sourceList.find(x => x && x.id === targetId);
+
+                const itemObj = foundItem ? { ...foundItem } : (isTargetEvent ? {
+                    id: m.eventId || m.id,
+                    name: m.eventName || 'Event',
+                    location: m.eventLocation || 'Deutschland',
+                    date: m.eventDate || '',
+                    budget: m.eventBudget || 0,
+                    eventTypes: ['Event'],
+                    genres: ['Live-Musik'],
+                    photos: ['https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80']
+                } : {
+                    id: m.musicianId || m.id,
+                    name: m.musicianName || 'Musiker',
+                    location: 'Deutschland',
+                    musicianTypes: ['Live-Act'],
+                    genres: ['Live-Musik'],
+                    photos: ['https://picsum.photos/id/453/400/300']
+                });
+
+                const subtitleInfo = isMusician
+                    ? `Für dein Profil: ${escapeHtmlSafe(m.musicianName || 'Musiker')}`
+                    : `Für dein Event: ${escapeHtmlSafe(m.eventName || 'Event')}`;
+
+                window.__anfragenCardActionOverride = () => {
+                    if (mode === 'received') {
+                        return `
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.55rem; text-align: center;">${subtitleInfo}</div>
+                            <div style="display: flex; gap: 0.55rem;">
+                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; padding: 0.75rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-check"></i> <span>Akzeptieren</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'decline', this)" style="padding: 0.75rem 0.9rem; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
+                                    Ablehnen
+                                </button>
+                            </div>
+                        `;
+                    }
+                    if (mode === 'sent') {
+                        return `
+                            <div style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.5rem; text-align: center;">${subtitleInfo}</div>
+                            <div style="width: 100%; background: rgba(100,116,139,0.18); color: var(--text-main); border: 1px solid var(--border-glass); font-weight: 800; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; box-sizing: border-box;">
+                                <i class="fa-solid fa-check" style="color: ${accentColor};"></i> <span>Anfrage gesendet</span>
+                            </div>
+                        `;
+                    }
+                    if (mode === 'matches') {
+                        if (isMusician) {
+                            return `
+                                <div style="font-size: 0.78rem; color: #f59e0b; font-weight: 800; text-transform: uppercase; margin-bottom: 0.45rem; text-align: center;">
+                                    <i class="fa-solid fa-handshake"></i> Match bestätigt – Kontakte noch gesperrt
+                                </div>
+                                <label onclick="event.stopPropagation();" style="display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem; cursor: pointer; line-height: 1.35; text-align: left;">
+                                    <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">
+                                    <span>Ich stimme der sofortigen Freischaltung der Kontaktdaten &amp; Chatfunktion zu (Widerrufsrecht erlischt bei Ausführung).</span>
+                                </label>
+                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.8rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-lock-open"></i> <span>Freischalten – 25,00 €</span>
+                                </button>
+                            `;
+                        }
+                        return `
+                            <div style="background: rgba(37,99,235,0.09); border: 1px solid rgba(37,99,235,0.25); border-radius: 10px; padding: 0.75rem; font-size: 0.82rem; color: var(--text-main); line-height: 1.4; text-align: left;">
+                                <strong style="color: #2563eb;"><i class="fa-solid fa-handshake"></i> Match bestätigt!</strong><br>
+                                Wir haben ${escapeHtmlSafe(m.musicianName || 'den Musiker')} benachrichtigt. Nach Abschluss der Vermittlung werden Kontaktdaten &amp; Chat freigeschaltet.
+                            </div>
+                        `;
+                    }
+                    // mode === 'unlocked'
+                    const contacts = m.unlockedContacts || {};
+                    const counterpart = isMusician ? (contacts.organizer || {}) : (contacts.musician || {});
+                    return `
+                        <div style="background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.28); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.65rem; font-size: 0.83rem; color: var(--text-main); text-align: left; display: flex; flex-direction: column; gap: 0.35rem;">
+                            <div><i class="fa-solid fa-user" style="width: 18px; color: #10b981;"></i> <strong>${escapeHtmlSafe(counterpart.name || 'Kontakt')}</strong></div>
+                            <div><i class="fa-solid fa-envelope" style="width: 18px; color: #10b981;"></i> ${counterpart.email ? `<a href="mailto:${escapeHtmlSafe(counterpart.email)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.email)}</a>` : 'Nicht angegeben'}</div>
+                            <div><i class="fa-solid fa-phone" style="width: 18px; color: #10b981;"></i> ${counterpart.phone && counterpart.phone !== 'Nicht angegeben' ? `<a href="tel:${escapeHtmlSafe(counterpart.phone)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.phone)}</a>` : 'Nicht angegeben'}</div>
+                        </div>
+                        ${m.chatId ? `
+                            <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.location.hash='#/postbox?chatId=${escapeHtmlSafe(m.chatId)}'" style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; padding: 0.8rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                <i class="fa-solid fa-comments"></i> <span>Nachricht schreiben</span>
+                            </button>
+                        ` : ''}
+                    `;
+                };
+
+                let cardHtml = '';
+                try {
+                    cardHtml = typeof renderMarketGridHTML === 'function'
+                        ? renderMarketGridHTML([itemObj], isTargetEvent, false, false)
+                        : '';
+                } finally {
+                    window.__anfragenCardActionOverride = null;
+                }
+                return cardHtml;
+            }).join('');
+
+            return `<div class="market-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5rem; align-items: start;">${itemsHtml}</div>`;
+        };
+
+        let subPillsHtml = '';
         let tabContentHtml = '';
 
         if (activeTab === 'requests') {
-            if (requests.length === 0) {
+            const pillStyle = (key) => {
+                const isAct = activeSubFilter === key;
+                return `padding: 0.55rem 1.15rem; border-radius: 999px; border: 1.5px solid ${isAct ? accentColor : 'var(--border-glass)'}; background: ${isAct ? accentColor : 'var(--bg-card)'}; color: ${isAct ? '#ffffff' : 'var(--text-main)'}; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.18s;`;
+            };
+            subPillsHtml = `
+                <div style="display: flex; gap: 0.6rem; justify-content: center; margin-bottom: 1.35rem; flex-wrap: wrap;">
+                    <button type="button" onclick="window.anfragenSubFilter='received'; window.location.hash='#/vermittlungen?tab=requests&dir=received';" style="${pillStyle('received')}">
+                        <i class="fa-solid fa-inbox"></i> <span>Erhalten (${receivedRequests.length})</span>
+                    </button>
+                    <button type="button" onclick="window.anfragenSubFilter='sent'; window.location.hash='#/vermittlungen?tab=requests&dir=sent';" style="${pillStyle('sent')}">
+                        <i class="fa-solid fa-paper-plane"></i> <span>Gesendet (${sentRequests.length})</span>
+                    </button>
+                </div>
+            `;
+
+            const activeList = activeSubFilter === 'received' ? receivedRequests : sentRequests;
+            if (activeList.length === 0) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
-                        <i class="fa-solid fa-paper-plane" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine offenen Anfragen</h3>
+                        <i class="fa-solid ${activeSubFilter === 'received' ? 'fa-inbox' : 'fa-paper-plane'}" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">${activeSubFilter === 'received' ? 'Noch keine erhaltenen Anfragen' : 'Noch keine gesendeten Anfragen'}</h3>
                         <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">Stöbere auf dem Markt und sende unverbindliche Anfragen. Kontaktdaten bleiben dabei geschützt.</p>
                         <button type="button" class="btn btn-primary" onclick="window.location.hash='${marketHash}'" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">${marketLabel}</button>
                     </div>
                 `;
             } else {
-                const renderReqCard = (m, isReceived) => {
-                    const title = isMusician ? (m.eventName || 'Event') : (m.musicianName || 'Musiker');
-                    const subtitle = isMusician ? `Für dein Profil: ${m.musicianName || 'Musiker'}` : `Für dein Event: ${m.eventName || 'Event'}`;
-                    return `
-                        <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px; padding: 1.25rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
-                                <div>
-                                    <span style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: ${isReceived ? '#10b981' : 'var(--text-muted)'};">
-                                        ${isReceived ? 'Erhaltene Anfrage' : 'Gesendete Anfrage'}
-                                    </span>
-                                    <h3 style="margin: 0.2rem 0 0.15rem; font-size: 1.15rem; color: var(--text-main);">${escapeHtmlSafe(title)}</h3>
-                                    <div style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtmlSafe(subtitle)}</div>
-                                </div>
-                                <span style="font-size: 0.78rem; color: var(--text-muted);">${formatDateDE((m.createdAt || '').split('T')[0])}</span>
-                            </div>
-                            ${renderCriteriaSummary(m, isMusician)}
-                            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border-glass); display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center;">
-                                ${isReceived ? `
-                                    <button type="button" class="btn btn-primary" onclick="window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; min-width: 170px; background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; padding: 0.7rem 1rem; border-radius: 10px; font-weight: 800; cursor: pointer;">
-                                        <i class="fa-solid fa-check"></i> Akzeptieren (Match)
-                                    </button>
-                                    <button type="button" class="btn btn-secondary" onclick="window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'decline', this)" style="padding: 0.7rem 1.1rem; border-radius: 10px; font-weight: 700; cursor: pointer;">
-                                        Ablehnen
-                                    </button>
-                                ` : `
-                                    <div style="font-size: 0.86rem; color: var(--text-muted); display: flex; align-items: center; gap: 0.5rem;">
-                                        <i class="fa-solid fa-hourglass-half" style="color: ${accentColor};"></i>
-                                        Wartet auf Antwort der Gegenseite (noch keine Kontaktdaten freigegeben).
-                                    </div>
-                                `}
-                            </div>
-                        </div>
-                    `;
-                };
-
-                tabContentHtml = `
-                    ${receivedRequests.length > 0 ? `<h4 style="margin: 0 0 0.75rem; color: var(--text-main); font-size: 0.95rem;">Erhalten (${receivedRequests.length})</h4>${receivedRequests.map(m => renderReqCard(m, true)).join('')}` : ''}
-                    ${sentRequests.length > 0 ? `<h4 style="margin: 1.25rem 0 0.75rem; color: var(--text-main); font-size: 0.95rem;">Gesendet (${sentRequests.length})</h4>${sentRequests.map(m => renderReqCard(m, false)).join('')}` : ''}
-                `;
+                tabContentHtml = renderFullMarketCardsForMediations(activeList, activeSubFilter);
             }
         } else if (activeTab === 'matches') {
             if (matches.length === 0) {
@@ -29936,45 +29986,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 `;
             } else {
-                tabContentHtml = matches.map(m => {
-                    const title = isMusician ? (m.eventName || 'Event') : (m.musicianName || 'Musiker');
-                    const subtitle = isMusician ? `Dein Act: ${m.musicianName || 'Musiker'}` : `Dein Event: ${m.eventName || 'Event'}`;
-                    return `
-                        <div style="background: var(--bg-card); border: 1.5px solid rgba(245,158,11,0.45); border-radius: 16px; padding: 1.35rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
-                                <div>
-                                    <span style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #f59e0b;">
-                                        <i class="fa-solid fa-sparkles"></i> Match bestätigt – Kontakte noch gesperrt
-                                    </span>
-                                    <h3 style="margin: 0.25rem 0 0.15rem; font-size: 1.2rem; color: var(--text-main);">${escapeHtmlSafe(title)}</h3>
-                                    <div style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtmlSafe(subtitle)}</div>
-                                </div>
-                            </div>
-                            ${renderCriteriaSummary(m, isMusician)}
-                            <div style="margin-top: 1.1rem; padding-top: 1rem; border-top: 1px dashed var(--border-glass);">
-                                ${isMusician ? `
-                                    <div style="background: rgba(124,58,237,0.08); border: 1px solid rgba(124,58,237,0.25); border-radius: 12px; padding: 1rem;">
-                                        <p style="margin: 0 0 0.75rem; font-size: 0.9rem; color: var(--text-main); line-height: 1.5;">
-                                            <strong>Schritt 3 – Vermittlung abschließen:</strong> Nach Zahlung der einmaligen Vermittlungsgebühr von <strong>25,00 €</strong> werden sofort die Kontaktdaten beider Parteien und der Chat freigeschaltet.
-                                        </p>
-                                        <label style="display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.9rem; cursor: pointer; line-height: 1.4;">
-                                            <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">
-                                            <span>Ich stimme ausdrücklich zu, dass die Kontaktdaten und die Chatfunktion sofort nach Zahlung freigeschaltet werden, und nehme zur Kenntnis, dass mein Widerrufsrecht mit vollständiger Ausführung erlischt.</span>
-                                        </label>
-                                        <button type="button" class="btn btn-primary" onclick="window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); border: none; padding: 0.85rem 1.2rem; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
-                                            <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten &amp; Chat freischalten – 25,00 €</span>
-                                        </button>
-                                    </div>
-                                ` : `
-                                    <div style="background: rgba(37,99,235,0.08); border: 1px solid rgba(37,99,235,0.22); border-radius: 12px; padding: 0.95rem; font-size: 0.88rem; color: var(--text-main); line-height: 1.5;">
-                                        <i class="fa-solid fa-circle-info" style="color: #3b82f6; margin-right: 6px;"></i>
-                                        <strong>Für dich als Veranstalter kostenlos:</strong> Wir haben <strong>${escapeHtmlSafe(m.musicianName || 'den Musiker')}</strong> über euer Match informiert. Sobald der Musiker die Vermittlung abschließt, werden eure Kontaktdaten und der Chat automatisch freigeschaltet.
-                                    </div>
-                                `}
-                            </div>
-                        </div>
-                    `;
-                }).join('');
+                tabContentHtml = renderFullMarketCardsForMediations(matches, 'matches');
             }
         } else {
             if (unlocked.length === 0) {
@@ -29982,43 +29994,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-unlock-keyhole" style="font-size: 2.2rem; color: #10b981; opacity: 0.8; margin-bottom: 1rem;"></i>
                         <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine abgeschlossenen Vermittlungen</h3>
-                        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Nach Freischaltung eines Matches findest du hier alle Kontaktdaten und den direkten Chat-Zugang.</p>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Nach Freischaltung eines Matches findest du hier alle Kontaktdaten und den Button „Nachricht schreiben“.</p>
                     </div>
                 `;
             } else {
-                tabContentHtml = unlocked.map(m => {
-                    const contacts = m.unlockedContacts || {};
-                    const counterpart = isMusician ? (contacts.organizer || {}) : (contacts.musician || {});
-                    const title = isMusician ? (m.eventName || 'Event') : (m.musicianName || 'Musiker');
-                    const subtitle = isMusician ? `Dein Act: ${m.musicianName || 'Musiker'}` : `Dein Event: ${m.eventName || 'Event'}`;
-                    return `
-                        <div style="background: var(--bg-card); border: 1.5px solid rgba(16,185,129,0.45); border-radius: 16px; padding: 1.35rem; margin-bottom: 1rem; box-shadow: var(--shadow-sm);">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap;">
-                                <div>
-                                    <span style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; font-weight: 800; text-transform: uppercase; color: #10b981;">
-                                        <i class="fa-solid fa-check-circle"></i> Vermittlung freigeschaltet
-                                    </span>
-                                    <h3 style="margin: 0.25rem 0 0.15rem; font-size: 1.2rem; color: var(--text-main);">${escapeHtmlSafe(title)}</h3>
-                                    <div style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtmlSafe(subtitle)}</div>
-                                </div>
-                            </div>
-
-                            <div style="margin-top: 1rem; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.25); border-radius: 12px; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; font-size: 0.92rem; color: var(--text-main);">
-                                <div><i class="fa-solid fa-user" style="width: 20px; color: #10b981;"></i> <strong>${isMusician ? 'Veranstalter:' : 'Ansprechpartner:'}</strong> ${escapeHtmlSafe(counterpart.name || 'Wird geladen...')}</div>
-                                <div><i class="fa-solid fa-envelope" style="width: 20px; color: #10b981;"></i> <strong>E-Mail:</strong> ${counterpart.email ? `<a href="mailto:${escapeHtmlSafe(counterpart.email)}" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.email)}</a>` : 'Nicht angegeben'}</div>
-                                <div><i class="fa-solid fa-phone" style="width: 20px; color: #10b981;"></i> <strong>Telefon:</strong> ${counterpart.phone && counterpart.phone !== 'Nicht angegeben' ? `<a href="tel:${escapeHtmlSafe(counterpart.phone)}" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.phone)}</a>` : 'Nicht angegeben'}</div>
-                            </div>
-
-                            ${m.chatId ? `
-                                <div style="margin-top: 0.95rem;">
-                                    <button type="button" class="btn btn-primary" onclick="window.location.hash='#/postbox?chatId=${escapeHtmlSafe(m.chatId)}'" style="width: 100%; background: ${accentGradient}; border: none; padding: 0.8rem 1rem; border-radius: 10px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
-                                        <i class="fa-solid fa-comments"></i> <span>Direkt zum Chat</span>
-                                    </button>
-                                </div>
-                            ` : ''}
-                        </div>
-                    `;
-                }).join('');
+                tabContentHtml = renderFullMarketCardsForMediations(unlocked, 'unlocked');
             }
         }
 
@@ -30028,27 +30008,28 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         };
 
         container.innerHTML = `
-            <div style="max-width: 820px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
-                <div style="margin-bottom: 1.25rem;">
-                    <h1 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 800; color: var(--text-main);">Vermittlungen</h1>
-                    <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">1. Anfrage senden &amp; erhalten → 2. Match bestätigen → 3. Kontakte &amp; Chat freischalten (25 € für Musiker)</p>
+            <div style="max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
+                <div style="margin-bottom: 1.25rem; text-align: center;">
+                    <h1 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.75rem; font-weight: 800; color: var(--text-main);">Anfragen</h1>
+                    <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">1. Anfrage → 2. Match → 3. Vermittlung (Kontaktdaten &amp; Chat nach Freischaltung)</p>
                 </div>
 
-                <div style="display: flex; gap: 0.65rem; margin-bottom: 1.5rem;">
-                    <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests'" style="${tabBtnStyle('requests')}">
-                        <span>1. Anfragen</span>
+                <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 1.2rem;">
+                    <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests&dir=${activeSubFilter}'" style="${tabBtnStyle('requests')}">
+                        <span>Anfragen</span>
                         <span style="font-size: 0.78rem; opacity: 0.9;">(${requests.length})</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=matches'" style="${tabBtnStyle('matches')}">
-                        <span>2. Matches</span>
+                        <span>Matches</span>
                         <span style="font-size: 0.78rem; opacity: 0.9;">(${matches.length})</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
-                        <span>3. Vermittelt</span>
+                        <span>Vermittelt</span>
                         <span style="font-size: 0.78rem; opacity: 0.9;">(${unlocked.length})</span>
                     </button>
                 </div>
 
+                ${subPillsHtml}
                 <div>${tabContentHtml}</div>
             </div>
         `;
