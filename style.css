@@ -7332,6 +7332,99 @@ body:not(.landing-page-active) .header-profile-name-text {
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
 }
 
+/* ============================================================================
+   Helle Top- & Bottom-Bar im eingeloggten Bereich (Variante B + farbige Zahl)
+   ============================================================================ */
+body.user-logged-in:not(.landing-page-active) .app-header:not(.transparent-header) {
+    background: rgba(248, 250, 252, 0.94) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08) !important;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .header-action-pill .header-pill-label,
+body.user-logged-in:not(.landing-page-active) .header-profile-name-text {
+    color: #0f172a !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .header-action-pill .header-pill-count {
+    color: #7c3aed !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .header-action-pill .header-pill-count {
+    color: #2563eb !important;
+}
+
+body.user-logged-in.user-role-musician:not(.landing-page-active) .header-action-pill .header-pill-count {
+    color: #7c3aed !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .app-bottom-bar {
+    box-shadow: 0 -2px 12px rgba(15, 23, 42, 0.06) !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .bottom-bar-nav {
+    background: rgba(248, 250, 252, 0.94) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .bottom-bar-item {
+    color: #64748b !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .bottom-bar-item:hover {
+    color: #334155 !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .bottom-bar-label {
+    color: #64748b !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in.user-role-musician:not(.landing-page-active) .bottom-bar-item.active,
+body.user-logged-in.user-role-musician:not(.landing-page-active) .bottom-bar-item.active .bottom-bar-icon-wrapper i,
+body.user-logged-in.user-role-musician:not(.landing-page-active) .bottom-bar-item.active .bottom-bar-label {
+    color: #7c3aed !important;
+    filter: none !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in.user-role-musician:not(.landing-page-active) .bottom-bar-item.active::after {
+    background: #7c3aed !important;
+    box-shadow: none !important;
+}
+
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .bottom-bar-item.active,
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .bottom-bar-item.active .bottom-bar-icon-wrapper i,
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .bottom-bar-item.active .bottom-bar-label {
+    color: #2563eb !important;
+    filter: none !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .bottom-bar-item.active::after {
+    background: #2563eb !important;
+    box-shadow: none !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites,
+body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites .bottom-bar-icon-wrapper i,
+body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites .bottom-bar-label {
+    color: #e11d48 !important;
+    filter: none !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites::after {
+    background: #e11d48 !important;
+    box-shadow: none !important;
+}
+
 .bottom-bar-badge {
     position: absolute;
     top: -3px;

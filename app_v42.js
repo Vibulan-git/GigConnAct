@@ -21629,6 +21629,9 @@ window.updateBottomBar = function() {
         const isMarketPage = page === 'events' || page === 'musicians';
         const u = (state && state.currentUser && state.currentUser.id) ? state.currentUser : null;
         const isLoggedIn = !!u;
+        document.body.classList.toggle('user-logged-in', isLoggedIn);
+        document.body.classList.toggle('user-role-musician', isLoggedIn && u.role === 'musician');
+        document.body.classList.toggle('user-role-organizer', isLoggedIn && u.role !== 'musician');
 
         // Show on market pages OR any page when user is logged in (excluding external standalone recommendation pages and unauthenticated landing)
         const shouldShow = !isExternalPage && (isMarketPage || (isLoggedIn && !isLanding));
