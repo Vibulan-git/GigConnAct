@@ -7529,47 +7529,23 @@ body[data-page="musicians"] .market-tile-card:hover {
 }
 
 .profile-page.theme-musician .market-tile-card.active-profile-tile,
-.my-musicians-list .market-tile-card.active-profile-tile {
-    border: 1.5px solid #7c3aed !important;
-    box-shadow: 0 6px 20px -3px rgba(124, 58, 237, 0.18), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
-}
-
+.my-musicians-list .market-tile-card.active-profile-tile,
 .profile-page.theme-musician .market-tile-card.active-profile-tile:hover,
-.my-musicians-list .market-tile-card.active-profile-tile:hover {
-    border-color: #7c3aed !important;
-    box-shadow: 0 10px 24px -3px rgba(124, 58, 237, 0.22), 0 3px 8px -1px rgba(15, 23, 42, 0.06) !important;
-    transform: translateY(-3px) !important;
-}
-
-/* Organizer Profile: The own event cards glow blue */
+.my-musicians-list .market-tile-card.active-profile-tile:hover,
 .profile-page.theme-organizer .market-tile-card,
 .profile-page.theme-organizer .market-tile-card.event-card,
 .my-events-list .market-tile-card,
-.my-events-list .market-tile-card.event-card {
-    border: 1px solid rgba(37, 99, 235, 0.18) !important;
-    box-shadow: 0 6px 18px -3px rgba(37, 99, 235, 0.10), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
-}
-
+.my-events-list .market-tile-card.event-card,
 .profile-page.theme-organizer .market-tile-card:hover,
 .profile-page.theme-organizer .market-tile-card.event-card:hover,
 .my-events-list .market-tile-card:hover,
-.my-events-list .market-tile-card.event-card:hover {
-    border-color: rgba(37, 99, 235, 0.4) !important;
-    box-shadow: 0 10px 24px -3px rgba(37, 99, 235, 0.18), 0 3px 8px -1px rgba(15, 23, 42, 0.06) !important;
-    transform: translateY(-3px) !important;
-}
-
+.my-events-list .market-tile-card.event-card:hover,
 .profile-page.theme-organizer .market-tile-card.active-profile-tile,
-.my-events-list .market-tile-card.active-profile-tile {
-    border: 1.5px solid #2563eb !important;
-    box-shadow: 0 6px 20px -3px rgba(37, 99, 235, 0.18), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
-}
-
+.my-events-list .market-tile-card.active-profile-tile,
 .profile-page.theme-organizer .market-tile-card.active-profile-tile:hover,
 .my-events-list .market-tile-card.active-profile-tile:hover {
-    border-color: #2563eb !important;
-    box-shadow: 0 10px 24px -3px rgba(37, 99, 235, 0.22), 0 3px 8px -1px rgba(15, 23, 42, 0.06) !important;
-    transform: translateY(-3px) !important;
+    border: none !important;
+    box-shadow: 0 8px 22px -4px rgba(15, 23, 42, 0.10), 0 2px 6px -1px rgba(15, 23, 42, 0.04) !important;
 }
 
 /* =============================================================

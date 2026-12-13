@@ -14919,9 +14919,12 @@ function renderOrganizerEventItem(e, isActive) {
     
     const showClientBox = isAgencyOrAdminEvt && (clientNameDisplay || clientEmailDisplay || clientPhoneDisplay || organizerTypeVal);
     const isCurrentActive = Boolean(state && state.activeEventId === e.id);
+    const evtCreatedMs = e.createdAt ? (typeof e.createdAt === 'number' ? e.createdAt : (typeof e.createdAt === 'string' ? (new Date(e.createdAt).getTime() || 0) : (e.createdAt.seconds ? e.createdAt.seconds * 1000 : 0))) : 0;
+    const isNewEvt = Boolean(evtCreatedMs && (Date.now() - evtCreatedMs) <= 28 * 24 * 60 * 60 * 1000);
+    const orgTypeDisplay = (e.organizerType && String(e.organizerType).trim()) || 'Privater Veranstalter';
 
     return `
-        <div class="market-tile-card event-card ${isCurrentActive ? 'active-profile-tile' : ''}" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); opacity: ${isActive ? '1' : '0.75'}; will-change: transform; transform: translateZ(0);">
+        <div class="market-tile-card event-card ${isCurrentActive ? 'active-profile-tile' : ''}" style="background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); opacity: ${isActive ? '1' : '0.75'}; will-change: transform; transform: translateZ(0);">
             
             <!-- 1. Combined Galerie: Photos (FÜLLT DIE KACHEL IN DER BREITE 100% AUS) -->
             <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 180px; background: #0f172a; overflow: hidden;">
@@ -14930,10 +14933,12 @@ function renderOrganizerEventItem(e, isActive) {
                     📷 1 / ${photos.length}
                 </span>
 
-                <!-- Fullscreen Expand Button (Oben links wie gewünscht) -->
-                <button class="btn-tile-fullscreen" onclick="event.stopPropagation(); window.openFullscreenFromSlider('${e.id}');" style="position: absolute; top: 10px; left: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: ${photos.length > 0 ? 'flex' : 'none'}; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Vollbild öffnen">
-                    <i class="fa-solid fa-expand" style="font-size: 1.15rem; color: #ffffff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.85)) drop-shadow(0 2px 6px rgba(0,0,0,0.7));"></i>
-                </button>
+                <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
+                ${isNewEvt ? `
+                <div class="tile-new-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
+                    NEU
+                </div>
+                ` : ''}
 
                 <!-- Crop Button (Oben rechts bei den Fotos) -->
                 <button class="btn-tile-crop" onclick="event.stopPropagation(); window.cropProfileGalleryPhoto('${e.id}', false);" style="position: absolute; top: 10px; right: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Foto zuschneiden">
@@ -14956,8 +14961,8 @@ function renderOrganizerEventItem(e, isActive) {
                     `).join('')}
 
                     <!-- Last Slide: Beschreibung -->
-                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0.3rem 3.2rem 0.5rem; box-sizing: border-box; text-align: center;">
-                        <p style="font-size: 0.82rem; font-weight: 500; color: #f8fafc; line-height: 1.45; margin: 0; max-height: 145px; overflow-y: auto;">
+                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.1rem 3.5rem 2.75rem; box-sizing: border-box; text-align: center;">
+                        <p style="font-size: 0.82rem; font-weight: 500; color: #f8fafc; line-height: 1.45; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box;">
                             ${description}
                         </p>
                     </div>
@@ -14996,11 +15001,10 @@ function renderOrganizerEventItem(e, isActive) {
                             ` : ''}
                         </div>
                         ` : ''}
-                        <!-- 1. Event-Typ als Tag -->
-                        <div style="margin-bottom: 0.15rem; display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; flex-wrap: wrap;">
-                            <span class="tile-type-flag" style="background: #ffffff; border: 1.5px solid #2563eb; border-radius: 8px; padding: 0.22rem 0.62rem; display: inline-flex; align-items: center; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.15);">
-                                <span style="color: #2563eb; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; font-family: var(--font-heading);">${eventTypeDisplay}</span>
-                            </span>
+                        <!-- 1. Veranstalter-Typ (wie die anderen Kriterien, als Erstes) -->
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <i class="fa-solid fa-user-tie" style="color: ${themeColor}; width: 16px; text-align: center;"></i>
+                            <span>${orgTypeDisplay}</span>
                         </div>
                         <!-- 2. Ort -->
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
@@ -15554,9 +15558,12 @@ function renderMyMusicianItem(m, isActive) {
 
     const dotActiveColor = '#7c3aed';
     const isCurrentActive = Boolean(state && state.activeMusicianId === m.id);
+    const musCreatedMs = m.createdAt ? (typeof m.createdAt === 'number' ? m.createdAt : (typeof m.createdAt === 'string' ? (new Date(m.createdAt).getTime() || 0) : (m.createdAt.seconds ? m.createdAt.seconds * 1000 : 0))) : 0;
+    const isNewMus = Boolean(musCreatedMs && (Date.now() - musCreatedMs) <= 28 * 24 * 60 * 60 * 1000);
+    const musTypeLabel = ((Array.isArray(m.musicianTypes) && m.musicianTypes.length > 0) ? m.musicianTypes[0] : String(m.type || m.category || 'Musiker')).split(',')[0].split('/')[0].split(' - ')[0].trim();
 
     return `
-        <div class="market-tile-card musician-card ${isCurrentActive ? 'active-profile-tile' : ''}" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); opacity: ${isActive ? '1' : '0.75'}; will-change: transform; transform: translateZ(0);">
+        <div class="market-tile-card musician-card ${isCurrentActive ? 'active-profile-tile' : ''}" style="background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); opacity: ${isActive ? '1' : '0.75'}; will-change: transform; transform: translateZ(0);">
             
             <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
             <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 180px; background: #0f172a; overflow: hidden;">
@@ -15565,10 +15572,12 @@ function renderMyMusicianItem(m, isActive) {
                     📷 1 / ${photos.length}
                 </span>
 
-                <!-- Fullscreen Expand Button (Oben links wie gewünscht) -->
-                <button class="btn-tile-fullscreen" onclick="event.stopPropagation(); window.openFullscreenFromSlider('${m.id}');" style="position: absolute; top: 10px; left: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: ${photos.length > 0 ? 'flex' : 'none'}; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Vollbild öffnen">
-                    <i class="fa-solid fa-expand" style="font-size: 1.15rem; color: #ffffff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.85)) drop-shadow(0 2px 6px rgba(0,0,0,0.7));"></i>
-                </button>
+                <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
+                ${isNewMus ? `
+                <div class="tile-new-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
+                    NEU
+                </div>
+                ` : ''}
 
                 <!-- Crop Button (Oben rechts bei den Fotos) -->
                 <button class="btn-tile-crop" onclick="event.stopPropagation(); window.cropProfileGalleryPhoto('${m.id}', true);" style="position: absolute; top: 10px; right: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Foto zuschneiden">
@@ -15617,8 +15626,8 @@ function renderMyMusicianItem(m, isActive) {
                     `).join('')}
 
                     <!-- Last Slide: Beschreibung -->
-                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0.3rem 3.2rem 0.5rem; box-sizing: border-box; text-align: center;">
-                        <p style="font-size: 0.82rem; font-weight: 500; color: #f8fafc; line-height: 1.45; margin: 0; max-height: 145px; overflow-y: auto;">
+                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.1rem 3.5rem 2.75rem; box-sizing: border-box; text-align: center;">
+                        <p style="font-size: 0.82rem; font-weight: 500; color: #f8fafc; line-height: 1.45; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box;">
                             ${description}
                         </p>
                     </div>
@@ -15635,11 +15644,10 @@ function renderMyMusicianItem(m, isActive) {
 
                     <!-- Single column list (felder 1-4 standardmäßig sichtbar wie auf dem Markt) -->
                     <div class="tile-info-list" style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.6rem;">
-                        <!-- 1. Musiker-Typ als Tag (ohne Icon, max 1 Typ, lila) -->
-                        <div style="margin-bottom: 0.15rem; display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
-                            <span class="tile-type-flag" style="background: #ffffff; border: 1.5px solid #7c3aed; border-radius: 8px; padding: 0.22rem 0.62rem; display: inline-flex; align-items: center; box-shadow: 0 2px 6px rgba(124, 58, 237, 0.12);">
-                                <span style="color: #7c3aed; font-size: 0.74rem; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; font-family: var(--font-heading);">${((Array.isArray(m.musicianTypes) && m.musicianTypes.length > 0) ? m.musicianTypes[0] : String(m.type || m.category || 'Musiker')).split(',')[0].split('/')[0].split(' - ')[0].trim()}</span>
-                            </span>
+                        <!-- 1. Musiker-Typ (wie die anderen Kriterien, als Erstes) -->
+                        <div style="display: flex; align-items: center; gap: 0.6rem;">
+                            <i class="fa-solid fa-guitar" style="color: ${themeColor}; width: 16px; text-align: center;"></i>
+                            <span>${musTypeLabel}</span>
                         </div>
                         <!-- 2. Ort -->
                         <div style="display: flex; align-items: center; gap: 0.6rem;">
