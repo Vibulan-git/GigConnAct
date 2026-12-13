@@ -29897,7 +29897,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 });
 
                 window.__anfragenCardActionOverride = () => {
-                    if (mode === 'received') {
+                    const effectiveMode = mode === 'requests'
+                        ? (((isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician')) ? 'received' : 'sent')
+                        : mode;
+                    if (effectiveMode === 'received') {
                         return `
                             <div style="display: flex; gap: 0.55rem;">
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; padding: 0.75rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
@@ -29909,7 +29912,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             </div>
                         `;
                     }
-                    if (mode === 'sent') {
+                    if (effectiveMode === 'sent') {
                         const tagShadow = isMusician ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
                         return `
                             <div style="width: 100%; background: #ffffff; color: ${accentColor}; border: 1.5px solid ${accentColor}; box-shadow: ${tagShadow}; font-weight: 800; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; box-sizing: border-box;">
@@ -29974,33 +29977,18 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         let tabContentHtml = '';
 
         if (activeTab === 'requests') {
-            const pillStyle = (key) => {
-                const isAct = activeSubFilter === key;
-                return `padding: 0.55rem 1.15rem; border-radius: 999px; border: 1.5px solid ${isAct ? accentColor : 'var(--border-glass)'}; background: ${isAct ? accentColor : 'var(--bg-card)'}; color: ${isAct ? '#ffffff' : 'var(--text-main)'}; font-weight: 800; font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.18s;`;
-            };
-            subPillsHtml = `
-                <div style="display: flex; gap: 0.6rem; justify-content: center; margin-bottom: 1.35rem; flex-wrap: wrap;">
-                    <button type="button" onclick="window.anfragenSubFilter='received'; window.location.hash='#/vermittlungen?tab=requests&dir=received';" style="${pillStyle('received')}">
-                        <i class="fa-solid fa-inbox"></i> <span>Erhalten (${receivedRequests.length})</span>
-                    </button>
-                    <button type="button" onclick="window.anfragenSubFilter='sent'; window.location.hash='#/vermittlungen?tab=requests&dir=sent';" style="${pillStyle('sent')}">
-                        <i class="fa-solid fa-paper-plane"></i> <span>Gesendet (${sentRequests.length})</span>
-                    </button>
-                </div>
-            `;
-
-            const activeList = activeSubFilter === 'received' ? receivedRequests : sentRequests;
-            if (activeList.length === 0) {
+            const combinedRequests = [...receivedRequests, ...sentRequests];
+            if (combinedRequests.length === 0) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
-                        <i class="fa-solid ${activeSubFilter === 'received' ? 'fa-inbox' : 'fa-paper-plane'}" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">${activeSubFilter === 'received' ? 'Noch keine erhaltenen Anfragen' : 'Noch keine gesendeten Anfragen'}</h3>
+                        <i class="fa-solid fa-paper-plane" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine offenen Anfragen</h3>
                         <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">Stöbere auf dem Markt und sende unverbindliche Anfragen. Kontaktdaten bleiben dabei geschützt.</p>
                         <button type="button" class="btn btn-primary" onclick="window.location.hash='${marketHash}'" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">${marketLabel}</button>
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(activeList, activeSubFilter);
+                tabContentHtml = renderFullMarketCardsForMediations(combinedRequests, 'requests');
             }
         } else if (activeTab === 'matches') {
             if (matches.length === 0) {
