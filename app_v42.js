@@ -822,7 +822,16 @@ window.validateSocialUrl = function(platform, rawUrl) {
         const parsed = new URL(url);
         const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
 
-        if (platform === 'youtube') {
+        if (platform === 'website') {
+            if (!host || !host.includes('.')) {
+                return {
+                    valid: false,
+                    cleanUrl: '',
+                    error: 'Bitte gib eine gültige Webseiten-URL ein (z. B. https://www.deineband.de)'
+                };
+            }
+            return { valid: true, cleanUrl: url };
+        } else if (platform === 'youtube') {
             const isYt = host === 'youtube.com' || host.endsWith('.youtube.com') || host === 'youtu.be' || host.endsWith('.youtu.be');
             if (!isYt) {
                 return {
@@ -15395,13 +15404,23 @@ window.showSocialLinkOrganizerNotice = function() {
 function renderTileMusicianSocialIcons(item, isOrganizerLoggedIn) {
     if (!item) return '';
     const sl = item.socialLinks || {};
+    const web = (item.website || sl.website || '').trim();
     const yt = (item.youtube || sl.youtube || '').trim();
     const sp = (item.spotify || sl.spotify || '').trim();
     const sc = (item.soundcloud || sl.soundcloud || '').trim();
 
-    if (!yt && !sp && !sc) return '';
+    if (!web && !yt && !sp && !sc) return '';
 
     const socialItems = [];
+    if (web) {
+        const url = /^https?:\/\//i.test(web) ? web : `https://${web}`;
+        socialItems.push({
+            type: 'website',
+            title: 'Webseite öffnen',
+            icon: 'fa-solid fa-globe',
+            url: url
+        });
+    }
     if (yt) {
         const url = /^https?:\/\//i.test(yt) ? yt : `https://${yt}`;
         socialItems.push({
@@ -16244,7 +16263,13 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                         <div id="modal-audios-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
                     </div>
 
-                    <!-- Social Media Links (YouTube, Spotify, SoundCloud) -->
+                    <!-- Social Media & Web Links (Webseite, YouTube, Spotify, SoundCloud) -->
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                            <i class="fa-solid fa-globe" style="color: #7c3aed; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                        </label>
+                        <input type="text" inputmode="url" name="website" data-optional="true" class="input-field" placeholder="https://www.deineband.de" value="${musicianObj?.website || musicianObj?.socialLinks?.website || ''}">
+                    </div>
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                             <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
@@ -16792,9 +16817,17 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             endTime: isSoChecked ? (form.querySelector('input[name="availEnd_so"]')?.value || '23:59') : ''
         };
 
+        const rawWeb = (formData.get('website') || '').trim();
         const rawYt = (formData.get('youtube') || '').trim();
         const rawSp = (formData.get('spotify') || '').trim();
         const rawSc = (formData.get('soundcloud') || '').trim();
+
+        const webRes = window.validateSocialUrl('website', rawWeb);
+        if (!webRes.valid) {
+            showToast({ title: "Ungültiger Webseiten-Link ⚠️", message: webRes.error, type: "error" });
+            markInvalid(form.querySelector('input[name="website"]'));
+            return;
+        }
 
         const ytRes = window.validateSocialUrl('youtube', rawYt);
         if (!ytRes.valid) {
@@ -16843,10 +16876,12 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             availability: availability,
             minPublikum: parseInt(form.querySelector('#edit-input-publikum-min')?.value) || 0,
             maxPublikum: parseInt(form.querySelector('#edit-input-publikum-max')?.value) || 500,
+            website: webRes.cleanUrl,
             youtube: ytRes.cleanUrl,
             spotify: spRes.cleanUrl,
             soundcloud: scRes.cleanUrl,
             socialLinks: {
+                website: webRes.cleanUrl,
                 youtube: ytRes.cleanUrl,
                 spotify: spRes.cleanUrl,
                 soundcloud: scRes.cleanUrl
@@ -18310,7 +18345,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <div id="reg-musician-audios-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
                         </div>
 
-                        <!-- Social Media Links (YouTube, Spotify, SoundCloud) -->
+                        <!-- Social Media & Web Links (Webseite, YouTube, Spotify, SoundCloud) -->
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                                <i class="fa-solid fa-globe" style="color: #7c3aed; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            </label>
+                            <input type="text" inputmode="url" name="musWebsite" data-optional="true" class="input-field" placeholder="z. B. https://www.deineband.de">
+                        </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                                 <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
@@ -18969,7 +19010,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     });
 
     function toggleRequired(container, isRequired) {
-        const optionalNames = ['musLocation', 'orgLocationSearch', 'musYoutube', 'musSpotify', 'musSoundcloud', 'youtube', 'spotify', 'soundcloud'];
+        const optionalNames = ['musLocation', 'orgLocationSearch', 'musWebsite', 'musYoutube', 'musSpotify', 'musSoundcloud', 'website', 'youtube', 'spotify', 'soundcloud'];
         container.querySelectorAll('input, select, textarea').forEach(el => {
             if (isRequired) {
                 if (optionalNames.includes(el.name) || el.hasAttribute('data-optional') || el.id === 'input-org-location-search' || el.id === 'input-mus-location-search') {
@@ -19637,10 +19678,16 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     url: typeof a === 'string' ? a : String(a.url || ''),
                     title: typeof a === 'string' ? '' : String(a.title || '')
                 }));
+            const rawMusWebsite = (registerForm.elements.musWebsite?.value || '').trim();
             const rawMusYoutube = (registerForm.elements.musYoutube?.value || '').trim();
             const rawMusSpotify = (registerForm.elements.musSpotify?.value || '').trim();
             const rawMusSoundcloud = (registerForm.elements.musSoundcloud?.value || '').trim();
 
+            const musWebRes = rawMusWebsite ? window.validateSocialUrl('website', rawMusWebsite) : { valid: true, cleanUrl: '' };
+            if (!musWebRes.valid) {
+                showValidationError(registerForm.elements.musWebsite, null, musWebRes.error);
+                return;
+            }
             const musYtRes = rawMusYoutube ? window.validateSocialUrl('youtube', rawMusYoutube) : { valid: true, cleanUrl: '' };
             if (!musYtRes.valid) {
                 showValidationError(registerForm.elements.musYoutube, null, musYtRes.error);
@@ -19657,10 +19704,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 return;
             }
 
+            payload.website = musWebRes.cleanUrl;
             payload.youtube = musYtRes.cleanUrl;
             payload.spotify = musSpRes.cleanUrl;
             payload.soundcloud = musScRes.cleanUrl;
             payload.socialLinks = {
+                website: musWebRes.cleanUrl,
                 youtube: musYtRes.cleanUrl,
                 spotify: musSpRes.cleanUrl,
                 soundcloud: musScRes.cleanUrl
@@ -19703,6 +19752,90 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         }
 
         payload.isPromoCodeApplied = false;
+
+        // Passwortloser Veranstalter-Anfrage-Flow (gleicher Schritt-für-Schritt-Wizard, aber ohne Account-Erstellungsmaske)
+        if (window.pendingOrganizerInquiryTarget && payload.role === 'organizer') {
+            const targetInfo = window.pendingOrganizerInquiryTarget;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Anfrage wird gesendet...`;
+            }
+            try {
+                const fn = firebase.app().functions('europe-west3').httpsCallable('createOrganizerEventPasswordless');
+                const res = await fn({
+                    eventData: {
+                        name: payload.eventName,
+                        eventType: (payload.orgEventTypes && payload.orgEventTypes[0]) || 'Hochzeit',
+                        eventTypes: payload.orgEventTypes || ['Hochzeit'],
+                        musicianTypes: payload.orgMusicianTypes || ['Band'],
+                        location: (payload.orgLocations && payload.orgLocations[0]) || '',
+                        date: (payload.eventDates && payload.eventDates[0]) || '',
+                        dates: payload.eventDates || [],
+                        startTime: payload.eventStartTime || '18:00',
+                        endTime: payload.eventEndTime || '22:00',
+                        genres: payload.orgGenres || ['Pop'],
+                        instruments: payload.orgInstruments || [],
+                        minDuration: Number(payload.orgMinDuration) || 1,
+                        maxDuration: Number(payload.orgMaxDuration) || 3,
+                        duration: Number(payload.orgMaxDuration) || Number(payload.orgMinDuration) || 3,
+                        minPublikum: Number(payload.orgMinPublikum) || 50,
+                        maxPublikum: Number(payload.orgMaxPublikum) || 150,
+                        technik: payload.technik || ['Technik ist noch unklar'],
+                        minBudget: Number(payload.orgMinBudget) || 0,
+                        maxBudget: Number(payload.orgMaxBudget) || 0,
+                        budget: Number(payload.orgMaxBudget) || Number(payload.orgMinBudget) || 0,
+                        description: payload.orgDescription || '',
+                        photos: payload.photos || [],
+                        organizerType: payload.organizerType || 'Privater Veranstalter',
+                        company: payload.company || ''
+                    },
+                    organizerContact: {
+                        name: `${payload.firstName || ''} ${payload.lastName || ''}`.trim() || payload.contactName || 'Veranstalter',
+                        email: payload.email || '',
+                        phone: payload.phone || ''
+                    },
+                    targetMusicianId: targetInfo.musicianId || null,
+                    baseUrl: window.location.origin
+                });
+
+                const result = res.data || {};
+                window.pendingOrganizerInquiryTarget = null;
+
+                if (result.customToken && typeof auth !== 'undefined') {
+                    await auth.signInWithCustomToken(result.customToken);
+                    if (state && result.eventId) {
+                        state.activeEventId = result.eventId;
+                    }
+                    if (typeof closeModal === 'function') closeModal();
+                    if (typeof showToast === 'function') {
+                        showToast({
+                            title: 'Anfrage gesendet! 🎉',
+                            message: 'Wir haben dir zusätzlich deinen persönlichen 1-Klick-Zugangslink per E-Mail geschickt.'
+                        });
+                    }
+                } else {
+                    if (typeof closeModal === 'function') closeModal();
+                    if (typeof showToast === 'function') {
+                        showToast({
+                            title: 'Anfrage gesendet! Prüfe dein Postfach ✉️',
+                            message: 'Wir haben dir einen 1-Klick-Link an deine E-Mail geschickt, damit du alle deine gesendeten Anfragen sehen kannst.',
+                            duration: 9000
+                        });
+                    }
+                }
+                if (typeof onSuccessCallback === 'function') onSuccessCallback();
+            } catch (pwlessErr) {
+                console.error('[Wizard Passwordless Inquiry] Error:', pwlessErr);
+                if (typeof showToast === 'function') {
+                    showToast({ title: 'Fehler', message: pwlessErr.message || 'Anfrage konnte nicht gesendet werden.', type: 'error' });
+                }
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Anfrage senden';
+                }
+            }
+            return;
+        }
 
         if (submitBtn) {
             submitBtn.disabled = true;
@@ -20063,10 +20196,11 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             });
 
             makeStep('mus-social', 'musician', [
+                fgOf('input[name="musWebsite"]'),
                 fgOf('input[name="musYoutube"]'),
                 fgOf('input[name="musSpotify"]'),
                 fgOf('input[name="musSoundcloud"]')
-            ], 'Möchtest du deine Social Media Links hinterlegen?', {
+            ], 'Möchtest du deine Webseite oder Social Media Links hinterlegen?', {
                 optional: true,
                 hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
             });
@@ -20130,16 +20264,17 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
         function updateSocialNextLabel(stepEl) {
             if (!stepEl || stepEl.dataset.stepKey !== 'mus-social') return;
+            const web = (registerForm.elements.musWebsite?.value || '').trim();
             const yt = (registerForm.elements.musYoutube?.value || '').trim();
             const sp = (registerForm.elements.musSpotify?.value || '').trim();
             const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
-            const anyFilled = Boolean(yt || sp || sc);
+            const anyFilled = Boolean(web || yt || sp || sc);
             btnNext.innerHTML = anyFilled
                 ? 'Weiter <i class="fa-solid fa-arrow-right"></i>'
                 : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
         }
 
-        ['musYoutube', 'musSpotify', 'musSoundcloud'].forEach(name => {
+        ['musWebsite', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(name => {
             const inp = registerForm.elements[name];
             if (inp) {
                 inp.addEventListener('input', () => {
@@ -20190,7 +20325,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             btnSubmit.style.setProperty('background', themeGrad, 'important');
             btnSubmit.style.setProperty('border-color', themeBorder, 'important');
             btnSubmit.style.setProperty('color', '#ffffff', 'important');
-            btnSubmit.textContent = 'Registrieren';
+            const isPasswordlessInquiry = Boolean(window.pendingOrganizerInquiryTarget && isOrg);
+            btnSubmit.textContent = isPasswordlessInquiry ? 'Anfrage senden' : 'Registrieren';
 
             if (!isLast) {
                 if (activeStep && activeStep.dataset.stepKey === 'mus-social') {
@@ -20207,9 +20343,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (contactStepEl) {
                 const contactTitleEl = contactStepEl.querySelector('.reg-wizard-question-title');
                 if (contactTitleEl) {
-                    contactTitleEl.textContent = isOrg
-                        ? 'Welche Kontaktdaten dürfen Musiker mit einem Profil sehen?'
-                        : 'Welche Kontaktdaten dürfen Veranstalter mit einem Profil sehen?';
+                    if (isPasswordlessInquiry) {
+                        contactTitleEl.textContent = 'Wie erreichen wir dich bei einem Match? (Kontaktdaten bleiben bis zur Vermittlung geschützt)';
+                    } else {
+                        contactTitleEl.textContent = isOrg
+                            ? 'Welche Kontaktdaten dürfen nach einem Match & Freischaltung geteilt werden?'
+                            : 'Welche Kontaktdaten dürfen nach einem Match & Freischaltung geteilt werden?';
+                    }
                 }
             }
 
@@ -20218,13 +20358,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 if (otc) otc.classList.remove('hidden');
             }
 
-            // Show "Mit Google registrieren / verbinden" on role step and contact step when not yet connected
+            // Show "Mit Google registrieren / verbinden" on role step and contact step when not yet connected (hide in passwordless inquiry mode)
             const googleBox = document.getElementById('google-login-container');
             const googleTxt = document.getElementById('btn-google-login-text');
             if (googleBox && !registerForm.classList.contains('hidden')) {
                 const stepKey = activeStep ? activeStep.dataset.stepKey : '';
                 const isGoogleConnected = Boolean(window.googleRegistrationUser);
-                const showOnThisStep = !isGoogleConnected && (stepKey === 'role' || stepKey === 'contact');
+                const showOnThisStep = !isPasswordlessInquiry && !isGoogleConnected && (stepKey === 'role' || stepKey === 'contact');
                 googleBox.style.display = showOnThisStep ? 'block' : 'none';
                 if (googleTxt) {
                     googleTxt.textContent = stepKey === 'contact' ? 'Mit Google verbinden' : 'Mit Google registrieren';
@@ -20322,9 +20462,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     return true;
                 case 'mus-social': {
                     // OPTIONAL page: empty values allowed, validate URL only if entered
+                    const web = (registerForm.elements.musWebsite?.value || '').trim();
                     const yt = (registerForm.elements.musYoutube?.value || '').trim();
                     const sp = (registerForm.elements.musSpotify?.value || '').trim();
                     const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
+                    if (web) {
+                        const r = window.validateSocialUrl('website', web);
+                        if (!r.valid) { showValidationError(registerForm.elements.musWebsite, null, r.error); return false; }
+                    }
                     if (yt) {
                         const r = window.validateSocialUrl('youtube', yt);
                         if (!r.valid) { showValidationError(registerForm.elements.musYoutube, null, r.error); return false; }
@@ -21339,15 +21484,27 @@ window.updateBottomBar = function() {
             isFavActive = false;
         }
 
+        const currentTabParam = (() => {
+            try {
+                const q = hash.includes('?') ? hash.split('?')[1] : '';
+                return new URLSearchParams(q).get('tab') || '';
+            } catch (e) { return ''; }
+        })();
+
         const isMarketActive = isMarketPage;
-        const isVermittlungenActive = page === 'vermittlungen' || page === 'matches';
+        const isMatchesActive = (page === 'matches') || (page === 'vermittlungen' && currentTabParam === 'matches');
+        const isVermittlungenActive = page === 'vermittlungen' && currentTabParam !== 'matches';
         const isPostboxActive = page === 'postbox';
         const isProfileActive = page === 'profile' || page === 'dashboard';
 
-        // Calculate badge count for Vermittlungen (received requests + unpaid matches for musicians)
+        // Separate badge counts for Matches and Vermittlungen (Anfragen)
+        let matchesBadgeCount = 0;
         let vermittlungenBadgeCount = 0;
-        if (isLoggedIn && typeof window.getPlatformMediationBadgeCount === 'function') {
-            vermittlungenBadgeCount = window.getPlatformMediationBadgeCount() || 0;
+        if (isLoggedIn && Array.isArray(window.platformMediations)) {
+            matchesBadgeCount = window.platformMediations.filter(m => m.status === 'matched').length;
+            vermittlungenBadgeCount = window.platformMediations.filter(m =>
+                m.status === 'requested' && ((isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'))
+            ).length;
         }
 
         // Calculate unread count for postbox
@@ -21380,16 +21537,25 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">${marketTitle}</span>
                     </button>
 
-                    <!-- 2. Vermittlungen (Anfrage -> Match -> Vermittlung) -->
-                    <button class="bottom-bar-item tab-matches ${themeClass} ${isVermittlungenActive ? 'active' : ''}" id="bottom-bar-tab-vermittlungen" aria-label="Vermittlungen" title="Vermittlungen">
+                    <!-- 2. Matches -->
+                    <button class="bottom-bar-item tab-matches ${themeClass} ${isMatchesActive ? 'active' : ''}" id="bottom-bar-tab-matches" aria-label="Matches" title="Matches">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-handshake"></i>
+                            ${matchesBadgeCount > 0 ? `<span class="bottom-bar-badge">${matchesBadgeCount}</span>` : ''}
+                        </div>
+                        <span class="bottom-bar-label">Matches</span>
+                    </button>
+
+                    <!-- 3. Vermittlungen (Anfragen & Vermittelt) -->
+                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isVermittlungenActive ? 'active' : ''}" id="bottom-bar-tab-vermittlungen" aria-label="Vermittlungen" title="Vermittlungen">
+                        <div class="bottom-bar-icon-wrapper">
+                            <i class="fa-solid fa-paper-plane"></i>
                             ${vermittlungenBadgeCount > 0 ? `<span class="bottom-bar-badge">${vermittlungenBadgeCount}</span>` : ''}
                         </div>
                         <span class="bottom-bar-label">Vermittlungen</span>
                     </button>
 
-                    <!-- 3. Postfach (nur freigeschaltete Chats) -->
+                    <!-- 4. Postfach (nur freigeschaltete Chats) -->
                     <button class="bottom-bar-item tab-postbox ${isPostboxActive ? 'active' : ''}" id="bottom-bar-tab-postbox" aria-label="Chat" title="Chat">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-comments"></i>
@@ -21398,7 +21564,7 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Chat</span>
                     </button>
 
-                    <!-- 4. Profil / Anmelden -->
+                    <!-- 5. Profil / Anmelden -->
                     <button class="bottom-bar-item tab-profile ${isProfileActive ? 'active' : ''}" id="bottom-bar-tab-profile" aria-label="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}" title="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="${isLoggedIn ? 'fa-regular fa-circle-user' : 'fa-solid fa-right-to-bracket'}"></i>
@@ -21429,23 +21595,46 @@ window.updateBottomBar = function() {
             });
         }
 
+        // Click handler: Matches
+        const btnMatches = bar.querySelector('#bottom-bar-tab-matches');
+        if (btnMatches) {
+            btnMatches.addEventListener('click', () => {
+                try {
+                    if (!isLoggedIn) {
+                        window.loginRedirectHash = '#/vermittlungen?tab=matches';
+                        if (typeof showModal === 'function') showModal('auth');
+                        return;
+                    }
+                    window.vermittlungenActiveTab = 'matches';
+                    if (window.location.hash !== '#/vermittlungen?tab=matches') {
+                        window.location.hash = '#/vermittlungen?tab=matches';
+                    } else if (typeof handleRouting === 'function') {
+                        handleRouting();
+                    }
+                } catch (e) {
+                    window.location.hash = '#/vermittlungen?tab=matches';
+                }
+            });
+        }
+
         // Click handler: Vermittlungen
         const btnVermittlungen = bar.querySelector('#bottom-bar-tab-vermittlungen');
         if (btnVermittlungen) {
             btnVermittlungen.addEventListener('click', () => {
                 try {
                     if (!isLoggedIn) {
-                        window.loginRedirectHash = '#/vermittlungen';
+                        window.loginRedirectHash = '#/vermittlungen?tab=requests';
                         if (typeof showModal === 'function') showModal('auth');
                         return;
                     }
-                    if (!window.location.hash.startsWith('#/vermittlungen')) {
-                        window.location.hash = '#/vermittlungen';
+                    window.vermittlungenActiveTab = 'requests';
+                    if (window.location.hash !== '#/vermittlungen?tab=requests') {
+                        window.location.hash = '#/vermittlungen?tab=requests';
                     } else if (typeof handleRouting === 'function') {
                         handleRouting();
                     }
                 } catch (e) {
-                    window.location.hash = '#/vermittlungen';
+                    window.location.hash = '#/vermittlungen?tab=requests';
                 }
             });
         }
@@ -29859,202 +30048,34 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         `;
     };
 
-    // Passwortloses Event-First-Modal für Veranstalter (ohne Registrierung/Passwort)
+    // Passwortloses Schritt-für-Schritt Event-Formular (exakt der gleiche Fragen-Wizard wie bei der Account-Erstellung, nur ohne Account-Maske)
     window.openPasswordlessOrganizerEventModal = function(targetMusicianId, targetMusicianName) {
-        const modalContainer = document.getElementById('modal-container');
-        if (!modalContainer) return;
-
-        const safeTargetName = escapeHtmlSafe(targetMusicianName || '');
-        const heading = targetMusicianId
-            ? `Anfrage an ${safeTargetName} senden`
-            : 'Event kostenlos eintragen';
-
-        modalContainer.classList.remove('hidden');
-        modalContainer.innerHTML = `
-            <div class="modal-content" style="max-width: 560px; width: 94%; max-height: 90vh; overflow-y: auto; padding: 1.5rem; border-radius: 18px; position: relative;">
-                <button type="button" id="btn-close-pwless-modal" style="position: absolute; top: 14px; right: 14px; background: transparent; border: none; font-size: 1.35rem; color: var(--text-muted); cursor: pointer;" aria-label="Schließen">✕</button>
-
-                <div style="margin-bottom: 1rem;">
-                    <span style="display: inline-block; font-size: 0.74rem; font-weight: 800; text-transform: uppercase; color: #2563eb; background: rgba(37,99,235,0.1); padding: 0.25rem 0.6rem; border-radius: 999px; margin-bottom: 0.45rem;">Kostenlos &amp; ohne Passwort</span>
-                    <h2 style="margin: 0 0 0.3rem; font-family: var(--font-heading); font-size: 1.35rem; color: var(--text-main);">${heading}</h2>
-                    <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                        Gib kurz deine Event-Eckdaten an. Deine Kontaktdaten bleiben verborgen und werden erst nach einem Match und abgeschlossener Vermittlung freigegeben.
-                    </p>
-                    <button type="button" id="btn-pwless-existing-login" style="margin-top: 0.5rem; background: none; border: none; padding: 0; color: #2563eb; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-decoration: underline;">
-                        Schon einmal angefragt? Hier per E-Mail-Link anmelden
-                    </button>
-                </div>
-
-                <form id="pwless-organizer-event-form" style="display: flex; flex-direction: column; gap: 0.8rem;">
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Event-Typ *</label>
-                            <select name="eventType" required style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main);">
-                                <option value="Hochzeit">Hochzeit</option>
-                                <option value="Geburtstag">Geburtstag</option>
-                                <option value="Firmenfeier">Firmenfeier</option>
-                                <option value="Stadtfest / Festival">Stadtfest / Festival</option>
-                                <option value="Club / Bar">Club / Bar</option>
-                                <option value="Konzert / Gala">Konzert / Gala</option>
-                                <option value="Sonstiges">Sonstiges</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Datum *</label>
-                            <input type="date" name="date" required style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Ort / Stadt *</label>
-                            <input type="text" name="location" required placeholder="z. B. München" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Budget (€) *</label>
-                            <input type="number" name="budget" required min="50" step="50" placeholder="z. B. 1200" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Spielzeit (Std.)</label>
-                            <input type="number" name="duration" min="0.5" max="12" step="0.5" value="3" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Gästeanzahl (ca.)</label>
-                            <input type="number" name="maxPublikum" min="10" step="10" value="100" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Musikrichtung</label>
-                            <input type="text" name="genres" placeholder="z. B. Pop, Rock, Jazz" value="Pop" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Technik</label>
-                            <select name="technik" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main);">
-                                <option value="Musiker bringt Technik mit">Musiker bringt Technik mit</option>
-                                <option value="Technik vor Ort vorhanden">Technik vor Ort vorhanden</option>
-                                <option value="nach Vereinbarung">Nach Vereinbarung</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <hr style="border: 0; border-top: 1px dashed var(--border-glass); margin: 0.25rem 0;">
-
-                    <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">
-                        <i class="fa-solid fa-shield-halved" style="color: #2563eb; margin-right: 4px;"></i>
-                        Geschützte Kontaktdaten (für Musiker erst nach Match + Freischaltung sichtbar):
-                    </div>
-
-                    <div>
-                        <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Dein Name *</label>
-                        <input type="text" name="contactName" required placeholder="Vor- und Nachname" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                    </div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem;">
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">E-Mail *</label>
-                            <input type="email" name="contactEmail" required placeholder="name@beispiel.de" style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                        <div>
-                            <label style="display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.25rem; color: var(--text-main);">Telefon (optional)</label>
-                            <input type="tel" name="contactPhone" placeholder="+49 ..." style="width: 100%; padding: 0.6rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-input, #fff); color: var(--text-main); box-sizing: border-box;">
-                        </div>
-                    </div>
-
-                    <button type="submit" id="btn-submit-pwless-event" class="btn btn-primary" style="margin-top: 0.4rem; width: 100%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); border: none; padding: 0.85rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.95rem; cursor: pointer;">
-                        <i class="fa-solid fa-paper-plane"></i> ${targetMusicianId ? 'Anfrage kostenlos senden' : 'Event kostenlos eintragen'}
-                    </button>
-                </form>
-            </div>
-        `;
-
-        const closeModal = () => {
-            modalContainer.classList.add('hidden');
-            modalContainer.innerHTML = '';
+        window.pendingOrganizerInquiryTarget = {
+            musicianId: targetMusicianId || null,
+            musicianName: targetMusicianName || 'Musiker'
         };
-
-        modalContainer.querySelector('#btn-close-pwless-modal')?.addEventListener('click', closeModal);
-        modalContainer.querySelector('#btn-pwless-existing-login')?.addEventListener('click', () => {
-            closeModal();
-            window.loginRedirectHash = '#/musicians';
-            if (typeof showModal === 'function') {
-                showModal('auth', () => { if (typeof handleRouting === 'function') handleRouting(); }, 'organizer');
+        if (typeof showModal === 'function') {
+            showModal('auth', () => {
+                if (typeof handleRouting === 'function') handleRouting();
+            }, 'organizer_only');
+        }
+        // Direkt den Schritt-für-Schritt-Fragen-Tab öffnen und Tab-Label anpassen
+        setTimeout(() => {
+            const tabReg = document.getElementById('tab-register-btn');
+            const closeBtn = document.getElementById('btn-close-modal');
+            if (tabReg) {
+                tabReg.textContent = 'Anfrage senden';
+                tabReg.click();
             }
-        });
-
-        modalContainer.querySelector('#pwless-organizer-event-form')?.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const form = e.currentTarget;
-            const submitBtn = form.querySelector('#btn-submit-pwless-event');
-            const origText = submitBtn.innerHTML;
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird gesendet...';
-
-            const fd = new FormData(form);
-            const genresList = String(fd.get('genres') || 'Pop').split(',').map(s => s.trim()).filter(Boolean);
-            const maxPub = Number(fd.get('maxPublikum')) || 100;
-
-            try {
-                const fn = firebase.app().functions('europe-west3').httpsCallable('createOrganizerEventPasswordless');
-                const res = await fn({
-                    eventData: {
-                        eventType: fd.get('eventType'),
-                        date: fd.get('date'),
-                        location: fd.get('location'),
-                        budget: Number(fd.get('budget')) || 0,
-                        duration: Number(fd.get('duration')) || 3,
-                        minPublikum: Math.max(10, Math.floor(maxPub * 0.6)),
-                        maxPublikum: maxPub,
-                        genres: genresList,
-                        technik: [String(fd.get('technik') || 'nach Vereinbarung')]
-                    },
-                    organizerContact: {
-                        name: fd.get('contactName'),
-                        email: fd.get('contactEmail'),
-                        phone: fd.get('contactPhone') || ''
-                    },
-                    targetMusicianId: targetMusicianId || null,
-                    baseUrl: window.location.origin
-                });
-
-                const result = res.data || {};
-                if (result.customToken && typeof auth !== 'undefined') {
-                    // Neuer Veranstalter: sofort im Hintergrund einloggen -> "Anfrage gesendet" ist direkt sichtbar!
-                    await auth.signInWithCustomToken(result.customToken);
-                    if (state && result.eventId) {
-                        state.activeEventId = result.eventId;
-                    }
-                    closeModal();
-                    if (typeof showToast === 'function') {
-                        showToast({
-                            title: targetMusicianId ? 'Anfrage gesendet! 🎉' : 'Event eingetragen! 🎉',
-                            message: 'Du bist automatisch angemeldet und wir haben dir zusätzlich deinen 1-Klick-Zugangslink per E-Mail geschickt.'
-                        });
-                    }
-                } else {
-                    // Bestehende E-Mail: Sicherheitsbedingt kein Auto-Login, sondern Magic-Link per E-Mail
-                    closeModal();
-                    if (typeof showToast === 'function') {
-                        showToast({
-                            title: 'Anfrage gesendet! Prüfe dein Postfach ✉️',
-                            message: 'Wir haben dir einen 1-Klick-Anmeldelink an deine E-Mail geschickt, damit du alle deine gesendeten Anfragen sehen kannst.',
-                            duration: 9000
-                        });
-                    }
-                }
-            } catch (err) {
-                console.error('[openPasswordlessOrganizerEventModal] Error:', err);
-                if (typeof showToast === 'function') {
-                    showToast({ title: 'Fehler', message: err.message || 'Event konnte nicht gespeichert werden.' });
-                }
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = origText;
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    window.pendingOrganizerInquiryTarget = null;
+                }, { once: true });
             }
-        });
+            if (typeof window.__regWizardSync === 'function') {
+                window.__regWizardSync();
+            }
+        }, 30);
     };
 })();
 

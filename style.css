@@ -7935,6 +7935,20 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     font-size: 1.15rem;
 }
 
+.tile-social-badge-link.tile-social-website {
+    color: #7c3aed;
+    background: rgba(124, 58, 237, 0.08);
+    border: 1.5px solid rgba(124, 58, 237, 0.25);
+}
+
+.tile-social-badge-link.tile-social-website:hover:not(.disabled) {
+    background: #7c3aed;
+    color: #ffffff;
+    border-color: #7c3aed;
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+}
+
 .tile-social-badge-link.tile-social-youtube {
     color: #ff0000;
     background: rgba(255, 0, 0, 0.08);

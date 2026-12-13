@@ -4148,23 +4148,29 @@ exports.createOrganizerEventPasswordless = functions
 
             // Event-Dokument mit den 10 Kriterien (OHNE Klarnamen / E-Mail / Telefon im öffentlichen Event)
             const eventTitle = (eventData.name && String(eventData.name).trim()) || `${eventData.eventType || 'Event'} in ${eventData.location}`;
+            const datesArr = Array.isArray(eventData.dates) && eventData.dates.length > 0 ? eventData.dates : (eventData.date ? [eventData.date] : []);
+            const eventTypesArr = Array.isArray(eventData.eventTypes) && eventData.eventTypes.length > 0 ? eventData.eventTypes : [eventData.eventType || 'Hochzeit'];
+            const photosArr = Array.isArray(eventData.photos) ? eventData.photos : [];
             const eventRecord = {
                 id: eventId,
                 creatorId: uid,
                 name: eventTitle,
                 title: eventTitle,
-                type: eventData.eventType || 'Hochzeit',
-                eventType: eventData.eventType || 'Hochzeit',
-                eventTypes: [eventData.eventType || 'Hochzeit'],
+                type: eventTypesArr[0] || 'Hochzeit',
+                eventType: eventTypesArr[0] || 'Hochzeit',
+                eventTypes: eventTypesArr,
                 location: String(eventData.location).trim(),
-                date: eventData.date || '',
-                dates: eventData.date ? [eventData.date] : [],
-                budget: Number(eventData.budget) || 0,
-                minBudget: Number(eventData.budget) || 0,
-                maxBudget: Number(eventData.budget) || 0,
-                duration: Number(eventData.duration) || 3,
-                minDuration: Number(eventData.duration) || 3,
-                maxDuration: Number(eventData.duration) || 3,
+                locations: [String(eventData.location).trim()],
+                date: datesArr[0] || '',
+                dates: datesArr,
+                startTime: eventData.startTime || '18:00',
+                endTime: eventData.endTime || '22:00',
+                budget: Number(eventData.maxBudget || eventData.budget) || 0,
+                minBudget: Number(eventData.minBudget || eventData.budget) || 0,
+                maxBudget: Number(eventData.maxBudget || eventData.budget) || 0,
+                duration: Number(eventData.maxDuration || eventData.duration) || 3,
+                minDuration: Number(eventData.minDuration || eventData.duration) || 1,
+                maxDuration: Number(eventData.maxDuration || eventData.duration) || 3,
                 minPublikum: Number(eventData.minPublikum) || 50,
                 maxPublikum: Number(eventData.maxPublikum) || 150,
                 genres: Array.isArray(eventData.genres) && eventData.genres.length > 0 ? eventData.genres : ['Pop'],
@@ -4172,6 +4178,9 @@ exports.createOrganizerEventPasswordless = functions
                 instruments: Array.isArray(eventData.instruments) ? eventData.instruments : [],
                 technik: Array.isArray(eventData.technik) && eventData.technik.length > 0 ? eventData.technik : ['nach Vereinbarung'],
                 description: eventData.description ? String(eventData.description).trim() : '',
+                photos: photosArr,
+                image: photosArr[0] || '',
+                organizerType: eventData.organizerType || 'Privater Veranstalter',
                 createdAt: now,
                 updatedAt: now
             };
