@@ -5985,7 +5985,7 @@ input[type="range"].input-field {
     font-size: 0.95rem;
     font-weight: 800;
     border: 1px solid rgba(255, 255, 255, 0.25) !important;
-    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.35), 0 4px 12px rgba(37, 99, 235, 0.25) !important;
+    box-shadow: none !important;
     cursor: pointer;
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -6001,13 +6001,13 @@ body:not(.has-bottom-bar) .market-floating-filter-pill {
 .market-floating-filter-pill:hover {
     transform: translateX(-50%) translateY(-2px);
     background: linear-gradient(135deg, #6d28d9 0%, #1d4ed8 100%) !important;
-    box-shadow: 0 14px 32px rgba(124, 58, 237, 0.45), 0 6px 14px rgba(37, 99, 235, 0.3) !important;
+    box-shadow: none !important;
     border-color: rgba(255, 255, 255, 0.4) !important;
 }
 
 .market-floating-filter-pill:active {
     transform: translateX(-50%) scale(0.96);
-    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3) !important;
+    box-shadow: none !important;
 }
 
 .market-floating-filter-pill .floating-filter-icon {
@@ -9367,7 +9367,24 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    max-height: 340px;
+    max-height: min(46vh, 320px);
+}
+
+@media (max-width: 768px) {
+    .hero-role-dropdown.is-types-step {
+        max-height: min(36vh, 235px) !important;
+    }
+}
+
+.btn-close-filters-bottom,
+#btn-close-filters-bottom,
+.btn-close-filters-bottom:hover,
+#btn-close-filters-bottom:hover,
+.btn-close-filters-bottom:active,
+#btn-close-filters-bottom:active,
+.btn-close-filters-bottom:focus,
+#btn-close-filters-bottom:focus {
+    box-shadow: none !important;
 }
 
 .hero-role-back-btn {

@@ -7889,7 +7889,7 @@ function renderLandingPage(container, onNavigate) {
                                 </div>
                                 <div class="hero-trust-tile">
                                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-champagne-glasses"></i></span>
-                                    <span class="hero-trust-tile-text">Firmenfeiern &amp; Co.</span>
+                                    <span class="hero-trust-tile-text">Firmenfeiern</span>
                                 </div>
                             </div>
                         </div>
@@ -8116,7 +8116,7 @@ function renderLandingPage(container, onNavigate) {
                 </div>
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-champagne-glasses"></i></span>
-                    <span class="hero-trust-tile-text">Firmenfeiern &amp; Co.</span>
+                    <span class="hero-trust-tile-text">Firmenfeiern</span>
                 </div>
             </div>`,
             // 2. 3-Stufen-Vermittlungsmodell: Anfragen, Matches, Vermittlungen
@@ -8264,6 +8264,12 @@ function renderLandingPage(container, onNavigate) {
             'Tänzer', 'Sonstige'
         ];
 
+        const HERO_ORGANIZER_TYPES = [
+            'Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation',
+            'Firma', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter',
+            'Verein', 'Sonstige'
+        ];
+
         const ALL_EVENT_VALUES = HERO_EVENT_TYPES.map(e => e.value);
 
         let selectedOccasionValue = '';
@@ -8276,7 +8282,7 @@ function renderLandingPage(container, onNavigate) {
         let dropdownStep = 'choice'; // 'choice' | 'types'
 
         function getActiveTargetPool() {
-            if (selectedRole === 'musician') return ALL_EVENT_VALUES;
+            if (selectedRole === 'musician') return HERO_ORGANIZER_TYPES;
             if (selectedRole === 'organizer') return HERO_MUSICIAN_TYPES;
             return [];
         }
@@ -8361,7 +8367,7 @@ function renderLandingPage(container, onNavigate) {
                         </button>
                     </div>
                     <span class="hero-target-dropdown-title" style="width: 100%; text-align: left;">
-                        ${isSearchingMusicians ? 'Welche Musiker-Typen suchst du?' : 'Welche Veranstalter- / Event-Typen suchst du?'}
+                        ${isSearchingMusicians ? 'Welche Musiker-Typen suchst du?' : 'Welche Veranstalter-Typen suchst du?'}
                     </span>
                 </div>
                 <div class="hero-target-list">
@@ -8377,7 +8383,7 @@ function renderLandingPage(container, onNavigate) {
                     }).join('')}
                 </div>
                 <div class="hero-role-dropdown-footer">
-                    <button type="button" class="hero-role-done-btn" id="hero-role-done-btn">Übernehmen</button>
+                    <button type="button" class="hero-role-done-btn" id="hero-role-done-btn" style="background: ${isSearchingMusicians ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)' : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'} !important;">Übernehmen</button>
                 </div>
             `;
 
@@ -30062,15 +30068,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 1.2rem;">
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests&dir=${activeSubFilter}'" style="${tabBtnStyle('requests')}">
                         <span>Anfragen</span>
-                        <span style="font-size: 0.78rem; opacity: 0.9;">(${requests.length})</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=matches'" style="${tabBtnStyle('matches')}">
                         <span>Matches</span>
-                        <span style="font-size: 0.78rem; opacity: 0.9;">(${matches.length})</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
                         <span>Vermittlungen</span>
-                        <span style="font-size: 0.78rem; opacity: 0.9;">(${unlocked.length})</span>
                     </button>
                 </div>
 
