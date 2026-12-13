@@ -7872,24 +7872,24 @@ function renderLandingPage(container, onNavigate) {
                         <!-- Front: Headline -->
                         <div class="hero-medal-face hero-medal-face-front" id="hero-medal-front">
                             <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
+                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungsplattform</span> für</span>
                                 <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
                         </div>
-                        <!-- Back: 3 Square Benefits Tiles -->
+                        <!-- Back: Erste 3 Kacheln (Anfragen, Matches, Vermittlungen) -->
                         <div class="hero-medal-face hero-medal-face-back" id="hero-medal-back">
                             <div class="hero-trust-grid">
                                 <div class="hero-trust-tile">
-                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
-                                    <span class="hero-trust-tile-text">100 % Kostenlos</span>
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
+                                    <span class="hero-trust-tile-text">Anfragen</span>
                                 </div>
                                 <div class="hero-trust-tile">
-                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
-                                    <span class="hero-trust-tile-text">500+ Kontakte</span>
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
+                                    <span class="hero-trust-tile-text">Matches</span>
                                 </div>
                                 <div class="hero-trust-tile">
-                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
-                                    <span class="hero-trust-tile-text">Unverbindlich</span>
+                                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
+                                    <span class="hero-trust-tile-text">Vermittlungen</span>
                                 </div>
                             </div>
                         </div>
@@ -8095,7 +8095,7 @@ function renderLandingPage(container, onNavigate) {
     if (heroMedalCard) {
         const frontSlides = [
             `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">kostenlose</span> Plattform für</span>
+                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungsplattform</span> für</span>
                 <span style="display: block;"><span style="color: #a855f7; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.16em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
             </h1>`,
             `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
@@ -8104,20 +8104,22 @@ function renderLandingPage(container, onNavigate) {
             </h1>`
         ];
         const backSlides = [
+            // 1. Erste 3 Kacheln: Anfragen, Matches, Vermittlungen
             `<div class="hero-trust-grid">
                 <div class="hero-trust-tile">
-                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
-                    <span class="hero-trust-tile-text">100 % Kostenlos</span>
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-paper-plane"></i></span>
+                    <span class="hero-trust-tile-text">Anfragen</span>
                 </div>
                 <div class="hero-trust-tile">
-                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
-                    <span class="hero-trust-tile-text">500+ Kontakte</span>
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
+                    <span class="hero-trust-tile-text">Matches</span>
                 </div>
                 <div class="hero-trust-tile">
-                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
-                    <span class="hero-trust-tile-text">Unverbindlich</span>
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-unlock-keyhole"></i></span>
+                    <span class="hero-trust-tile-text">Vermittlungen</span>
                 </div>
             </div>`,
+            // 2. Event-Kategorien
             `<div class="hero-trust-grid">
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-ring"></i></span>
@@ -8130,6 +8132,21 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-trust-tile">
                     <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-champagne-glasses"></i></span>
                     <span class="hero-trust-tile-text">Firmenfeiern &amp; Co.</span>
+                </div>
+            </div>`,
+            // 3. Als letztes die anderen 3 Vorteilskacheln
+            `<div class="hero-trust-grid">
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-circle-check"></i></span>
+                    <span class="hero-trust-tile-text">100 % Kostenlos</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-users"></i></span>
+                    <span class="hero-trust-tile-text">500+ Kontakte</span>
+                </div>
+                <div class="hero-trust-tile">
+                    <span class="hero-trust-tile-icon" aria-hidden="true"><i class="fa-solid fa-shield-halved"></i></span>
+                    <span class="hero-trust-tile-text">Unverbindlich</span>
                 </div>
             </div>`
         ];
@@ -8145,7 +8162,7 @@ function renderLandingPage(container, onNavigate) {
                 window.__heroMedalFlipInterval = null;
                 return;
             }
-            flipStep = (flipStep + 1) % 4;
+            flipStep = (flipStep + 1) % 6;
             if (flipStep === 1) {
                 backEl.innerHTML = backSlides[0];
                 card.classList.add('is-flipped');
@@ -8154,6 +8171,12 @@ function renderLandingPage(container, onNavigate) {
                 card.classList.remove('is-flipped');
             } else if (flipStep === 3) {
                 backEl.innerHTML = backSlides[1];
+                card.classList.add('is-flipped');
+            } else if (flipStep === 4) {
+                frontEl.innerHTML = frontSlides[0];
+                card.classList.remove('is-flipped');
+            } else if (flipStep === 5) {
+                backEl.innerHTML = backSlides[2];
                 card.classList.add('is-flipped');
             } else {
                 frontEl.innerHTML = frontSlides[0];
