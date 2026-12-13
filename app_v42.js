@@ -4925,10 +4925,18 @@ class StateManager {
     toggleEventActive(eventId) {
         const event = this.events.find(e => e.id === eventId);
         if (event) {
-            const nextActive = event.isActive === false ? true : false;
-            db.collection('events').doc(eventId).update({ isActive: nextActive })
+            const currentlyInactive = event.isActive === false || event.status === 'inactive' || event.isCanceled === true;
+            const nextActive = currentlyInactive ? true : false;
+            const patch = {
+                isActive: nextActive,
+                status: nextActive ? 'active' : 'inactive',
+                ...(nextActive ? { isCanceled: false } : {})
+            };
+            db.collection('events').doc(eventId).update(patch)
                 .catch(err => console.error("toggleEventActive Firestore write failed:", err));
             event.isActive = nextActive;
+            event.status = patch.status;
+            if (nextActive) event.isCanceled = false;
             return { success: true, isActive: nextActive };
         }
         return { success: false };
@@ -5201,10 +5209,16 @@ class StateManager {
     toggleMusicianActive(musicianId) {
         const musician = this.musicians.find(m => m.id === musicianId);
         if (musician) {
-            const nextActive = musician.isActive === false ? true : false;
-            db.collection('musicians').doc(musicianId).update({ isActive: nextActive })
+            const currentlyInactive = musician.isActive === false || musician.status === 'inactive';
+            const nextActive = currentlyInactive ? true : false;
+            const patch = {
+                isActive: nextActive,
+                status: nextActive ? 'active' : 'inactive'
+            };
+            db.collection('musicians').doc(musicianId).update(patch)
                 .catch(err => console.error("toggleMusicianActive Firestore write failed:", err));
             musician.isActive = nextActive;
+            musician.status = patch.status;
             return { success: true, isActive: nextActive };
         }
         return { success: false };
@@ -15069,7 +15083,6 @@ function renderOrganizerEventItem(e, isActive) {
                     <h3 id="tile-title-${e.id}" style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.3rem; line-height: 1.25;">
                         ${e.name}
                         ${e.isCanceled ? ' <span style="background:rgba(255,75,75,0.1); color:var(--color-red); font-size:0.65rem; padding:0.1rem 0.35rem; border-radius:4px;"><i class="fa-solid fa-ban"></i> Abgesagt</span>' : ''}
-                        ${!isActive ? ' <span style="background:rgba(249,115,22,0.1); color:var(--color-orange); font-size:0.65rem; padding:0.1rem 0.35rem; border-radius:4px;"><i class="fa-solid fa-pause"></i> Pausiert</span>' : ''}
                     </h3>
 
                     <!-- Single column list (felder 1-4 standardmäßig sichtbar wie auf dem Markt) -->
@@ -15209,7 +15222,7 @@ function renderMyEventsContent(container) {
                 <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
                         <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
-                            <i class="fa-solid ${primaryEvent && !primaryIsActive ? 'fa-pause' : 'fa-calendar-check'}"></i>
+                            <i class="fa-solid fa-calendar-check"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0;">
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
@@ -15680,7 +15693,6 @@ function renderMyMusicianItem(m, isActive) {
                 <div>
                     <h3 id="tile-title-${m.id}" style="font-family: var(--font-heading); font-size: 1.15rem; font-weight: 800; color: var(--text-main); margin: 0 0 0.3rem; line-height: 1.25;">
                         ${m.name}
-                        ${!isActive ? ' <span style="background:rgba(249,115,22,0.1); color:var(--color-orange); font-size:0.65rem; padding:0.1rem 0.35rem; border-radius:4px;"><i class="fa-solid fa-pause"></i> Pausiert</span>' : ''}
                     </h3>
 
                     <!-- Single column list (felder 1-4 standardmäßig sichtbar wie auf dem Markt) -->
@@ -15795,7 +15807,7 @@ function renderMyMusiciansContent(container) {
                 <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
                         <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
-                            <i class="fa-solid ${primaryMusician && !primaryIsActive ? 'fa-pause' : 'fa-guitar'}"></i>
+                            <i class="fa-solid fa-guitar"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0;">
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
@@ -21853,6 +21865,13 @@ window.updateHeaderActionPills = function() {
                             <span class="header-profile-item-name" style="display: inline-flex; align-items: center; gap: 0.45rem; color: ${themeColor};">
                                 <i class="fa-solid fa-plus" style="font-size: 0.85rem; color: ${themeColor};"></i>
                                 ${isMusicianRole ? 'Neues Musiker-Profil' : 'Neues Event erstellen'}
+                            </span>
+                        </button>
+                        <div style="height: 1px; background: rgba(15, 23, 42, 0.08); margin: 0.35rem 0;"></div>
+                        <button type="button" class="header-profile-dropdown-item" id="header-profile-logout-btn" style="color: #ef4444; font-weight: 700;">
+                            <span class="header-profile-item-name" style="display: inline-flex; align-items: center; gap: 0.45rem; color: #ef4444;">
+                                <i class="fa-solid fa-right-from-bracket" style="font-size: 0.85rem; color: #ef4444;"></i>
+                                Ausloggen
                             </span>
                         </button>
                     </div>
