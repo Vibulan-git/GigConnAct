@@ -15204,47 +15204,30 @@ function renderMyEventsContent(container) {
 
 
     const activeId = state.activeEventId;
-    const isAllSelected = activeId === 'all';
-    const selectedEvent = (!isAllSelected && activeId) ? allMyEvents.find(e => e.id === activeId) : null;
-
-    let displayActiveEvents = activeEvents;
-    let displayDeactivatedEvents = deactivatedEvents;
-    let sectionTitle = `Meine Events (${activeEvents.length})`;
-    let inactiveSectionTitle = `Inaktive Events (${deactivatedEvents.length})`;
-
-    if (selectedEvent) {
-        sectionTitle = 'Mein Event-Profil';
-        if (isEventActive(selectedEvent)) {
-            displayActiveEvents = [selectedEvent];
-            displayDeactivatedEvents = [];
-        } else {
-            displayActiveEvents = [];
-            displayDeactivatedEvents = [selectedEvent];
-            inactiveSectionTitle = 'Mein inaktives Event-Profil';
-        }
-    } else if (!isAllSelected) {
-        if (allMyEvents.length <= 1) {
-            sectionTitle = 'Mein Event-Profil';
-        }
-    }
+    const selectedEvent = activeId ? allMyEvents.find(e => e.id === activeId) : (allMyEvents[0] || null);
+    const displayEvents = selectedEvent ? [selectedEvent] : allMyEvents;
+    const primaryEvent = displayEvents[0] || null;
+    const primaryIsActive = primaryEvent ? isEventActive(primaryEvent) : false;
+    const sectionTitle = displayEvents.length > 1 ? `Meine Events (${displayEvents.length})` : 'Mein Event';
 
     container.innerHTML = `
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
-            <!-- Active Events -->
+            <!-- Mein Event (aktiv oder pausiert in einer einzigen Kachel) -->
             <div class="profile-section-card contact-details">
                 <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
                         <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
-                            <i class="fa-solid fa-calendar-check"></i>
+                            <i class="fa-solid ${primaryEvent && !primaryIsActive ? 'fa-pause' : 'fa-calendar-check'}"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0;">
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
+                            ${primaryEvent && !primaryIsActive ? `<p style="font-size: 0.75rem; color: #64748b; margin: 0.1rem 0 0;">Pausiert – aktuell im Markt nicht sichtbar</p>` : ''}
                         </div>
                     </div>
                     <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
-                        ${displayActiveEvents.length > 0 ? `
-                        <button type="button" class="btn-pause-my-event" data-id="${displayActiveEvents[0].id}" title="Event pausieren" aria-label="Event pausieren" style="width: 30px; height: 30px; border-radius: 50%; background: rgba(37, 99, 235, 0.12); color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
-                            <i class="fa-solid fa-pause"></i>
+                        ${primaryEvent ? `
+                        <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" aria-label="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="width: 30px; height: 30px; border-radius: 50%; background: ${primaryIsActive ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#2563eb' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(37, 99, 235, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
+                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i>
                         </button>
                         ` : ''}
                         <button type="button" id="btn-create-event-modal" title="Neues Event erstellen" aria-label="Neues Event erstellen" style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.28);">
@@ -15254,41 +15237,18 @@ function renderMyEventsContent(container) {
                 </div>
                 
                 <div class="my-events-list">
-                    ${displayActiveEvents.length === 0 ? `
+                    ${displayEvents.length === 0 ? `
                         <div style="padding:4rem 1rem; text-align:center; color:var(--text-muted); margin-bottom: 1rem;">
                             <i class="fa-solid fa-calendar-days" style="font-size:2.5rem; color:var(--border-glass); margin-bottom:0.8rem;"></i>
-                            <p>${selectedEvent ? 'Dieses Event-Profil ist aktuell nicht aktiv.' : 'Keine aktiven Events vorhanden.'}</p>
+                            <p>Noch kein Event vorhanden.</p>
                         </div>
                     ` : `
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 0.5rem;">
-                            ${displayActiveEvents.map(e => renderOrganizerEventItem(e, true)).join('')}
+                            ${displayEvents.map(e => renderOrganizerEventItem(e, isEventActive(e))).join('')}
                         </div>
                     `}
                 </div>
             </div>
-
-            <!-- Deactivated / Finished Events -->
-            ${displayDeactivatedEvents.length > 0 ? `
-            <div class="profile-section-card" style="opacity:0.9; border: none !important; border-top: none !important;">
-                <div class="profile-section-header">
-                    <div style="display: flex; align-items: center; gap: 0.85rem;">
-                        <div class="profile-section-badge-icon" style="background: rgba(148, 163, 184, 0.15); color: #64748b;">
-                            <i class="fa-solid fa-calendar-minus"></i>
-                        </div>
-                        <div class="profile-section-title-group">
-                            <h3 style="color: #475569 !important;">${inactiveSectionTitle}</h3>
-                            <p>Diese Events sind aktuell im Markt nicht sichtbar.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="my-events-list">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem;">
-                        ${displayDeactivatedEvents.map(e => renderOrganizerEventItem(e, false)).join('')}
-                    </div>
-                </div>
-            </div>
-            ` : ''}
         </div>
     `;
 
@@ -15843,47 +15803,31 @@ function renderMyMusiciansContent(container) {
     const isLimitReached = allMyMusicians.length >= 5;
 
     const activeId = state.activeMusicianId;
-    const isAllSelected = activeId === 'all';
-    const selectedMusician = (!isAllSelected && activeId) ? allMyMusicians.find(m => m.id === activeId) : null;
-
-    let displayActiveMusicians = activeMusicians;
-    let displayDeactivatedMusicians = deactivatedMusicians;
-    let sectionTitle = `Meine Musiker (${activeMusicians.length})`;
-    let inactiveSectionTitle = `Inaktive Musiker (${deactivatedMusicians.length})`;
-
-    if (selectedMusician) {
-        sectionTitle = 'Mein Musiker-Profil';
-        if (selectedMusician.isActive !== false && selectedMusician.status !== 'inactive') {
-            displayActiveMusicians = [selectedMusician];
-            displayDeactivatedMusicians = [];
-        } else {
-            displayActiveMusicians = [];
-            displayDeactivatedMusicians = [selectedMusician];
-            inactiveSectionTitle = 'Mein inaktives Musiker-Profil';
-        }
-    } else if (!isAllSelected) {
-        if (allMyMusicians.length <= 1) {
-            sectionTitle = 'Mein Musiker-Profil';
-        }
-    }
+    const selectedMusician = activeId ? allMyMusicians.find(m => m.id === activeId) : (allMyMusicians[0] || null);
+    const displayMusicians = selectedMusician ? [selectedMusician] : allMyMusicians;
+    const primaryMusician = displayMusicians[0] || null;
+    const isMusicianActiveFn = (m) => Boolean(m && m.isActive !== false && m.status !== 'inactive');
+    const primaryIsActive = isMusicianActiveFn(primaryMusician);
+    const sectionTitle = displayMusicians.length > 1 ? `Meine Profile (${displayMusicians.length})` : 'Mein Profil';
 
     container.innerHTML = `
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
-            <!-- Active Musicians -->
+            <!-- Mein Profil (aktiv oder pausiert in einer einzigen Kachel) -->
             <div class="profile-section-card musician-profile">
                 <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
                     <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
                         <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
-                            <i class="fa-solid fa-guitar"></i>
+                            <i class="fa-solid ${primaryMusician && !primaryIsActive ? 'fa-pause' : 'fa-guitar'}"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0;">
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${sectionTitle}</h3>
+                            ${primaryMusician && !primaryIsActive ? `<p style="font-size: 0.75rem; color: #64748b; margin: 0.1rem 0 0;">Pausiert – aktuell im Markt ausgeblendet</p>` : ''}
                         </div>
                     </div>
                     <div style="display: inline-flex; align-items: center; gap: 0.4rem; flex-shrink: 0;">
-                        ${displayActiveMusicians.length > 0 ? `
-                        <button type="button" class="btn-pause-my-musician" data-id="${displayActiveMusicians[0].id}" title="Profil pausieren" aria-label="Profil pausieren" style="width: 30px; height: 30px; border-radius: 50%; background: rgba(124, 58, 237, 0.12); color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
-                            <i class="fa-solid fa-pause"></i>
+                        ${primaryMusician ? `
+                        <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" aria-label="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="width: 30px; height: 30px; border-radius: 50%; background: ${primaryIsActive ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#7c3aed' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; flex-shrink: 0;">
+                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i>
                         </button>
                         ` : ''}
                         <button type="button" id="btn-create-musician-modal" title="Neues Musiker-Profil erstellen" aria-label="Neues Musiker-Profil erstellen" style="width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; display: inline-flex; align-items: center; justify-content: center; font-size: 0.84rem; cursor: pointer; flex-shrink: 0; box-shadow: 0 2px 8px rgba(124, 58, 237, 0.28);">
@@ -15893,41 +15837,18 @@ function renderMyMusiciansContent(container) {
                 </div>
                 
                 <div class="my-musicians-list">
-                    ${displayActiveMusicians.length === 0 ? `
+                    ${displayMusicians.length === 0 ? `
                         <div style="padding:4rem 1rem; text-align:center; color:var(--text-muted); margin-bottom: 1rem;">
                             <i class="fa-solid fa-guitar" style="font-size:2.5rem; color:var(--border-glass); margin-bottom:0.8rem;"></i>
-                            <p>${selectedMusician ? 'Dieses Musiker-Profil ist aktuell pausiert.' : 'Keine aktiven Musiker vorhanden.'}</p>
+                            <p>Noch kein Profil vorhanden.</p>
                         </div>
                     ` : `
                         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 0.5rem;">
-                            ${displayActiveMusicians.map(m => renderMyMusicianItem(m, true)).join('')}
+                            ${displayMusicians.map(m => renderMyMusicianItem(m, isMusicianActiveFn(m))).join('')}
                         </div>
                     `}
                 </div>
             </div>
-
-            <!-- Paused / Inactive Musicians -->
-            ${displayDeactivatedMusicians.length > 0 ? `
-            <div class="profile-section-card" style="opacity:0.9; border: none !important; border-top: none !important;">
-                <div class="profile-section-header">
-                    <div style="display: flex; align-items: center; gap: 0.85rem;">
-                        <div class="profile-section-badge-icon" style="background: rgba(148, 163, 184, 0.15); color: #64748b;">
-                            <i class="fa-solid fa-pause"></i>
-                        </div>
-                        <div class="profile-section-title-group">
-                            <h3 style="color: #475569 !important;">${inactiveSectionTitle}</h3>
-                            <p>Diese Musiker sind aktuell im Markt ausgeblendet.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="my-musicians-list">
-                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem;">
-                        ${displayDeactivatedMusicians.map(m => renderMyMusicianItem(m, false)).join('')}
-                    </div>
-                </div>
-            </div>
-            ` : ''}
         </div>
     `;
 
