@@ -380,12 +380,12 @@ body {
         font-size: 1.05rem !important;
     }
     .header-action-pill.header-profile-pill {
-        padding: 0 0.75rem !important;
+        padding: 0 0.5rem !important;
         min-width: auto !important;
-        max-width: 92vw !important;
+        max-width: 56vw !important;
     }
     .header-profile-name-text {
-        max-width: 86vw !important;
+        max-width: 54vw !important;
         font-size: 1.05rem !important;
     }
     .logo-title-nav {
@@ -7294,28 +7294,6 @@ body.landing-page-active #app-bottom-bar,
     filter: drop-shadow(0 0 8px rgba(232, 121, 249, 0.9));
 }
 
-/* Logo nur auf der Homepage sichtbar; auf allen anderen Seiten (Markt / eingeloggt) ausgeblendet & Header-Schrift zentriert + größer */
-body:not(.landing-page-active) #logo-link {
-    display: none !important;
-}
-body:not(.landing-page-active) .header-container {
-    justify-content: center !important;
-}
-body:not(.landing-page-active) #main-nav {
-    display: none !important;
-}
-body:not(.landing-page-active) #auth-area {
-    margin: 0 auto !important;
-    justify-content: center !important;
-}
-body:not(.landing-page-active) .header-action-pill .header-pill-count {
-    font-size: 1.75rem !important;
-}
-body:not(.landing-page-active) .header-action-pill .header-pill-label,
-body:not(.landing-page-active) .header-profile-name-text {
-    font-size: 1.38rem !important;
-}
-
 .bottom-bar-label {
     font-size: 0.68rem;
     font-family: var(--font-heading);
@@ -7333,7 +7311,7 @@ body:not(.landing-page-active) .header-profile-name-text {
 }
 
 /* ============================================================================
-   Helle Top- & Bottom-Bar im eingeloggten Bereich (Variante B + farbige Zahl)
+   Helle Top- & Bottom-Bar im eingeloggten Bereich (Variante B, alles in Rollenfarbe)
    ============================================================================ */
 body.user-logged-in:not(.landing-page-active) .app-header:not(.transparent-header) {
     background: rgba(248, 250, 252, 0.94) !important;
@@ -7343,22 +7321,31 @@ body.user-logged-in:not(.landing-page-active) .app-header:not(.transparent-heade
     box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04) !important;
 }
 
-body.user-logged-in:not(.landing-page-active) .header-action-pill .header-pill-label,
-body.user-logged-in:not(.landing-page-active) .header-profile-name-text {
-    color: #0f172a !important;
-    text-shadow: none !important;
-}
-
-body.user-logged-in:not(.landing-page-active) .header-action-pill .header-pill-count {
+body.user-logged-in:not(.landing-page-active) .app-header:not(.transparent-header) .logo-title-nav {
+    background: linear-gradient(90deg, #7c3aed 0%, #2563eb 100%) !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
     color: #7c3aed !important;
     text-shadow: none !important;
 }
 
-body.user-logged-in.user-role-organizer:not(.landing-page-active) .header-action-pill .header-pill-count {
+body.user-logged-in:not(.landing-page-active) .header-action-pill .header-pill-count,
+body.user-logged-in:not(.landing-page-active) .header-action-pill .header-pill-label,
+body.user-logged-in:not(.landing-page-active) .header-profile-name-text {
+    color: #7c3aed !important;
+    text-shadow: none !important;
+}
+
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .header-action-pill .header-pill-count,
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .header-action-pill .header-pill-label,
+body.user-logged-in.user-role-organizer:not(.landing-page-active) .header-profile-name-text {
     color: #2563eb !important;
 }
 
-body.user-logged-in.user-role-musician:not(.landing-page-active) .header-action-pill .header-pill-count {
+body.user-logged-in.user-role-musician:not(.landing-page-active) .header-action-pill .header-pill-count,
+body.user-logged-in.user-role-musician:not(.landing-page-active) .header-action-pill .header-pill-label,
+body.user-logged-in.user-role-musician:not(.landing-page-active) .header-profile-name-text {
     color: #7c3aed !important;
 }
 
@@ -7409,19 +7396,6 @@ body.user-logged-in.user-role-organizer:not(.landing-page-active) .bottom-bar-it
 
 body.user-logged-in.user-role-organizer:not(.landing-page-active) .bottom-bar-item.active::after {
     background: #2563eb !important;
-    box-shadow: none !important;
-}
-
-body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites,
-body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites .bottom-bar-icon-wrapper i,
-body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites .bottom-bar-label {
-    color: #e11d48 !important;
-    filter: none !important;
-    text-shadow: none !important;
-}
-
-body.user-logged-in:not(.landing-page-active) .bottom-bar-item.active.tab-favorites::after {
-    background: #e11d48 !important;
     box-shadow: none !important;
 }
 
