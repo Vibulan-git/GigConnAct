@@ -959,6 +959,21 @@
       ],
       "callableTrigger": {},
       "entryPoint": "createMusicianAutopilotWithProfile"
+    },
+    "resetAndSeedDemoProfilesHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "resetAndSeedDemoProfilesHttp"
     }
   },
   "specVersion": "v1alpha1",

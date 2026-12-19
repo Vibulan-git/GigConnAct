@@ -5476,6 +5476,243 @@ exports.createMusicianAutopilotWithProfile = functions
         }
     });
 
+// FULL RESTART: Alle Events, Musiker & Vermittlungen löschen + 50 neue (Demo)-Profile (25 Musiker + 25 Events) anlegen
+exports.resetAndSeedDemoProfilesHttp = functions
+    .region('europe-west3')
+    .https.onRequest(async (req, res) => {
+        const key = req.query.key || (req.body && req.body.key);
+        if (key !== 'gigconnact_clean_2026') {
+            res.status(403).send('Forbidden');
+            return;
+        }
+
+        const db = admin.firestore();
+        const now = new Date().toISOString();
+
+        async function deleteAllInCollection(colName) {
+            const snap = await db.collection(colName).get();
+            let deleted = 0;
+            let batch = db.batch();
+            let opCount = 0;
+            for (const doc of snap.docs) {
+                batch.delete(doc.ref);
+                deleted++;
+                opCount++;
+                if (opCount >= 400) {
+                    await batch.commit();
+                    batch = db.batch();
+                    opCount = 0;
+                }
+            }
+            if (opCount > 0) await batch.commit();
+            return deleted;
+        }
+
+        try {
+            const deletedEvents = await deleteAllInCollection('events');
+            const deletedMusicians = await deleteAllInCollection('musicians');
+            const deletedMediations = await deleteAllInCollection('mediations');
+
+            // Alte profileId-Verknüpfungen bei Users zurücksetzen (Accounts bleiben erhalten)
+            const usersSnap = await db.collection('users').get();
+            let uBatch = db.batch();
+            let uOps = 0;
+            for (const uDoc of usersSnap.docs) {
+                const uData = uDoc.data();
+                if (uData && uData.profileId) {
+                    uBatch.update(uDoc.ref, { profileId: null, updatedAt: now });
+                    uOps++;
+                    if (uOps >= 400) {
+                        await uBatch.commit();
+                        uBatch = db.batch();
+                        uOps = 0;
+                    }
+                }
+            }
+            if (uOps > 0) await uBatch.commit();
+
+            const demoPhotos = [
+                'unsplash_band_stage_1.jpg',
+                'unsplash_concert_1.jpg',
+                'unsplash_concert_2.jpg',
+                'unsplash_concert_3.jpg',
+                'unsplash_concert_4.jpg',
+                'unsplash_concert_5.jpg',
+                'unsplash_concert_lights.jpg',
+                'unsplash_crowd_stage.jpg',
+                'unsplash_festival_stage.jpg'
+            ];
+
+            const musicianSeeds = [
+                { name: 'Velvet Grooves (Demo)', city: 'Köln', types: ['Band', 'Coverband'], genres: ['Pop', 'Funk', 'Soul', 'Charts'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug', 'Klavier'], minB: 1200, maxB: 2600, minD: 2, maxD: 5, minP: 50, maxP: 400, desc: 'Energiegeladene 5-köpfige Live-Band aus Köln für Hochzeiten, Galas und Firmenfeiern.' },
+                { name: 'DJ Pulse & Beats (Demo)', city: 'Berlin', types: ['DJ'], genres: ['House', 'Dance', 'Charts', '90er', '2000er'], instruments: ['DJ Controller'], minB: 600, maxB: 1400, minD: 3, maxD: 7, minP: 40, maxP: 500, desc: 'Professioneller Open-Format Event- und Hochzeits-DJ mit eigener Licht- und Tonanlage.' },
+                { name: 'Clara & Ben Akustik (Demo)', city: 'München', types: ['Duo'], genres: ['Pop', 'Indie', 'Soul', 'Folk'], instruments: ['Akustik', 'Gesang', 'Gitarre'], minB: 650, maxB: 1300, minD: 1, maxD: 3, minP: 20, maxP: 180, desc: 'Gefühlvolles Akustik-Duo für freie Trauungen, Sektempfänge und stilvolle Dinner.' },
+                { name: 'Midnight Brass Collective (Demo)', city: 'Hamburg', types: ['Band', 'Big Band'], genres: ['Funk', 'Jazz', 'Soul', 'Pop'], instruments: ['Gesang', 'Saxophon', 'Trompete', 'Bass', 'Schlagzeug'], minB: 1800, maxB: 3500, minD: 2, maxD: 4, minP: 80, maxP: 600, desc: 'Mitreißende Brass- & Partyband aus Hamburg für große Firmenfeiern und Stadtfeste.' },
+                { name: 'Lukas Bergmann Piano (Demo)', city: 'Frankfurt am Main', types: ['Solokünstler'], genres: ['Jazz', 'Klassisch', 'Pop', 'Evergreens'], instruments: ['Klavier'], minB: 450, maxB: 950, minD: 1, maxD: 4, minP: 20, maxP: 250, desc: 'Eleganter Bar- und Konzertpianist für Empfänge, Galas und stilvolle Hochzeiten.' },
+                { name: 'Elena Vogt Vocals (Demo)', city: 'Stuttgart', types: ['Sänger', 'Solokünstler'], genres: ['Pop', 'Soul', 'Gospel', 'R&B'], instruments: ['Gesang', 'Klavier'], minB: 400, maxB: 900, minD: 0.5, maxD: 2, minP: 20, maxP: 200, desc: 'Ausdrucksstarke Hochzeitssängerin für Kirche, Standesamt und freie Trauungen.' },
+                { name: 'Rheinland Rockers (Demo)', city: 'Düsseldorf', types: ['Coverband', 'Band'], genres: ['Rock', '80er', '90er', 'Pop'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], minB: 1100, maxB: 2400, minD: 2, maxD: 5, minP: 60, maxP: 500, desc: 'Handgemachter Classic- & Party-Rock für Stadtfeste, Polterabende und Jubiläen.' },
+                { name: 'Nordlicht Jazz Trio (Demo)', city: 'Hannover', types: ['Trio', 'Ensemble'], genres: ['Jazz', 'Blues', 'Soul'], instruments: ['Klavier', 'Bass', 'Saxophon'], minB: 850, maxB: 1650, minD: 1.5, maxD: 4, minP: 30, maxP: 250, desc: 'Stilvoller Lounge- und Swing-Jazz für Messen, Firmen-Dinner und Empfänge.' },
+                { name: 'Salsa Fuego Band (Demo)', city: 'Leipzig', types: ['Band'], genres: ['Latin', 'Funk', 'Dance'], instruments: ['Gesang', 'Percussion', 'Trompete', 'Bass', 'Gitarre'], minB: 1300, maxB: 2500, minD: 2, maxD: 4, minP: 50, maxP: 400, desc: 'Sommerliche Latin- & Salsa-Rhythmen für Gartenpartys, Sommerfeste und Festivals.' },
+                { name: 'DJane Mira Sound (Demo)', city: 'Dresden', types: ['DJ'], genres: ['Elektronisch', 'House', 'Charts', 'Pop'], instruments: ['DJ Controller'], minB: 550, maxB: 1250, minD: 3, maxD: 6, minP: 40, maxP: 350, desc: 'Moderne Club- & Event-DJane mit feinem Gespür für volle Tanzflächen.' },
+                { name: 'Alpenklang Partyband (Demo)', city: 'Nürnberg', types: ['Coverband', 'Band'], genres: ['Schlager', 'Pop', 'Rock', 'Evergreens'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug', 'Klavier'], minB: 1400, maxB: 2800, minD: 3, maxD: 5, minP: 100, maxP: 800, desc: 'Stimmungsgaranten für Volksfeste, Oktoberfeste, Hochzeiten und Vereinsfeiern.' },
+                { name: 'Saitenzauber Quartett (Demo)', city: 'Bonn', types: ['Ensemble'], genres: ['Klassisch', 'Pop', 'Evergreens'], instruments: ['Geige', 'Cello'], minB: 900, maxB: 1800, minD: 1, maxD: 3, minP: 30, maxP: 300, desc: 'Modernes Streichquartett: von Mozart bis Bridgerton-Pop für Trauungen & Galas.' },
+                { name: 'Acoustic Sunset Trio (Demo)', city: 'Freiburg', types: ['Trio'], genres: ['Pop', 'Folk', 'Indie', 'Rock'], instruments: ['Akustik', 'Gesang', 'Gitarre', 'Percussion'], minB: 850, maxB: 1600, minD: 2, maxD: 4, minP: 30, maxP: 200, desc: 'Unplugged-Feeling mit dreistimmigem Gesang für Sommerfeste und Hochzeiten.' },
+                { name: 'Max Köhler Saxophon (Demo)', city: 'Münster', types: ['Solokünstler'], genres: ['House', 'Jazz', 'Pop', 'Soul'], instruments: ['Saxophon'], minB: 500, maxB: 1100, minD: 1, maxD: 3, minP: 30, maxP: 300, desc: 'Live-Saxophonist für Sektempfang, Lounge oder als Highlight gemeinsam mit DJ.' },
+                { name: 'The Funky Monkeys (Demo)', city: 'Mannheim', types: ['Band', 'Coverband'], genres: ['Funk', 'Soul', 'Dance', 'Charts'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug', 'Saxophon'], minB: 1500, maxB: 2900, minD: 2, maxD: 4, minP: 80, maxP: 500, desc: 'Groovige Funk- & Disco-Showband aus Mannheim mit 100 % Tanzgarantie.' },
+                { name: 'Harfenklang Sophie (Demo)', city: 'Augsburg', types: ['Solokünstler'], genres: ['Klassisch', 'Folk', 'Pop'], instruments: ['Harfe', 'Gesang'], minB: 450, maxB: 950, minD: 0.5, maxD: 2, minP: 20, maxP: 180, desc: 'Verzaubernde Harfenmusik für kirchliche & freie Trauungen sowie Sektempfänge.' },
+                { name: 'DJ Tom Classic & Modern (Demo)', city: 'Karlsruhe', types: ['DJ'], genres: ['80er', '90er', '2000er', 'Charts', 'Schlager'], instruments: ['DJ Controller'], minB: 500, maxB: 1200, minD: 3, maxD: 7, minP: 30, maxP: 350, desc: 'Erfahrener Hochzeits- und Geburtstags-DJ für gemischtes Publikum jeden Alters.' },
+                { name: 'Soul Sisters Duo (Demo)', city: 'Wiesbaden', types: ['Duo', 'Sänger'], genres: ['Soul', 'R&B', 'Pop', 'Gospel'], instruments: ['Gesang', 'Klavier'], minB: 750, maxB: 1450, minD: 1, maxD: 3, minP: 30, maxP: 250, desc: 'Gänsehaut-Stimmen im zweistimmigen Soul- & Pop-Sound für exklusive Events.' },
+                { name: 'Ruhrpott Beatbox & Brass (Demo)', city: 'Essen', types: ['Band', 'Showkünstler'], genres: ['Hip Hop', 'Funk', 'Pop', 'Charts'], instruments: ['Gesang', 'Saxophon', 'Trompete', 'Percussion'], minB: 1200, maxB: 2400, minD: 1, maxD: 3, minP: 60, maxP: 500, desc: 'Einzigartige Walking-Act & Bühnenshow für Messen, Firmenfeiern und Stadtfeste.' },
+                { name: 'Klangwerk Alleinunterhalter (Demo)', city: 'Dortmund', types: ['Alleinunterhalter'], genres: ['Schlager', 'Evergreens', 'Pop', '80er'], instruments: ['Gesang', 'Klavier', 'Gitarre'], minB: 400, maxB: 900, minD: 2, maxD: 5, minP: 25, maxP: 180, desc: 'Vielseitiger Live-Musiker für runde Geburtstage, Jubiläen und Vereinsfeste.' },
+                { name: 'Hanseatic Jazz & Swing (Demo)', city: 'Bremen', types: ['Band', 'Ensemble'], genres: ['Jazz', 'Evergreens', 'Soul'], instruments: ['Gesang', 'Klavier', 'Bass', 'Schlagzeug', 'Saxophon'], minB: 1300, maxB: 2500, minD: 2, maxD: 4, minP: 50, maxP: 350, desc: 'Stilvolle Swing- & Jazzband aus Bremen für Galas, Empfänge und Hochzeiten.' },
+                { name: 'Mainz Acoustic Pop Duo (Demo)', city: 'Mainz', types: ['Duo'], genres: ['Pop', 'Charts', 'Indie', '2010er'], instruments: ['Akustik', 'Gesang', 'Gitarre'], minB: 600, maxB: 1200, minD: 1.5, maxD: 3.5, minP: 20, maxP: 150, desc: 'Charmantes Akustik-Duo aus Rheinhessen für Weinguts-Hochzeiten und Gartenfeste.' },
+                { name: 'Heidelberg Classical Strings (Demo)', city: 'Heidelberg', types: ['Trio', 'Ensemble'], genres: ['Klassisch', 'Pop'], instruments: ['Geige', 'Cello', 'Klavier'], minB: 800, maxB: 1600, minD: 1, maxD: 3, minP: 25, maxP: 250, desc: 'Kammermusikalisches Trio für Schlösser, Sektempfänge und gehobene Feiern.' },
+                { name: 'Donau Groove Coverband (Demo)', city: 'Regensburg', types: ['Coverband', 'Band'], genres: ['Pop', 'Rock', 'Charts', '90er'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug', 'Klavier'], minB: 1350, maxB: 2700, minD: 3, maxD: 5, minP: 80, maxP: 500, desc: 'Professionelle Party- und Hochzeitsband aus Bayern mit eigener Profi-Technik.' },
+                { name: 'Franconia Latin & Jazz (Demo)', city: 'Würzburg', types: ['Trio', 'Band'], genres: ['Latin', 'Jazz', 'Soul'], instruments: ['Gitarre', 'Bass', 'Percussion', 'Gesang'], minB: 850, maxB: 1650, minD: 2, maxD: 4, minP: 30, maxP: 220, desc: 'Warme Bossa-Nova- und Latin-Jazz-Klänge für Sommerfeste und Weinabende.' }
+            ];
+
+            const eventSeeds = [
+                { name: 'Sommerhochzeit am Rhein (Demo)', city: 'Köln', date: '2027-06-19', eventTypes: ['Hochzeit'], musTypes: ['Band', 'Coverband'], genres: ['Pop', 'Funk', 'Charts'], instruments: ['Gesang', 'Gitarre', 'Schlagzeug'], minB: 1200, maxB: 2500, minD: 3, maxD: 5, minP: 80, maxP: 130, orgType: 'Privater Veranstalter', desc: 'Wir feiern unsere Hochzeit in einer schönen Location in Köln und suchen eine mitreißende Live-Band für die Abendparty.' },
+                { name: 'Firmen-Sommerfest TechHub (Demo)', city: 'Berlin', date: '2027-07-08', eventTypes: ['Firmenfeier', 'Sommerfest'], musTypes: ['DJ', 'Band'], genres: ['House', 'Pop', 'Funk'], instruments: ['DJ Controller', 'Saxophon'], minB: 800, maxB: 1800, minD: 3, maxD: 5, minP: 100, maxP: 220, orgType: 'Unternehmen', desc: 'Großes Sommerfest auf unserer Dachterrasse in Berlin-Mitte – moderner Sound für entspannten Start und Party.' },
+                { name: 'Freie Trauung & Sektempfang (Demo)', city: 'München', date: '2027-05-22', eventTypes: ['Hochzeit'], musTypes: ['Duo', 'Sänger'], genres: ['Pop', 'Soul', 'Indie'], instruments: ['Akustik', 'Gesang', 'Gitarre'], minB: 500, maxB: 1200, minD: 1.5, maxD: 3, minP: 60, maxP: 100, orgType: 'Privater Veranstalter', desc: 'Stilvolle musikalische Begleitung für unsere freie Trauung im Garten und den anschließenden Sektempfang.' },
+                { name: 'Hafen-Gala & Kundenabend (Demo)', city: 'Hamburg', date: '2027-09-16', eventTypes: ['Firmenfeier', 'Gala'], musTypes: ['Band', 'Ensemble'], genres: ['Jazz', 'Soul', 'Funk'], instruments: ['Saxophon', 'Klavier', 'Bass'], minB: 1500, maxB: 3200, minD: 2, maxD: 4, minP: 120, maxP: 280, orgType: 'Unternehmen', desc: 'Gehobene Abendveranstaltung in der Hamburger Speicherstadt mit Dinner-Musik und tanzbarem Abschluss.' },
+                { name: '40. Geburtstag im Loft (Demo)', city: 'Frankfurt am Main', date: '2027-04-17', eventTypes: ['Geburtstag'], musTypes: ['DJ'], genres: ['90er', '2000er', 'Charts', 'House'], instruments: ['DJ Controller'], minB: 500, maxB: 1100, minD: 4, maxD: 6, minP: 50, maxP: 90, orgType: 'Privater Veranstalter', desc: 'Lockere Geburtstagsparty mit Freunden und Familie – wir wollen eine volle Tanzfläche bis spät in die Nacht!' },
+                { name: 'Weingut-Hochzeit im Spätsommer (Demo)', city: 'Stuttgart', date: '2027-08-28', eventTypes: ['Hochzeit'], musTypes: ['Trio', 'Duo'], genres: ['Pop', 'Folk', 'Soul'], instruments: ['Akustik', 'Gesang', 'Gitarre'], minB: 700, maxB: 1500, minD: 2, maxD: 4, minP: 50, maxP: 110, orgType: 'Privater Veranstalter', desc: 'Romantische Feier im Weinberg rund um Stuttgart – entspannte Live-Musik zum Empfang und Dinner.' },
+                { name: 'Messe-Aftershow Party (Demo)', city: 'Düsseldorf', date: '2027-10-14', eventTypes: ['Firmenfeier'], musTypes: ['Coverband', 'Band'], genres: ['Rock', 'Pop', '80er', 'Charts'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], minB: 1400, maxB: 2800, minD: 2, maxD: 4, minP: 150, maxP: 350, orgType: 'Eventagentur', desc: 'Energetische Aftershow-Party für internationale Messekunden im Herzen von Düsseldorf.' },
+                { name: '50-jähriges Firmenjubiläum (Demo)', city: 'Hannover', date: '2027-06-11', eventTypes: ['Firmenfeier', 'Jubiläum'], musTypes: ['Trio', 'Ensemble'], genres: ['Jazz', 'Evergreens', 'Soul'], instruments: ['Klavier', 'Bass', 'Saxophon'], minB: 900, maxB: 1800, minD: 2, maxD: 4, minP: 80, maxP: 180, orgType: 'Unternehmen', desc: 'Festlicher Empfang mit stilvoller Hintergrundmusik zum 50. Bestehen unseres Familienunternehmens.' },
+                { name: 'Gartenparty im Grünen (Demo)', city: 'Leipzig', date: '2027-07-24', eventTypes: ['Gartenparty', 'Geburtstag'], musTypes: ['Band', 'Trio'], genres: ['Latin', 'Pop', 'Funk'], instruments: ['Gitarre', 'Percussion', 'Gesang'], minB: 750, maxB: 1600, minD: 2, maxD: 4, minP: 45, maxP: 85, orgType: 'Privater Veranstalter', desc: 'Entspannte Sommer-Gartenparty in Leipzig mit Cocktailbar und grooviger Live-Musik.' },
+                { name: 'Herbst-Hochzeit im Schloss (Demo)', city: 'Dresden', date: '2027-09-25', eventTypes: ['Hochzeit'], musTypes: ['DJ', 'Solokünstler'], genres: ['Charts', 'Pop', 'House', '80er'], instruments: ['DJ Controller'], minB: 600, maxB: 1300, minD: 4, maxD: 6, minP: 70, maxP: 120, orgType: 'Privater Veranstalter', desc: 'Hochzeitsfeier in einem Schloss nahe Dresden – wir suchen einen professionellen DJ für die Party.' },
+                { name: 'Altstadt-Sommerfest Bühne (Demo)', city: 'Nürnberg', date: '2027-07-17', eventTypes: ['Stadtfest', 'Sommerfest'], musTypes: ['Coverband', 'Band'], genres: ['Pop', 'Rock', 'Schlager', '90er'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], minB: 1500, maxB: 3000, minD: 3, maxD: 5, minP: 250, maxP: 600, orgType: 'Verein / Stadt', desc: 'Abend-Headliner für unsere Hauptbühne beim jährlichen Sommerfest in Nürnberg.' },
+                { name: 'Kirchliche Trauung & Empfang (Demo)', city: 'Bonn', date: '2027-05-15', eventTypes: ['Hochzeit'], musTypes: ['Ensemble', 'Solokünstler'], genres: ['Klassisch', 'Pop'], instruments: ['Geige', 'Cello'], minB: 700, maxB: 1600, minD: 1, maxD: 2.5, minP: 60, maxP: 120, orgType: 'Privater Veranstalter', desc: 'Streichmusik für unsere Trauung in Bonn und moderne Pop-Arrangements beim Sektempfang.' },
+                { name: 'Scheunenhochzeit Schwarzwald (Demo)', city: 'Freiburg', date: '2027-08-14', eventTypes: ['Hochzeit'], musTypes: ['Trio', 'Band'], genres: ['Indie', 'Folk', 'Pop', 'Rock'], instruments: ['Akustik', 'Gesang', 'Gitarre', 'Percussion'], minB: 900, maxB: 1900, minD: 2.5, maxD: 4.5, minP: 65, maxP: 110, orgType: 'Privater Veranstalter', desc: 'Gemütliche Scheunenhochzeit mit entspanntem Akustik-Set am Nachmittag und Party am Abend.' },
+                { name: 'Roof-Top Networking Event (Demo)', city: 'Münster', date: '2027-06-24', eventTypes: ['Firmenfeier'], musTypes: ['Solokünstler', 'DJ'], genres: ['House', 'Jazz', 'Soul'], instruments: ['Saxophon', 'DJ Controller'], minB: 550, maxB: 1300, minD: 2, maxD: 4, minP: 60, maxP: 140, orgType: 'Unternehmen', desc: 'Stilvolles Business-Networking in Münster mit coolem Chillout- & Lounge-Saxophon.' },
+                { name: 'Große Vereins-Jubiläumsparty (Demo)', city: 'Mannheim', date: '2027-10-02', eventTypes: ['Jubiläum', 'Party'], musTypes: ['Band', 'Coverband'], genres: ['Funk', 'Soul', 'Pop', 'Charts'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug', 'Saxophon'], minB: 1400, maxB: 2800, minD: 3, maxD: 4.5, minP: 150, maxP: 350, orgType: 'Verein', desc: 'Große Jubiläumsparty unseres Sportvereins in Mannheim – wir wünschen uns beste Partystimmung!' },
+                { name: 'Standesamt & Sektempfang (Demo)', city: 'Augsburg', date: '2027-04-24', eventTypes: ['Hochzeit'], musTypes: ['Solokünstler', 'Sänger'], genres: ['Klassisch', 'Pop', 'Folk'], instruments: ['Harfe', 'Gesang'], minB: 400, maxB: 950, minD: 1, maxD: 2, minP: 30, maxP: 70, orgType: 'Privater Veranstalter', desc: 'Feierliche musikalische Begleitung für unser Standesamt und den Sektempfang im Innenhof.' },
+                { name: '30. Geburtstag Club-Feeling (Demo)', city: 'Karlsruhe', date: '2027-03-20', eventTypes: ['Geburtstag'], musTypes: ['DJ'], genres: ['Charts', '90er', '2000er', 'Dance'], instruments: ['DJ Controller'], minB: 450, maxB: 1000, minD: 4, maxD: 6, minP: 45, maxP: 90, orgType: 'Privater Veranstalter', desc: 'Coole Location gemietet für meinen 30. Geburtstag – jetzt fehlt nur noch der richtige DJ!' },
+                { name: 'Charity-Dinner im Kurhaus (Demo)', city: 'Wiesbaden', date: '2027-11-06', eventTypes: ['Gala', 'Firmenfeier'], musTypes: ['Duo', 'Sänger'], genres: ['Soul', 'Jazz', 'Pop'], instruments: ['Gesang', 'Klavier'], minB: 800, maxB: 1600, minD: 1.5, maxD: 3, minP: 100, maxP: 220, orgType: 'Stiftung / Verein', desc: 'Stilvolle Gala zugunsten lokaler Projekte – wir suchen erstklassige Live-Stimmen für den Abend.' },
+                { name: 'Innovations-Kongress Abendevent (Demo)', city: 'Essen', date: '2027-09-09', eventTypes: ['Firmenfeier'], musTypes: ['Band', 'Showkünstler'], genres: ['Funk', 'Pop', 'Hip Hop'], instruments: ['Saxophon', 'Trompete', 'Percussion'], minB: 1200, maxB: 2500, minD: 1.5, maxD: 3, minP: 120, maxP: 300, orgType: 'Eventagentur', desc: 'Abwechslungsreicher Live-Act als Überraschungs-Highlight für unsere Kongressgäste in Essen.' },
+                { name: '60. Geburtstag im Landhaus (Demo)', city: 'Dortmund', date: '2027-05-29', eventTypes: ['Geburtstag'], musTypes: ['Alleinunterhalter', 'Duo'], genres: ['Evergreens', '80er', 'Pop', 'Schlager'], instruments: ['Gesang', 'Klavier', 'Gitarre'], minB: 450, maxB: 950, minD: 3, maxD: 5, minP: 40, maxP: 80, orgType: 'Privater Veranstalter', desc: 'Herzliche Familienfeier in Dortmund mit guter Stimmung, bekannten Klassikern und Tanzmusik.' },
+                { name: 'Weihnachtsfeier am Fluss (Demo)', city: 'Bremen', date: '2027-11-27', eventTypes: ['Firmenfeier', 'Weihnachtsfeier'], musTypes: ['Band', 'Ensemble'], genres: ['Jazz', 'Soul', 'Pop'], instruments: ['Gesang', 'Klavier', 'Bass', 'Saxophon'], minB: 1200, maxB: 2400, minD: 2, maxD: 4, minP: 90, maxP: 180, orgType: 'Unternehmen', desc: 'Festliche Weihnachtsfeier mit Dinner und gemütlicher Live-Musik in Bremen.' },
+                { name: 'Weinfest-Hochzeit Rheinhessen (Demo)', city: 'Mainz', date: '2027-08-07', eventTypes: ['Hochzeit'], musTypes: ['Duo', 'Trio'], genres: ['Pop', 'Indie', 'Charts'], instruments: ['Akustik', 'Gesang', 'Gitarre'], minB: 600, maxB: 1300, minD: 2, maxD: 3.5, minP: 55, maxP: 95, orgType: 'Privater Veranstalter', desc: 'Entspannte Sommerhochzeit auf einem Weingut bei Mainz mit sympathischer Akustik-Musik.' },
+                { name: 'Schloss-Empfang & Jubiläum (Demo)', city: 'Heidelberg', date: '2027-06-05', eventTypes: ['Jubiläum', 'Gala'], musTypes: ['Trio', 'Ensemble'], genres: ['Klassisch', 'Pop'], instruments: ['Geige', 'Cello', 'Klavier'], minB: 850, maxB: 1700, minD: 1.5, maxD: 3, minP: 60, maxP: 150, orgType: 'Unternehmen', desc: 'Hochwertiger Sektempfang mit Blick über Heidelberg – klassisch-moderne Streich- und Klaviermusik.' },
+                { name: 'Herbst-Hochzeit an der Donau (Demo)', city: 'Regensburg', date: '2027-10-09', eventTypes: ['Hochzeit'], musTypes: ['Coverband', 'Band'], genres: ['Pop', 'Rock', 'Charts', '90er'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], minB: 1300, maxB: 2600, minD: 3, maxD: 5, minP: 90, maxP: 150, orgType: 'Privater Veranstalter', desc: 'Wir wünschen uns eine professionelle Hochzeitsband, die Alt und Jung gemeinsam auf die Tanzfläche holt.' },
+                { name: 'Sommerabend im Weingarten (Demo)', city: 'Würzburg', date: '2027-07-31', eventTypes: ['Sommerfest', 'Gartenparty'], musTypes: ['Trio', 'Band'], genres: ['Latin', 'Jazz', 'Soul'], instruments: ['Gitarre', 'Bass', 'Percussion'], minB: 800, maxB: 1650, minD: 2, maxD: 4, minP: 50, maxP: 120, orgType: 'Eventagentur', desc: 'Mediterraner Sommerabend im Weingarten in Würzburg mit entspannten Latin- und Jazz-Grooves.' }
+            ];
+
+            let batch = db.batch();
+            let opCount = 0;
+
+            musicianSeeds.forEach((m, idx) => {
+                const id = `mus_demo_2026_${String(idx + 1).padStart(2, '0')}`;
+                const photo = demoPhotos[idx % demoPhotos.length];
+                const docRef = db.collection('musicians').doc(id);
+                batch.set(docRef, {
+                    id,
+                    creatorId: 'info-gigconnact-admin',
+                    email: 'info@gigconnact.de',
+                    name: m.name,
+                    title: m.name,
+                    contactName: 'GigConnAct Demo',
+                    type: m.types[0],
+                    musicianTypes: m.types,
+                    eventTypes: ['Hochzeit', 'Firmenfeier', 'Geburtstag', 'Sommerfest'],
+                    location: m.city,
+                    locations: [m.city],
+                    radius: 150,
+                    genres: m.genres,
+                    instruments: m.instruments,
+                    technik: ['Technik vorhanden'],
+                    minDuration: m.minD,
+                    maxDuration: m.maxD,
+                    duration: m.maxD,
+                    minPublikum: m.minP,
+                    maxPublikum: m.maxP,
+                    minBudget: m.minB,
+                    maxBudget: m.maxB,
+                    budget: m.maxB,
+                    description: m.desc,
+                    photos: [photo],
+                    image: photo,
+                    videos: [],
+                    audios: [],
+                    inquiryCount: 0,
+                    maxInquiries: DEFAULT_MUSICIAN_MAX_INQUIRIES,
+                    isDemo: true,
+                    isActive: true,
+                    isOnline: true,
+                    createdAt: now,
+                    updatedAt: now
+                });
+                opCount++;
+            });
+
+            eventSeeds.forEach((e, idx) => {
+                const id = `evt_demo_2026_${String(idx + 1).padStart(2, '0')}`;
+                const photo = demoPhotos[(idx + 3) % demoPhotos.length];
+                const docRef = db.collection('events').doc(id);
+                batch.set(docRef, {
+                    id,
+                    creatorId: 'info-gigconnact-admin',
+                    email: 'info@gigconnact.de',
+                    name: e.name,
+                    title: e.name,
+                    type: e.eventTypes[0],
+                    eventType: e.eventTypes[0],
+                    eventTypes: e.eventTypes,
+                    musicianTypes: e.musTypes,
+                    location: e.city,
+                    locations: [e.city],
+                    date: e.date,
+                    dates: [e.date],
+                    startTime: '18:00',
+                    endTime: '23:00',
+                    genres: e.genres,
+                    instruments: e.instruments,
+                    technik: ['Technik ist noch unklar'],
+                    minDuration: e.minD,
+                    maxDuration: e.maxD,
+                    duration: e.maxD,
+                    minPublikum: e.minP,
+                    maxPublikum: e.maxP,
+                    minBudget: e.minB,
+                    maxBudget: e.maxB,
+                    budget: e.maxB,
+                    organizerType: e.orgType,
+                    description: e.desc,
+                    photos: [photo],
+                    image: photo,
+                    inquiryCount: 0,
+                    maxInquiries: DEFAULT_EVENT_MAX_INQUIRIES,
+                    isDemo: true,
+                    isActive: true,
+                    isOnline: true,
+                    createdAt: now,
+                    updatedAt: now
+                });
+                opCount++;
+            });
+
+            await batch.commit();
+
+            res.json({
+                success: true,
+                deleted: {
+                    events: deletedEvents,
+                    musicians: deletedMusicians,
+                    mediations: deletedMediations
+                },
+                created: {
+                    musicians: musicianSeeds.length,
+                    events: eventSeeds.length,
+                    total: musicianSeeds.length + eventSeeds.length
+                }
+            });
+        } catch (err) {
+            console.error('resetAndSeedDemoProfilesHttp error:', err);
+            res.status(500).json({ success: false, error: err.message });
+        }
+    });
+
 
 
 

@@ -22032,6 +22032,12 @@ window.updateHeaderActionPills = function() {
         return;
     }
 
+    // Auf rechtlichen / statischen Seiten (Impressum, AGB, Datenschutz, Über uns) keine Event-/Musiker-Anzahl oben rechts anzeigen
+    if (hash.includes('impressum') || hash.includes('datenschutz') || hash.includes('agb') || hash.includes('about')) {
+        authArea.innerHTML = '';
+        return;
+    }
+
     // --- CASE 5: GIG-MARKT / ACT-MARKT (Nur Events/Musiker-Button) ---
     let resultsCount = 0;
     const marketCountEl = document.getElementById('market-results-count');
@@ -27296,23 +27302,49 @@ function renderAgbPage(container) {
                     (3) Der Nutzer ist verpflichtet, seine Zugangsdaten (Passwort) vertraulich zu behandeln und vor dem unbefugten Zugriff Dritter zu schützen. Bei Verdacht auf Missbrauch ist GigConnAct unverzüglich zu unterrichten.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Kostenfreie Nutzung für Musiker und Veranstalter</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Nutzung, Vermittlungsgebühren &amp; Vermittlungsservice-Pakete</h2>
                 <p>
-                    (1) Die Nutzung der Plattform GigConnAct – einschließlich der Registrierung, der Erstellung von Musiker- und Veranstalterprofilen, dem Inserieren von Event-Ausschreibungen, der direkten Kontaktaufnahme sowie der Nutzung des Vermittlungsservices – ist sowohl für <strong>Veranstalter</strong> als auch für <strong>Musiker</strong> vollständig <strong>kostenlos</strong>.
+                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des automatischen Veranstalter-Vermittlungsservices sind für <strong>Veranstalter vollständig kostenlos</strong>.
                 </p>
                 <p>
-                    (2) Es bestehen weder kostenpflichtige Abonnements noch Vermittlungsgebühren oder Provisionen seitens GigConnAct.
+                    (2) <strong>Kostenlose Grundfunktionen für Musiker:</strong> Für Musiker sind die Registrierung, das Erstellen eines Musiker-Profils, das Stöbern auf dem Gig-Markt sowie das Senden und Empfangen von Anfragen bis zum Zustandekommen eines gegenseitigen Matches kostenlos.
                 </p>
                 <p>
-                    (3) Eventuelle Gagen oder Auslagen für einen Auftritt vereinbaren Veranstalter und Musiker direkt und eigenverantwortlich miteinander.
+                    (3) <strong>Einzelne Kontaktfreischaltung nach Match (4,99 €):</strong> Entsteht durch beidseitiges Interesse ein Match, kann der Musiker entscheiden, ob er die vollständigen Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) sowie die direkte Chatfunktion gegen eine einmalige Vermittlungsgebühr von <strong>4,99 €</strong> (inkl. etwaiger gesetzlicher Abgaben, sofern anwendbar) freischalten möchte. Erst mit erfolgreicher Zahlung werden die Kontaktdaten beider Parteien gegenseitig freigegeben.
+                </p>
+                <p>
+                    (4) <strong>Optionaler Musiker-Vermittlungsservice (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Vermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
+                </p>
+                <ul style="padding-left: 1.25rem; margin: 0.5rem 0 1rem; line-height: 1.75;">
+                    <li><strong>Paket S (3 Monate):</strong> <strong>14,99 €</strong> – inklusive bis zu <strong>3</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
+                    <li><strong>Paket M (6 Monate):</strong> <strong>24,99 €</strong> – inklusive bis zu <strong>6</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
+                    <li><strong>Paket L (12 Monate):</strong> <strong>44,99 €</strong> – inklusive bis zu <strong>12</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
+                </ul>
+                <p>
+                    Innerhalb des gebuchten Pakets schlägt GigConnAct das Musiker-Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter eine Anfrage, werden die Kontaktdaten im Rahmen des verfügbaren Paket-Kontingents direkt ohne weitere Zusatzkosten freigeschaltet. Nach Ausschöpfung des Inklusiv-Kontingents bleibt das Profil aktiv; weitere Freischaltungen sind regulär für je 4,99 € möglich.
+                </p>
+                <p>
+                    (5) <strong>Zahlungsabwicklung (Stripe):</strong> Sämtliche Zahlungen erfolgen sicher über den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland).
+                </p>
+                <p>
+                    (6) Eventuelle Gagen oder Auslagen für einen Auftritt vereinbaren Veranstalter und Musiker direkt und eigenverantwortlich miteinander. GigConnAct erhebt keine prozentuale Provision auf die Auftrittsgage.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Vermittlungsdienst</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Ablauf der Vermittlung, Anfragen-Limits &amp; Geld-zurück-Garantie</h2>
                 <p>
-                    (1) Veranstalter können über das GigConnAct-Vermittlungsformular eine geführte Vermittlungsanfrage stellen. GigConnAct schlägt dem Veranstalter basierend auf den Kriterien passende Musiker vor und kontaktiert ausgewählte Wunsch-Acts.
+                    (1) <strong>Veranstalter-Vermittlungsservice:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, an wie viele der am besten passenden Musiker das Event automatisch gesendet werden soll. GigConnAct sendet die Anfrage sofort an die entsprechenden Top-Matches. Ist nach einer Woche die gewünschte Anzahl an Angeboten/Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt. Die automatische Vermittlung läuft maximal <strong>4 Wochen</strong> (bzw. bis zum Event-Datum, sofern dieses früher liegt).
                 </p>
                 <p>
-                    (2) Bestätigt ein vorgeschlagener Musiker das Interesse an einer Vermittlung, werden die Kontaktdaten (Name, Telefonnummer, E-Mail-Adresse) zwischen Musiker und Veranstalter kostenlos freigeschaltet und per E-Mail übermittelt.
+                    (2) <strong>Anfragen-Limits:</strong> Zum Schutz vor Überflutung und zur Sicherung der Qualität gelten auf der Plattform Obergrenzen für erhaltene Anfragen (Standard: maximal <strong>100 Anfragen</strong> pro Musiker-Profil und maximal <strong>10 Anfragen</strong> pro Event, sofern vom Veranstalter keine andere Anzahl gewählt wurde).
+                </p>
+                <p>
+                    (3) <strong>Gleichzeitige Marktplatz-Nutzung:</strong> Nutzer des Vermittlungsservices (sowohl Musiker als auch Veranstalter) können sich jederzeit einloggen, den Status ihrer Anfragen verfolgen und zusätzlich frei auf dem Gig- bzw. Act-Markt stöbern.
+                </p>
+                <p>
+                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entsteht während der gesamten Laufzeit eines gebuchten Musiker-Vermittlungsservice-Pakets (S, M oder L) <strong>nicht mindestens eine (1) erfolgreiche Vermittlung / Kontaktfreischaltung</strong>, erstattet GigConnAct den vollen Paketpreis zurück. Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht oder gesperrt wurde.
+                </p>
+                <p>
+                    (5) <strong>Keine Auftrittsgarantie:</strong> Die Vermittlungsgebühr bzw. der Paketpreis vergütet die technische Vermittlungs- und Kontaktfreischaltungsleistung von GigConnAct. Ein Anspruch auf das Zustandekommen eines konkreten Auftrittsvertrags zwischen Musiker und Veranstalter besteht nicht.
                 </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 6 E-Mail-Benachrichtigungen, Matching-Updates &amp; Newsletter (Marketing-Einwilligung)</h2>
