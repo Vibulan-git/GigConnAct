@@ -30246,18 +30246,18 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         window.toggleVermittlungenFilterPanel = function() {
             window.vermittlungenFilter.open = !window.vermittlungenFilter.open;
-            const c = document.getElementById('main-content');
+            const c = document.getElementById('app-main');
             if (c) window.renderVermittlungenPage(c, true);
         };
         window.toggleVermittlungenFilterKey = function(key) {
             if (!window.vermittlungenFilter) return;
             window.vermittlungenFilter[key] = !window.vermittlungenFilter[key];
-            const c = document.getElementById('main-content');
+            const c = document.getElementById('app-main');
             if (c) window.renderVermittlungenPage(c, true);
         };
         window.resetVermittlungenFilter = function() {
-            window.vermittlungenFilter = { received: true, sent: true, service: true, direct: true, open: window.vermittlungenFilter ? window.vermittlungenFilter.open : false };
-            const c = document.getElementById('main-content');
+            window.vermittlungenFilter = { received: true, sent: true, service: true, direct: true, open: false };
+            const c = document.getElementById('app-main');
             if (c) window.renderVermittlungenPage(c, true);
         };
 
@@ -30387,55 +30387,64 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `<div class="market-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5rem; align-items: start;">${itemsHtml}</div>`;
         };
 
-        const filterChipStyle = (isSelected) => `padding: 0.44rem 0.9rem; border-radius: 999px; font-weight: 800; font-size: 0.82rem; cursor: pointer; border: 1.5px solid ${isSelected ? accentColor : '#cbd5e1'}; background: ${isSelected ? accentColor : '#ffffff'}; color: ${isSelected ? '#ffffff' : '#334155'}; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.15s;`;
+        const filterChipStyle = (isSelected) => `padding: 0.5rem 1rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; cursor: pointer; border: 1.5px solid ${isSelected ? accentColor : '#cbd5e1'}; background: ${isSelected ? accentGradient : '#ffffff'}; color: ${isSelected ? '#ffffff' : '#334155'}; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.15s;`;
 
         const filterPillHtml = `
-            <div style="max-width: 680px; margin: 0 auto 1.2rem;">
-                <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.6rem;">
-                    ${isFilterRestricting ? `
-                        <button type="button" onclick="window.resetVermittlungenFilter()" style="background: none; border: none; color: ${accentColor}; font-size: 0.8rem; font-weight: 700; cursor: pointer; text-decoration: underline; padding: 0.25rem 0.4rem;">
-                            Zurücksetzen
-                        </button>
-                    ` : ''}
-                    <button type="button" onclick="window.toggleVermittlungenFilterPanel()" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.48rem 0.95rem; border-radius: 999px; border: 1.5px solid ${isFilterRestricting || vf.open ? accentColor : 'var(--border-glass)'}; background: ${isFilterRestricting ? (isMusician ? 'rgba(124,58,237,0.1)' : 'rgba(37,99,235,0.1)') : '#ffffff'}; color: ${isFilterRestricting || vf.open ? accentColor : 'var(--text-main)'}; font-weight: 800; font-size: 0.84rem; cursor: pointer; box-shadow: ${isFilterRestricting ? `0 2px 10px ${isMusician ? 'rgba(124,58,237,0.22)' : 'rgba(37,99,235,0.22)'}` : '0 2px 6px rgba(15,23,42,0.06)'}; transition: all 0.15s;">
-                        <i class="fa-solid fa-sliders"></i>
-                        <span>Filter</span>
-                        ${isFilterRestricting ? `<span style="width: 8px; height: 8px; border-radius: 50%; background: ${accentColor}; display: inline-block;"></span>` : ''}
-                        <i class="fa-solid fa-chevron-${vf.open ? 'up' : 'down'}" style="font-size: 0.72rem; opacity: 0.8;"></i>
-                    </button>
-                </div>
+            <button type="button" class="market-floating-filter-pill ${isMusician ? 'theme-musician' : 'theme-organizer'} ${isFilterRestricting ? 'has-active-filters' : ''} ${vf.open ? 'drawer-open' : ''}" id="btn-floating-vermittlungen-filter" onclick="window.toggleVermittlungenFilterPanel()" title="Filter öffnen">
+                <i class="fa-solid fa-sliders floating-filter-icon"></i>
+                <span class="floating-filter-text">Filter${isFilterRestricting ? ' •' : ''}</span>
+            </button>
 
-                ${vf.open ? `
-                <div style="margin-top: 0.65rem; background: #ffffff; border: 1.5px solid var(--border-glass); border-radius: 14px; padding: 0.95rem 1.05rem; box-shadow: 0 8px 24px rgba(15,23,42,0.08); display: flex; flex-direction: column; gap: 0.85rem;">
+            ${vf.open ? `
+            <div onclick="if(event.target === this) window.toggleVermittlungenFilterPanel();" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); z-index: 9990; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+                <div style="width: 100%; max-width: 420px; background: #ffffff; border-radius: 18px; padding: 1.25rem 1.35rem; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25); display: flex; flex-direction: column; gap: 1rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(15,23,42,0.08); padding-bottom: 0.7rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-weight: 900; font-size: 1.05rem; color: #0f172a;">
+                            <i class="fa-solid fa-sliders" style="color: ${accentColor};"></i>
+                            <span>Filter</span>
+                        </div>
+                        <button type="button" onclick="window.toggleVermittlungenFilterPanel()" style="background: none; border: none; font-size: 1.5rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0 0.2rem;">&times;</button>
+                    </div>
+
                     <div>
-                        <div style="font-size: 0.78rem; font-weight: 900; color: ${accentColor}; margin-bottom: 0.45rem; text-transform: uppercase; letter-spacing: 0.3px;">Richtung</div>
-                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <div style="font-size: 0.8rem; font-weight: 900; color: ${accentColor}; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Richtung</div>
+                        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
                             <button type="button" onclick="window.toggleVermittlungenFilterKey('received')" style="${filterChipStyle(vf.received)}">
-                                ${vf.received ? '<i class="fa-solid fa-check" style="font-size: 0.72rem;"></i>' : ''}
+                                ${vf.received ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
                                 <span>Erhalten</span>
                             </button>
                             <button type="button" onclick="window.toggleVermittlungenFilterKey('sent')" style="${filterChipStyle(vf.sent)}">
-                                ${vf.sent ? '<i class="fa-solid fa-check" style="font-size: 0.72rem;"></i>' : ''}
+                                ${vf.sent ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
                                 <span>Gesendet</span>
                             </button>
                         </div>
                     </div>
+
                     <div>
-                        <div style="font-size: 0.78rem; font-weight: 900; color: ${accentColor}; margin-bottom: 0.45rem; text-transform: uppercase; letter-spacing: 0.3px;">Herkunft</div>
-                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                        <div style="font-size: 0.8rem; font-weight: 900; color: ${accentColor}; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Herkunft</div>
+                        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
                             <button type="button" onclick="window.toggleVermittlungenFilterKey('service')" style="${filterChipStyle(vf.service)}">
-                                ${vf.service ? '<i class="fa-solid fa-check" style="font-size: 0.72rem;"></i>' : ''}
+                                ${vf.service ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
                                 <span>Vermittlungsservice</span>
                             </button>
                             <button type="button" onclick="window.toggleVermittlungenFilterKey('direct')" style="${filterChipStyle(vf.direct)}">
-                                ${vf.direct ? '<i class="fa-solid fa-check" style="font-size: 0.72rem;"></i>' : ''}
+                                ${vf.direct ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
                                 <span>Direkter Kontakt</span>
                             </button>
                         </div>
                     </div>
+
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding-top: 0.5rem; border-top: 1px solid rgba(15,23,42,0.08);">
+                        <button type="button" onclick="window.resetVermittlungenFilter()" style="background: none; border: 1.5px solid #cbd5e1; color: #475569; border-radius: 10px; padding: 0.65rem 1rem; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
+                            Zurücksetzen
+                        </button>
+                        <button type="button" onclick="window.toggleVermittlungenFilterPanel()" style="flex: 1; background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%); color: #ffffff; border: none; border-radius: 10px; padding: 0.68rem 1.1rem; font-weight: 800; font-size: 0.88rem; cursor: pointer;">
+                            Ergebnisse anzeigen
+                        </button>
+                    </div>
                 </div>
-                ` : ''}
             </div>
+            ` : ''}
         `;
 
         let tabContentHtml = '';
