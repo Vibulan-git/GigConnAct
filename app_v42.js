@@ -21433,13 +21433,13 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Anfragen</span>
                     </button>
 
-                    <!-- 4. Postfach (nur freigeschaltete Chats) -->
-                    <button class="bottom-bar-item tab-postbox ${isPostboxActive ? 'active' : ''}" id="bottom-bar-tab-postbox" aria-label="Chat" title="Chat">
+                    <!-- 4. Nachrichten (inkl. GigConnAct-Nachrichten & freigeschaltete Chats) -->
+                    <button class="bottom-bar-item tab-postbox ${isPostboxActive ? 'active' : ''}" id="bottom-bar-tab-postbox" aria-label="Nachrichten" title="Nachrichten">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-comments"></i>
                             ${unreadCount > 0 ? `<span class="bottom-bar-badge">${unreadCount}</span>` : ''}
                         </div>
-                        <span class="bottom-bar-label">Chat</span>
+                        <span class="bottom-bar-label">Nachrichten</span>
                     </button>
 
                     <!-- 5. Profil / Anmelden -->
@@ -22974,7 +22974,12 @@ function renderPostbox(container) {
                                 return "";
                             };
 
-                            if (!isSys) {
+                            const isOfficialGca = Boolean(c.isGigConnActOfficial || counterpartyId === 'gigconnact-official' || (c.id && String(c.id).startsWith('chat_gigconnact_')));
+                            if (isOfficialGca) {
+                                name = "GigConnAct";
+                                avatar = "discoball.png";
+                                subtitle = "Offizielle Nachrichten & Support";
+                            } else if (!isSys) {
                                 const counterMus = (state.musicians || []).find(m => m && m.id === counterpartyId);
                                 const counterOrg = (state.events || []).find(e => e && ((c.eventId && e.id === c.eventId) || e.id === counterpartyId || e.creatorId === counterpartyId));
                                 if (counterMus) {
@@ -23178,7 +23183,12 @@ function renderPostbox(container) {
                             return "";
                         };
 
-                        if (!isSys) {
+                        const isOfficialGca = Boolean(activeChat.isGigConnActOfficial || counterpartyId === 'gigconnact-official' || (activeChat.id && String(activeChat.id).startsWith('chat_gigconnact_')));
+                        if (isOfficialGca) {
+                            name = "GigConnAct";
+                            avatar = "discoball.png";
+                            headerSubtitle = "Offizielle Nachrichten & Support";
+                        } else if (!isSys) {
                             const counterMus = (state.musicians || []).find(m => m && m.id === counterpartyId);
                             const counterOrg = (state.events || []).find(e => e && ((activeChat.eventId && e.id === activeChat.eventId) || e.id === counterpartyId || e.creatorId === counterpartyId));
                             if (counterMus) {

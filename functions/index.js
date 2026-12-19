@@ -30,8 +30,115 @@ function isAdminEmail(email) {
            clean.includes('info@gigconnact.de');
 }
 
-// Helper to send email via Resend
-async function sendEmail({ to, subject, html, headers = {} }) {
+// Helper: HTML-E-Mail sauber in lesbaren Chat-Text umwandeln
+function htmlToReadableChatText(subject, html) {
+    const cleanHtml = String(html || '')
+        .replace(/<style[\s\S]*?<\/style>/gi, '')
+        .replace(/<script[\s\S]*?<\/script>/gi, '')
+        .replace(/<br\s*\/?>/gi, '\n')
+        .replace(/<\/(p|div|h1|h2|h3|h4|li|tr)>/gi, '\n')
+        .replace(/<li[^>]*>/gi, '• ')
+        .replace(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
+            const cleanLbl = String(label || '').replace(/<[^>]+>/g, '').trim();
+            if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) return cleanLbl || href;
+            return cleanLbl ? `${cleanLbl} (${href})` : href;
+        })
+        .replace(/<[^>]+>/g, '')
+        .replace(/&nbsp;/gi, ' ')
+        .replace(/&amp;/gi, '&')
+        .replace(/&lt;/gi, '<')
+        .replace(/&gt;/gi, '>')
+        .replace(/&quot;/gi, '"')
+        .replace(/&#039;/gi, "'")
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+
+    const cleanSubject = String(subject || '').trim();
+    if (cleanSubject && !cleanHtml.startsWith(cleanSubject)) {
+        return `${cleanSubject}\n\n${cleanHtml}`;
+    }
+    return cleanHtml || cleanSubject;
+}
+
+// Helper: Jede ausgehende GigConnAct-Mail automatisch als Nachricht im GigConnAct-Chat des Nutzers spiegeln
+async function mirrorEmailToUserChat({ to, subject, html }) {
+    try {
+        const recipients = (Array.isArray(to) ? to : [to])
+            .map(r => String(r || '').trim().toLowerCase())
+            .filter(r => r && r.includes('@') && !isAdminEmail(r));
+
+        if (recipients.length === 0) return;
+
+        const db = admin.firestore();
+        const now = new Date().toISOString();
+        const chatText = htmlToReadableChatText(subject, html);
+        if (!chatText) return;
+
+        for (const email of recipients) {
+            let uid = null;
+            let userProfileId = null;
+
+            const userSnap = await db.collection('users').where('email', '==', email).limit(1).get();
+            if (!userSnap.empty) {
+                uid = userSnap.docs[0].id;
+                userProfileId = userSnap.docs[0].data().profileId || null;
+            } else {
+                try {
+                    const authUser = await admin.auth().getUserByEmail(email);
+                    if (authUser && authUser.uid) {
+                        uid = authUser.uid;
+                    }
+                } catch (e) {}
+            }
+
+            if (!uid) continue;
+
+            const chatId = `chat_gigconnact_${uid}`;
+            const chatRef = db.collection('chats').doc(chatId);
+            const chatDoc = await chatRef.get();
+            const newMsg = {
+                senderId: 'gigconnact-official',
+                text: chatText,
+                subject: String(subject || ''),
+                timestamp: now
+            };
+
+            const partsSet = new Set(['gigconnact-official', uid]);
+            if (userProfileId) partsSet.add(userProfileId);
+
+            if (chatDoc.exists) {
+                const existing = chatDoc.data();
+                const existingParts = Array.isArray(existing.participants) ? existing.participants : [];
+                existingParts.forEach(p => partsSet.add(p));
+                const updatedMsgs = [...(existing.messages || []), newMsg].slice(-100);
+                await chatRef.update({
+                    participants: Array.from(partsSet),
+                    messages: updatedMsgs,
+                    isGigConnActOfficial: true,
+                    partnerName: 'GigConnAct',
+                    updatedAt: now
+                });
+            } else {
+                await chatRef.set({
+                    id: chatId,
+                    participants: Array.from(partsSet),
+                    messages: [newMsg],
+                    isGigConnActOfficial: true,
+                    partnerName: 'GigConnAct',
+                    initiatorId: 'gigconnact-official',
+                    createdAt: now,
+                    updatedAt: now
+                });
+            }
+        }
+    } catch (mirrorErr) {
+        console.warn('mirrorEmailToUserChat warning:', mirrorErr.message);
+    }
+}
+
+// Helper to send email via Resend (+ automatische Spiegelung in den Nachrichten-Tab des Nutzers)
+async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }) {
     try {
         if (!to) {
             console.warn("sendEmail: No recipient specified.");
@@ -74,6 +181,10 @@ async function sendEmail({ to, subject, html, headers = {} }) {
             headers: headers
         });
         console.log("Email sent successfully to", to, data);
+
+        if (!skipMirror) {
+            await mirrorEmailToUserChat({ to, subject, html });
+        }
     } catch (error) {
         console.error("Failed to send email to", to, error);
     }
@@ -1141,6 +1252,7 @@ exports.deleteUserAccountPermanently = functions
 // ==========================================
 exports.sendChatMessage = functions
     .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
     .https.onCall(async (data, context) => {
         if (!context.auth) {
             throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
@@ -1216,6 +1328,12 @@ exports.sendChatMessage = functions
                 timestamp: now
             };
 
+            const isOfficialGigConnActChat = Boolean(
+                (chatDoc && chatDoc.exists && chatDoc.data().isGigConnActOfficial) ||
+                String(targetId).startsWith('chat_gigconnact_') ||
+                effectiveRecipientId === 'gigconnact-official'
+            );
+
             if (chatDoc && chatDoc.exists) {
                 const currentData = chatDoc.data();
                 const updatedMessages = [...(currentData.messages || []), newMessage];
@@ -1227,10 +1345,30 @@ exports.sendChatMessage = functions
                     participants: Array.from(partsSet),
                     updatedAt: now
                 });
+
+                // Antwort auf eine GigConnAct-Nachricht automatisch an info@gigconnact.de weiterleiten
+                if (isOfficialGigConnActChat) {
+                    const userEmail = (context.auth.token && context.auth.token.email) || userData.email || 'Unbekannt';
+                    const senderName = `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || userData.contactName || userEmail;
+                    await sendEmail({
+                        to: 'info@gigconnact.de',
+                        subject: `[Antwort im Nachrichten-Chat] ${senderName} (${userData.role || 'Nutzer'})`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Neue Antwort auf GigConnAct-Nachricht 💬</h2>
+                                <p><strong>Von:</strong> ${senderName} (${userEmail})</p>
+                                <p><strong>Rolle:</strong> ${userData.role || 'Unbekannt'} · <strong>User-ID:</strong> ${uid}</p>
+                                <div style="background: #f8fafc; border-left: 4px solid #7c3aed; padding: 12px 16px; border-radius: 6px; margin: 16px 0; white-space: pre-wrap;">${text.trim()}</div>
+                                <p style="font-size: 0.82rem; color: #64748b;">Du kannst dem Nutzer direkt per E-Mail an <a href="mailto:${userEmail}">${userEmail}</a> antworten.</p>
+                            </div>
+                        `,
+                        skipMirror: true
+                    });
+                }
             } else {
-                // Guard: New chats can only be created if an unlocked (paid) mediation exists between the parties
+                // Guard: New chats can only be created if an unlocked (paid) mediation exists between the parties (or official GigConnAct support thread)
                 const isAdminSender = isAdminEmail(context.auth.token && context.auth.token.email);
-                let hasUnlockedMediation = isAdminSender;
+                let hasUnlockedMediation = isAdminSender || isOfficialGigConnActChat;
 
                 if (!hasUnlockedMediation && effectiveRecipientId) {
                     const pairIds = [
