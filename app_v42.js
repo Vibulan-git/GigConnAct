@@ -9884,7 +9884,7 @@ function renderMarket(container, type, onNavigate) {
                         </div>
                         <div class="market-sticky-verm-face market-sticky-verm-cta">
                             <i class="fa-solid fa-handshake"></i>
-                            <span>Vermittlungsservice</span>
+                            <span>Hier geht es zum Vermittlungsservice</span>
                         </div>
                     </div>
                     ` : ''}
