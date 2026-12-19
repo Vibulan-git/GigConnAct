@@ -5712,6 +5712,108 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
         }
     });
 
+// TÄGLICHER 3-TAGE-REMINDER FÜR OFFENE ANFRAGEN (Musiker & Veranstalter)
+exports.dailyInquiryReminderCheck = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .pubsub.schedule('0 10 * * *')
+    .timeZone('Europe/Berlin')
+    .onRun(async () => {
+        const db = admin.firestore();
+        const nowMs = Date.now();
+        const nowIso = new Date(nowMs).toISOString();
+        const THREE_DAYS_MS = 3 * 24 * 60 * 60 * 1000;
+
+        try {
+            const snap = await db.collection('mediations')
+                .where('status', '==', 'requested')
+                .get();
+
+            if (snap.empty) {
+                console.log('[dailyInquiryReminderCheck] Keine offenen Anfragen.');
+                return null;
+            }
+
+            let sentCount = 0;
+
+            for (const doc of snap.docs) {
+                const med = { id: doc.id, ...doc.data() };
+                if (med.reminder3dSentAt) continue;
+
+                const createdRaw = med.createdAt || med.requestedAt || null;
+                const createdMs = createdRaw ? new Date(createdRaw).getTime() : 0;
+                if (!createdMs || (nowMs - createdMs) < THREE_DAYS_MS) continue;
+
+                const [evtDoc, musDoc] = await Promise.all([
+                    med.eventId ? db.collection('events').doc(med.eventId).get() : Promise.resolve({ exists: false }),
+                    med.musicianId ? db.collection('musicians').doc(med.musicianId).get() : Promise.resolve({ exists: false })
+                ]);
+                const evt = evtDoc.exists ? evtDoc.data() : {};
+                const mus = musDoc.exists ? musDoc.data() : {};
+
+                const isRecipientMusician = med.initiatedBy === 'organizer';
+                if (isRecipientMusician && mus.isDemo === true) continue;
+                if (!isRecipientMusician && evt.isDemo === true) continue;
+
+                const cleanBaseUrl = sanitizeBaseUrl(med.baseUrl);
+                const requestsLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
+                const eventTitle = med.eventName || evt.name || 'dein Event';
+
+                if (isRecipientMusician) {
+                    const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId || mus.creatorId);
+                    if (!musContact.email) continue;
+
+                    await sendEmail({
+                        to: musContact.email,
+                        subject: `Erinnerung: Offene Anfrage für "${eventTitle}" wartet auf deine Antwort 🎵`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Erinnerung an deine offene Anfrage 🎵</h2>
+                                <p>Hallo ${musContact.name},</p>
+                                <p>vor 3 Tagen hast du eine Anfrage für das Event <strong>„${eventTitle}“</strong> erhalten – sie wartet noch auf deine Rückmeldung.</p>
+                                <p>Schau dir die Event-Details auf GigConnAct an und gib kurz Bescheid, ob du die Anfrage <strong>annehmen</strong> oder <strong>ablehnen</strong> möchtest.</p>
+                                <p style="text-align: center; margin-top: 22px;">
+                                    <a href="${requestsLink}" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage jetzt ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                } else {
+                    const orgContact = await resolveOrganizerContactInfo(db, evt, med.eventCreatorId || evt.creatorId);
+                    const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId || mus.creatorId);
+                    if (!orgContact.email) continue;
+
+                    await sendEmail({
+                        to: orgContact.email,
+                        subject: `Erinnerung: Anfrage von ${musContact.actName} für "${eventTitle}" wartet auf Antwort 🎵`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                                <h2 style="color: #2563eb; margin-top: 0;">Erinnerung an deine offene Anfrage 🎵</h2>
+                                <p>Hallo ${orgContact.name},</p>
+                                <p>vor 3 Tagen hat <strong>${musContact.actName}</strong> eine Anfrage für dein Event <strong>„${eventTitle}“</strong> gesendet – sie wartet noch auf deine Rückmeldung.</p>
+                                <p>Schau dir das Musiker-Profil auf GigConnAct an und entscheide mit einem Klick, ob du die Anfrage <strong>annehmen</strong> oder <strong>ablehnen</strong> möchtest.</p>
+                                <p style="text-align: center; margin-top: 22px;">
+                                    <a href="${requestsLink}" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage jetzt ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
+
+                await doc.ref.update({
+                    reminder3dSentAt: nowIso,
+                    updatedAt: nowIso
+                });
+                sentCount++;
+            }
+
+            console.log(`[dailyInquiryReminderCheck] Fertig. 3-Tage-Reminder gesendet: ${sentCount}`);
+        } catch (err) {
+            console.error('[dailyInquiryReminderCheck] Fehler:', err);
+        }
+        return null;
+    });
+
 // PASSWORTLOSE MUSIKER-ERSTELLUNG + DIREKTER STRIPE CHECKOUT FÜR VERMITTLUNGSSERVICE (S / M / L)
 exports.createMusicianAutopilotWithProfile = functions
     .region('europe-west3')
