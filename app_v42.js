@@ -7725,12 +7725,9 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         </div>
                     </button>
                 </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; pointer-events: auto; margin-top: 0.25rem;">
-                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.9); font-size: clamp(0.86rem, 2.1vw, 0.96rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 0.25rem;">
+                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.92); font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
                         <i class="fa-solid fa-arrow-left"></i> Zurück
-                    </a>
-                    <a href="javascript:void(0)" onclick="window.appNavigate('info-musician')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.9rem, 2.4vw, 1.02rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
-                        Wie funktioniert GigConnAct für Musiker?
                     </a>
                 </div>
             </div>
@@ -7754,12 +7751,9 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         </div>
                     </button>
                 </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; pointer-events: auto; margin-top: 0.25rem;">
-                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.9); font-size: clamp(0.86rem, 2.1vw, 0.96rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 0.25rem;">
+                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.92); font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
                         <i class="fa-solid fa-arrow-left"></i> Zurück
-                    </a>
-                    <a href="javascript:void(0)" onclick="window.appNavigate('info-organizer')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.9rem, 2.4vw, 1.02rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
-                        Wie funktioniert GigConnAct für Veranstalter?
                     </a>
                 </div>
             </div>
@@ -7770,20 +7764,24 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     return `
         <div class="${animClass}" style="position: relative; display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
             <!-- Button 1: Musiker (lila) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.25rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.25;">
-                    <i class="fa-solid fa-guitar" style="font-size: clamp(2.3rem, 5.2vw, 3rem); margin-bottom: 0.6rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(0.98rem, 2.3vw, 1.22rem); font-weight: 700; color: rgba(255, 255, 255, 0.95);">Ich bin Musiker und suche</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(2.25rem, 5.2vw, 3rem); font-weight: 900; letter-spacing: -0.6px; line-height: 1.1; margin-top: 0.18rem; color: #ffffff;">Gigs</span>
+            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.35rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 176px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.18;">
+                    <i class="fa-solid fa-guitar" style="font-size: clamp(2rem, 4.6vw, 2.7rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Musiker</span>
+                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92); margin-top: 0.1rem;">und suche</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Gigs</span>
                 </div>
             </button>
 
             <!-- Button 2: Veranstalter (blau) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.45rem 1.25rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.25;">
-                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2.3rem, 5.2vw, 3rem); margin-bottom: 0.6rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(0.98rem, 2.3vw, 1.22rem); font-weight: 700; color: rgba(255, 255, 255, 0.95);">Ich bin Veranstalter und suche</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(2.25rem, 5.2vw, 3rem); font-weight: 900; letter-spacing: -0.6px; line-height: 1.1; margin-top: 0.18rem; color: #ffffff;">Acts</span>
+            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.35rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 176px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.18;">
+                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2rem, 4.6vw, 2.7rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Veranstalter</span>
+                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92); margin-top: 0.1rem;">und suche</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Acts</span>
                 </div>
             </button>
         </div>
@@ -25346,20 +25344,12 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                 <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
                 <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 235px; background: #0f172a; overflow: hidden;">
                     
-                    <!-- Anfragen-Pill unten links auf dem Bild (Option 2: minimalistisch & kompakt) -->
-                    ${(() => {
-                        const inqCount = Number(item.inquiryCount || 0);
-                        const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
-                        const isFull = inqCount >= inqMax;
-                        const pillBg = isFull ? 'rgba(220, 38, 38, 0.88)' : 'rgba(15, 23, 42, 0.72)';
-                        const pillBorder = isFull ? 'rgba(254, 202, 202, 0.45)' : 'rgba(255, 255, 255, 0.22)';
-                        return `
-                        <div class="tile-inquiry-pill" title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="position: absolute; bottom: 12px; left: 12px; z-index: 25; display: inline-flex; align-items: center; gap: 0.35rem; background: ${pillBg}; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #ffffff; font-family: var(--font-heading); font-size: 0.75rem; font-weight: 800; padding: 0.28rem 0.6rem; border-radius: 999px; border: 1px solid ${pillBorder}; box-shadow: 0 3px 10px rgba(0,0,0,0.3); letter-spacing: 0.2px;">
-                            <i class="fa-solid fa-envelope-open-text" style="font-size: 0.72rem; opacity: 0.92;"></i>
-                            <span>${inqCount} / ${inqMax}</span>
-                        </div>
-                        `;
-                    })()}
+                    <!-- Galerie-Zähler (unsichtbar) -->
+                    <div style="position: absolute; bottom: 12px; left: 12px; z-index: 6; display: none; align-items: center; pointer-events: none;">
+                        <span class="tile-gallery-counter">
+                            📷 1 / ${photos.length}
+                        </span>
+                    </div>
 
                     <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
                     ${isNewListing ? `
@@ -29850,6 +29840,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const inqCount = Number(item.inquiryCount || 0);
         const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
         const isLimitReached = inqCount >= inqMax;
+        const inqBadgeLight = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; gap: 0.3rem; background: rgba(255,255,255,0.2); padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;"><i class="fa-solid fa-envelope-open-text" style="font-size: 0.72rem;"></i> ${inqCount}/${inqMax}</span>`;
 
         if (!u) {
             if (isLimitReached) {
@@ -29864,8 +29855,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `
                 <button type="button" class="btn btn-primary"
                     onclick="event.stopPropagation(); window.openInquiryOptionsModal('${safeId}', '${safeName}', ${Boolean(isEvents)});"
-                    style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
-                    <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span>
+                    style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.93rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
+                    <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span> ${inqBadgeLight}
                 </button>
             `;
         }
@@ -29874,7 +29865,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (item.creatorId === u.id) {
             return `
                 <div style="text-align: center; padding: 0.65rem; border-radius: 10px; background: rgba(148,163,184,0.12); color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">
-                    Dein eigenes Inserat
+                    Dein eigenes Inserat · <i class="fa-solid fa-envelope-open-text" style="margin: 0 3px;"></i>${inqCount}/${inqMax}
                 </div>
             `;
         }
@@ -29918,11 +29909,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
             const tagColor = isEvents ? '#7c3aed' : '#2563eb';
             const tagShadow = isEvents ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
+            const inqBadgeTinted = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; gap: 0.3rem; background: ${isEvents ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${tagColor}; padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;"><i class="fa-solid fa-envelope-open-text" style="font-size: 0.72rem; color: ${tagColor} !important;"></i> ${inqCount}/${inqMax}</span>`;
             return `
                 <button type="button" class="btn"
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests&dir=sent';"
-                    style="width: 100%; background: #ffffff !important; color: ${tagColor} !important; border: 1.5px solid ${tagColor} !important; box-shadow: ${tagShadow} !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
-                    <i class="fa-solid fa-check" style="color: ${tagColor} !important;"></i> <span>${label}</span>
+                    style="width: 100%; background: #ffffff !important; color: ${tagColor} !important; border: 1.5px solid ${tagColor} !important; box-shadow: ${tagShadow} !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer;">
+                    <i class="fa-solid fa-check" style="color: ${tagColor} !important;"></i> <span>${label}</span> ${inqBadgeTinted}
                 </button>
             `;
         }
@@ -29940,8 +29932,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             <button type="button" class="btn btn-primary"
                 id="btn-send-inquiry-${safeId}"
                 onclick="event.stopPropagation(); window.sendPlatformInquiry('${safeId}', ${Boolean(isEvents)}, this);"
-                style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
-                <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span>
+                style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.93rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
+                <i class="fa-solid fa-paper-plane"></i> <span>Anfrage senden</span> ${inqBadgeLight}
             </button>
         `;
     };
