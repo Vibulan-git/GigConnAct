@@ -7722,7 +7722,7 @@ function renderLandingPage(container, onNavigate) {
             </style>
             
             <!-- 1. Fullscreen 100vh Hero Background Section (Option 3: Single-Screen / App-Erlebnis ohne Scrollen) -->
-            <div class="landing-hero" style="position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; height: 100%; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; overflow: hidden; margin: 0; padding: clamp(1.2rem, 3vh, 2.4rem) 1.2rem clamp(0.3rem, 1vh, 0.6rem); border-bottom: none; box-shadow: none; background-color: #0d0e12; box-sizing: border-box;">
+            <div class="landing-hero" style="position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; height: 100%; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; overflow: hidden; margin: 0; padding: clamp(0.45rem, 1.4vh, 1.1rem) 1.2rem clamp(0.3rem, 1vh, 0.6rem); border-bottom: none; box-shadow: none; background-color: #0d0e12; box-sizing: border-box;">
                 
                 <!-- Live Band Hero Video Background (MIAMI PINK - Image Video, trimmed) -->
                 <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="hero_bg_poster.jpg?v=miamipink_image_v2" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; z-index: 1; pointer-events: none;">
@@ -7763,14 +7763,14 @@ function renderLandingPage(container, onNavigate) {
                 </div>
 
                 <!-- 2/3: Hero CTA Buttons (Lila Musiker & Blau Veranstalter -> 2 Folge-Buttons) -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 780px; margin: clamp(1rem, 2.5vh, 2rem) auto 0; box-sizing: border-box;">
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 780px; margin: clamp(0.65rem, 1.8vh, 1.35rem) auto 0; box-sizing: border-box;">
                     <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
                         ${window.getHeroCtaHTML('initial')}
                     </div>
                 </div>
 
                 <!-- 4/5: Infinite Scrolling Partner & Band Logos Marquee -->
-                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(0.75rem, 1.8vh, 1.35rem) auto 0; width: 100%; max-width: 1020px; padding: 0.25rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
+                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: auto auto 0; width: 100%; max-width: 1020px; padding: 0.75rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
                     <div class="logo-marquee-track" style="animation-duration: 36s; gap: 0; align-items: center;">
                         ${[1, 2].map(() => `
                         <!-- 1. MIAMI PINK (Band Logo) -->
@@ -30405,12 +30405,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 });
 
                 const isAutoService = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
+                const isReceivedDir = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
                 const topLeftBadgeBg = isAutoService
                     ? (isMusician ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)')
                     : 'rgba(15, 23, 42, 0.78)';
-                const topLeftBadgeText = isAutoService ? 'Vermittlungsservice' : 'Direkte Anfrage';
+                const topLeftBadgeText = isAutoService
+                    ? (isReceivedDir ? 'Vermittlungsanfrage erhalten' : 'Vermittlungsanfrage gesendet')
+                    : (isReceivedDir ? 'Direkte Anfrage erhalten' : 'Direkte Anfrage gesendet');
                 window.__anfragenCardTopLeftBadge = `
-                    <div class="tile-source-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${topLeftBadgeBg}; color: #ffffff; font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.3px; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35); backdrop-filter: blur(4px);">
+                    <div class="tile-source-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${topLeftBadgeBg}; color: #ffffff; font-family: var(--font-heading); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.2px; padding: 0.3rem 0.62rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35); backdrop-filter: blur(4px);">
                         ${topLeftBadgeText}
                     </div>
                 `;
@@ -30500,112 +30503,44 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `<div class="market-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5rem; align-items: start;">${itemsHtml}</div>`;
         };
 
-        const filterChipStyle = (isSelected) => `padding: 0.5rem 1rem; border-radius: 999px; font-weight: 800; font-size: 0.85rem; cursor: pointer; border: 1.5px solid ${isSelected ? accentColor : '#cbd5e1'}; background: ${isSelected ? accentGradient : '#ffffff'}; color: ${isSelected ? '#ffffff' : '#334155'}; display: inline-flex; align-items: center; gap: 0.4rem; transition: all 0.15s;`;
-
-        const filterPillHtml = `
-            <button type="button" class="market-floating-filter-pill ${isMusician ? 'theme-musician' : 'theme-organizer'} ${isFilterRestricting ? 'has-active-filters' : ''} ${vf.open ? 'drawer-open' : ''}" id="btn-floating-vermittlungen-filter" onclick="window.toggleVermittlungenFilterPanel()" title="Filter öffnen">
-                <i class="fa-solid fa-sliders floating-filter-icon"></i>
-                <span class="floating-filter-text">Filter${isFilterRestricting ? ' •' : ''}</span>
-            </button>
-
-            ${vf.open ? `
-            <div onclick="if(event.target === this) window.toggleVermittlungenFilterPanel();" style="position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(4px); z-index: 9990; display: flex; align-items: center; justify-content: center; padding: 1rem;">
-                <div style="width: 100%; max-width: 420px; background: #ffffff; border-radius: 18px; padding: 1.25rem 1.35rem; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25); display: flex; flex-direction: column; gap: 1rem;">
-                    <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(15,23,42,0.08); padding-bottom: 0.7rem;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-weight: 900; font-size: 1.05rem; color: #0f172a;">
-                            <i class="fa-solid fa-sliders" style="color: ${accentColor};"></i>
-                            <span>Filter</span>
-                        </div>
-                        <button type="button" onclick="window.toggleVermittlungenFilterPanel()" style="background: none; border: none; font-size: 1.5rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0 0.2rem;">&times;</button>
-                    </div>
-
-                    <div>
-                        <div style="font-size: 0.8rem; font-weight: 900; color: ${accentColor}; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Richtung</div>
-                        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
-                            <button type="button" onclick="window.toggleVermittlungenFilterKey('received')" style="${filterChipStyle(vf.received)}">
-                                ${vf.received ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
-                                <span>Erhalten</span>
-                            </button>
-                            <button type="button" onclick="window.toggleVermittlungenFilterKey('sent')" style="${filterChipStyle(vf.sent)}">
-                                ${vf.sent ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
-                                <span>Gesendet</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div>
-                        <div style="font-size: 0.8rem; font-weight: 900; color: ${accentColor}; margin-bottom: 0.5rem; text-transform: uppercase; letter-spacing: 0.3px;">Herkunft</div>
-                        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
-                            <button type="button" onclick="window.toggleVermittlungenFilterKey('service')" style="${filterChipStyle(vf.service)}">
-                                ${vf.service ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
-                                <span>Vermittlungsservice</span>
-                            </button>
-                            <button type="button" onclick="window.toggleVermittlungenFilterKey('direct')" style="${filterChipStyle(vf.direct)}">
-                                ${vf.direct ? '<i class="fa-solid fa-check" style="font-size: 0.75rem;"></i>' : ''}
-                                <span>Direkter Kontakt</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding-top: 0.5rem; border-top: 1px solid rgba(15,23,42,0.08);">
-                        <button type="button" onclick="window.resetVermittlungenFilter()" style="background: none; border: 1.5px solid #cbd5e1; color: #475569; border-radius: 10px; padding: 0.65rem 1rem; font-weight: 700; font-size: 0.85rem; cursor: pointer;">
-                            Zurücksetzen
-                        </button>
-                        <button type="button" onclick="window.toggleVermittlungenFilterPanel()" style="flex: 1; background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%); color: #ffffff; border: none; border-radius: 10px; padding: 0.68rem 1.1rem; font-weight: 800; font-size: 0.88rem; cursor: pointer;">
-                            Ergebnisse anzeigen
-                        </button>
-                    </div>
-                </div>
-            </div>
-            ` : ''}
-        `;
-
         let tabContentHtml = '';
 
         if (activeTab === 'requests') {
-            const filteredRequests = applyVermittlungenFilter(allRequestsCombined);
-            if (filteredRequests.length === 0) {
+            if (allRequestsCombined.length === 0) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-paper-plane" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">${allRequestsCombined.length > 0 ? 'Keine Anfragen für diesen Filter' : 'Noch keine Anfragen'}</h3>
-                        <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">${allRequestsCombined.length > 0 ? 'Passe deine Filtereinstellungen oben an, um weitere Anfragen zu sehen.' : 'Hier erscheinen alle erhaltenen und gesendeten Anfragen – direkt oder über den Vermittlungsservice.'}</p>
-                        ${allRequestsCombined.length > 0
-                            ? `<button type="button" class="btn btn-primary" onclick="window.resetVermittlungenFilter()" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">Filter zurücksetzen</button>`
-                            : `<button type="button" class="btn btn-primary" onclick="window.location.hash='${marketHash}'" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">${marketLabel}</button>`
-                        }
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine Anfragen</h3>
+                        <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">Hier erscheinen alle erhaltenen und gesendeten Anfragen – direkt oder über den Vermittlungsservice.</p>
+                        <button type="button" class="btn btn-primary" onclick="window.location.hash='${marketHash}'" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">${marketLabel}</button>
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(filteredRequests, 'requests');
+                tabContentHtml = renderFullMarketCardsForMediations(allRequestsCombined, 'requests');
             }
         } else if (activeTab === 'matches') {
-            const filteredMatches = applyVermittlungenFilter(matches);
-            if (filteredMatches.length === 0) {
+            if (matches.length === 0) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-handshake" style="font-size: 2.2rem; color: #f59e0b; opacity: 0.8; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">${matches.length > 0 ? 'Keine Matches für diesen Filter' : 'Noch keine offenen Matches'}</h3>
-                        <p style="margin: 0 ${matches.length > 0 ? '0 1.25rem' : ''}; color: var(--text-muted); font-size: 0.92rem;">${matches.length > 0 ? 'Passe deine Filtereinstellungen oben an, um alle Matches zu sehen.' : 'Sobald eine Anfrage angenommen wird, erscheint euer Match hier.'}</p>
-                        ${matches.length > 0 ? `<button type="button" class="btn btn-primary" onclick="window.resetVermittlungenFilter()" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">Filter zurücksetzen</button>` : ''}
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine offenen Matches</h3>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Sobald eine Anfrage angenommen wird, erscheint euer Match hier.</p>
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(filteredMatches, 'matches');
+                tabContentHtml = renderFullMarketCardsForMediations(matches, 'matches');
             }
         } else {
-            const filteredUnlocked = applyVermittlungenFilter(unlocked);
-            if (filteredUnlocked.length === 0) {
+            if (unlocked.length === 0) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-unlock-keyhole" style="font-size: 2.2rem; color: #10b981; opacity: 0.8; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">${unlocked.length > 0 ? 'Keine Vermittlungen für diesen Filter' : 'Noch keine abgeschlossenen Vermittlungen'}</h3>
-                        <p style="margin: 0 ${unlocked.length > 0 ? '0 1.25rem' : ''}; color: var(--text-muted); font-size: 0.92rem;">${unlocked.length > 0 ? 'Passe deine Filtereinstellungen oben an, um alle Vermittlungen zu sehen.' : 'Nach Freischaltung eines Matches findest du hier alle Kontaktdaten und den Button „Nachricht schreiben“.'}</p>
-                        ${unlocked.length > 0 ? `<button type="button" class="btn btn-primary" onclick="window.resetVermittlungenFilter()" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">Filter zurücksetzen</button>` : ''}
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine abgeschlossenen Vermittlungen</h3>
+                        <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Nach Freischaltung eines Matches findest du hier alle Kontaktdaten und den Button „Nachricht schreiben“.</p>
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(filteredUnlocked, 'unlocked');
+                tabContentHtml = renderFullMarketCardsForMediations(unlocked, 'unlocked');
             }
         }
 
@@ -30616,22 +30551,18 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         container.innerHTML = `
             <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
-                <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 0.9rem;">
+                <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 1.25rem;">
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests'" style="${tabBtnStyle('requests')}">
                         <span>Anfragen</span>
-                        ${receivedRequests.length > 0 ? `<span style="background: #ef4444; color: #fff; padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 900;">${receivedRequests.length}</span>` : (sentRequests.length > 0 ? `<span style="opacity: 0.8; font-size: 0.76rem;">(${sentRequests.length})</span>` : '')}
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=matches'" style="${tabBtnStyle('matches')}">
                         <span>Matches</span>
-                        ${matches.length > 0 ? `<span style="background: ${activeTab === 'matches' ? 'rgba(255,255,255,0.24)' : 'rgba(245,158,11,0.18)'}; color: ${activeTab === 'matches' ? '#fff' : '#d97706'}; padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 900;">${matches.length}</span>` : ''}
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
                         <span>Vermittlungen</span>
-                        ${unlocked.length > 0 ? `<span style="background: ${activeTab === 'unlocked' ? 'rgba(255,255,255,0.24)' : 'rgba(16,185,129,0.18)'}; color: ${activeTab === 'unlocked' ? '#fff' : '#059669'}; padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 900;">${unlocked.length}</span>` : ''}
                     </button>
                 </div>
 
-                ${filterPillHtml}
                 <div>${tabContentHtml}</div>
             </div>
         `;
