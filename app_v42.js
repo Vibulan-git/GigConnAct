@@ -7725,7 +7725,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         </div>
                     </button>
                 </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto;">
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; pointer-events: auto; margin-top: 0.25rem;">
+                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.9); font-size: clamp(0.86rem, 2.1vw, 0.96rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
+                        <i class="fa-solid fa-arrow-left"></i> Zurück
+                    </a>
                     <a href="javascript:void(0)" onclick="window.appNavigate('info-musician')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.9rem, 2.4vw, 1.02rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
                         Wie funktioniert GigConnAct für Musiker?
                     </a>
@@ -7751,7 +7754,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         </div>
                     </button>
                 </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto;">
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 1.25rem; flex-wrap: wrap; pointer-events: auto; margin-top: 0.25rem;">
+                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.9); font-size: clamp(0.86rem, 2.1vw, 0.96rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
+                        <i class="fa-solid fa-arrow-left"></i> Zurück
+                    </a>
                     <a href="javascript:void(0)" onclick="window.appNavigate('info-organizer')" class="hero-cta-info-link" style="color: rgba(255, 255, 255, 0.95); font-size: clamp(0.9rem, 2.4vw, 1.02rem); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; display: inline-block; text-align: center; text-shadow: 0 2px 6px rgba(0,0,0,0.75); transition: all 0.2s;" onmouseover="this.style.color='#ffffff'; this.style.transform='translateY(-1px)';" onmouseout="this.style.color='rgba(255, 255, 255, 0.95)'; this.style.transform='translateY(0)';">
                         Wie funktioniert GigConnAct für Veranstalter?
                     </a>
@@ -7902,45 +7908,10 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 2/3: Search Bar with Role Toggle -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; margin: clamp(1rem, 2.5vh, 2rem) auto 0; box-sizing: border-box;">
-                    <!-- Pill Search Bar -->
-                    <div class="hero-search-wrapper mode-initial" id="hero-search-wrapper">
-                        <form class="hero-search-bar" id="hero-search-form" autocomplete="off">
-                            <!-- Field 0: Suchst du Musiker oder Veranstalter? (+ Typ-Auswahl im selben Prozess) -->
-                            <div class="hero-search-field hero-search-role-field" id="hero-search-role-field">
-                                <button type="button" class="hero-search-occasion-toggle is-placeholder" id="hero-search-role-toggle" aria-haspopup="listbox" aria-expanded="false">
-                                    <span class="hero-search-icon" id="hero-role-icon" aria-hidden="true">
-                                        <i class="fa-solid fa-magnifying-glass" style="font-size: 0.95rem;"></i>
-                                    </span>
-                                    <span class="hero-search-occasion-label" id="hero-search-role-label">Musiker oder Veranstalter</span>
-                                    <i class="fa-solid fa-chevron-down hero-search-caret" aria-hidden="true"></i>
-                                </button>
-                                <div class="hero-search-dropdown hero-role-dropdown hidden" id="hero-role-dropdown" role="listbox"></div>
-                            </div>
-
-                            <div class="hero-search-divider hero-search-divider-role" aria-hidden="true"></div>
-
-                            <!-- Field 1: Ort -->
-                            <div class="hero-search-field hero-search-city-field" id="hero-search-city-field">
-                                <span class="hero-search-icon" aria-hidden="true">
-                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                        <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"></path>
-                                        <circle cx="12" cy="10" r="3"></circle>
-                                    </svg>
-                                </span>
-                                <input type="search" id="hero-search-city-input" class="hero-search-input" placeholder="Ort" autocomplete="off" aria-label="Ort">
-                                <div class="hero-search-dropdown hero-city-dropdown hidden" id="hero-city-dropdown" role="listbox"></div>
-                            </div>
-
-                            <!-- Submit CTA -->
-                            <div class="hero-search-cta-wrap">
-                                <button type="submit" class="hero-search-submit-btn" id="hero-search-submit-btn">
-                                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                                    <span>Suche</span>
-                                </button>
-                            </div>
-                        </form>
+                <!-- 2/3: Hero CTA Buttons (Lila Musiker & Blau Veranstalter -> 2 Folge-Buttons) -->
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 780px; margin: clamp(1rem, 2.5vh, 2rem) auto 0; box-sizing: border-box;">
+                    <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
+                        ${window.getHeroCtaHTML('initial')}
                     </div>
                 </div>
 
