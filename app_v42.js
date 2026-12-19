@@ -25383,12 +25383,20 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                 <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
                 <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 235px; background: #0f172a; overflow: hidden;">
                     
-                    <!-- Galerie-Zähler (unsichtbar) -->
-                    <div style="position: absolute; bottom: 12px; left: 12px; z-index: 6; display: none; align-items: center; pointer-events: none;">
-                        <span class="tile-gallery-counter">
-                            📷 1 / ${photos.length}
-                        </span>
-                    </div>
+                    <!-- Anfragen-Pill unten links auf dem Bild (Option 2: minimalistisch & kompakt) -->
+                    ${(() => {
+                        const inqCount = Number(item.inquiryCount || 0);
+                        const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
+                        const isFull = inqCount >= inqMax;
+                        const pillBg = isFull ? 'rgba(220, 38, 38, 0.88)' : 'rgba(15, 23, 42, 0.72)';
+                        const pillBorder = isFull ? 'rgba(254, 202, 202, 0.45)' : 'rgba(255, 255, 255, 0.22)';
+                        return `
+                        <div class="tile-inquiry-pill" title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="position: absolute; bottom: 12px; left: 12px; z-index: 25; display: inline-flex; align-items: center; gap: 0.35rem; background: ${pillBg}; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: #ffffff; font-family: var(--font-heading); font-size: 0.75rem; font-weight: 800; padding: 0.28rem 0.6rem; border-radius: 999px; border: 1px solid ${pillBorder}; box-shadow: 0 3px 10px rgba(0,0,0,0.3); letter-spacing: 0.2px;">
+                            <i class="fa-solid fa-envelope-open-text" style="font-size: 0.72rem; opacity: 0.92;"></i>
+                            <span>${inqCount} / ${inqMax}</span>
+                        </div>
+                        `;
+                    })()}
 
                     <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
                     ${isNewListing ? `
@@ -25658,23 +25666,6 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
 
                 <!-- Einheitlicher 3-Stufen-Vermittlungs-Button (kein direkter Kontakt, keine Kontaktdaten vor Match + 4,99 € Zahlung) -->
                 <div class="tile-action-container" style="padding: 0 1.3rem 1.1rem; width: 100%; box-sizing: border-box;">
-                    ${(() => {
-                        const inqCount = Number(item.inquiryCount || 0);
-                        const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
-                        const isFull = inqCount >= inqMax;
-                        const badgeBg = isFull ? 'rgba(239, 68, 68, 0.1)' : (isEvents ? 'rgba(37, 99, 235, 0.08)' : 'rgba(124, 58, 237, 0.08)');
-                        const badgeColor = isFull ? '#dc2626' : (isEvents ? '#1d4ed8' : '#6d28d9');
-                        const badgeBorder = isFull ? 'rgba(239, 68, 68, 0.25)' : (isEvents ? 'rgba(37, 99, 235, 0.2)' : 'rgba(124, 58, 237, 0.2)');
-                        return `
-                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; padding: 0.32rem 0.65rem; border-radius: 8px; background: ${badgeBg}; border: 1px solid ${badgeBorder}; font-size: 0.78rem; font-weight: 700; color: ${badgeColor};">
-                                <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
-                                    <i class="fa-solid fa-inbox"></i>
-                                    <span>Erhaltene Anfragen</span>
-                                </span>
-                                <span>${inqCount} / ${inqMax}</span>
-                            </div>
-                        `;
-                    })()}
                     ${typeof window.renderMarketTileMediationButton === 'function'
                         ? window.renderMarketTileMediationButton(item, isEvents, btnGradient, btnBorderColor, btnBoxShadow)
                         : `<button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.sendPlatformInquiry('${item.id}', ${isEvents});" style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
