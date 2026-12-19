@@ -7744,7 +7744,7 @@ function renderLandingPage(container, onNavigate) {
                         <!-- Front: Headline -->
                         <div class="hero-medal-face hero-medal-face-front" id="hero-medal-front">
                             <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 5vw, 3.35rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungs-PLATTFORM</span></span>
+                                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungsplattform</span></span>
                                 <span style="display: block; margin-top: 0.1rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
                         </div>
@@ -7932,7 +7932,7 @@ function renderLandingPage(container, onNavigate) {
     if (heroMedalCard) {
         const frontSlides = [
             `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 5vw, 3.35rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
-                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungs-PLATTFORM</span></span>
+                <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungsplattform</span></span>
                 <span style="display: block; margin-top: 0.1rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
             </h1>`,
             `<h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 5.5vw, 3.7rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
@@ -25579,7 +25579,7 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     `}
                 </div>
 
-                <!-- Einheitlicher 3-Stufen-Vermittlungs-Button (kein direkter Kontakt, keine Kontaktdaten vor Match + 4,99 € Zahlung) -->
+                <!-- Einheitlicher 3-Stufen-Vermittlungs-Button (kein direkter Kontakt, keine Kontaktdaten vor Match + 6,99 € Zahlung) -->
                 <div class="tile-action-container" style="padding: 0 1.3rem 1.1rem; width: 100%; box-sizing: border-box;">
                     ${typeof window.renderMarketTileMediationButton === 'function'
                         ? window.renderMarketTileMediationButton(item, isEvents, btnGradient, btnBorderColor, btnBoxShadow)
@@ -27283,7 +27283,7 @@ function renderAgbPage(container) {
                     (2) <strong>Kostenlose Grundfunktionen für Musiker:</strong> Für Musiker sind die Registrierung, das Erstellen eines Musiker-Profils, das Stöbern auf dem Gig-Markt sowie das Senden und Empfangen von Anfragen bis zum Zustandekommen eines gegenseitigen Matches kostenlos.
                 </p>
                 <p>
-                    (3) <strong>Einzelne Kontaktfreischaltung nach Match (4,99 €):</strong> Entsteht durch beidseitiges Interesse ein Match, kann der Musiker entscheiden, ob er die vollständigen Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) sowie die direkte Chatfunktion gegen eine einmalige Vermittlungsgebühr von <strong>4,99 €</strong> (inkl. etwaiger gesetzlicher Abgaben, sofern anwendbar) freischalten möchte. Erst mit erfolgreicher Zahlung werden die Kontaktdaten beider Parteien gegenseitig freigegeben.
+                    (3) <strong>Einzelne Kontaktfreischaltung nach Match (6,99 €):</strong> Entsteht durch beidseitiges Interesse ein Match, kann der Musiker entscheiden, ob er die vollständigen Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) sowie die direkte Chatfunktion gegen eine einmalige Vermittlungsgebühr von <strong>6,99 €</strong> (inkl. etwaiger gesetzlicher Abgaben, sofern anwendbar) freischalten möchte. Erst mit erfolgreicher Zahlung werden die Kontaktdaten beider Parteien gegenseitig freigegeben.
                 </p>
                 <p>
                     (4) <strong>Optionaler Musiker-Vermittlungsservice (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Vermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
@@ -27294,7 +27294,7 @@ function renderAgbPage(container) {
                     <li><strong>Paket L (12 Monate):</strong> <strong>59,99 €</strong> – inklusive bis zu <strong>12</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
                 </ul>
                 <p>
-                    Innerhalb des gebuchten Pakets schlägt GigConnAct das Musiker-Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter eine Anfrage, werden die Kontaktdaten im Rahmen des verfügbaren Paket-Kontingents direkt ohne weitere Zusatzkosten freigeschaltet. Nach Ausschöpfung des Inklusiv-Kontingents bleibt das Profil aktiv; weitere Freischaltungen sind regulär für je 4,99 € möglich.
+                    Innerhalb des gebuchten Pakets schlägt GigConnAct das Musiker-Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter eine Anfrage, werden die Kontaktdaten im Rahmen des verfügbaren Paket-Kontingents direkt ohne weitere Zusatzkosten freigeschaltet. Nach Ausschöpfung des Inklusiv-Kontingents bleibt das Profil aktiv; weitere Freischaltungen sind regulär für je 6,99 € möglich.
                 </p>
                 <p>
                     (5) <strong>Zahlungsabwicklung (Stripe):</strong> Sämtliche Zahlungen erfolgen sicher über den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland).
@@ -30456,7 +30456,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         if (isMusician) {
                             return `
                                 <div style="font-size: 0.8rem; color: #a16207; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 10px; padding: 0.6rem 0.75rem; font-weight: 700; margin-bottom: 0.55rem; text-align: left; line-height: 1.38;">
-                                    <i class="fa-solid fa-handshake"></i> <strong>Match! Der Ball liegt jetzt bei Dir:</strong> Schalte die Kontaktdaten frei (einmalig 4,99 €), um direkt Kontakt aufzunehmen.
+                                    <i class="fa-solid fa-handshake"></i> <strong>Match! Der Ball liegt jetzt bei Dir:</strong> Schalte die Kontaktdaten frei (einmalig 6,99 €), um direkt Kontakt aufzunehmen.
                                 </div>
                                 <label onclick="event.stopPropagation();" style="display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem; cursor: pointer; line-height: 1.35; text-align: left;">
                                     <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">

@@ -578,15 +578,45 @@ exports.onNewChatMessage = functions
         const latestMessage = messagesAfter[messagesAfter.length - 1];
 
         const chatIdParam = (context && context.params && context.params.chatId) ? String(context.params.chatId) : String(after.id || '');
-        // Offizielle GigConnAct-Spiegel-Chats & Systemnachrichten NIEMALS erneut per E-Mail triggern (Endlosschleifen-Schutz!)
-        if (
+        const isOfficialGigConnActChat = Boolean(
             after.isGigConnActOfficial === true ||
-            chatIdParam.startsWith('chat_gigconnact_') ||
+            chatIdParam.startsWith('chat_gigconnact_')
+        );
+
+        // System- und offizielle GigConnAct-Nachrichten NIEMALS erneut per E-Mail triggern (Endlosschleifen-Schutz!)
+        if (
             !latestMessage.senderId ||
             latestMessage.senderName === 'System' ||
             latestMessage.senderId === 'system' ||
             latestMessage.senderId === 'gigconnact-official'
         ) {
+            return null;
+        }
+
+        // Antwort eines Nutzers im offiziellen GigConnAct-Chat -> direkt an info@gigconnact.de weiterleiten (mit skipMirror: true, absolut schleifenfrei)
+        if (isOfficialGigConnActChat) {
+            try {
+                const senderUser = await getUserDetails(latestMessage.senderId);
+                const senderName = (senderUser && (senderUser.name || senderUser.displayName)) || await getDisplayName(latestMessage.senderId) || 'Nutzer';
+                const senderEmail = (senderUser && senderUser.email) || 'Unbekannt';
+                const senderRole = (senderUser && senderUser.role) || 'Nutzer';
+                await sendEmail({
+                    to: 'info@gigconnact.de',
+                    subject: `[Antwort im Nachrichten-Chat] ${senderName} (${senderRole})`,
+                    skipMirror: true,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                            <h2 style="color: #7c3aed; margin-top: 0;">Neue Antwort auf GigConnAct-Nachricht 💬</h2>
+                            <p><strong>Von:</strong> ${senderName} (${senderEmail})</p>
+                            <p><strong>Chat-ID:</strong> ${chatIdParam}</p>
+                            <div style="background: #f8fafc; border-left: 4px solid #7c3aed; padding: 12px 16px; border-radius: 6px; margin: 16px 0; white-space: pre-wrap;">${String(latestMessage.text || '').trim()}</div>
+                            ${senderEmail !== 'Unbekannt' ? `<p style="font-size: 0.85rem; color: #64748b;">Du kannst direkt per E-Mail an <a href="mailto:${senderEmail}">${senderEmail}</a> antworten.</p>` : ''}
+                        </div>
+                    `
+                });
+            } catch (fwdErr) {
+                console.error('Error forwarding GigConnAct chat reply to info@gigconnact.de:', fwdErr);
+            }
             return null;
         }
 
@@ -1360,26 +1390,7 @@ exports.sendChatMessage = functions
                     participants: Array.from(partsSet),
                     updatedAt: now
                 });
-
-                // Antwort auf eine GigConnAct-Nachricht automatisch an info@gigconnact.de weiterleiten
-                if (isOfficialGigConnActChat) {
-                    const userEmail = (context.auth.token && context.auth.token.email) || userData.email || 'Unbekannt';
-                    const senderName = `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || userData.contactName || userEmail;
-                    await sendEmail({
-                        to: 'info@gigconnact.de',
-                        subject: `[Antwort im Nachrichten-Chat] ${senderName} (${userData.role || 'Nutzer'})`,
-                        html: `
-                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-                                <h2 style="color: #7c3aed; margin-top: 0;">Neue Antwort auf GigConnAct-Nachricht 💬</h2>
-                                <p><strong>Von:</strong> ${senderName} (${userEmail})</p>
-                                <p><strong>Rolle:</strong> ${userData.role || 'Unbekannt'} · <strong>User-ID:</strong> ${uid}</p>
-                                <div style="background: #f8fafc; border-left: 4px solid #7c3aed; padding: 12px 16px; border-radius: 6px; margin: 16px 0; white-space: pre-wrap;">${text.trim()}</div>
-                                <p style="font-size: 0.82rem; color: #64748b;">Du kannst dem Nutzer direkt per E-Mail an <a href="mailto:${userEmail}">${userEmail}</a> antworten.</p>
-                            </div>
-                        `,
-                        skipMirror: true
-                    });
-                }
+                // Hinweis: Weiterleitung an info@gigconnact.de erfolgt automatisch im Firestore-Trigger onNewChatMessage (schleifenfrei)
             } else {
                 // Guard: New chats can only be created if an unlocked (paid) mediation exists between the parties (or official GigConnAct support thread)
                 const isAdminSender = isAdminEmail(context.auth.token && context.auth.token.email);
@@ -1405,7 +1416,7 @@ exports.sendChatMessage = functions
                 if (!hasUnlockedMediation) {
                     throw new functions.https.HttpsError(
                         'failed-precondition',
-                        'Direkter Kontakt ist erst nach einem Match und freigeschalteter Vermittlung (4,99 €) möglich.'
+                        'Direkter Kontakt ist erst nach einem Match und freigeschalteter Vermittlung (6,99 €) möglich.'
                     );
                 }
 
@@ -1446,7 +1457,7 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
             <p>dein Musiker-Profil <strong>„${profileName}“</strong> ist ab sofort online auf GigConnAct!</p>
             <p><strong>So nutzt du GigConnAct jetzt optimal:</strong></p>
             <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
-                <li><strong>Selbst auf dem Gig-Markt:</strong> Stöbere kostenlos durch aktuelle Events, sende &amp; erhalte Anfragen. Erst bei einem gegenseitigen Match entscheidest du, ob du Kontaktdaten &amp; Chat für einmalig <strong>4,99 €</strong> freischaltest.</li>
+                <li><strong>Selbst auf dem Gig-Markt:</strong> Stöbere kostenlos durch aktuelle Events, sende &amp; erhalte Anfragen. Erst bei einem gegenseitigen Match entscheidest du, ob du Kontaktdaten &amp; Chat für einmalig <strong>6,99 €</strong> freischaltest.</li>
                 <li><strong>Bequemer – unser Vermittlungsservice:</strong> Da dein Profil bereits fertig angelegt ist, kannst du mit einem Klick unseren automatischen Vermittlungsservice aktivieren (<strong>S: 3 Monate 19,99 €</strong> · <strong>M: 6 Monate 34,99 €</strong> · <strong>L: 12 Monate 59,99 €</strong>). Wir schlagen dein Profil laufend passenden Events vor – akzeptierte Kontakte werden direkt <strong>kostenlos</strong> freigeschaltet!</li>
             </ul>
             <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 0.9rem; color: #065f46;">
@@ -3562,8 +3573,8 @@ exports.declineOrganizerInquiry = functions
 // 1. Anfrage (requested) -> 2. Match (matched) -> 3. Vermittlung (unlocked, 4,99 € Stripe)
 // ============================================================================
 
-const MEDIATION_FEE_CENTS = 499; // 4,99 EUR
-const MEDIATION_FEE_DISPLAY = '4,99 €';
+const MEDIATION_FEE_CENTS = 699; // 6,99 EUR
+const MEDIATION_FEE_DISPLAY = '6,99 €';
 const DEFAULT_EVENT_MAX_INQUIRIES = 10;
 const DEFAULT_MUSICIAN_MAX_INQUIRIES = 100;
 const AUTO_DISPATCH_DURATION_DAYS = 28; // 4 Wochen
