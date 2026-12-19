@@ -9878,15 +9878,10 @@ function renderMarket(container, type, onNavigate) {
                 <!-- Center Main Section -->
                 <div>
                     ${!showOnlyFavorites ? `
-                    <div id="market-vermittlungsservice-bar" style="margin-bottom: 1.15rem; padding: 0.65rem 0.85rem; border-radius: 14px; background: ${isEvents ? 'linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(168, 85, 247, 0.06) 100%)' : 'linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(59, 130, 246, 0.06) 100%)'}; border: 1.5px solid ${isEvents ? 'rgba(124, 58, 237, 0.25)' : 'rgba(37, 99, 235, 0.25)'}; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                        <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 0;">
-                            <div style="width: 32px; height: 32px; border-radius: 9px; background: ${isEvents ? 'rgba(124, 58, 237, 0.14)' : 'rgba(37, 99, 235, 0.14)'}; color: ${isEvents ? '#7c3aed' : '#2563eb'}; display: flex; align-items: center; justify-content: center; font-size: 0.92rem; flex-shrink: 0;">
-                                <i class="fa-solid fa-handshake"></i>
-                            </div>
-                            <strong style="font-size: clamp(0.76rem, 3.1vw, 0.9rem); color: ${isEvents ? '#6d28d9' : '#1d4ed8'}; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Keine Zeit selbst zu suchen?</strong>
-                        </div>
-                        <button type="button" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" style="padding: 0.48rem 0.8rem; border-radius: 10px; background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'}; color: #ffffff; border: none; font-family: var(--font-heading); font-size: clamp(0.74rem, 3vw, 0.84rem); font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; flex-shrink: 0; box-shadow: ${isEvents ? '0 4px 12px rgba(124, 58, 237, 0.3)' : '0 4px 12px rgba(37, 99, 235, 0.3)'};">
-                            <i class="fa-solid fa-bolt"></i> Vermittlungsservice
+                    <div id="market-vermittlungsservice-bar" style="margin-bottom: 1.15rem; padding: 0.65rem 0.9rem; border-radius: 14px; background: ${isEvents ? 'linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(168, 85, 247, 0.06) 100%)' : 'linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(59, 130, 246, 0.06) 100%)'}; border: 1.5px solid ${isEvents ? 'rgba(124, 58, 237, 0.25)' : 'rgba(37, 99, 235, 0.25)'}; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.55rem;">
+                        <strong style="flex: 1; min-width: 0; font-size: clamp(0.8rem, 3.2vw, 0.92rem); color: ${isEvents ? '#6d28d9' : '#1d4ed8'}; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Keine Zeit selbst zu suchen?</strong>
+                        <button type="button" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" style="padding: 0.48rem 0.85rem; border-radius: 10px; background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'}; color: #ffffff; border: none; font-family: var(--font-heading); font-size: clamp(0.76rem, 3vw, 0.85rem); font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.38rem; white-space: nowrap; flex-shrink: 0; box-shadow: ${isEvents ? '0 4px 12px rgba(124, 58, 237, 0.3)' : '0 4px 12px rgba(37, 99, 235, 0.3)'};">
+                            <i class="fa-solid fa-handshake"></i> Vermittlungsservice
                         </button>
                     </div>
                     ` : ''}
