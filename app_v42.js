@@ -10142,202 +10142,119 @@ function renderMarket(container, type, onNavigate) {
             targetItem = list.find(item => item && item.id === targetId);
         }
 
-        // Pre-calculate matchScore for every item in list based on logged in user profile (dynamically adjusted by active filters)
+        // Helper: Realistischer Fit-Score im nicht eingeloggten Zustand (oder wenn kein eigenes Profil existiert)
+        // Berücksichtigt sowohl die aktiven Filter als auch die Vielseitigkeit/Abdeckung des Profils (nie pauschal 100%)
+        const computeGuestFitScore = (item) => {
+            const normArr = (val) => {
+                if (!val) return [];
+                if (Array.isArray(val)) return val.map(v => String(v).trim().toLowerCase()).filter(Boolean);
+                return String(val).split(',').map(v => v.trim().toLowerCase()).filter(Boolean);
+            };
+            const genresGridId = isEvents ? 'filter-genres-grid' : 'filter-genres-grid-m';
+            const instGridId = isEvents ? 'filter-instruments-grid' : 'filter-instruments-grid-m';
+            const musTypeGridId = isEvents ? 'filter-musician-types-grid' : 'filter-musician-type-grid';
+            const evtTypeGridId = isEvents ? 'filter-event-type-grid' : 'filter-event-types-grid-m';
+            const techGridId = isEvents ? 'filter-technik-grid' : 'filter-technik-grid-m';
+
+            const selGenres = getCheckedValues(genresGridId).map(s => s.toLowerCase());
+            const selInst = getCheckedValues(instGridId).map(s => s.toLowerCase());
+            const selMusTypes = getCheckedValues(musTypeGridId).map(s => s.toLowerCase());
+            const selEvtTypes = getCheckedValues(evtTypeGridId).map(s => s.toLowerCase());
+            const selTech = getCheckedValues(techGridId).map(s => s.toLowerCase());
+
+            const itemMusTypes = normArr(item.musicianTypes && item.musicianTypes.length ? item.musicianTypes : item.type);
+            const itemGenres = normArr(item.genres);
+            const itemInst = normArr(item.instruments);
+            const itemEvtTypes = normArr(item.eventTypes && item.eventTypes.length ? item.eventTypes : (item.eventType || item.type));
+            const itemTech = normArr(item.technik);
+
+            // 1. Musiker-Typen (28 Pkt): Mehr passende Typen (z.B. Sänger + Coverband) ergeben höheren Fit als nur 1 Typ
+            let typePts = 0;
+            if (selMusTypes.length > 0 && itemMusTypes.length > 0) {
+                const matched = itemMusTypes.filter(t => selMusTypes.includes(t)).length;
+                const denom = Math.min(3, selMusTypes.length);
+                typePts = (Math.min(matched, denom) / denom) * 28;
+            }
+
+            // 2. Genres (24 Pkt)
+            let genrePts = 0;
+            if (selGenres.length > 0 && itemGenres.length > 0) {
+                const matched = itemGenres.filter(g => selGenres.includes(g)).length;
+                const denom = Math.min(5, selGenres.length);
+                genrePts = (Math.min(matched, denom) / denom) * 24;
+            }
+
+            // 3. Event-Typen (18 Pkt)
+            let evtPts = 0;
+            if (selEvtTypes.length > 0 && itemEvtTypes.length > 0) {
+                const matched = itemEvtTypes.filter(e => selEvtTypes.includes(e)).length;
+                const denom = Math.min(4, selEvtTypes.length);
+                evtPts = (Math.min(matched, denom) / denom) * 18;
+            }
+
+            // 4. Instrumente (12 Pkt)
+            let instPts = 0;
+            if (selInst.length > 0 && itemInst.length > 0) {
+                const matched = itemInst.filter(i => selInst.includes(i)).length;
+                const denom = Math.min(5, selInst.length);
+                instPts = (Math.min(matched, denom) / denom) * 12;
+            }
+
+            // 5. Ort / Umkreis (8 Pkt)
+            const locVal = (isEvents ? container.querySelector('#filter-location')?.value : container.querySelector('#filter-location-m')?.value || '').trim();
+            const radVal = parseInt((isEvents ? container.querySelector('#input-filter-radius')?.value : container.querySelector('#input-filter-radius-m')?.value) || 500, 10);
+            let locPts = 6;
+            if (locVal) {
+                const dist = getEstimatedDistance(item.location, locVal);
+                if (dist <= 30) locPts = 8;
+                else if (dist <= radVal) locPts = 6.5;
+                else if (dist <= radVal + 50) locPts = 3.5;
+                else locPts = 1;
+            }
+
+            // 6. Technik & Profilvollständigkeit (10 Pkt)
+            let extraPts = 0;
+            if (selTech.length > 0 && itemTech.some(t => selTech.includes(t))) extraPts += 4;
+            if (item.description && String(item.description).trim().length > 40) extraPts += 3;
+            if ((item.website || item.instagram || item.youtube || item.spotify) || (item.socialLinks && (item.socialLinks.website || item.socialLinks.instagram))) extraPts += 3;
+
+            return Math.min(98, Math.max(45, Math.round(typePts + genrePts + evtPts + instPts + locPts + extraPts)));
+        };
+
+        // Pre-calculate matchScore for every item in list based on logged in user's REAL profile (not overwritten by default all-checked filters)
         if (state.currentUser) {
             if (state.currentUser.role === 'musician') {
-                const myProfile = state.musicians.find(m => m.id === state.activeMusicianId) 
-                    || state.musicians.find(m => m.creatorId === state.currentUser.id || m.id === state.currentUser.profileId);
-                if (myProfile) {
-                    const virtualProfile = { ...myProfile };
-
-                    // 1. Location and Radius
-                    const locVal = (container.querySelector('#filter-location')?.value || '').trim();
-                    if (locVal) {
-                        virtualProfile.location = locVal;
-                    }
-                    const radiusInput = container.querySelector('#input-filter-radius');
-                    if (radiusInput) {
-                        virtualProfile.radius = parseInt(radiusInput.value);
-                    }
-
-                    // 2. Genres
-                    const checkedGenres = getCheckedValues('filter-genres-grid');
-                    if (checkedGenres.length > 0) {
-                        virtualProfile.genres = checkedGenres;
-                    }
-
-                    // 3. Instruments
-                    const checkedInst = getCheckedValues('filter-instruments-grid');
-                    if (checkedInst.length > 0) {
-                        virtualProfile.instruments = checkedInst;
-                    }
-
-                    // 4. Musician Types
-                    const checkedTypes = getCheckedValues('filter-musician-types-grid');
-                    if (checkedTypes.length > 0) {
-                        virtualProfile.type = checkedTypes.join(', ');
-                        virtualProfile.musicianTypes = checkedTypes;
-                    }
-
-                    // 4.5 Event Types
-                    const checkedEventTypes = getCheckedValues('filter-event-type-grid');
-                    if (checkedEventTypes.length > 0) {
-                        virtualProfile.eventTypes = checkedEventTypes;
-                    }
-
-                    // 5. Spieldauer (Duration)
-                    const minD = parseFloat(container.querySelector('#input-filter-duration-min')?.value || 0.5);
-                    const maxD = parseFloat(container.querySelector('#input-filter-duration-max')?.value || 10);
-                    virtualProfile.minDuration = minD;
-                    virtualProfile.maxDuration = maxD;
-
-                    // 6. Gage (Budget)
-                    const minB = parseFloat(container.querySelector('#input-filter-budget-min')?.value || 0);
-                    const maxB = parseFloat(container.querySelector('#input-filter-budget-max')?.value || 5000);
-                    virtualProfile.minBudget = minB;
-                    virtualProfile.maxBudget = maxB;
-
-                    // 7. Besucheranzahl (Publikum)
-                    const minP = parseInt(container.querySelector('#input-filter-publikum-min')?.value || 0);
-                    const maxP = parseInt(container.querySelector('#input-filter-publikum-max')?.value || 500);
-                    virtualProfile.minPublikum = minP;
-                    virtualProfile.maxPublikum = maxP;
-
-                    // 8. Technik
-                    const checkedTech = getCheckedValues('filter-technik-grid');
-                    if (checkedTech.length > 0) {
-                        virtualProfile.technik = checkedTech;
-                    }
-
-                    // 9. Availability / Dates
-                    if (selectedFilterDates && selectedFilterDates.length > 0) {
-                        virtualProfile.availability = selectedFilterDates;
-                    }
-
+                const myProfile = state.musicians.find(m => m && !m.isDemo && !m.isDeleted && m.id === state.activeMusicianId)
+                    || state.musicians.find(m => m && !m.isDemo && !m.isDeleted && (m.creatorId === state.currentUser.id || m.id === state.currentUser.profileId));
+                if (myProfile && isEvents) {
                     list.forEach(item => {
-                        if (isEvents) {
-                            item.matchScore = calculateMatch(virtualProfile, item, 'musician').score;
-                        } else {
-                            let hash = 0;
-                            const idStr = String(item.id);
-                            for (let i = 0; i < idStr.length; i++) {
-                                hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
-                            }
-                            item.matchScore = 70 + Math.abs(hash % 26);
-                        }
+                        item.matchScore = calculateMatch(myProfile, item, 'musician').score;
                     });
                 } else {
                     list.forEach(item => {
-                        let hash = 0;
-                        const idStr = String(item.id);
-                        for (let i = 0; i < idStr.length; i++) {
-                            hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
-                        }
-                        item.matchScore = 70 + Math.abs(hash % 26);
+                        item.matchScore = computeGuestFitScore(item);
                     });
                 }
             } else if (state.currentUser.role === 'organizer') {
-                const myProfile = state.events.find(e => e.id === state.activeEventId) 
-                    || state.events.find(e => e.creatorId === state.currentUser.id || e.id === state.currentUser.profileId) 
-                    || state.events.find(e => e.creatorId === state.currentUser.id);
-                if (myProfile) {
-                    const virtualEvent = { ...myProfile };
-
-                    // 1. Location and Radius
-                    const locVal = (container.querySelector('#filter-location-m')?.value || '').trim();
-                    if (locVal) {
-                        virtualEvent.location = locVal;
-                    }
-                    const radiusInput = container.querySelector('#input-filter-radius-m');
-                    if (radiusInput) {
-                        virtualEvent.radius = parseInt(radiusInput.value);
-                    }
-
-                    // 2. Genres
-                    const checkedGenres = getCheckedValues('filter-genres-grid-m');
-                    if (checkedGenres.length > 0) {
-                        virtualEvent.genres = checkedGenres;
-                    }
-
-                    // 3. Instruments
-                    const checkedInst = getCheckedValues('filter-instruments-grid-m');
-                    if (checkedInst.length > 0) {
-                        virtualEvent.instruments = checkedInst;
-                    }
-
-                    // 4. Musician Types (Gesuchte Musiker-Typen)
-                    const checkedTypes = getCheckedValues('filter-musician-type-grid');
-                    if (checkedTypes.length > 0) {
-                        virtualEvent.musicianTypes = checkedTypes;
-                    }
-
-                    // 5. Event Types (Gesuchte Event-Typen)
-                    const checkedEventTypes = getCheckedValues('filter-event-types-grid-m');
-                    if (checkedEventTypes.length > 0) {
-                        virtualEvent.eventTypes = checkedEventTypes;
-                    }
-
-                    // 6. Spieldauer (Duration)
-                    const minD = parseFloat(container.querySelector('#input-filter-duration-m-min')?.value || 0.5);
-                    const maxD = parseFloat(container.querySelector('#input-filter-duration-m-max')?.value || 10);
-                    virtualEvent.minDuration = minD;
-                    virtualEvent.maxDuration = maxD;
-
-                    // 7. Gage (Budget)
-                    const minB = parseFloat(container.querySelector('#input-filter-gage-m-min')?.value || 0);
-                    const maxB = parseFloat(container.querySelector('#input-filter-gage-m-max')?.value || 5000);
-                    virtualEvent.minBudget = minB;
-                    virtualEvent.maxBudget = maxB;
-
-                    // 8. Besucheranzahl (Publikum)
-                    const minP = parseInt(container.querySelector('#input-filter-publikum-m-min')?.value || 0);
-                    const maxP = parseInt(container.querySelector('#input-filter-publikum-m-max')?.value || 500);
-                    virtualEvent.minPublikum = minP;
-                    virtualEvent.maxPublikum = maxP;
-
-                    // 9. Technik
-                    const checkedTech = getCheckedValues('filter-technik-grid-m');
-                    if (checkedTech.length > 0) {
-                        virtualEvent.technik = checkedTech;
-                    }
-
-                    // 10. Date
-                    if (selectedFilterDates && selectedFilterDates.length > 0) {
-                        virtualEvent.date = selectedFilterDates[0];
-                        virtualEvent.dates = selectedFilterDates;
-                    }
-
+                const myProfile = state.events.find(e => e && !e.isDemo && !e.isDeleted && e.id === state.activeEventId)
+                    || state.events.find(e => e && !e.isDemo && !e.isDeleted && (e.creatorId === state.currentUser.id || e.id === state.currentUser.profileId));
+                if (myProfile && !isEvents) {
                     list.forEach(item => {
-                        if (!isEvents) {
-                            item.matchScore = calculateMatch(item, virtualEvent, 'organizer').score;
-                        } else {
-                            let hash = 0;
-                            const idStr = String(item.id);
-                            for (let i = 0; i < idStr.length; i++) {
-                                hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
-                            }
-                            item.matchScore = 70 + Math.abs(hash % 26);
-                        }
+                        item.matchScore = calculateMatch(item, myProfile, 'organizer').score;
                     });
                 } else {
                     list.forEach(item => {
-                        let hash = 0;
-                        const idStr = String(item.id);
-                        for (let i = 0; i < idStr.length; i++) {
-                            hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
-                        }
-                        item.matchScore = 70 + Math.abs(hash % 26);
+                        item.matchScore = computeGuestFitScore(item);
                     });
                 }
+            } else {
+                list.forEach(item => {
+                    item.matchScore = computeGuestFitScore(item);
+                });
             }
         } else {
             list.forEach(item => {
-                let hash = 0;
-                const idStr = String(item.id);
-                for (let i = 0; i < idStr.length; i++) {
-                    hash = idStr.charCodeAt(i) + ((hash << 5) - hash);
-                }
-                item.matchScore = 70 + Math.abs(hash % 26); // 70% to 95%
+                item.matchScore = computeGuestFitScore(item);
             });
         }
 
@@ -15025,9 +14942,14 @@ function renderMyEventsContent(container) {
                         </div>
                     </div>
                     ${primaryEvent ? `
-                    <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" aria-label="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.36rem 0.78rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#2563eb' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(37, 99, 235, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                    </button>
+                    <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
+                        <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" aria-label="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.36rem 0.78rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#2563eb' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(37, 99, 235, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                        </button>
+                        <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" title="Event löschen" aria-label="Event löschen" style="padding: 0.36rem 0.72rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+                            <i class="fa-solid fa-trash-can"></i> Löschen
+                        </button>
+                    </div>
                     ` : ''}
                 </div>
                 
@@ -15613,9 +15535,14 @@ function renderMyMusiciansContent(container) {
                         </div>
                     </div>
                     ${primaryMusician ? `
-                    <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" aria-label="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.36rem 0.78rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#7c3aed' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                    </button>
+                    <div style="display: flex; align-items: center; gap: 0.45rem; flex-shrink: 0;">
+                        <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" aria-label="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.36rem 0.78rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#7c3aed' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                        </button>
+                        <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" title="Profil löschen" aria-label="Profil löschen" style="padding: 0.36rem 0.72rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; font-size: 0.78rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
+                            <i class="fa-solid fa-trash-can"></i> Löschen
+                        </button>
+                    </div>
                     ` : ''}
                 </div>
                 
@@ -25311,11 +25238,11 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                         </div>
                     </div>
 
-                    <!-- Match-Faktor Badge oben rechts - Only if user is logged in -->
-                    ${state.currentUser ? `
+                    <!-- Match-Faktor Badge oben rechts (eingeloggt & ausgeloggt sichtbar) -->
+                    ${item.matchScore !== undefined ? `
                     <div class="tile-match-score-badge" style="position: absolute; top: 12px; right: 12px; z-index: 25; pointer-events: none; transform: translateZ(10px); will-change: transform; display: flex; flex-direction: column; align-items: center;">
                         <div style="background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #1e40af 0%, #2563eb 100%)'}; color: #fff; padding: 0.35rem 0.45rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 4px 10px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-width: 48px;">
-                            <span style="font-size: 0.95rem; font-weight: 900;">${item.matchScore !== undefined ? item.matchScore : '96'}%</span>
+                            <span style="font-size: 0.95rem; font-weight: 900;">${item.matchScore}%</span>
                             <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px; opacity: 0.95; margin-top: 2px;">Fit</span>
                         </div>
                     </div>
