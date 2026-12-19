@@ -394,10 +394,10 @@ window.addRegMedia = function(role, type) {
             if (files.length === 0) return;
             const validFiles = [];
             for (const file of files) {
-                if (file.size > 100 * 1024 * 1024) {
+                if (file.size > 200 * 1024 * 1024) {
                     showToast({
                         title: "Video zu groß ⚠️",
-                        message: `Das Video "${file.name}" ist zu groß (${(file.size / (1024*1024)).toFixed(1)} MB). Erlaubt sind maximal 100 MB.`
+                        message: `Das Video "${file.name}" ist zu groß (${(file.size / (1024*1024)).toFixed(1)} MB). Erlaubt sind maximal 200 MB.`
                     });
                 } else {
                     validFiles.push(file);
@@ -4154,157 +4154,13 @@ class StateManager {
             this.currentUser = null;
         }
 
+        // Firestore ist die einzige Quelle der Wahrheit (keine Client-seitig generierten Fake-Events/Musiker mehr)
+        this.musicians = [];
+        this.events = [];
         try {
-            const storedMusicians = localStorage.getItem('GigConnAct_musicians');
-            const parsed = storedMusicians ? JSON.parse(storedMusicians) : [];
-            // Preserve only genuine user-created musician profiles, never stale demo items
-            const userCreated = Array.isArray(parsed) ? parsed.filter(m => m && m.id && !m.id.startsWith('mus_gen_') && !initialMusicians.some(init => init.id === m.id) && !m.isDemo && (!this.deletedMusicianIds || !this.deletedMusicianIds.has(m.id))) : [];
-            const activeInitialMusicians = initialMusicians.filter(m => m && (!this.deletedMusicianIds || !this.deletedMusicianIds.has(m.id)));
-            let base = [...activeInitialMusicians, ...userCreated];
-            this.musicians = generateRemainingMusicians(base).filter(m => m && (!this.deletedMusicianIds || !this.deletedMusicianIds.has(m.id))).map(m => {
-                if (m.isActive === undefined) {
-                    m.isActive = true;
-                }
-                // Ensure minPublikum and maxPublikum exist on all musicians
-                if (m.minPublikum === undefined || m.minPublikum === null) {
-                    m.minPublikum = [20, 50, 100, 150, 200, 300][(m.id.charCodeAt(m.id.length - 1) || 0) % 6];
-                    m.maxPublikum = m.minPublikum + [30, 50, 100, 200][(m.id.charCodeAt(m.id.length - 1) || 0) % 4];
-                    m.publikum = `${m.minPublikum} - ${m.maxPublikum}`;
-                }
-                if (m.id && m.id.startsWith('mus_gen_') && m.maxBudget === undefined) {
-                    m.minDuration = m.minDuration || 2;
-                    m.maxDuration = m.maxDuration || 4;
-                    m.minBudget = m.minBudget || 300;
-                    m.maxBudget = m.minBudget + 500;
-                }
-                // Fallbacks for static initialMusicians if budget/duration is missing
-                if (m.minDuration === undefined || m.minDuration === null) {
-                    m.minDuration = 2;
-                    m.maxDuration = 4;
-                }
-                if (m.minBudget === undefined || m.minBudget === null) {
-                    m.minBudget = 400;
-                    m.maxBudget = 1000;
-                }
-                if (m.technik && !Array.isArray(m.technik)) {
-                    m.technik = [m.technik];
-                } else if (!m.technik) {
-                    m.technik = ["Technik ist noch unklar"];
-                }
-                if (["mus_1", "mus_3", "mus_5"].includes(m.id)) {
-                    m.hidePhone = true;
-                } else if (m.id && m.id.startsWith('mus_gen_')) {
-                    const idxNum = parseInt(m.id.replace('mus_gen_', ''));
-                    if (idxNum % 4 === 0) {
-                        m.hidePhone = true;
-                    }
-                }
-                return m;
-            });
-        } catch (e) {
-            const activeInitialMusicians = initialMusicians.filter(m => m && (!this.deletedMusicianIds || !this.deletedMusicianIds.has(m.id)));
-            this.musicians = generateRemainingMusicians(activeInitialMusicians).filter(m => m && (!this.deletedMusicianIds || !this.deletedMusicianIds.has(m.id)));
-        }
-
-        try {
-            const storedEvents = localStorage.getItem('GigConnAct_events');
-            const parsed = storedEvents ? JSON.parse(storedEvents) : [];
-            // Preserve only genuine user-created events, never stale demo events
-            const userEvents = Array.isArray(parsed) ? parsed.filter(e => e && e.id && !e.id.startsWith('evt_gen_') && !initialEvents.some(init => init.id === e.id) && !e.isDemo && (!this.deletedEventIds || !this.deletedEventIds.has(e.id))) : [];
-            const activeInitialEvents = initialEvents.filter(e => e && (!this.deletedEventIds || !this.deletedEventIds.has(e.id)));
-            let base = [...activeInitialEvents, ...userEvents];
-            this.events = generateRemainingEvents(base).filter(e => e && (!this.deletedEventIds || !this.deletedEventIds.has(e.id))).map(e => {
-                // Ensure minPublikum and maxPublikum exist on all events
-                if (e.minPublikum === undefined || e.minPublikum === null) {
-                    e.minPublikum = [20, 50, 100, 150, 200, 300][(e.id.charCodeAt(e.id.length - 1) || 0) % 6];
-                    e.maxPublikum = e.minPublikum + [30, 50, 100, 200][(e.id.charCodeAt(e.id.length - 1) || 0) % 4];
-                    e.publikum = `${e.minPublikum} - ${e.maxPublikum}`;
-                }
-                if (!e.eventStartTime) {
-                    const hoursPool = [
-                        { start: "14:00", end: "17:00" },
-                        { start: "15:00", end: "18:30" },
-                        { start: "16:00", end: "19:00" },
-                        { start: "17:00", end: "21:00" },
-                        { start: "18:00", end: "22:00" },
-                        { start: "19:00", end: "23:00" },
-                        { start: "20:00", end: "00:00" }
-                    ];
-                    const timeChoice = hoursPool[Math.floor(Math.random() * hoursPool.length)];
-                    e.eventStartTime = timeChoice.start;
-                    e.eventEndTime = timeChoice.end;
-                }
-                if (e.id && e.id.startsWith('evt_gen_')) {
-                    if (e.minBudget === undefined) {
-                        e.minBudget = e.budget || 300;
-                        e.maxBudget = e.minBudget + 500;
-                    }
-                    if (e.minDuration === undefined) {
-                        e.minDuration = e.duration || 2;
-                        e.maxDuration = e.minDuration + 2;
-                    }
-                }
-                // Fallbacks for static initialEvents if budget/duration is missing
-                if (e.minDuration === undefined || e.minDuration === null) {
-                    e.minDuration = 2;
-                    e.maxDuration = 4;
-                }
-                if (e.minBudget === undefined || e.minBudget === null) {
-                    e.minBudget = 400;
-                    e.maxBudget = 1000;
-                }
-                if (e.technik && !Array.isArray(e.technik)) {
-                    e.technik = [e.technik];
-                } else if (!e.technik) {
-                    e.technik = ["Technik ist noch unklar"];
-                }
-                if (e.duration === undefined || e.duration === null) {
-                    e.duration = e.minDuration !== undefined ? e.minDuration : 2;
-                }
-                if (e.budget === undefined || e.budget === null) {
-                    e.budget = e.minBudget !== undefined ? e.minBudget : 300;
-                }
-                if (["evt_1", "evt_3", "evt_5"].includes(e.id)) {
-                    e.hidePhone = true;
-                } else if (e.id && e.id.startsWith('evt_gen_')) {
-                    const idxNum = parseInt(e.id.replace('evt_gen_', ''));
-                    if (idxNum % 4 === 0) {
-                        e.hidePhone = true;
-                    }
-                }
-                return e;
-            });
-        } catch (err) {
-            const activeInitialEvents = initialEvents.filter(e => e && (!this.deletedEventIds || !this.deletedEventIds.has(e.id)));
-            this.events = generateRemainingEvents(activeInitialEvents).filter(e => e && (!this.deletedEventIds || !this.deletedEventIds.has(e.id))).map(e => {
-                if (!e.eventStartTime) {
-                    const hoursPool = [
-                        { start: "14:00", end: "17:00" },
-                        { start: "15:00", end: "18:30" },
-                        { start: "16:00", end: "19:00" },
-                        { start: "17:00", end: "21:00" },
-                        { start: "18:00", end: "22:00" },
-                        { start: "19:00", end: "23:00" },
-                        { start: "20:00", end: "00:00" }
-                    ];
-                    const timeChoice = hoursPool[Math.floor(Math.random() * hoursPool.length)];
-                    e.eventStartTime = timeChoice.start;
-                    e.eventEndTime = timeChoice.end;
-                }
-                if (e.duration === undefined || e.duration === null) {
-                    e.duration = e.minDuration !== undefined ? e.minDuration : 2;
-                }
-                if (e.budget === undefined || e.budget === null) {
-                    e.budget = e.minBudget !== undefined ? e.minBudget : 300;
-                }
-                if (e.minPublikum === undefined || e.minPublikum === null) {
-                    e.minPublikum = [20, 50, 100, 150, 200, 300][Math.floor(Math.random() * 6)];
-                    e.maxPublikum = e.minPublikum + [30, 50, 100, 200][Math.floor(Math.random() * 4)];
-                    e.publikum = `${e.minPublikum} - ${e.maxPublikum}`;
-                }
-                return e;
-            });
-        }
+            localStorage.removeItem('GigConnAct_musicians');
+            localStorage.removeItem('GigConnAct_events');
+        } catch (e) {}
 
         try {
             const storedChats = localStorage.getItem('GigConnAct_chats');
@@ -7762,22 +7618,22 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
 
     // Default 'initial'
     return `
-        <div class="${animClass}" style="position: relative; display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
+        <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
             <!-- Button 1: Musiker (lila) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.25rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 164px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
-                    <i class="fa-solid fa-guitar" style="font-size: clamp(2.2rem, 5vw, 2.9rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(1rem, 2.4vw, 1.25rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.9rem, 4.6vw, 2.65rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff;">Musiker</span>
+                    <i class="fa-solid fa-guitar" style="font-size: clamp(2rem, 4.8vw, 2.8rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(0.92rem, 2.3vw, 1.2rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.18rem, 4vw, 2.35rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Musiker</span>
                 </div>
             </button>
 
             <!-- Button 2: Veranstalter (blau) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.25rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 164px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
-                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2.2rem, 5vw, 2.9rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(1rem, 2.4vw, 1.25rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.9rem, 4.6vw, 2.65rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff;">Veranstalter</span>
+                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2rem, 4.8vw, 2.8rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(0.92rem, 2.3vw, 1.2rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.18rem, 4vw, 2.35rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Veranstalter</span>
                 </div>
             </button>
         </div>
@@ -8955,8 +8811,12 @@ function setupLocationAutocomplete(input, onSelect) {
         input.name?.includes('mus') ||
         input.id?.includes('mus') ||
         input.id === 'filter-location' ||
+        input.closest('#musician-editor-form') ||
+        input.closest('#mus-inquiry-form') ||
+        input.closest('.role-musician-active') ||
         input.closest('.theme-musician') ||
-        input.closest('.portal-layout.theme-musician')
+        input.closest('.portal-layout.theme-musician') ||
+        (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.role === 'musician')
     );
     if (isMusicianTheme) {
         extraClass = ' musician-suggestions';
@@ -14395,13 +14255,6 @@ function renderProfilePage(container) {
             </div>
             ` : ''}
 
-            <!-- Ausloggen-Button unter Profil -->
-            <div style="display: flex; justify-content: center; margin-top: 1.25rem; margin-bottom: 1rem;">
-                <button type="button" id="btn-profile-page-logout" onclick="window.handleLogoutRedirect()" class="btn btn-secondary" style="padding: 0.8rem 2rem; border-radius: 12px; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.55rem; cursor: pointer;">
-                    <i class="fa-solid fa-right-from-bracket"></i> <span>Ausloggen</span>
-                </button>
-            </div>
-
             </div>
             </div>
         </div>
@@ -15910,9 +15763,9 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         currentTypes = rawTypesSource.split(',').map(s => s.trim()).filter(Boolean);
     }
 
-    // Helper to check if weekday availability day is active (keine Vorauswahl bei neuem Profil)
+    // Helper to check if weekday availability day is active (alle Tage vorausgewählt bei neuem Profil)
     const isDayActiveRaw = (dayKey) => {
-        if (!musicianObj) return false;
+        if (!musicianObj) return true;
         const avail = musicianObj.availability;
         if (!avail) return false;
         if (Array.isArray(avail)) {
@@ -15999,6 +15852,9 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         currentTechnik = rawTechSource.map(s => String(s).trim()).filter(Boolean);
     } else if (typeof rawTechSource === 'string' && rawTechSource.trim()) {
         currentTechnik = rawTechSource.split(',').map(s => s.trim()).filter(Boolean);
+    }
+    if (!musicianObj && currentTechnik.length === 0) {
+        currentTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
     }
     const cleanTechnik = currentTechnik.map(t => t.toLowerCase());
 
@@ -16204,7 +16060,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- 12. Beschreibung -->
                     <div class="form-group">
                         <label>Erzähle etwas über dich</label>
-                        <textarea name="description" class="input-field" rows="3" style="resize:vertical;" maxlength="500" required>${musicianObj?.description || ''}</textarea>
+                        <textarea name="description" class="input-field" rows="3" style="resize:vertical;" maxlength="500" placeholder="z. B. Wir sind eine eingespielte Live-Band mit langjähriger Bühnenerfahrung auf Hochzeiten, Firmenfeiern und Stadtfesten. Unser Repertoire reicht von entspannter Dinner-Musik bis zur energiegeladenen Party." required>${musicianObj?.description || ''}</textarea>
                     </div>
 
                     <!-- Media & Links Section -->
@@ -16572,10 +16428,10 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                 if (fileInput.files.length > 0) {
                     const validFiles = [];
                     for (const file of Array.from(fileInput.files)) {
-                        if (file.size > 100 * 1024 * 1024) {
+                        if (file.size > 200 * 1024 * 1024) {
                             showToast({
                                 title: "Video zu groß ⚠️",
-                                message: `Das Video "${file.name}" ist zu groß (${(file.size / (1024*1024)).toFixed(1)} MB). Erlaubt sind maximal 100 MB.`
+                                message: `Das Video "${file.name}" ist zu groß (${(file.size / (1024*1024)).toFixed(1)} MB). Erlaubt sind maximal 200 MB.`
                             });
                         } else {
                             validFiles.push(file);
@@ -21816,8 +21672,9 @@ window.updateHeaderActionPills = function() {
 
         authArea.innerHTML = `
             <div class="header-action-pills ${themeClass}" style="position: relative;">
-                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil auswählen">
+                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.45rem !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.38rem 0.9rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 800 !important;">
                     <span class="header-profile-name-text" id="header-profile-label">${shortActiveProfileName}</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; opacity: 0.9; display: inline-block !important;"></i>
                 </button>
                 <div id="header-profile-dropdown-menu" class="header-profile-dropdown-menu" style="display: none;">
                     <div class="header-profile-dropdown-list">
@@ -26491,12 +26348,26 @@ function validateAndProcessPhoto(file, callback, errorCallback) {
                 return;
             }
 
-            // Open interactive cropper modal so user can choose the perfect cutout!
-            window.openImageCropperModal(rawSrc, (croppedDataUrl) => {
-                callback(croppedDataUrl);
-            }, () => {
-                if (errorCallback) errorCallback();
-            });
+            // Foto direkt skalieren & komprimieren (ohne Cropper-Abfrage beim Upload; Ausschnitt kann später im Profil angepasst werden)
+            const maxDim = 1200;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            callback(compressedDataUrl);
         };
         img.onerror = () => {
             showToast({
@@ -26518,7 +26389,7 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
     const fileExt = (file.name || '').split('.').pop().toLowerCase();
     const isAllowedExt = allowedExtensions.includes(fileExt);
     const isAllowedMime = file.type && file.type.startsWith('video/');
-    const maxSize = 100 * 1024 * 1024; // 100 MB max
+    const maxSize = 200 * 1024 * 1024; // 200 MB max
 
     if (!isAllowedMime && !isAllowedExt) {
         showToast({
@@ -26532,7 +26403,7 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
     if (file.size > maxSize) {
         showToast({
             title: "Video zu groß ⚠️",
-            message: "Die Datei ist zu groß (max. 100 MB, deine Datei: " + (file.size / (1024 * 1024)).toFixed(1) + " MB)."
+            message: "Die Datei ist zu groß (max. 200 MB, deine Datei: " + (file.size / (1024 * 1024)).toFixed(1) + " MB)."
         });
         if (errorCallback) errorCallback();
         return null;
