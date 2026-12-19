@@ -9510,21 +9510,6 @@ function renderMarket(container, type, onNavigate) {
                                 <input type="text" id="filter-keyword" placeholder="z.B. Hochzeit, Sax, Rock..." class="form-input" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
                             </div>
 
-                            <!-- Kontakt-Typ Filter -->
-                            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem;">
-                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Kontakt-Typ</label>
-                                <div class="checkbox-tag-grid" id="filter-contact-type-grid" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                    <label class="tag-pill-checkbox active">
-                                        <input type="checkbox" name="filterContactType" value="direct" checked>
-                                        <span>Direktkontakt</span>
-                                    </label>
-                                    <label class="tag-pill-checkbox active">
-                                        <input type="checkbox" name="filterContactType" value="mediation" checked>
-                                        <span>Vermittlung</span>
-                                    </label>
-                                </div>
-                            </div>
-
                             <!-- 2. Ort / PLZ -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Ort / PLZ</label>
@@ -9707,21 +9692,6 @@ function renderMarket(container, type, onNavigate) {
                             <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem;">
                                 <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Suchbegriffe</label>
                                 <input type="text" id="filter-keyword-m" placeholder="z.B. Acoustic, Sax, Pop..." class="form-input" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
-                            </div>
-
-                            <!-- Kontakt-Typ Filter -->
-                            <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; padding: 0.8rem;">
-                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Kontakt-Typ</label>
-                                <div class="checkbox-tag-grid" id="filter-contact-type-grid-m" style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                    <label class="tag-pill-checkbox active">
-                                        <input type="checkbox" name="filterContactTypeM" value="direct" checked>
-                                        <span>Direktkontakt</span>
-                                    </label>
-                                    <label class="tag-pill-checkbox active">
-                                        <input type="checkbox" name="filterContactTypeM" value="mediation" checked>
-                                        <span>Vermittlung</span>
-                                    </label>
-                                </div>
                             </div>
 
                             <!-- 2. Ort & Max. Umkreis -->
@@ -10421,17 +10391,9 @@ function renderMarket(container, type, onNavigate) {
                 const radiusVal = parseInt(container.querySelector('#input-filter-radius')?.value || prefillRadius);
                 if (radiusVal < 500) return true;
 
-                const contactTypeGridId = 'filter-contact-type-grid';
-                const contactTypeGrid = container.querySelector('#' + contactTypeGridId);
-                if (contactTypeGrid && getCheckedValues(contactTypeGridId).length !== 2) return true;
-
                 const musTypesGridId = 'filter-musician-types-grid';
                 if (isGridRestricting(musTypesGridId)) return true;
             } else {
-                const contactTypeGridId = 'filter-contact-type-grid-m';
-                const contactTypeGrid = container.querySelector('#' + contactTypeGridId);
-                if (contactTypeGrid && getCheckedValues(contactTypeGridId).length !== 2) return true;
-
                 const minD = parseFloat(container.querySelector('#input-filter-duration-m-min')?.value || 0.5);
                 const maxD = parseFloat(container.querySelector('#input-filter-duration-m-max')?.value || 10);
                 if (minD > 0.5 || maxD < 10) return true;
@@ -10536,33 +10498,6 @@ function renderMarket(container, type, onNavigate) {
                 list = list.filter(item => {
                     const fullText = [item.name, item.title, item.bio, item.description, item.location, item.category, item.eventType, item.type, ...(item.genres||[]), ...(item.instruments||[])].join(' ').toLowerCase();
                     return fullText.includes(kw);
-                });
-            }
-
-            // 2.1. Kontakt-Typ Filter (Direkt / Vermittlung)
-            const contactTypeGridId = isEvents ? 'filter-contact-type-grid' : 'filter-contact-type-grid-m';
-            const contactTypeGrid = container.querySelector('#' + contactTypeGridId);
-            if (contactTypeGrid) {
-                const selContactTypes = getCheckedValues(contactTypeGridId);
-                list = list.filter(item => {
-                    const itemIsMediation = Boolean(
-                        item.isMediation === true ||
-                        item.isAgencyRequest === true || 
-                        item.contactType === 'mediation' ||
-                        item.mediation === true ||
-                        item.email === 'info@gigconnact.de' || 
-                        item.clientEmail === 'info@gigconnact.de' || 
-                        item.creatorId === 'info-gigconnact-admin' ||
-                        (item.id && String(item.id).startsWith('evt_agency_'))
-                    );
-                    const isMediationSelected = selContactTypes.includes('mediation');
-                    const isDirectSelected = selContactTypes.includes('direct');
-                    
-                    if (itemIsMediation) {
-                        return isMediationSelected;
-                    } else {
-                        return isDirectSelected;
-                    }
                 });
             }
 
@@ -12112,9 +12047,9 @@ window.handleMediationClick = async function(eventId) {
     window.isTogglingFavorite = true; // prevent user-state-changed from re-routing / resetting market grid
     setTimeout(() => { window.isTogglingFavorite = false; }, 2000);
 
-    // 1. If not logged in, show the notice modal
+    // 1. If not logged in, open auth modal directly
     if (!state || !state.currentUser) {
-        window.showMediationNoticeBeforeAuth(eventId, false, currentScrollY);
+        showModal('auth', null, 'musician');
         return;
     }
 
@@ -12249,10 +12184,7 @@ window.handleMediationClick = async function(eventId) {
         state.saveState();
     }
 
-    // 4. Show the warning notice modal with exact requested wording
-    window.showMediationNoticeBeforeAuth(eventId, wasAlreadyInFavs, currentScrollY);
-
-    // 5. Toast notification
+    // 4. Toast notification
     if (!wasAlreadyInFavs) {
         showToast({
             title: "Vermittlungsanfrage gesendet 📨",
@@ -25225,7 +25157,7 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
         const isNewListing = Boolean(createdMs && (Date.now() - createdMs) <= 28 * 24 * 60 * 60 * 1000);
 
         return `
-            <div class="market-tile-card ${isEvents ? 'event-card' : 'musician-card'}" ${isMediation && (!state || !state.currentUser) ? `onclick="window.showMediationNoticeBeforeAuth('${item.id}')"` : ''} style="cursor: ${isMediation && (!state || !state.currentUser) ? 'pointer' : 'default'}; background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); will-change: transform; transform: translateZ(0);">
+            <div class="market-tile-card ${isEvents ? 'event-card' : 'musician-card'}" style="cursor: default; background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); will-change: transform; transform: translateZ(0);">
                 
                 <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
                 <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 235px; background: #0f172a; overflow: hidden;">
