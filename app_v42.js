@@ -7569,8 +7569,8 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
             <div class="${animClass}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%; box-sizing: border-box;">
                 <div style="display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
                     <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="position: relative; overflow: visible !important; background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.35rem 0.65rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                        <span style="position: absolute; top: -11px; right: 10px; z-index: 5; display: inline-flex; align-items: center; gap: 0.28rem; font-size: clamp(0.64rem, 1.7vw, 0.78rem); font-weight: 800; color: #ffffff; background: #16a34a; border: 1.5px solid #bbf7d0; padding: 0.2rem 0.58rem; border-radius: 999px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45); white-space: nowrap;">
-                            <i class="fa-solid fa-shield-halved" style="font-size: 0.7rem; color: #ffffff;"></i> Geld Zurück Garantie
+                        <span style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 5; display: inline-flex; align-items: center; gap: 0.35rem; font-size: clamp(0.76rem, 2.2vw, 0.92rem); font-weight: 800; color: #ffffff; background: #16a34a; border: 2px solid #bbf7d0; padding: 0.28rem 0.85rem; border-radius: 999px; box-shadow: 0 5px 14px rgba(22, 163, 74, 0.5); white-space: nowrap;">
+                            <i class="fa-solid fa-shield-halved" style="font-size: 0.82rem; color: #ffffff;"></i> Geld Zurück Garantie
                         </span>
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.22;">
                             <i class="fa-solid fa-handshake" style="font-size: clamp(1.7rem, 3.8vw, 2.2rem); margin-bottom: 0.4rem; color: #ffffff;"></i>
@@ -30400,22 +30400,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             </div>
                         `;
                     }
-                    return `
-                        <div style="margin-bottom: 1.25rem; padding: 1rem 1.2rem; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%); border: 1.5px solid rgba(124, 58, 237, 0.25); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                            <div>
-                                <div style="font-weight: 800; color: #0f172a; font-size: 0.96rem;">
-                                    <i class="fa-solid fa-rocket" style="color: #7c3aed; margin-right: 0.35rem;"></i>
-                                    Automatisch Gigs vermittelt bekommen (ab 14,99 €)
-                                </div>
-                                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
-                                    Wir senden dein Profil automatisch an passende Events – inkl. <strong>Geld-zurück-Garantie</strong> bei 0 Vermittlungen.
-                                </div>
-                            </div>
-                            <button type="button" onclick="window.openMusicianAutopilotModal()" class="btn btn-primary" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.65rem 1.1rem; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; white-space: nowrap;">
-                                Pakete ansehen
-                            </button>
-                        </div>
-                    `;
+                    return '';
                 })()}
 
                 ${subPillsHtml}
