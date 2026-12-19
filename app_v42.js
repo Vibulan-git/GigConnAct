@@ -14008,176 +14008,6 @@ function renderProfilePage(container) {
                     ` : ''}
 
                     <div id="profile-my-items-container"></div>
-
-                    <!-- Vermittlungsservice Status-Kachel (direkt unter Mein Event / Mein Profil) -->
-                    ${(() => {
-                        const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
-                        const escSafe = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-
-                        window.stopOrganizerMediationService = async function(eventId) {
-                            if (!eventId) return;
-                            const ok = confirm('Möchtest du den automatischen Vermittlungsservice für dieses Event wirklich stoppen? Es werden dann keine weiteren Musiker mehr automatisch angefragt.');
-                            if (!ok) return;
-                            try {
-                                const nowIso = new Date().toISOString();
-                                if (typeof db !== 'undefined' && db) {
-                                    await db.collection('events').doc(eventId).set({
-                                        autoDispatchEnabled: false,
-                                        autoDispatchStoppedAt: nowIso,
-                                        updatedAt: nowIso
-                                    }, { merge: true });
-                                }
-                                const localEvt = state && Array.isArray(state.events) ? state.events.find(x => x && x.id === eventId) : null;
-                                if (localEvt) {
-                                    localEvt.autoDispatchEnabled = false;
-                                    localEvt.autoDispatchStoppedAt = nowIso;
-                                }
-                                if (typeof showToast === 'function') {
-                                    showToast({ title: 'Vermittlungsservice gestoppt', message: 'Für dieses Event werden keine weiteren automatischen Anfragen mehr versendet.' });
-                                }
-                                const main = document.getElementById('app-main');
-                                if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
-                            } catch (err) {
-                                console.error('stopOrganizerMediationService error:', err);
-                                if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
-                            }
-                        };
-
-                        window.stopMusicianMediationService = async function(musicianId) {
-                            if (!musicianId) return;
-                            const ok = confirm('Möchtest du den Vermittlungsservice wirklich vorzeitig stoppen?\n\nHinweis: Bei einer vorzeitigen Beendigung durch dich erfolgt keine Rückerstattung des Paketpreises (die Geld-zurück-Garantie entfällt).');
-                            if (!ok) return;
-                            try {
-                                const nowIso = new Date().toISOString();
-                                if (typeof db !== 'undefined' && db) {
-                                    await db.collection('musicians').doc(musicianId).set({
-                                        autopilotActive: false,
-                                        autopilotStoppedByUser: true,
-                                        autopilotRefundGuaranteeEligible: false,
-                                        autopilotStoppedAt: nowIso,
-                                        updatedAt: nowIso
-                                    }, { merge: true });
-                                }
-                                const localMus = state && Array.isArray(state.musicians) ? state.musicians.find(x => x && x.id === musicianId) : null;
-                                if (localMus) {
-                                    localMus.autopilotActive = false;
-                                    localMus.autopilotStoppedByUser = true;
-                                    localMus.autopilotRefundGuaranteeEligible = false;
-                                    localMus.autopilotStoppedAt = nowIso;
-                                }
-                                if (typeof showToast === 'function') {
-                                    showToast({ title: 'Vermittlungsservice gestoppt', message: 'Dein Vermittlungsservice wurde beendet. Dein Musiker-Profil bleibt weiterhin kostenlos aktiv.' });
-                                }
-                                const main = document.getElementById('app-main');
-                                if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
-                            } catch (err) {
-                                console.error('stopMusicianMediationService error:', err);
-                                if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
-                            }
-                        };
-
-                        let isServiceActive = false;
-                        let bodyHtml = '';
-
-                        if (!isMusician && state && Array.isArray(state.events)) {
-                            const myAutoEvents = state.events.filter(e => e && !e.isDemo && !e.isDeleted && e.creatorId === u.id && e.autoDispatchEnabled === true);
-                            if (myAutoEvents.length > 0) {
-                                isServiceActive = true;
-                                bodyHtml = myAutoEvents.map(evt => {
-                                    const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 5;
-                                    const evtMeds = allMeds.filter(m => m.eventId === evt.id);
-                                    const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
-                                    const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
-                                    const evtDateStr = evt.date ? new Date(evt.date).toLocaleDateString('de-DE') : null;
-                                    return `
-                                        <div style="padding: 0.9rem 1rem; border-radius: 12px; background: rgba(37, 99, 235, 0.06); border: 1.5px solid rgba(37, 99, 235, 0.22); display: flex; flex-direction: column; gap: 0.65rem; margin-bottom: 0.65rem;">
-                                            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                                                <div style="font-weight: 800; color: #1d4ed8; font-size: 0.94rem;">
-                                                    ${escSafe(evt.name || 'Dein Event')}
-                                                </div>
-                                                <span style="font-size: 0.74rem; font-weight: 800; color: #15803d; background: rgba(22, 163, 74, 0.14); padding: 0.22rem 0.6rem; border-radius: 999px;">
-                                                    Kostenloser Vermittlungsservice
-                                                </span>
-                                            </div>
-                                            <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.5;">
-                                                <div><strong>Status:</strong> <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'} erhalten</div>
-                                                <div><strong>Laufzeit:</strong> Läuft automatisch, bis dein Ziel erreicht ist${evtDateStr ? ` (spätestens bis zum Event-Datum am <strong>${evtDateStr}</strong>)` : ''}.</div>
-                                            </div>
-                                            <div>
-                                                <button type="button" onclick="window.stopOrganizerMediationService('${escSafe(evt.id)}')" style="padding: 0.48rem 0.95rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
-                                                    <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
-                                                </button>
-                                            </div>
-                                        </div>
-                                    `;
-                                }).join('');
-                            } else {
-                                bodyHtml = `
-                                    <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;">
-                                        Der automatische Vermittlungsservice ist für dein Event aktuell <strong>nicht aktiviert</strong>.
-                                    </p>
-                                `;
-                            }
-                        } else if (isMusician) {
-                            const isApActive = Boolean(currentActiveProfile && currentActiveProfile.autopilotActive === true && currentActiveProfile.autopilotValidUntil && new Date(currentActiveProfile.autopilotValidUntil) > new Date());
-                            if (isApActive) {
-                                isServiceActive = true;
-                                const validDate = new Date(currentActiveProfile.autopilotValidUntil);
-                                const validStr = validDate.toLocaleDateString('de-DE');
-                                const daysLeft = Math.max(1, Math.ceil((validDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
-                                const used = Number(currentActiveProfile.autopilotUnlocksUsed) || 0;
-                                const maxU = Number(currentActiveProfile.autopilotMaxUnlocks) || 3;
-                                const sentT = Number(currentActiveProfile.autopilotSentTotal) || 0;
-                                const planLabel = currentActiveProfile.autopilotPlanName || (currentActiveProfile.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (currentActiveProfile.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
-                                bodyHtml = `
-                                    <div style="padding: 0.95rem 1.05rem; border-radius: 12px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%); border: 1.5px solid rgba(124, 58, 237, 0.25); display: flex; flex-direction: column; gap: 0.7rem;">
-                                        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;">
-                                            <div style="font-weight: 800; color: #6d28d9; font-size: 0.96rem;">
-                                                ${escSafe(planLabel)}
-                                            </div>
-                                            <span style="font-size: 0.75rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.12); padding: 0.24rem 0.62rem; border-radius: 999px;">
-                                                <i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv
-                                            </span>
-                                        </div>
-                                        <div style="font-size: 0.85rem; color: var(--text-main); line-height: 1.55;">
-                                            <div><strong>Restlaufzeit:</strong> noch <strong>${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}</strong> (aktiv bis <strong>${validStr}</strong>)</div>
-                                            <div><strong>Vermittlungen genutzt:</strong> <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong></div>
-                                        </div>
-                                        <div>
-                                            <button type="button" onclick="window.stopMusicianMediationService('${escSafe(currentActiveProfile.id)}')" style="padding: 0.48rem 0.95rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
-                                                <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
-                                            </button>
-                                        </div>
-                                    </div>
-                                `;
-                            } else {
-                                bodyHtml = `
-                                    <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.5;">
-                                        Der automatische Vermittlungsservice ist für dein Profil aktuell <strong>nicht aktiviert</strong>.
-                                    </p>
-                                `;
-                            }
-                        }
-
-                        return `
-                            <div class="profile-section-card mediation-service-card">
-                                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: nowrap !important;">
-                                    <div style="display: flex; align-items: center; gap: 0.7rem; min-width: 0;">
-                                        <div class="profile-section-badge-icon" style="background: ${isMusician ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${themeColor}; flex-shrink: 0;">
-                                            <i class="fa-solid fa-handshake"></i>
-                                        </div>
-                                        <div class="profile-section-title-group" style="min-width: 0;">
-                                            <h3 style="margin: 0;">Vermittlungsservice</h3>
-                                        </div>
-                                    </div>
-                                    <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${isServiceActive ? 'rgba(22, 163, 74, 0.14)' : 'rgba(148, 163, 184, 0.16)'}; color: ${isServiceActive ? '#15803d' : '#64748b'}; border: 1.5px solid ${isServiceActive ? 'rgba(22, 163, 74, 0.35)' : 'rgba(148, 163, 184, 0.35)'};">
-                                        ${isServiceActive ? 'Aktiv' : 'Nicht aktiv'}
-                                    </span>
-                                </div>
-                                ${bodyHtml}
-                            </div>
-                        `;
-                    })()}
             <div class="profile-section-card contact-details">
                 <div class="profile-section-header">
                     <div style="display: flex; align-items: center; gap: 0.85rem;">
@@ -15000,8 +14830,8 @@ function renderOrganizerEventItem(e, isActive) {
 
             <!-- Actions Footer at the Bottom -->
             <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
-                <button type="button" class="btn btn-primary btn-edit-my-event" data-id="${e.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.7rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);">
-                    <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${e.id}');" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); cursor: pointer;">
+                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Vermittlungsanfrage
                 </button>
             </div>
         </div>
@@ -15045,26 +14875,29 @@ function renderMyEventsContent(container) {
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Mein Event (aktiv oder pausiert in einer einzigen Kachel) -->
             <div class="profile-section-card contact-details">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; flex-wrap: nowrap !important;">
-                    <div style="display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1;">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: ${primaryEvent ? '0.75rem' : '1.1rem'};">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
                         <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
                             <i class="fa-solid fa-calendar-check"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
-                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.95rem, 3.2vw, 1.15rem); margin: 0;">${sectionTitle}</h3>
+                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    ${primaryEvent ? `
-                    <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; flex-wrap: nowrap;">
-                        <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" aria-label="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.32rem 0.62rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#2563eb' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(37, 99, 235, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                        </button>
-                        <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" title="Event löschen" aria-label="Event löschen" style="padding: 0.32rem 0.6rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-                            <i class="fa-solid fa-trash-can"></i> Löschen
-                        </button>
-                    </div>
-                    ` : ''}
                 </div>
+                ${primaryEvent ? `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-bottom: 1rem;">
+                    <button type="button" class="btn-edit-my-event" data-id="${primaryEvent.id}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-pen"></i> Bearbeiten
+                    </button>
+                    <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                    </button>
+                    <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" title="Event löschen" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-trash-can"></i> Löschen
+                    </button>
+                </div>
+                ` : ''}
                 
                 <div class="my-events-list">
                     ${displayEvents.length === 0 ? `
@@ -15603,8 +15436,8 @@ function renderMyMusicianItem(m, isActive) {
 
             <!-- Actions Footer at the Bottom -->
             <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
-                <button type="button" class="btn btn-primary btn-edit-my-musician" data-id="${m.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.7rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.25);">
-                    <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
+                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${m.id}');" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28); cursor: pointer;">
+                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Vermittlungsanfrage
                 </button>
             </div>
         </div>
@@ -15638,26 +15471,29 @@ function renderMyMusiciansContent(container) {
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Mein Profil (aktiv oder pausiert in einer einzigen Kachel) -->
             <div class="profile-section-card musician-profile">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; flex-wrap: nowrap !important;">
-                    <div style="display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1;">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: ${primaryMusician ? '0.75rem' : '1.1rem'};">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
                         <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
                             <i class="fa-solid fa-guitar"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
-                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(0.95rem, 3.2vw, 1.15rem); margin: 0;">${sectionTitle}</h3>
+                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    ${primaryMusician ? `
-                    <div style="display: flex; align-items: center; gap: 0.35rem; flex-shrink: 0; flex-wrap: nowrap;">
-                        <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" aria-label="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.32rem 0.62rem; border-radius: 999px; background: ${primaryIsActive ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#7c3aed' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(124, 58, 237, 0.35)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-                            <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                        </button>
-                        <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" title="Profil löschen" aria-label="Profil löschen" style="padding: 0.32rem 0.6rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.3rem; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0; white-space: nowrap;">
-                            <i class="fa-solid fa-trash-can"></i> Löschen
-                        </button>
-                    </div>
-                    ` : ''}
                 </div>
+                ${primaryMusician ? `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-bottom: 1rem;">
+                    <button type="button" class="btn-edit-my-musician" data-id="${primaryMusician.id}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(124, 58, 237, 0.1); color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-pen"></i> Bearbeiten
+                    </button>
+                    <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                    </button>
+                    <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" title="Profil löschen" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-trash-can"></i> Löschen
+                    </button>
+                </div>
+                ` : ''}
                 
                 <div class="my-musicians-list">
                     ${displayMusicians.length === 0 ? `
@@ -30572,7 +30408,234 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
     };
 
-    // Musiker-Vermittlungsservice Modal (S: 3M / 14,99€, M: 6M / 24,99€, L: 12M / 44,99€ + Geld-zurück-Garantie)
+    window.stopOrganizerMediationService = async function(eventId) {
+        if (!eventId) return;
+        const ok = confirm('Möchtest du den automatischen Vermittlungsservice für dieses Event wirklich stoppen? Es werden dann keine weiteren Musiker mehr automatisch angefragt.');
+        if (!ok) return;
+        try {
+            const nowIso = new Date().toISOString();
+            if (typeof db !== 'undefined' && db) {
+                await db.collection('events').doc(eventId).set({
+                    autoDispatchEnabled: false,
+                    autoDispatchStoppedAt: nowIso,
+                    updatedAt: nowIso
+                }, { merge: true });
+            }
+            const localEvt = state && Array.isArray(state.events) ? state.events.find(x => x && x.id === eventId) : null;
+            if (localEvt) {
+                localEvt.autoDispatchEnabled = false;
+                localEvt.autoDispatchStoppedAt = nowIso;
+            }
+            if (typeof closeModal === 'function') closeModal();
+            if (typeof showToast === 'function') {
+                showToast({ title: 'Vermittlungsservice gestoppt', message: 'Für dieses Event werden keine weiteren automatischen Anfragen mehr versendet.' });
+            }
+            const main = document.getElementById('app-main');
+            if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+        } catch (err) {
+            console.error('stopOrganizerMediationService error:', err);
+            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
+        }
+    };
+
+    window.stopMusicianMediationService = async function(musicianId) {
+        if (!musicianId) return;
+        const ok = confirm('Möchtest du den Vermittlungsservice wirklich vorzeitig stoppen?\n\nHinweis: Bei einer vorzeitigen Beendigung durch dich erfolgt keine Rückerstattung des Paketpreises (die Geld-zurück-Garantie entfällt).');
+        if (!ok) return;
+        try {
+            const nowIso = new Date().toISOString();
+            if (typeof db !== 'undefined' && db) {
+                await db.collection('musicians').doc(musicianId).set({
+                    autopilotActive: false,
+                    autopilotStoppedByUser: true,
+                    autopilotRefundGuaranteeEligible: false,
+                    autopilotStoppedAt: nowIso,
+                    updatedAt: nowIso
+                }, { merge: true });
+            }
+            const localMus = state && Array.isArray(state.musicians) ? state.musicians.find(x => x && x.id === musicianId) : null;
+            if (localMus) {
+                localMus.autopilotActive = false;
+                localMus.autopilotStoppedByUser = true;
+                localMus.autopilotRefundGuaranteeEligible = false;
+                localMus.autopilotStoppedAt = nowIso;
+            }
+            if (typeof closeModal === 'function') closeModal();
+            if (typeof showToast === 'function') {
+                showToast({ title: 'Vermittlungsservice gestoppt', message: 'Dein Vermittlungsservice wurde beendet. Dein Musiker-Profil bleibt weiterhin kostenlos aktiv.' });
+            }
+            const main = document.getElementById('app-main');
+            if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+        } catch (err) {
+            console.error('stopMusicianMediationService error:', err);
+            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
+        }
+    };
+
+    window.openOrganizerVermittlungsanfrageModal = function(eventId) {
+        const modalContainer = document.getElementById('modal-container');
+        if (!modalContainer) return;
+        const evt = state && Array.isArray(state.events) ? state.events.find(e => e && e.id === eventId) : null;
+        if (!evt) return;
+
+        const isServiceActive = evt.autoDispatchEnabled === true;
+        const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
+        const evtMeds = allMeds.filter(m => m.eventId === evt.id);
+        const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 5;
+        const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
+        const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
+        const evtDateStr = evt.date ? new Date(evt.date).toLocaleDateString('de-DE') : null;
+        let selectedTopActs = 5;
+
+        modalContainer.innerHTML = `
+            <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
+                <button type="button" onclick="closeModal()" style="position: absolute; top: 0.9rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1rem; padding-right: 1.8rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Vermittlungsanfrage</h3>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtmlSafe(evt.name || 'Dein Event')}</div>
+                    </div>
+                    <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; background: ${isServiceActive ? 'rgba(22, 163, 74, 0.14)' : 'rgba(148, 163, 184, 0.16)'}; color: ${isServiceActive ? '#15803d' : '#64748b'}; border: 1.5px solid ${isServiceActive ? 'rgba(22, 163, 74, 0.35)' : 'rgba(148, 163, 184, 0.35)'};">
+                        ${isServiceActive ? 'Aktiv' : 'Nicht aktiv'}
+                    </span>
+                </div>
+
+                ${isServiceActive ? `
+                    <div style="background: rgba(37, 99, 235, 0.06); border: 1.5px solid rgba(37, 99, 235, 0.22); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1.1rem;">
+                        <div><strong>Paket:</strong> Kostenloser Veranstalter-Vermittlungsservice (0 €)</div>
+                        <div><strong>Fortschritt:</strong> <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'} erhalten</div>
+                        <div><strong>Laufzeit:</strong> Läuft automatisch weiter, bis dein Ziel erreicht ist${evtDateStr ? ` (spätestens bis zum Event-Datum am <strong>${evtDateStr}</strong>)` : ''}.</div>
+                    </div>
+                    <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
+                    </button>
+                ` : `
+                    <div style="background: rgba(37, 99, 235, 0.06); border: 1.5px solid rgba(37, 99, 235, 0.2); border-radius: 14px; padding: 0.95rem 1rem; font-size: 0.85rem; color: #1e293b; line-height: 1.5; margin-bottom: 1rem;">
+                        <div style="font-weight: 800; color: #1d4ed8; margin-bottom: 0.3rem;">100 % kostenlos für Veranstalter</div>
+                        Wir senden dein Event automatisch an die am besten passenden Top-Acts. Die Laufzeit endet automatisch, sobald deine Wunsch-Anzahl an Angeboten erreicht ist${evtDateStr ? ` (spätestens am <strong>${evtDateStr}</strong>)` : ''}.
+                    </div>
+                    <div style="margin-bottom: 1.1rem;">
+                        <div style="font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.45rem;">Wie viele Top-Acts sollen wir automatisch anfragen?</div>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
+                            ${[3, 5, 10].map(cnt => `
+                                <button type="button" class="org-modal-topacts-btn" data-count="${cnt}" style="padding: 0.65rem; border-radius: 10px; border: 2px solid ${cnt === selectedTopActs ? '#2563eb' : 'var(--border-glass)'}; background: ${cnt === selectedTopActs ? 'rgba(37, 99, 235, 0.09)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.86rem;">
+                                    ${cnt} Top-Acts
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                    <button type="button" id="btn-start-org-mediation-modal" style="width: 100%; padding: 0.88rem 1rem; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
+                        <i class="fa-solid fa-bolt"></i> Vermittlungsservice starten (kostenlos)
+                    </button>
+                `}
+            </div>
+        `;
+        modalContainer.classList.remove('hidden');
+
+        if (!isServiceActive) {
+            modalContainer.querySelectorAll('.org-modal-topacts-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    selectedTopActs = parseInt(btn.dataset.count, 10) || 5;
+                    modalContainer.querySelectorAll('.org-modal-topacts-btn').forEach(b => {
+                        const active = parseInt(b.dataset.count, 10) === selectedTopActs;
+                        b.style.borderColor = active ? '#2563eb' : 'var(--border-glass)';
+                        b.style.background = active ? 'rgba(37, 99, 235, 0.09)' : '#ffffff';
+                    });
+                });
+            });
+            const startBtn = modalContainer.querySelector('#btn-start-org-mediation-modal');
+            if (startBtn) {
+                startBtn.addEventListener('click', async () => {
+                    startBtn.disabled = true;
+                    startBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird aktiviert...';
+                    try {
+                        const nowIso = new Date().toISOString();
+                        if (typeof db !== 'undefined' && db) {
+                            await db.collection('events').doc(evt.id).set({
+                                autoDispatchEnabled: true,
+                                autoDispatchTargetOffers: selectedTopActs,
+                                maxInquiries: selectedTopActs,
+                                autoDispatchStartedAt: nowIso,
+                                updatedAt: nowIso
+                            }, { merge: true });
+                        }
+                        evt.autoDispatchEnabled = true;
+                        evt.autoDispatchTargetOffers = selectedTopActs;
+                        evt.maxInquiries = selectedTopActs;
+                        if (typeof closeModal === 'function') closeModal();
+                        if (typeof showToast === 'function') {
+                            showToast({ title: 'Vermittlungsservice aktiviert! 🚀', message: `Wir suchen ab sofort automatisch bis zu ${selectedTopActs} passende Top-Acts für dein Event.` });
+                        }
+                        const main = document.getElementById('app-main');
+                        if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+                    } catch (err) {
+                        console.error('startOrganizerMediationService error:', err);
+                        startBtn.disabled = false;
+                        startBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Vermittlungsservice starten (kostenlos)';
+                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht aktiviert werden.' });
+                    }
+                });
+            }
+        }
+    };
+
+    window.openMusicianVermittlungsanfrageModal = function(musicianId) {
+        const modalContainer = document.getElementById('modal-container');
+        if (!modalContainer) return;
+        const mus = state && Array.isArray(state.musicians) ? state.musicians.find(m => m && m.id === musicianId) : null;
+        if (!mus) return;
+
+        const isApActive = Boolean(mus.autopilotActive === true && mus.autopilotValidUntil && new Date(mus.autopilotValidUntil) > new Date());
+        if (!isApActive) {
+            if (typeof window.openMusicianAutopilotModal === 'function') {
+                window.openMusicianAutopilotModal();
+            }
+            return;
+        }
+
+        const validDate = new Date(mus.autopilotValidUntil);
+        const validStr = validDate.toLocaleDateString('de-DE');
+        const daysLeft = Math.max(1, Math.ceil((validDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+        const used = Number(mus.autopilotUnlocksUsed) || 0;
+        const maxU = Number(mus.autopilotMaxUnlocks) || 3;
+        const sentT = Number(mus.autopilotSentTotal) || 0;
+        const planLabel = mus.autopilotPlanName || (mus.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (mus.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
+
+        modalContainer.innerHTML = `
+            <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
+                <button type="button" onclick="closeModal()" style="position: absolute; top: 0.9rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1rem; padding-right: 1.8rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(124, 58, 237, 0.12); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Vermittlungsanfrage</h3>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtmlSafe(mus.name || 'Dein Profil')}</div>
+                    </div>
+                    <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1.5px solid rgba(22, 163, 74, 0.35);">
+                        Aktiv
+                    </span>
+                </div>
+
+                <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%); border: 1.5px solid rgba(124, 58, 237, 0.25); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1rem;">
+                    <div><strong>Gewähltes Paket:</strong> ${escapeHtmlSafe(planLabel)}</div>
+                    <div><strong>Restlaufzeit:</strong> noch <strong>${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}</strong> (aktiv bis <strong>${validStr}</strong>)</div>
+                    <div><strong>Vermittlungen genutzt:</strong> <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong></div>
+                    <div style="color: #059669; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> 100 % Geld-zurück-Garantie aktiv (bei 0 Vermittlungen)</div>
+                </div>
+
+                <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                    <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
+                </button>
+            </div>
+        `;
+        modalContainer.classList.remove('hidden');
+    };
+
+    // Musiker-Vermittlungsservice Modal (S: 3M / 19,99€, M: 6M / 34,99€, L: 12M / 59,99€ + Geld-zurück-Garantie)
     window.openMusicianAutopilotModal = function() {
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer) return;
@@ -30600,6 +30663,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Musiker-Vermittlungsservice</h2>
+                    <div style="margin-bottom: 0.45rem;">
+                        <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Nicht aktiv</span>
+                    </div>
                     <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
                         Lass GigConnAct automatisch passende Auftritte für dich anfragen – bei Zusage werden die Kontaktdaten direkt kostenlos freigeschaltet!
                     </p>
