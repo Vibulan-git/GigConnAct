@@ -7720,7 +7720,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                             <span style="font-size: clamp(0.82rem, 1.7vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.88);">Kontakt aufnehmen</span>
                         </div>
                     </button>
-                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 156px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <button class="btn hero-cta-card-btn" onclick="window.openMusicianAutopilotModal()" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 156px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.3;">
                             <i class="fa-solid fa-handshake" style="font-size: clamp(1.8rem, 4vw, 2.25rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
                             <span style="font-family: var(--font-heading); font-size: clamp(0.88rem, 1.9vw, 1.02rem); font-weight: 600; text-align: center; color: rgba(255, 255, 255, 0.9);">An Veranstalter</span>
@@ -24277,6 +24277,24 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         <input type="text" name="fullName" id="input-reg-fullname" class="input-field" maxlength="50" placeholder="z. B. Max Mustermann" required>
                     </div>
 
+                    ${!musicianId ? `
+                    <div class="form-group" id="agency-target-offers-group">
+                        <label>Anzahl der gewünschten Top-Matches</label>
+                        <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
+                            Wir senden dein Event sofort an die besten passenden Musiker. Sollten nach <strong>1 Woche</strong> noch nicht genug Angebote eingegangen sein, fragen wir automatisch die nächstbesten an (Laufzeit: <strong>4 Wochen</strong>).
+                        </p>
+                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem;">
+                            ${[4, 6, 8, 10].map(num => `
+                                <label style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.85rem 0.5rem; border: 2px solid ${num === 10 ? '#2563eb' : 'var(--border-glass)'}; border-radius: 12px; cursor: pointer; background: ${num === 10 ? 'rgba(37, 99, 235, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; transition: all 0.15s;" class="agency-target-count-option" data-val="${num}">
+                                    <input type="radio" name="targetOfferCount" value="${num}" ${num === 10 ? 'checked' : ''} style="display: none;">
+                                    <span style="font-size: 1.35rem; color: #2563eb;">${num}</span>
+                                    <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem;">Top-Acts</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    ` : ''}
+
                     <div class="form-row">
                         <div class="form-group">
                             <label>E-Mail-Adresse</label>
@@ -24596,6 +24614,24 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             form.querySelector('#reg-org-company-dynamic-container')
         ], 'Was für ein Veranstalter bist du?');
 
+        if (!musicianId && form.querySelector('#agency-target-offers-group')) {
+            makeStep('agency-target-offers', [
+                form.querySelector('#agency-target-offers-group')
+            ], 'An wie viele Top-Matches sollen wir dein Event senden?');
+            form.querySelectorAll('.agency-target-count-option').forEach(opt => {
+                opt.addEventListener('click', () => {
+                    form.querySelectorAll('.agency-target-count-option').forEach(o => {
+                        o.style.borderColor = 'var(--border-glass)';
+                        o.style.background = '#ffffff';
+                    });
+                    opt.style.borderColor = '#2563eb';
+                    opt.style.background = 'rgba(37, 99, 235, 0.08)';
+                    const radio = opt.querySelector('input[type="radio"]');
+                    if (radio) radio.checked = true;
+                });
+            });
+        }
+
         const consentChk = form.querySelector('#chk-agency-publish-consent');
         const consentRow = consentChk ? consentChk.parentElement : null;
         makeStep('agency-contact', [
@@ -24839,6 +24875,63 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 radius: 500
             };
 
+            // NEU: Vollautomatischer Veranstalter-Vermittlungsservice (Top-N Auto-Dispatch + 4 Wochen Laufzeit + 7-Tage-Nachrücker)
+            if (!musicianId) {
+                const selectedTargetCount = parseInt(form.querySelector('input[name="targetOfferCount"]:checked')?.value, 10) || 10;
+                const autoFn = firebase.app().functions('europe-west3').httpsCallable('createAutoMatchEventRequest');
+                const autoRes = await autoFn({
+                    eventData: {
+                        name: tempEventForMatch.name,
+                        eventType: (checkedEventTypes && checkedEventTypes[0]) || 'Hochzeit',
+                        eventTypes: checkedEventTypes,
+                        musicianTypes: checkedMusicianTypes,
+                        location: orgLocVal,
+                        date: selectedEventDates[0] || '',
+                        dates: selectedEventDates,
+                        startTime: form.elements.eventStartTime?.value || '18:00',
+                        endTime: form.elements.eventEndTime?.value || '22:00',
+                        genres: checkedGenres,
+                        instruments: checkedInstruments,
+                        minDuration: tempEventForMatch.minDuration,
+                        maxDuration: tempEventForMatch.maxDuration,
+                        duration: tempEventForMatch.duration,
+                        minPublikum: tempEventForMatch.minPublikum,
+                        maxPublikum: tempEventForMatch.maxPublikum,
+                        technik: checkedTechnik,
+                        minBudget: tempEventForMatch.minBudget,
+                        maxBudget: tempEventForMatch.maxBudget,
+                        budget: tempEventForMatch.budget,
+                        description: detailDescription,
+                        photos: window.registrationMedia.organizer.photos || [],
+                        organizerType: orgType,
+                        company: compValue
+                    },
+                    organizerContact: {
+                        name: fullNameVal,
+                        email: emailVal,
+                        phone: form.elements.phone ? form.elements.phone.value.trim() : ''
+                    },
+                    targetOfferCount: selectedTargetCount,
+                    baseUrl: window.location.origin
+                });
+
+                const autoData = autoRes.data || {};
+                if (autoData.customToken && typeof auth !== 'undefined') {
+                    try {
+                        await auth.signInWithCustomToken(autoData.customToken);
+                        if (state && autoData.eventId) {
+                            state.activeEventId = autoData.eventId;
+                        }
+                    } catch (loginErr) {
+                        console.warn('Auto sign-in after auto-dispatch failed (Magic-Link still sent):', loginErr);
+                    }
+                }
+
+                closeModal();
+                showAutoDispatchSuccessModal(emailVal, autoData.dispatchedCount || 0, autoData.targetOfferCount || selectedTargetCount);
+                return;
+            }
+
             const scoredMusicians = activeMusicians.map(m => {
                 const match = calculateMatch(m, tempEventForMatch, 'organizer');
                 return { id: m.id, score: match.score };
@@ -25000,6 +25093,48 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         }
     });
 };
+
+function showAutoDispatchSuccessModal(email, dispatchedCount, targetOfferCount) {
+    const overlay = document.createElement('div');
+    overlay.className = 'custom-video-modal-overlay';
+    overlay.style = "position:fixed; inset:0; background:rgba(15,23,42,0.45); z-index:99999; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(6px); padding:1rem;";
+
+    overlay.innerHTML = `
+        <div style="width:100%; max-width:480px; background:#ffffff; border:1px solid #cbd5e1; border-radius:18px; padding:2.3rem 2rem; text-align:center; box-shadow:0 10px 30px -5px rgba(0,0,0,0.12), 0 8px 10px -6px rgba(0,0,0,0.1); position:relative; font-family:var(--font-heading); color:#0f172a;">
+            <button id="btn-close-autodispatch-cross" style="position: absolute; top: 1rem; right: 1.2rem; background: transparent; border: none; font-size: 1.8rem; line-height: 1; color: #64748b; cursor: pointer; padding: 0.2rem; border-radius: 6px;">&times;</button>
+            <div style="font-size:3.4rem; color:#10b981; margin-bottom:0.75rem;">
+                <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <h3 style="font-size:1.38rem; color:#0f172a; margin-bottom:0.65rem; font-weight:800;">Vermittlungsservice gestartet! 🚀</h3>
+            <p style="font-size:0.92rem; color:#475569; line-height:1.55; margin-bottom:1.1rem; font-family:var(--font-body);">
+                Dein Event wurde soeben automatisch an die <strong>${dispatchedCount} besten passenden Musiker</strong> gesendet.
+                Falls nach <strong>1 Woche</strong> noch nicht ${targetOfferCount} Angebote eingegangen sind, fragen wir automatisch die nächstbesten an (Laufzeit: <strong>4 Wochen</strong>).
+            </p>
+            <p style="font-size:0.82rem; color:#64748b; line-height:1.45; margin-bottom:1.5rem; font-family:var(--font-body);">
+                Wir haben dir zusätzlich einen 1-Klick-Zugangslink an <strong>${email}</strong> geschickt, mit dem du jederzeit den Status prüfen und selbst auf dem Marktplatz stöbern kannst.
+            </p>
+            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                <button id="btn-autodispatch-requests" class="btn btn-primary" style="width:100%; padding:0.85rem; font-size:0.98rem; font-weight:800; border-radius:10px; background:linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important; border-color:#2563eb !important; color:#ffffff !important; cursor:pointer;">
+                    Gesendete Anfragen ansehen
+                </button>
+                <button id="btn-autodispatch-market" class="btn" style="width:100%; padding:0.8rem; font-size:0.92rem; font-weight:700; border-radius:10px; background:#f8fafc; border:1px solid #cbd5e1; color:#0f172a; cursor:pointer;">
+                    Zusätzlich selbst auf dem Marktplatz stöbern
+                </button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    overlay.querySelector('#btn-close-autodispatch-cross').addEventListener('click', () => overlay.remove());
+    overlay.querySelector('#btn-autodispatch-requests').addEventListener('click', () => {
+        overlay.remove();
+        window.location.hash = '#/vermittlungen?tab=requests&dir=sent';
+    });
+    overlay.querySelector('#btn-autodispatch-market').addEventListener('click', () => {
+        overlay.remove();
+        window.location.hash = '#/musicians';
+    });
+}
 
 function showAgencySuccessModal(email, mediationId) {
     const overlay = document.createElement('div');
@@ -25521,8 +25656,25 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     `}
                 </div>
 
-                <!-- Einheitlicher 3-Stufen-Vermittlungs-Button (kein direkter Kontakt, keine Kontaktdaten vor Match + 25 € Zahlung) -->
+                <!-- Einheitlicher 3-Stufen-Vermittlungs-Button (kein direkter Kontakt, keine Kontaktdaten vor Match + 4,99 € Zahlung) -->
                 <div class="tile-action-container" style="padding: 0 1.3rem 1.1rem; width: 100%; box-sizing: border-box;">
+                    ${(() => {
+                        const inqCount = Number(item.inquiryCount || 0);
+                        const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
+                        const isFull = inqCount >= inqMax;
+                        const badgeBg = isFull ? 'rgba(239, 68, 68, 0.1)' : (isEvents ? 'rgba(37, 99, 235, 0.08)' : 'rgba(124, 58, 237, 0.08)');
+                        const badgeColor = isFull ? '#dc2626' : (isEvents ? '#1d4ed8' : '#6d28d9');
+                        const badgeBorder = isFull ? 'rgba(239, 68, 68, 0.25)' : (isEvents ? 'rgba(37, 99, 235, 0.2)' : 'rgba(124, 58, 237, 0.2)');
+                        return `
+                            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.55rem; padding: 0.32rem 0.65rem; border-radius: 8px; background: ${badgeBg}; border: 1px solid ${badgeBorder}; font-size: 0.78rem; font-weight: 700; color: ${badgeColor};">
+                                <span style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-inbox"></i>
+                                    <span>Erhaltene Anfragen</span>
+                                </span>
+                                <span>${inqCount} / ${inqMax}</span>
+                            </div>
+                        `;
+                    })()}
                     ${typeof window.renderMarketTileMediationButton === 'function'
                         ? window.renderMarketTileMediationButton(item, isEvents, btnGradient, btnBorderColor, btnBoxShadow)
                         : `<button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.sendPlatformInquiry('${item.id}', ${isEvents});" style="width: 100%; background: ${btnGradient} !important; border-color: ${btnBorderColor} !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; box-shadow: ${btnBoxShadow} !important; cursor: pointer;">
@@ -29622,8 +29774,19 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
         const u = getCurrentUser();
         const safeId = escapeHtmlSafe(item.id);
+        const inqCount = Number(item.inquiryCount || 0);
+        const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
+        const isLimitReached = inqCount >= inqMax;
 
         if (!u) {
+            if (isLimitReached) {
+                return `
+                    <button type="button" class="btn" disabled
+                        style="width: 100%; background: #e2e8f0 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.9rem; cursor: not-allowed;">
+                        <i class="fa-solid fa-ban"></i> <span>Anfragen-Limit erreicht (${inqCount}/${inqMax})</span>
+                    </button>
+                `;
+            }
             const safeName = escapeHtmlSafe(item.name || item.title || (isEvents ? 'Event' : 'Musiker')).replace(/'/g, "\\'");
             return `
                 <button type="button" class="btn btn-primary"
@@ -29658,7 +29821,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
 
         if (med && med.status === 'matched') {
-            const label = isMusician ? 'Match! Jetzt freischalten (25 €)' : 'Match! Warten auf Freischaltung';
+            const label = isMusician ? 'Match! Jetzt freischalten (4,99 €)' : 'Match! Warten auf Freischaltung';
             return `
                 <button type="button" class="btn btn-primary"
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=matches';"
@@ -29687,6 +29850,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests&dir=sent';"
                     style="width: 100%; background: #ffffff !important; color: ${tagColor} !important; border: 1.5px solid ${tagColor} !important; box-shadow: ${tagShadow} !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
                     <i class="fa-solid fa-check" style="color: ${tagColor} !important;"></i> <span>${label}</span>
+                </button>
+            `;
+        }
+
+        if (isLimitReached) {
+            return `
+                <button type="button" class="btn" disabled
+                    style="width: 100%; background: #e2e8f0 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.9rem; cursor: not-allowed;">
+                    <i class="fa-solid fa-ban"></i> <span>Anfragen-Limit erreicht (${inqCount}/${inqMax})</span>
                 </button>
             `;
         }
@@ -29870,8 +30042,42 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (!queryStr) return;
         const params = new URLSearchParams(queryStr);
         const payment = params.get('payment');
+        const autopilot = params.get('autopilot');
         const mediationId = params.get('mediationId');
         const sessionId = params.get('session_id');
+
+        if (autopilot === 'success' && sessionId && window.lastVerifiedAutopilotSession !== sessionId) {
+            window.lastVerifiedAutopilotSession = sessionId;
+            try {
+                const fn = firebase.app().functions('europe-west3').httpsCallable('verifyMusicianAutopilotCheckoutSession');
+                const res = await fn({ sessionId, baseUrl: window.location.origin });
+                if (res.data && res.data.paid) {
+                    if (typeof showToast === 'function') {
+                        const dispatched = Number(res.data.dispatchedCount) || 0;
+                        showToast({
+                            title: 'Vermittlungsservice aktiviert! 🚀',
+                            message: dispatched > 0
+                                ? `Dein Paket ist aktiv und wir haben dein Profil soeben automatisch an ${dispatched} passende Events gesendet!`
+                                : 'Dein Paket ist aktiv! Wir suchen ab sofort täglich automatisch nach passenden Events für dich.',
+                            duration: 8000
+                        });
+                    }
+                    window.location.hash = '#/vermittlungen?tab=requests&dir=sent';
+                }
+            } catch (err) {
+                console.warn('[verifyMusicianAutopilotCheckoutSession] Error:', err);
+            }
+            return;
+        } else if (autopilot === 'cancelled' && !window.lastAutopilotCancelledToast) {
+            window.lastAutopilotCancelledToast = true;
+            if (typeof showToast === 'function') {
+                showToast({
+                    title: 'Buchung abgebrochen',
+                    message: 'Du kannst den Vermittlungsservice jederzeit später aktivieren.'
+                });
+            }
+            return;
+        }
 
         if (payment === 'success' && mediationId && sessionId && window.lastVerifiedStripeSession !== sessionId) {
             window.lastVerifiedStripeSession = sessionId;
@@ -30042,7 +30248,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                     <span>Ich stimme der sofortigen Freischaltung der Kontaktdaten &amp; Chatfunktion zu (Widerrufsrecht erlischt bei Ausführung).</span>
                                 </label>
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.8rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                                    <i class="fa-solid fa-lock-open"></i> <span>Freischalten – 25,00 €</span>
+                                    <i class="fa-solid fa-lock-open"></i> <span>Freischalten – 4,99 €</span>
                                 </button>
                             `;
                         }
@@ -30146,6 +30352,51 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 </div>
 
+                ${(() => {
+                    if (!isMusician) return '';
+                    const activeMus = getActiveMusicianProfile(u);
+                    if (!activeMus) return '';
+                    const isApActive = activeMus.autopilotActive === true && activeMus.autopilotValidUntil && new Date(activeMus.autopilotValidUntil) > new Date();
+                    if (isApActive) {
+                        const validStr = new Date(activeMus.autopilotValidUntil).toLocaleDateString('de-DE');
+                        const used = Number(activeMus.autopilotUnlocksUsed) || 0;
+                        const maxU = Number(activeMus.autopilotMaxUnlocks) || 3;
+                        const sentT = Number(activeMus.autopilotSentTotal) || 0;
+                        return `
+                            <div style="margin-bottom: 1.25rem; padding: 1rem 1.2rem; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1.5px solid rgba(124, 58, 237, 0.32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                                <div>
+                                    <div style="font-weight: 800; color: #6d28d9; font-size: 0.96rem; display: flex; align-items: center; gap: 0.45rem;">
+                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                        <span>${escapeHtmlSafe(activeMus.autopilotPlanName || 'Vermittlungsservice aktiv')}</span>
+                                    </div>
+                                    <div style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                        Aktiv bis <strong>${validStr}</strong> · Freischaltungen genutzt: <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong>
+                                    </div>
+                                </div>
+                                <span style="font-size: 0.76rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.12); padding: 0.3rem 0.65rem; border-radius: 999px;">
+                                    <i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv
+                                </span>
+                            </div>
+                        `;
+                    }
+                    return `
+                        <div style="margin-bottom: 1.25rem; padding: 1rem 1.2rem; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(59, 130, 246, 0.08) 100%); border: 1.5px solid rgba(124, 58, 237, 0.25); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                            <div>
+                                <div style="font-weight: 800; color: #0f172a; font-size: 0.96rem;">
+                                    <i class="fa-solid fa-rocket" style="color: #7c3aed; margin-right: 0.35rem;"></i>
+                                    Automatisch Gigs vermittelt bekommen (ab 14,99 €)
+                                </div>
+                                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+                                    Wir senden dein Profil automatisch an passende Events – inkl. <strong>Geld-zurück-Garantie</strong> bei 0 Vermittlungen.
+                                </div>
+                            </div>
+                            <button type="button" onclick="window.openMusicianAutopilotModal()" class="btn btn-primary" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.65rem 1.1rem; border-radius: 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; white-space: nowrap;">
+                                Pakete ansehen
+                            </button>
+                        </div>
+                    `;
+                })()}
+
                 ${subPillsHtml}
                 <div>${tabContentHtml}</div>
             </div>
@@ -30154,6 +30405,170 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (typeof window.updateHeaderActionPills === 'function') {
             window.updateHeaderActionPills();
         }
+    };
+
+    // Musiker-Vermittlungsservice Modal (S: 3M / 14,99€, M: 6M / 24,99€, L: 12M / 44,99€ + Geld-zurück-Garantie)
+    window.openMusicianAutopilotModal = function() {
+        const modalContainer = document.getElementById('modal-container');
+        if (!modalContainer) return;
+
+        const u = getCurrentUser();
+        const isMusician = u && u.role === 'musician';
+        const activeMus = isMusician ? getActiveMusicianProfile(u) : null;
+
+        const plans = [
+            { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '14,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
+            { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '24,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
+            { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '44,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
+        ];
+
+        let selectedPlanId = '6m';
+        let selectedWaveCount = 10;
+
+        modalContainer.classList.remove('hidden');
+        modalContainer.innerHTML = `
+            <div class="modal-content" style="max-width: 640px; width: 94%; padding: 1.75rem 1.5rem; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto;">
+                <button type="button" id="btn-close-autopilot-modal" style="position: absolute; top: 14px; right: 16px; background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;" aria-label="Schließen">&times;</button>
+
+                <div style="text-align: center; margin-bottom: 1.25rem;">
+                    <div style="width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 0.75rem; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Musiker-Vermittlungsservice</h2>
+                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
+                        Lass GigConnAct automatisch passende Auftritte für dich anfragen – bei Zusage werden die Kontaktdaten direkt kostenlos freigeschaltet!
+                    </p>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;" id="autopilot-plan-grid">
+                    ${plans.map(p => `
+                        <div class="autopilot-plan-card" data-plan-id="${p.id}" style="position: relative; border: 2px solid ${p.id === selectedPlanId ? '#7c3aed' : 'var(--border-glass)'}; background: ${p.id === selectedPlanId ? 'rgba(124, 58, 237, 0.06)' : '#ffffff'}; border-radius: 14px; padding: 1.1rem 0.9rem; text-align: center; cursor: pointer; transition: all 0.15s;">
+                            <span style="display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; padding: 0.2rem 0.55rem; border-radius: 999px; background: ${p.highlight ? '#7c3aed' : 'rgba(124, 58, 237, 0.12)'}; color: ${p.highlight ? '#ffffff' : '#6d28d9'}; margin-bottom: 0.5rem;">${p.badge}</span>
+                            <div style="font-weight: 800; font-size: 1rem; color: #0f172a;">${p.title}</div>
+                            <div style="font-size: 1.55rem; font-weight: 900; color: #7c3aed; margin: 0.35rem 0;">${p.price}</div>
+                            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">${p.sub}</div>
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1.15rem; font-size: 0.84rem; color: #065f46; display: flex; align-items: flex-start; gap: 0.65rem; line-height: 1.45;">
+                    <i class="fa-solid fa-shield-halved" style="font-size: 1.15rem; color: #059669; margin-top: 2px; flex-shrink: 0;"></i>
+                    <div>
+                        <strong>100 % Geld-zurück-Garantie:</strong> Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Marktplatz stöbern.
+                    </div>
+                </div>
+
+                <div style="margin-bottom: 1.25rem;">
+                    <div style="font-size: 0.82rem; font-weight: 700; color: #0f172a; margin-bottom: 0.45rem;">An wie viele passende Veranstalter sollen wir dein Profil zum Start senden?</div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;" id="autopilot-wave-grid">
+                        ${[6, 8, 10].map(cnt => `
+                            <button type="button" class="autopilot-wave-btn" data-count="${cnt}" style="padding: 0.55rem; border-radius: 10px; border: 2px solid ${cnt === selectedWaveCount ? '#7c3aed' : 'var(--border-glass)'}; background: ${cnt === selectedWaveCount ? 'rgba(124, 58, 237, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.88rem;">
+                                ${cnt} Top-Events
+                            </button>
+                        `).join('')}
+                    </div>
+                </div>
+
+                ${!u ? `
+                    <button type="button" id="btn-autopilot-login-first" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">
+                        Als Musiker registrieren / anmelden &amp; starten
+                    </button>
+                ` : (!isMusician ? `
+                    <div style="text-align: center; font-size: 0.86rem; color: #dc2626; font-weight: 600; padding: 0.7rem; background: rgba(239,68,68,0.08); border-radius: 10px;">
+                        Der Musiker-Vermittlungsservice ist nur für Musiker-Accounts verfügbar.
+                    </div>
+                ` : (!activeMus ? `
+                    <button type="button" id="btn-autopilot-create-profile" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">
+                        Zuerst Musiker-Profil anlegen
+                    </button>
+                ` : `
+                    <button type="button" id="btn-autopilot-checkout" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
+                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 24,99 € (6 Monate)</span>
+                    </button>
+                `))}
+            </div>
+        `;
+
+        const closeAp = () => {
+            modalContainer.classList.add('hidden');
+            modalContainer.innerHTML = '';
+        };
+        modalContainer.querySelector('#btn-close-autopilot-modal')?.addEventListener('click', closeAp);
+
+        const updateCheckoutBtnLabel = () => {
+            const lbl = modalContainer.querySelector('#btn-autopilot-checkout-label');
+            const p = plans.find(x => x.id === selectedPlanId);
+            if (lbl && p) {
+                lbl.textContent = `Jetzt buchen – ${p.price} (${p.title.split('– ')[1] || p.title})`;
+            }
+        };
+
+        modalContainer.querySelectorAll('.autopilot-plan-card').forEach(card => {
+            card.addEventListener('click', () => {
+                selectedPlanId = card.dataset.planId;
+                modalContainer.querySelectorAll('.autopilot-plan-card').forEach(c => {
+                    const active = c.dataset.planId === selectedPlanId;
+                    c.style.borderColor = active ? '#7c3aed' : 'var(--border-glass)';
+                    c.style.background = active ? 'rgba(124, 58, 237, 0.06)' : '#ffffff';
+                });
+                updateCheckoutBtnLabel();
+            });
+        });
+
+        modalContainer.querySelectorAll('.autopilot-wave-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedWaveCount = parseInt(btn.dataset.count, 10) || 10;
+                modalContainer.querySelectorAll('.autopilot-wave-btn').forEach(b => {
+                    const active = parseInt(b.dataset.count, 10) === selectedWaveCount;
+                    b.style.borderColor = active ? '#7c3aed' : 'var(--border-glass)';
+                    b.style.background = active ? 'rgba(124, 58, 237, 0.08)' : '#ffffff';
+                });
+            });
+        });
+
+        modalContainer.querySelector('#btn-autopilot-login-first')?.addEventListener('click', () => {
+            closeAp();
+            window.loginRedirectHash = '#/vermittlungen';
+            if (typeof showModal === 'function') {
+                showModal('auth', () => {
+                    if (typeof handleRouting === 'function') handleRouting();
+                    setTimeout(() => window.openMusicianAutopilotModal(), 250);
+                }, 'musician');
+            }
+        });
+
+        modalContainer.querySelector('#btn-autopilot-create-profile')?.addEventListener('click', () => {
+            closeAp();
+            window.location.hash = '#/profile';
+        });
+
+        modalContainer.querySelector('#btn-autopilot-checkout')?.addEventListener('click', async (ev) => {
+            const btn = ev.currentTarget;
+            const origHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Weiter zu Stripe...`;
+            try {
+                const fn = firebase.app().functions('europe-west3').httpsCallable('createMusicianAutopilotCheckoutSession');
+                const res = await fn({
+                    musicianId: activeMus.id,
+                    planId: selectedPlanId,
+                    targetInquiriesPerWave: selectedWaveCount,
+                    baseUrl: window.location.origin
+                });
+                if (res.data && res.data.url) {
+                    window.location.href = res.data.url;
+                } else {
+                    throw new Error('Keine Stripe-Checkout-URL erhalten.');
+                }
+            } catch (err) {
+                console.error('[createMusicianAutopilotCheckoutSession] Error:', err);
+                if (typeof showToast === 'function') {
+                    showToast({ title: 'Fehler', message: err.message || 'Checkout konnte nicht gestartet werden.', type: 'error' });
+                }
+                btn.disabled = false;
+                btn.innerHTML = origHtml;
+            }
+        });
     };
 
     // 3-Varianten-Auswahlmodal beim Klick auf "Anfrage senden" (ohne Login)
