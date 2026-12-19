@@ -23885,7 +23885,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="agency-wizard-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${musicianId ? 'Eventname' : 'So funktioniert\'s'}
+                    ${musicianId ? 'Eventname' : 'Veranstalter-Vermittlungsservice'}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -24460,7 +24460,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         if (orgDescInp) orgDescInp.placeholder = 'z. B. Wir feiern unsere Hochzeit im Sommer mit ca. 100 Gästen und suchen eine Live-Band für den Abend...';
 
         const agencyStepTitles = {
-            'agency-intro': 'So funktioniert\'s',
+            'agency-intro': 'Veranstalter-Vermittlungsservice',
             'agency-name': 'Eventname',
             'agency-location': 'Veranstaltungsort',
             'agency-dates': 'Veranstaltungsdatum',
@@ -29119,7 +29119,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="mus-inq-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${isAutopilotMode ? 'So funktioniert\'s' : 'Musikername'}
+                    ${isAutopilotMode ? 'Musiker-Vermittlungsservice' : 'Musikername'}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -29361,7 +29361,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     let idx = 0;
 
     const musStepTitles = {
-        'intro': 'So funktioniert\'s',
+        'intro': 'Musiker-Vermittlungsservice',
         'name': 'Musikername',
         'location': 'Wohnsitz',
         'type': 'Musiker-Typ',

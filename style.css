@@ -3944,15 +3944,20 @@ body.page-recommendation.landing-page-active #app-main {
 
 /* Selected checkboxes in musician registration and editor should be purple */
 #auth-register-form .tag-pill-checkbox.active,
-#musician-editor-form .tag-pill-checkbox.active {
-    background: rgba(124, 58, 237, 0.1) !important;
+#musician-editor-form .tag-pill-checkbox.active,
+#mus-inquiry-form .tag-pill-checkbox.active {
+    background: rgba(124, 58, 237, 0.14) !important;
     border-color: #7c3aed !important;
     color: #7c3aed !important;
     font-weight: 700 !important;
-    box-shadow: 0 0 8px rgba(124, 58, 237, 0.25) !important;
+    box-shadow: 0 0 8px rgba(124, 58, 237, 0.28) !important;
+}
+#mus-inquiry-form .tag-pill-checkbox.active span {
+    color: #7c3aed !important;
 }
 #auth-register-form .tag-pill-checkbox:hover,
-#musician-editor-form .tag-pill-checkbox:hover {
+#musician-editor-form .tag-pill-checkbox:hover,
+#mus-inquiry-form .tag-pill-checkbox:hover {
     border-color: rgba(124, 58, 237, 0.5) !important;
 }
 
