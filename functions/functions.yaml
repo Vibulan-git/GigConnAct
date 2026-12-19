@@ -974,6 +974,26 @@
       ],
       "httpsTrigger": {},
       "entryPoint": "resetAndSeedDemoProfilesHttp"
+    },
+    "sendTestWelcomeEmailHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "sendTestWelcomeEmailHttp"
     }
   },
   "specVersion": "v1alpha1",

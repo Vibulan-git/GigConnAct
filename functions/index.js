@@ -1282,6 +1282,57 @@ exports.sendChatMessage = functions
         }
     });
 
+function buildMusicianWelcomeEmailHtml(name, profileName) {
+    return `
+        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #fafafa;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 66px; height: 66px; object-fit: contain;">
+            </div>
+            <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.45rem; text-align: center;">Willkommen bei GigConnAct! 🎉</h2>
+            <p>Hallo ${name},</p>
+            <p>dein Musiker-Profil <strong>„${profileName}“</strong> ist ab sofort online auf GigConnAct!</p>
+            <p><strong>So nutzt du GigConnAct jetzt optimal:</strong></p>
+            <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
+                <li><strong>Selbst auf dem Gig-Markt:</strong> Stöbere kostenlos durch aktuelle Events, sende &amp; erhalte Anfragen. Erst bei einem gegenseitigen Match entscheidest du, ob du Kontaktdaten &amp; Chat für einmalig <strong>4,99 €</strong> freischaltest.</li>
+                <li><strong>Bequemer – unser Vermittlungsservice:</strong> Da dein Profil bereits fertig angelegt ist, kannst du mit einem Klick unseren automatischen Vermittlungsservice aktivieren (<strong>S: 3 Monate 14,99 €</strong> · <strong>M: 6 Monate 24,99 €</strong> · <strong>L: 12 Monate 44,99 €</strong>). Wir schlagen dein Profil laufend passenden Events vor – akzeptierte Kontakte werden direkt <strong>kostenlos</strong> freigeschaltet!</li>
+            </ul>
+            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 0.9rem; color: #065f46;">
+                <strong>100 % Geld-zurück-Garantie:</strong> Entsteht während der gesamten Laufzeit deines Pakets nicht mindestens 1 Vermittlung, bekommst du dein Geld zurück.
+            </div>
+            <p style="margin-top: 22px; text-align: center;">
+                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background: #7c3aed; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum Vermittlungsservice (ab 14,99 €)</a><br>
+                <a href="https://www.gigconnact.de/#/events" style="background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; padding: 10px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 6px;">Zum Gig-Markt</a>
+            </p>
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 26px; margin-bottom: 14px;">
+            <p style="font-size: 0.8rem; color: #94a3b8; text-align: center;">GigConnAct — Deine Vermittlungsplattform für Live-Musik</p>
+        </div>
+    `;
+}
+
+function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
+    return `
+        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #fafafa;">
+            <div style="text-align: center; margin-bottom: 18px;">
+                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 66px; height: 66px; object-fit: contain;">
+            </div>
+            <h2 style="color: #2563eb; margin-top: 0; font-size: 1.45rem; text-align: center;">Dein Event ist online! 🎉</h2>
+            <p>Hallo ${submitterName},</p>
+            <p>dein Event <strong>„${eventName}“</strong> ist ab sofort online auf GigConnAct – für dich als Veranstalter vollständig <strong>kostenlos</strong>!</p>
+            <p><strong>Du hast jetzt zwei einfache Möglichkeiten:</strong></p>
+            <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
+                <li><strong>Kostenloser Vermittlungsservice:</strong> Lass dein Event automatisch an die besten passenden Top-Musiker senden (inkl. automatischem Nachrücken nach 1 Woche, Laufzeit 4 Wochen – komplett kostenlos).</li>
+                <li><strong>Selbst auf dem Act-Markt:</strong> Stöbere frei durch alle Musiker-Profile und sende direkt Anfragen an deine Favoriten.</li>
+            </ul>
+            <p style="margin-top: 22px; text-align: center;">
+                <a href="https://www.gigconnact.de/#/vermittlungen" style="background: #2563eb; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum kostenlosen Vermittlungsservice</a><br>
+                <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; padding: 10px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 6px;">Zum Act-Markt</a>
+            </p>
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 26px; margin-bottom: 14px;">
+            <p style="font-size: 0.8rem; color: #94a3b8; text-align: center;">GigConnAct — Deine Vermittlungsplattform für Live-Musik</p>
+        </div>
+    `;
+}
+
 // ==========================================
 // REGEL 4: Bestätigungs- & Admin-Mails bei Musiker-Profil-Erstellung
 // ==========================================
@@ -1312,25 +1363,8 @@ exports.onMusicianProfileCreated = functions
         const name = musician.contactName || musician.name || (userDetails ? userDetails.name : 'Nutzer');
 
         if (email) {
-            // 1. Mail an den Musiker
-            const musicianSubject = `Willkommen bei GigConnAct! Dein Musiker-Profil wurde erstellt 🎸`;
-            const musicianHtml = `
-                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                    <div style="text-align: center; margin-bottom: 20px;">
-                        <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 70px; height: 70px; object-fit: contain;">
-                    </div>
-                    <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.5rem; text-align: center;">Profil erfolgreich erstellt! 🎉</h2>
-                    <p>Hallo ${name},</p>
-                    <p>Dein Musiker-Profil <strong>"${musician.name}"</strong> ist jetzt online.</p>
-                    <p>Veranstalter können dich ab sofort auf unserem Marktplatz finden. Zudem prüfen wir täglich neue Ausschreibungen und informieren dich automatisch über passende Top-Matches in deiner Nähe.</p>
-                    <p>Wir wünschen dir viel Erfolg und fantastische Gigs!</p>
-                    <p style="margin-top: 25px; text-align: center;">
-                        <a href="https://gigconnact.de/#/events" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Gigs finden</a>
-                    </p>
-                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
-                </div>
-            `;
+            const musicianSubject = `Willkommen bei GigConnAct! Dein Musiker-Profil ist online 🎸`;
+            const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act');
             await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml });
         }
 
@@ -1448,22 +1482,7 @@ exports.onEventProfileCreated = functions
         // 1. Mail an den Veranstalter (NUR bei regulären Events, NICHT bei Vermittlungsanfragen und NICHT an Admin-Mailadresse)
         if (!isAgencyRequest && submitterEmail && !isAdminEmail(submitterEmail)) {
             const eventSubject = `Dein Event bei GigConnAct ist online! 🎉`;
-            const eventHtml = `
-                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                    <div style="text-align: center; margin-bottom: 20px;">
-                        <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 70px; height: 70px; object-fit: contain;">
-                    </div>
-                    <h2 style="color: #0ea5e9; margin-top: 0; font-size: 1.5rem; text-align: center;">Event erfolgreich online! 📅</h2>
-                    <p>Hallo ${submitterName},</p>
-                    <p>dein Event <strong>"${event.name}"</strong> ist jetzt erfolgreich auf unserem Marktplatz online geschaltet.</p>
-                    <p>Interessierte Musiker können ab sofort ihr Interesse bekunden. Zudem analysiert unser System bereits die Datenbank, um dir passende Acts vorzuschlagen.</p>
-                    <p style="margin-top: 25px; text-align: center;">
-                        <a href="https://gigconnact.de/#/musicians?eventId=${eventId}" style="background: #0ea5e9; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Passende Acts finden</a>
-                    </p>
-                    <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
-                </div>
-            `;
+            const eventHtml = buildOrganizerWelcomeEmailHtml(submitterName, event.name || 'Dein Event', eventId);
             try {
                 await sendEmail({ to: submitterEmail, subject: eventSubject, html: eventHtml });
             } catch (err) {
@@ -5709,6 +5728,44 @@ exports.resetAndSeedDemoProfilesHttp = functions
             });
         } catch (err) {
             console.error('resetAndSeedDemoProfilesHttp error:', err);
+            res.status(500).json({ success: false, error: err.message });
+        }
+    });
+
+// TEST-ENDPOINT: Neue Willkommensmails (Musiker & Veranstalter) an eine Test-Adresse senden
+exports.sendTestWelcomeEmailHttp = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onRequest(async (req, res) => {
+        const key = req.query.key || (req.body && req.body.key);
+        if (key !== 'gigconnact_clean_2026') {
+            res.status(403).send('Forbidden');
+            return;
+        }
+        const to = String(req.query.to || 'vibulan22@gmail.com').trim();
+        const type = String(req.query.type || 'both').trim();
+
+        try {
+            const sent = [];
+            if (type === 'musician' || type === 'both') {
+                await sendEmail({
+                    to,
+                    subject: 'Willkommen bei GigConnAct! Dein Musiker-Profil ist online 🎸',
+                    html: buildMusicianWelcomeEmailHtml('Vibulan', 'Dein Musiker-Profil')
+                });
+                sent.push('musician');
+            }
+            if (type === 'organizer' || type === 'both') {
+                await sendEmail({
+                    to,
+                    subject: 'Dein Event bei GigConnAct ist online! 🎉',
+                    html: buildOrganizerWelcomeEmailHtml('Vibulan', 'Dein Event', '')
+                });
+                sent.push('organizer');
+            }
+            res.json({ success: true, to, sent });
+        } catch (err) {
+            console.error('sendTestWelcomeEmailHttp error:', err);
             res.status(500).json({ success: false, error: err.message });
         }
     });
