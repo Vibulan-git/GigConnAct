@@ -8088,6 +8088,102 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     transform: scale(1.05);
 }
 
+/* Sticky Animated Vermittlungsservice Bar on Gig-Markt & Act-Markt (3s Text -> 5s Button) */
+.market-sticky-verm-bar {
+    position: sticky;
+    top: 72px;
+    z-index: 45;
+    width: 100%;
+    max-width: 100%;
+    height: 46px;
+    box-sizing: border-box;
+    border-radius: 14px;
+    margin-bottom: 1.15rem;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+    transition: transform 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+.market-sticky-verm-bar:active {
+    transform: scale(0.985);
+}
+.market-sticky-verm-face {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    font-family: var(--font-heading);
+    font-size: clamp(0.86rem, 3.4vw, 0.98rem);
+    font-weight: 800;
+    white-space: nowrap;
+    box-sizing: border-box;
+}
+.market-sticky-verm-bar.theme-musician .market-sticky-verm-text {
+    background: #ffffff;
+    color: #6d28d9;
+    border: 1.5px solid rgba(124, 58, 237, 0.38);
+    border-radius: 14px;
+}
+.market-sticky-verm-bar.theme-organizer .market-sticky-verm-text {
+    background: #ffffff;
+    color: #1d4ed8;
+    border: 1.5px solid rgba(37, 99, 235, 0.38);
+    border-radius: 14px;
+}
+.market-sticky-verm-bar.theme-musician .market-sticky-verm-cta {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    border-radius: 14px;
+}
+.market-sticky-verm-bar.theme-organizer .market-sticky-verm-cta {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    color: #ffffff;
+    border-radius: 14px;
+}
+.market-sticky-verm-text {
+    animation: marketVermTextPhase 8s ease-in-out infinite;
+}
+.market-sticky-verm-cta {
+    animation: marketVermCtaPhase 8s ease-in-out infinite;
+}
+@keyframes marketVermTextPhase {
+    0%, 34% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    39%, 95% {
+        opacity: 0;
+        transform: translateY(-100%);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+@keyframes marketVermCtaPhase {
+    0%, 34% {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+    39%, 95% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(100%);
+    }
+}
+@media (max-width: 900px) {
+    .market-sticky-verm-bar {
+        top: 64px;
+    }
+}
+
 /* Active state for Kontaktdaten anzeigen / verbergen button (white background, purple/blue border & text) */
 .theme-musician .btn-toggle-contact-details.active,
 .theme-musician .btn-toggle-contact-details.active:hover,

@@ -9878,11 +9878,14 @@ function renderMarket(container, type, onNavigate) {
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
                     ${!showOnlyFavorites ? `
-                    <div id="market-vermittlungsservice-bar" style="width: 100%; max-width: 100%; box-sizing: border-box; overflow: hidden; margin-bottom: 1.15rem; padding: 0.6rem 0.75rem; border-radius: 14px; background: ${isEvents ? 'linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(168, 85, 247, 0.06) 100%)' : 'linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(59, 130, 246, 0.06) 100%)'}; border: 1.5px solid ${isEvents ? 'rgba(124, 58, 237, 0.25)' : 'rgba(37, 99, 235, 0.25)'}; display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.45rem;">
-                        <strong style="flex: 1; min-width: 0; font-size: clamp(0.75rem, 3.1vw, 0.92rem); color: ${isEvents ? '#6d28d9' : '#1d4ed8'}; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Keine Zeit selbst zu suchen?</strong>
-                        <button type="button" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" style="padding: 0.45rem 0.75rem; border-radius: 10px; background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'}; color: #ffffff; border: none; font-family: var(--font-heading); font-size: clamp(0.72rem, 2.9vw, 0.85rem); font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; white-space: nowrap; flex-shrink: 0; box-shadow: ${isEvents ? '0 4px 12px rgba(124, 58, 237, 0.3)' : '0 4px 12px rgba(37, 99, 235, 0.3)'};">
-                            <i class="fa-solid fa-handshake"></i> Vermittlungsservice
-                        </button>
+                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" role="button" tabindex="0" title="Vermittlungsservice starten">
+                        <div class="market-sticky-verm-face market-sticky-verm-text">
+                            <strong>Keine Zeit selbst zu suchen?</strong>
+                        </div>
+                        <div class="market-sticky-verm-face market-sticky-verm-cta">
+                            <i class="fa-solid fa-handshake"></i>
+                            <span>Vermittlungsservice</span>
+                        </div>
                     </div>
                     ` : ''}
                     <div id="market-items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 2rem;">
