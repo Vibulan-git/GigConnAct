@@ -9877,6 +9877,22 @@ function renderMarket(container, type, onNavigate) {
 
                 <!-- Center Main Section -->
                 <div>
+                    ${!showOnlyFavorites ? `
+                    <div id="market-vermittlungsservice-bar" style="margin-bottom: 1.25rem; padding: 0.85rem 1.1rem; border-radius: 14px; background: ${isEvents ? 'linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(168, 85, 247, 0.06) 100%)' : 'linear-gradient(135deg, rgba(37, 99, 235, 0.08) 0%, rgba(59, 130, 246, 0.06) 100%)'}; border: 1.5px solid ${isEvents ? 'rgba(124, 58, 237, 0.25)' : 'rgba(37, 99, 235, 0.25)'}; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                        <div style="display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 210px;">
+                            <div style="width: 36px; height: 36px; border-radius: 10px; background: ${isEvents ? 'rgba(124, 58, 237, 0.14)' : 'rgba(37, 99, 235, 0.14)'}; color: ${isEvents ? '#7c3aed' : '#2563eb'}; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0;">
+                                <i class="fa-solid fa-handshake"></i>
+                            </div>
+                            <div style="font-size: 0.86rem; color: #1e293b; line-height: 1.38;">
+                                <strong style="color: ${isEvents ? '#6d28d9' : '#1d4ed8'};">Keine Zeit selbst zu suchen?</strong>
+                                <span>${isEvents ? 'Lass uns automatisch passende Gigs für dich anfragen.' : 'Wir fragen kostenlos deine besten Top-Acts für dich an.'}</span>
+                            </div>
+                        </div>
+                        <button type="button" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" style="padding: 0.55rem 1.05rem; border-radius: 10px; background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'}; color: #ffffff; border: none; font-family: var(--font-heading); font-size: 0.84rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; white-space: nowrap; box-shadow: ${isEvents ? '0 4px 12px rgba(124, 58, 237, 0.3)' : '0 4px 12px rgba(37, 99, 235, 0.3)'};">
+                            <i class="fa-solid fa-bolt"></i> Vermittlungsservice
+                        </button>
+                    </div>
+                    ` : ''}
                     <div id="market-items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 2rem;">
                         ${renderMarketGridHTML(getItems(), isEvents, false, showOnlyFavorites)}
                     </div>
@@ -30405,6 +30421,33 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         if (typeof window.updateHeaderActionPills === 'function') {
             window.updateHeaderActionPills();
+        }
+    };
+
+    window.openMarketVermittlungsservice = function(isEventsMarket) {
+        const u = getCurrentUser();
+        if (isEventsMarket) {
+            if (u && u.role === 'musician') {
+                const activeMus = getActiveMusicianProfile(u);
+                if (activeMus && typeof window.openMusicianVermittlungsanfrageModal === 'function') {
+                    window.openMusicianVermittlungsanfrageModal(activeMus.id);
+                    return;
+                }
+            }
+            if (typeof window.startMusicianAutopilotFlow === 'function') {
+                window.startMusicianAutopilotFlow();
+            }
+        } else {
+            if (u && u.role === 'organizer') {
+                const activeEvt = getActiveOrganizerEvent(u);
+                if (activeEvt && typeof window.openOrganizerVermittlungsanfrageModal === 'function') {
+                    window.openOrganizerVermittlungsanfrageModal(activeEvt.id);
+                    return;
+                }
+            }
+            if (typeof window.showAgencyBookingForm === 'function') {
+                window.showAgencyBookingForm();
+            }
         }
     };
 
