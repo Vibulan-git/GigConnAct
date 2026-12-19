@@ -29874,7 +29874,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const inqCount = Number(item.inquiryCount || 0);
         const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
         const isLimitReached = inqCount >= inqMax;
-        const inqBadgeLight = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; background: rgba(255,255,255,0.2); padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;">${inqCount}/${inqMax}</span>`;
+        const inqBadgeLight = '';
 
         if (!u) {
             if (isLimitReached) {
@@ -29956,7 +29956,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
             const tagColor = isEvents ? '#7c3aed' : '#2563eb';
             const tagShadow = isEvents ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
-            const inqBadgeTinted = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; background: ${isEvents ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${tagColor}; padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;">${inqCount}/${inqMax}</span>`;
+            const inqBadgeTinted = '';
             return `
                 <button type="button" class="btn"
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests&dir=sent';"
