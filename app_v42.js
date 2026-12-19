@@ -7568,14 +7568,14 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%; box-sizing: border-box;">
                 <div style="display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                    <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.2rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="position: relative; overflow: visible !important; background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.35rem 0.65rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                        <span style="position: absolute; top: -11px; right: 10px; z-index: 5; display: inline-flex; align-items: center; gap: 0.28rem; font-size: clamp(0.64rem, 1.7vw, 0.78rem); font-weight: 800; color: #ffffff; background: #16a34a; border: 1.5px solid #bbf7d0; padding: 0.2rem 0.58rem; border-radius: 999px; box-shadow: 0 4px 12px rgba(22, 163, 74, 0.45); white-space: nowrap;">
+                            <i class="fa-solid fa-shield-halved" style="font-size: 0.7rem; color: #ffffff;"></i> Geld Zurück Garantie
+                        </span>
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.22;">
                             <i class="fa-solid fa-handshake" style="font-size: clamp(1.7rem, 3.8vw, 2.2rem); margin-bottom: 0.4rem; color: #ffffff;"></i>
                             <span style="font-family: var(--font-heading); font-size: clamp(0.84rem, 2vw, 1.05rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte zum</span>
                             <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.96rem, 3.1vw, 1.7rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.3px; margin-top: 0.12rem; line-height: 1.15;">Vermittlungsservice</span>
-                            <span style="margin-top: 0.42rem; display: inline-flex; align-items: center; gap: 0.28rem; font-size: clamp(0.68rem, 1.8vw, 0.84rem); font-weight: 800; color: #4ade80; background: rgba(16, 185, 129, 0.18); border: 1px solid rgba(74, 222, 128, 0.45); padding: 0.18rem 0.55rem; border-radius: 999px;">
-                                <i class="fa-solid fa-shield-halved" style="font-size: 0.72rem; color: #4ade80;"></i> Geld Zurück Garantie
-                            </span>
                         </div>
                     </button>
                     <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.2rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
@@ -7586,7 +7586,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         </div>
                     </button>
                 </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 0.25rem;">
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 1.15rem;">
                     <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.92); font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
                         <i class="fa-solid fa-arrow-left"></i> Zurück
                     </a>
@@ -7614,7 +7614,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         </div>
                     </button>
                 </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 0.25rem;">
+                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 1.15rem;">
                     <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.92); font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
                         <i class="fa-solid fa-arrow-left"></i> Zurück
                     </a>
@@ -7627,20 +7627,20 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     return `
         <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
             <!-- Button 1: Musiker (lila) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.25rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 164px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.3rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
-                    <i class="fa-solid fa-guitar" style="font-size: clamp(2rem, 4.8vw, 2.8rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(0.92rem, 2.3vw, 1.2rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.18rem, 4vw, 2.35rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Musiker</span>
+                    <i class="fa-solid fa-guitar" style="font-size: clamp(2.1rem, 5vw, 2.9rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(1rem, 2.5vw, 1.3rem); font-weight: 600; color: rgba(255, 255, 255, 0.95);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.32rem, 4.3vw, 2.55rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Musiker</span>
                 </div>
             </button>
 
             <!-- Button 2: Veranstalter (blau) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.25rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 164px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.3rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                 <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
-                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2rem, 4.8vw, 2.8rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(0.92rem, 2.3vw, 1.2rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.18rem, 4vw, 2.35rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Veranstalter</span>
+                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2.1rem, 5vw, 2.9rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(1rem, 2.5vw, 1.3rem); font-weight: 600; color: rgba(255, 255, 255, 0.95);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.32rem, 4.3vw, 2.55rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Veranstalter</span>
                 </div>
             </button>
         </div>
@@ -16067,7 +16067,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- 12. Beschreibung -->
                     <div class="form-group">
                         <label>Erzähle etwas über dich</label>
-                        <textarea name="description" class="input-field" rows="3" style="resize:vertical;" maxlength="500" placeholder="z. B. Wir sind eine eingespielte Live-Band mit langjähriger Bühnenerfahrung auf Hochzeiten, Firmenfeiern und Stadtfesten. Unser Repertoire reicht von entspannter Dinner-Musik bis zur energiegeladenen Party." required>${musicianObj?.description || ''}</textarea>
+                        <textarea name="description" class="input-field" rows="3" style="resize:vertical;" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe." required>${musicianObj?.description || ''}</textarea>
                     </div>
 
                     <!-- Media & Links Section -->
@@ -18505,11 +18505,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <input type="email" name="email" class="input-field" maxlength="80" placeholder="z. B. max.mustermann@gmail.com" required>
                         </div>
                         <div class="form-group">
-                            <label>Telefonnummer</label>
-                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678" required>
+                            <label>Telefonnummer <span style="font-weight: 500; font-size: 0.78rem; color: var(--text-muted);">(optional)</span></label>
+                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem;">
-                                <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="width: auto; margin: 0; cursor: pointer;">
-                                <label for="input-reg-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
+                                <input type="checkbox" name="showPhone" id="input-reg-showphone" checked style="width: auto; margin: 0; cursor: pointer;" onchange="const hp = document.getElementById('input-reg-hidephone'); if (hp) hp.checked = !this.checked;">
+                                <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="display: none;">
+                                <label for="input-reg-showphone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer sichtbar</label>
                             </div>
                         </div>
                     </div>
@@ -18529,7 +18530,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <i class="fa-solid fa-arrow-left"></i> Zurück
                         </button>
                         <button type="button" class="btn btn-primary btn-wizard-next" id="btn-reg-wizard-next">
-                            Weiter <i class="fa-solid fa-arrow-right"></i>
+                            Weiter
                         </button>
                         <button type="submit" class="btn btn-secondary btn-wizard-submit hidden" id="btn-reg-wizard-submit">
                             Registrieren
@@ -19334,7 +19335,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         const lastName = nameParts.slice(1).join(' ') || '';
 
         const cleanPhone = registerForm.elements.phone.value.replace(/\D/g, '');
-        if (cleanPhone.length < 5 || cleanPhone.length > 16) {
+        if (cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) {
             showValidationError(registerForm.elements.phone, null, 'Die Telefonnummer muss zwischen 5 und 16 Ziffern lang sein.');
             return;
         }
@@ -20148,7 +20149,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
             const anyFilled = Boolean(web || yt || sp || sc);
             btnNext.innerHTML = anyFilled
-                ? 'Weiter <i class="fa-solid fa-arrow-right"></i>'
+                ? 'Weiter'
                 : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
         }
 
@@ -20210,7 +20211,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 if (activeStep && activeStep.dataset.stepKey === 'mus-social') {
                     updateSocialNextLabel(activeStep);
                 } else {
-                    btnNext.innerHTML = 'Weiter <i class="fa-solid fa-arrow-right"></i>';
+                    btnNext.innerHTML = 'Weiter';
                 }
             }
 
@@ -21679,9 +21680,9 @@ window.updateHeaderActionPills = function() {
 
         authArea.innerHTML = `
             <div class="header-action-pills ${themeClass}" style="position: relative;">
-                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.45rem !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.38rem 0.9rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 800 !important;">
-                    <span class="header-profile-name-text" id="header-profile-label">${shortActiveProfileName}</span>
-                    <i class="fa-solid fa-chevron-down" style="font-size: 0.72rem; opacity: 0.9; display: inline-block !important;"></i>
+                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.4rem !important; max-width: 145px !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.35rem 0.75rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 800 !important;">
+                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 105px; display: inline-block;">${shortActiveProfileName}</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; opacity: 0.9; display: inline-block !important; flex-shrink: 0;"></i>
                 </button>
                 <div id="header-profile-dropdown-menu" class="header-profile-dropdown-menu" style="display: none;">
                     <div class="header-profile-dropdown-list">
@@ -24111,16 +24112,16 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
                     ${!musicianId ? `
                     <div class="form-group" id="agency-target-offers-group">
-                        <label>Anzahl der gewünschten Top-Matches</label>
+                        <label>Anzahl der gewünschten Top-Acts</label>
                         <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
-                            Wir senden dein Event sofort an die besten passenden Musiker. Sollten nach <strong>1 Woche</strong> noch nicht genug Angebote eingegangen sein, fragen wir automatisch die nächstbesten an (Laufzeit: <strong>4 Wochen</strong>).
+                            Wir senden dein Event sofort an die besten passenden Top-Acts und suchen automatisch so lange für dich weiter, bis deine gewünschte Anzahl erreicht ist.
                         </p>
-                        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.6rem;">
-                            ${[4, 6, 8, 10].map(num => `
-                                <label style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.85rem 0.5rem; border: 2px solid ${num === 10 ? '#2563eb' : 'var(--border-glass)'}; border-radius: 12px; cursor: pointer; background: ${num === 10 ? 'rgba(37, 99, 235, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; transition: all 0.15s;" class="agency-target-count-option" data-val="${num}">
-                                    <input type="radio" name="targetOfferCount" value="${num}" ${num === 10 ? 'checked' : ''} style="display: none;">
-                                    <span style="font-size: 1.35rem; color: #2563eb;">${num}</span>
-                                    <span style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600; margin-top: 0.15rem;">Top-Acts</span>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem;">
+                            ${[3, 5, 10].map(num => `
+                                <label style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.9rem 0.5rem; border: 2px solid ${num === 5 ? '#2563eb' : 'var(--border-glass)'}; border-radius: 12px; cursor: pointer; background: ${num === 5 ? 'rgba(37, 99, 235, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; transition: all 0.15s;" class="agency-target-count-option" data-val="${num}">
+                                    <input type="radio" name="targetOfferCount" value="${num}" ${num === 5 ? 'checked' : ''} style="display: none;">
+                                    <span style="font-size: 1.4rem; color: #2563eb;">${num}</span>
+                                    <span style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700; margin-top: 0.15rem;">Top-Acts</span>
                                 </label>
                             `).join('')}
                         </div>
@@ -24133,9 +24134,12 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <input type="email" name="email" class="input-field" maxlength="80" placeholder="z. B. max.mustermann@gmail.com" required>
                         </div>
                         <div class="form-group">
-                            <label>Telefonnummer</label>
-                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678" required>
-                            <input type="checkbox" name="hidePhone" style="display:none;" checked>
+                            <label>Telefonnummer <span style="font-weight: 500; font-size: 0.78rem; color: var(--text-muted);">(optional)</span></label>
+                            <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
+                            <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.45rem;">
+                                <input type="checkbox" name="showPhone" id="chk-agency-show-phone" checked style="width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #2563eb;">
+                                <label for="chk-agency-show-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Match sichtbar</label>
+                            </div>
                         </div>
                     </div>
 
@@ -24151,7 +24155,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <i class="fa-solid fa-arrow-left"></i> Zurück
                         </button>
                         <button type="button" class="btn btn-primary btn-wizard-next" id="btn-agency-wizard-next" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; border-color: #2563eb !important; color: #ffffff !important;">
-                            Weiter <i class="fa-solid fa-arrow-right"></i>
+                            Weiter
                         </button>
                         <button type="submit" id="btn-submit-booking" class="btn btn-primary btn-wizard-submit hidden" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; border-color: #2563eb !important; color: #ffffff !important;">
                             Anfrage senden
@@ -24938,8 +24942,10 @@ function showAutoDispatchSuccessModal(email, dispatchedCount, targetOfferCount) 
             </div>
             <h3 style="font-size:1.38rem; color:#0f172a; margin-bottom:0.65rem; font-weight:800;">Vermittlungsservice gestartet! 🚀</h3>
             <p style="font-size:0.92rem; color:#475569; line-height:1.55; margin-bottom:1.1rem; font-family:var(--font-body);">
-                Dein Event wurde soeben automatisch an die <strong>${dispatchedCount} besten passenden Musiker</strong> gesendet.
-                Falls nach <strong>1 Woche</strong> noch nicht ${targetOfferCount} Angebote eingegangen sind, fragen wir automatisch die nächstbesten an (Laufzeit: <strong>4 Wochen</strong>).
+                ${dispatchedCount > 0
+                    ? `Dein Event wurde soeben automatisch an die <strong>${dispatchedCount} besten passenden Top-Acts</strong> gesendet. Wir suchen automatisch so lange weiter, bis deine gewünschten <strong>${targetOfferCount} Top-Acts</strong> erreicht sind.`
+                    : `Dein Event ist ab sofort aktiv im kostenlosen Vermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event automatisch an bis zu <strong>${targetOfferCount} Top-Acts</strong> weiter.`
+                }
             </p>
             <p style="font-size:0.82rem; color:#64748b; line-height:1.45; margin-bottom:1.5rem; font-family:var(--font-body);">
                 Wir haben dir zusätzlich einen 1-Klick-Zugangslink an <strong>${email}</strong> geschickt, mit dem du jederzeit den Status prüfen und selbst auf dem Marktplatz stöbern kannst.
@@ -29101,7 +29107,6 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 7: Gage -->
                     <div class="reg-wizard-step" data-step-key="budget">
-                        <h4 class="reg-wizard-question-title">Wie hoch ist deine Gagenvorstellung?</h4>
                         <div class="form-group">
                             <div class="slider-value-display">
                                 <label>Gage (€)</label>
@@ -29118,16 +29123,15 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8: Beschreibung -->
                     <div class="reg-wizard-step" data-step-key="desc">
-                        <h4 class="reg-wizard-question-title">Erzähle kurz etwas über dich</h4>
                         <div class="form-group">
-                            <textarea name="musDescription" id="textarea-mus-inq-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Wir sind eine 4-köpfige Live-Band mit Pop, Funk und 90er-Klassikern..."></textarea>
+                            <label>Beschreibung</label>
+                            <textarea name="musDescription" id="textarea-mus-inq-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe."></textarea>
                         </div>
                     </div>
 
                     <!-- Step 9: Social Media (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
-                        <h4 class="reg-wizard-question-title">Möchtest du deine Social Media Links hinterlegen? <span class="reg-wizard-optional-pill">Optional</span></h4>
-                        <p class="reg-wizard-step-hint">Du kannst diesen Schritt auch direkt überspringen.</p>
+                        <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <div class="form-group">
                             <label><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube-Link</label>
                             <input type="text" inputmode="url" name="musYoutube" class="input-field" placeholder="z. B. https://www.youtube.com/@deineband">
@@ -29206,7 +29210,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             <i class="fa-solid fa-arrow-left"></i> Zurück
                         </button>
                         <button type="button" class="btn btn-primary btn-wizard-next" id="btn-mus-inq-next" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; color: #ffffff !important;">
-                            Weiter <i class="fa-solid fa-arrow-right"></i>
+                            Weiter
                         </button>
                         <button type="submit" class="btn btn-primary btn-wizard-submit hidden" id="btn-mus-inq-submit" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; color: #ffffff !important;">
                             ${isAutopilotMode ? 'Weiter zur Bezahlung (24,99 €)' : 'Anfrage senden'}
@@ -29271,9 +29275,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             const key = steps[idx]?.dataset?.stepKey;
             if (key === 'social') {
                 const any = (form.elements.musYoutube.value.trim() || form.elements.musSpotify.value.trim() || form.elements.musSoundcloud.value.trim());
-                btnNext.innerHTML = any ? 'Weiter <i class="fa-solid fa-arrow-right"></i>' : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
+                btnNext.innerHTML = any ? 'Weiter' : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
             } else {
-                btnNext.innerHTML = 'Weiter <i class="fa-solid fa-arrow-right"></i>';
+                btnNext.innerHTML = 'Weiter';
             }
         }
         const mb = form.closest('.modal-body');
@@ -29363,7 +29367,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             if (!fullName) { showValidationError(form.elements.fullName, null, 'Bitte gib deinen Vor- und Nachnamen an.'); return false; }
             const emailCheck = typeof validateEmailAddress === 'function' ? validateEmailAddress(email) : { isValid: email.includes('@'), message: 'Bitte gib eine gültige E-Mail-Adresse an.' };
             if (!emailCheck.isValid) { showValidationError(form.elements.email, null, emailCheck.message); return false; }
-            if (cleanPhone.length < 5 || cleanPhone.length > 16) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return false; }
+            if (cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return false; }
             if (!consent) { showValidationError(form.querySelector('#chk-mus-inq-consent'), null, 'Bitte stimme den AGB und der Datenschutzerklärung zu.'); return false; }
         }
         return true;
@@ -29396,7 +29400,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (!fullName) { showValidationError(form.elements.fullName, null, 'Bitte gib deinen Vor- und Nachnamen an.'); return; }
         const emailCheck = typeof validateEmailAddress === 'function' ? validateEmailAddress(email) : { isValid: email.includes('@'), message: 'Bitte gib eine gültige E-Mail-Adresse an.' };
         if (!emailCheck.isValid) { showValidationError(form.elements.email, null, emailCheck.message); return; }
-        if (cleanPhone.length < 5 || cleanPhone.length > 16) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return; }
+        if (cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return; }
         if (!consent) { showValidationError(form.querySelector('#chk-mus-inq-consent'), null, 'Bitte stimme den AGB und der Datenschutzerklärung zu.'); return; }
 
         btnSubmit.disabled = true;
@@ -30135,7 +30139,17 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     window.renderVermittlungenPage = function(container, isSilentRefresh) {
         const u = getCurrentUser();
+        const wantsAutopilotModal = (window.location.hash || '').includes('openAutopilot=1');
         if (!u) {
+            if (wantsAutopilotModal) {
+                window.loginRedirectHash = '#/vermittlungen?openAutopilot=1';
+                setTimeout(() => {
+                    if (typeof window.openMusicianAutopilotModal === 'function') {
+                        window.openMusicianAutopilotModal();
+                    }
+                }, 120);
+                return;
+            }
             window.location.hash = '#/';
             if (typeof showModal === 'function') showModal('auth');
             return;
@@ -30144,6 +30158,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         window.initPlatformMediationsListener();
         if (!isSilentRefresh) {
             handleStripeReturnIfPresent();
+        }
+        if (wantsAutopilotModal && !window.__openedAutopilotFromLink) {
+            window.__openedAutopilotFromLink = true;
+            setTimeout(() => {
+                if (typeof window.openMusicianAutopilotModal === 'function') {
+                    window.openMusicianAutopilotModal();
+                }
+            }, 150);
         }
 
         const isMusician = u.role === 'musician';
@@ -30812,7 +30834,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         btnNext.style.setProperty('background', themeGrad, 'important');
         btnNext.style.setProperty('border-color', themeBorder, 'important');
         btnNext.style.setProperty('color', '#ffffff', 'important');
-        btnNext.innerHTML = 'Weiter <i class="fa-solid fa-arrow-right"></i>';
+        btnNext.innerHTML = 'Weiter';
 
         navDiv.appendChild(btnPrev);
         navDiv.appendChild(btnNext);

@@ -2089,6 +2089,11 @@ body {
     }
 }
 
+/* Fragen-Überschriften in Kriterien-Wizards ausblenden (Felder sind selbsterklärend) */
+.reg-wizard-step > .reg-wizard-question-title {
+    display: none !important;
+}
+
 /* Custom Autocomplete Suggestions Dropdown */
 .autocomplete-suggestions {
     position: absolute;

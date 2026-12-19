@@ -1320,7 +1320,7 @@ function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
             <p>dein Event <strong>„${eventName}“</strong> ist ab sofort online auf GigConnAct – für dich als Veranstalter vollständig <strong>kostenlos</strong>!</p>
             <p><strong>Du hast jetzt zwei einfache Möglichkeiten:</strong></p>
             <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
-                <li><strong>Kostenloser Vermittlungsservice:</strong> Lass dein Event automatisch an die besten passenden Top-Musiker senden (inkl. automatischem Nachrücken nach 1 Woche, Laufzeit 4 Wochen – komplett kostenlos).</li>
+                <li><strong>Kostenloser Vermittlungsservice:</strong> Lass dein Event automatisch an die besten passenden Top-Acts senden – wir suchen so lange für dich weiter, bis deine gewünschte Anzahl erreicht ist (komplett kostenlos).</li>
                 <li><strong>Selbst auf dem Act-Markt:</strong> Stöbere frei durch alle Musiker-Profile und sende direkt Anfragen an deine Favoriten.</li>
             </ul>
             <p style="margin-top: 22px; text-align: center;">
@@ -4433,14 +4433,15 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
         if (m && m.musicianId) alreadyContactedMusicianIds.add(m.musicianId);
     });
 
-    // 2. Alle aktiven Musiker laden und rein nach calculateMatch bewerten (keine Autopilot-Bevorzugung)
+    // 2. Alle aktiven echten Musiker laden und rein nach calculateMatch bewerten (keine Autopilot-Bevorzugung)
     const musiciansSnap = await db.collection('musicians').get();
     const candidates = [];
     musiciansSnap.forEach(doc => {
         const mus = { id: doc.id, ...doc.data() };
         if (!isMusicianActive(mus)) return;
         if (alreadyContactedMusicianIds.has(mus.id)) return;
-        if (isAdminEmail(mus.email) || mus.creatorId === 'info-gigconnact-admin') return;
+        // Nur echte Demo-Platzhalter überspringen (eigene/reale Musiker-Profile wie MIAMI PINK immer matchen!)
+        if (mus.isDemo === true || mus.creatorId === 'info-gigconnact-admin') return;
 
         // Musiker-Anfragenlimit prüfen (Standard: 100)
         const musLimit = Number(mus.maxInquiries) || DEFAULT_MUSICIAN_MAX_INQUIRIES;
@@ -4608,12 +4609,11 @@ exports.createAutoMatchEventRequest = functions
             const eventTypesArr = Array.isArray(eventData.eventTypes) && eventData.eventTypes.length > 0 ? eventData.eventTypes : [eventData.eventType || 'Hochzeit'];
             const photosArr = Array.isArray(eventData.photos) ? eventData.photos : [];
 
-            // Laufzeit: 4 Wochen (28 Tage) bzw. bis zum Event-Datum (falls früher)
-            const fourWeeksOut = new Date(nowDate.getTime() + AUTO_DISPATCH_DURATION_DAYS * 24 * 60 * 60 * 1000);
-            let expiresDate = fourWeeksOut;
+            // Keine feste 4-Wochen-Begrenzung: läuft so lange, bis die gewünschte Anzahl an Top-Acts erreicht ist (oder das Event-Datum vorbei ist)
+            let expiresDate = null;
             if (datesArr[0]) {
                 const parsedEventDate = new Date(datesArr[0]);
-                if (!isNaN(parsedEventDate.getTime()) && parsedEventDate > nowDate && parsedEventDate < expiresDate) {
+                if (!isNaN(parsedEventDate.getTime()) && parsedEventDate > nowDate) {
                     expiresDate = parsedEventDate;
                 }
             }
@@ -4657,7 +4657,7 @@ exports.createAutoMatchEventRequest = functions
                 autoDispatchStatus: 'active',
                 autoDispatchTargetOffers: cleanTargetCount,
                 autoDispatchWave: 1,
-                autoDispatchExpiresAt: expiresDate.toISOString(),
+                autoDispatchExpiresAt: expiresDate ? expiresDate.toISOString() : null,
                 autoDispatchNextWaveAt: nextWaveDate.toISOString(),
                 autoDispatchedTotal: 0,
                 baseUrl: cleanBaseUrl,
@@ -4689,22 +4689,28 @@ exports.createAutoMatchEventRequest = functions
                 handleCodeInApp: true
             };
             const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
+            const dispatchedLine = waveRes.dispatchedCount > 0
+                ? `wir haben dein Event <strong>„${eventTitle}“</strong> soeben automatisch an die <strong>${waveRes.dispatchedCount} besten passenden Top-Acts</strong> auf GigConnAct gesendet.`
+                : `dein Event <strong>„${eventTitle}“</strong> ist ab sofort aktiv im kostenlosen Vermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event automatisch an sie weiter.`;
+            const mailSubject = waveRes.dispatchedCount > 0
+                ? `Vermittlungsservice gestartet: ${waveRes.dispatchedCount} Top-Acts angefragt 🎵`
+                : `Vermittlungsservice für „${eventTitle}“ ist aktiv 🎵`;
             await sendEmail({
                 to: emailRaw,
-                subject: `Vermittlungsservice gestartet: ${waveRes.dispatchedCount} Top-Musiker angefragt 🎵`,
+                subject: mailSubject,
                 html: `
                     <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                         <h2 style="color: #2563eb; margin-top: 0;">Dein Vermittlungsservice ist aktiv! 🚀</h2>
                         <p>Hallo ${nameRaw},</p>
-                        <p>wir haben dein Event <strong>"${eventTitle}"</strong> soeben automatisch an die <strong>${waveRes.dispatchedCount} besten passenden Musiker</strong> auf GigConnAct gesendet.</p>
+                        <p>${dispatchedLine}</p>
                         <p><strong>Wie geht es weiter?</strong></p>
                         <ul style="line-height: 1.6; padding-left: 1.2rem;">
-                            <li>Interessierte Musiker nehmen deine Anfrage an und melden sich nach Freischaltung direkt bei dir.</li>
-                            <li>Sollten nach <strong>1 Woche</strong> noch nicht ${cleanTargetCount} Angebote eingegangen sein, fragen wir automatisch die nächstbesten passenden Musiker für dich an (Laufzeit: <strong>4 Wochen</strong>).</li>
-                            <li>Du kannst dich über den Button unten jederzeit einloggen, den Status verfolgen und zusätzlich frei auf dem Marktplatz stöbern.</li>
+                            <li>Interessierte Top-Acts nehmen deine Anfrage an und melden sich nach Freischaltung direkt bei dir.</li>
+                            <li>Wir suchen automatisch so lange weiter und fragen die nächstbesten passenden Top-Acts an, bis deine gewünschte Anzahl von <strong>${cleanTargetCount} Top-Acts</strong> erreicht ist.</li>
+                            <li>Du kannst dich über den Button unten jederzeit einloggen, den Status verfolgen und zusätzlich frei auf dem Act-Markt stöbern.</li>
                         </ul>
                         <p style="text-align: center; margin-top: 24px;">
-                            <a href="${magicLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Anfragen &amp; Marktplatz</a>
+                            <a href="${magicLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Anfragen &amp; Act-Markt</a>
                         </p>
                         <p style="font-size: 0.82rem; color: #64748b; margin-top: 20px;">Deine Kontaktdaten bleiben geschützt und werden erst nach einem bestätigten Match und Freischaltung weitergegeben.</p>
                     </div>
