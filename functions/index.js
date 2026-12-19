@@ -3861,6 +3861,32 @@ exports.createPlatformInquiry = functions
             }
 
             const initiatedBy = isMusicianOwner ? 'musician' : 'organizer';
+
+            // Pflichtprüfung: Absender muss eine aktive Ausschreibung haben (nicht gelöscht, nicht pausiert/offline, kein Demo-Profil)
+            const isListingActive = (docData) => Boolean(
+                docData &&
+                docData.isDemo !== true &&
+                docData.isDeleted !== true &&
+                docData.deleted !== true &&
+                docData.status !== 'deleted' &&
+                docData.status !== 'inactive' &&
+                docData.status !== 'paused' &&
+                docData.isActive !== false &&
+                docData.isOnline !== false
+            );
+
+            if (initiatedBy === 'musician' && !isListingActive(mus)) {
+                throw new functions.https.HttpsError(
+                    'failed-precondition',
+                    'Um eine Anfrage senden zu können, benötigst du ein aktives Musiker-Profil.'
+                );
+            }
+            if (initiatedBy === 'organizer' && !isListingActive(evt)) {
+                throw new functions.https.HttpsError(
+                    'failed-precondition',
+                    'Um eine Anfrage senden zu können, benötigst du eine aktive Event-Ausschreibung.'
+                );
+            }
             const mediationId = `med_pair_${musicianId}_${eventId}`;
             const medRef = db.collection('mediations').doc(mediationId);
             const existingDoc = await medRef.get();
@@ -4206,6 +4232,7 @@ exports.createMediationCheckoutSession = functions
 
             const session = await stripe.checkout.sessions.create({
                 mode: 'payment',
+                locale: 'de',
                 customer_email: userEmail || undefined,
                 line_items: [
                     {
@@ -5255,6 +5282,7 @@ exports.createMusicianAutopilotCheckoutSession = functions
 
             const session = await stripe.checkout.sessions.create({
                 mode: 'payment',
+                locale: 'de',
                 customer_email: userEmail || undefined,
                 line_items: [
                     {
@@ -5610,6 +5638,7 @@ exports.createMusicianAutopilotWithProfile = functions
 
             const session = await stripe.checkout.sessions.create({
                 mode: 'payment',
+                locale: 'de',
                 customer_email: emailRaw,
                 line_items: [
                     {

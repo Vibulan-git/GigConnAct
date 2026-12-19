@@ -21406,13 +21406,13 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Favoriten</span>
                     </button>
 
-                    <!-- 3. Anfragen (inkl. Matches & Vermittlungen) -->
-                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Anfragen" title="Anfragen">
+                    <!-- 3. Vermittlungen (Anfragen, Matches & Vermittlungen) -->
+                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Vermittlungen" title="Vermittlungen">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-paper-plane"></i>
                             ${anfragenBadgeCount > 0 ? `<span class="bottom-bar-badge">${anfragenBadgeCount}</span>` : ''}
                         </div>
-                        <span class="bottom-bar-label">Anfragen</span>
+                        <span class="bottom-bar-label">Vermittlungen</span>
                     </button>
 
                     <!-- 4. Nachrichten (inkl. GigConnAct-Nachrichten & freigeschaltete Chats) -->
@@ -29612,7 +29612,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     function getActiveMusicianProfile(u) {
         if (!u || !state || !Array.isArray(state.musicians)) return null;
-        const own = state.musicians.filter(m => m && !m.isDeleted && !m.deleted && m.status !== 'deleted' && (
+        const own = state.musicians.filter(m => m && !m.isDemo && !m.isDeleted && !m.deleted && m.status !== 'deleted' && m.status !== 'inactive' && m.status !== 'paused' && m.isActive !== false && m.isOnline !== false && (
             m.creatorId === u.id || (u.profileId && m.id === u.profileId) || (u.email && m.email === u.email)
         ));
         if (own.length === 0) return null;
@@ -29621,7 +29621,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     function getActiveOrganizerEvent(u) {
         if (!u || !state || !Array.isArray(state.events)) return null;
-        const own = state.events.filter(e => e && !e.isDeleted && !e.deleted && e.status !== 'deleted' && (
+        const own = state.events.filter(e => e && !e.isDemo && !e.isDeleted && !e.deleted && e.status !== 'deleted' && e.status !== 'inactive' && e.status !== 'paused' && e.isActive !== false && e.isOnline !== false && (
             e.creatorId === u.id || (u.profileId && e.id === u.profileId) || (u.email && (e.email === u.email || e.clientEmail === u.email))
         ));
         if (own.length === 0) return null;
@@ -29881,7 +29881,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const activeMus = getActiveMusicianProfile(u);
             if (!activeMus) {
                 if (typeof showToast === 'function') {
-                    showToast({ title: 'Profil erforderlich', message: 'Bitte erstelle zuerst dein Musiker-Profil, bevor du eine Anfrage sendest.' });
+                    showToast({ title: 'Aktive Ausschreibung erforderlich', message: 'Um eine Anfrage senden zu können, benötigst du ein aktives Musiker-Profil. Erstelle oder aktiviere es jetzt in deinem Profil.' });
                 }
                 window.location.hash = '#/profile';
                 return;
@@ -29892,7 +29892,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const activeEvt = getActiveOrganizerEvent(u);
             if (!activeEvt) {
                 if (typeof showToast === 'function') {
-                    showToast({ title: 'Event erforderlich', message: 'Bitte lege zuerst ein Event an, damit der Musiker deine 10 Kriterien sehen kann.' });
+                    showToast({ title: 'Aktive Ausschreibung erforderlich', message: 'Um eine Anfrage senden zu können, benötigst du eine aktive Event-Ausschreibung. Erstelle oder aktiviere jetzt ein Event in deinem Profil.' });
                 }
                 window.location.hash = '#/profile';
                 return;
