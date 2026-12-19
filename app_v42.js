@@ -15240,11 +15240,12 @@ function renderTileMusicianSocialIcons(item, isOrganizerLoggedIn) {
     if (!item) return '';
     const sl = item.socialLinks || {};
     const web = (item.website || sl.website || '').trim();
+    const ig = (item.instagram || sl.instagram || '').trim();
     const yt = (item.youtube || sl.youtube || '').trim();
     const sp = (item.spotify || sl.spotify || '').trim();
     const sc = (item.soundcloud || sl.soundcloud || '').trim();
 
-    if (!web && !yt && !sp && !sc) return '';
+    if (!web && !ig && !yt && !sp && !sc) return '';
 
     const socialItems = [];
     if (web) {
@@ -15253,6 +15254,15 @@ function renderTileMusicianSocialIcons(item, isOrganizerLoggedIn) {
             type: 'website',
             title: 'Webseite öffnen',
             icon: 'fa-solid fa-globe',
+            url: url
+        });
+    }
+    if (ig) {
+        const url = /^https?:\/\//i.test(ig) ? ig : `https://${ig}`;
+        socialItems.push({
+            type: 'instagram',
+            title: 'Instagram Profil öffnen',
+            icon: 'fa-brands fa-instagram',
             url: url
         });
     }
@@ -25311,40 +25321,46 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                         </div>
                         ` : ''}
 
-                        <!-- 5. Genres -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
-                            <i class="fa-solid fa-music" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${formatTruncatedValue(genresArr, themeColor, item.id, 'genres')}</span>
-                        </div>
+                        <!-- 5. Genres bis 10. Gage/Budget + Social Links rechts daneben -->
+                        <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
+                            <div style="display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 0;">
+                                <!-- 5. Genres -->
+                                <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                    <i class="fa-solid fa-music" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                                    <span style="flex: 1;">${formatTruncatedValue(genresArr, themeColor, item.id, 'genres')}</span>
+                                </div>
 
-                        <!-- 6. Instrumente -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
-                            <i class="fa-solid fa-drum" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${formatTruncatedValue(instrumentsArr, themeColor, item.id, 'instruments')}</span>
-                        </div>
+                                <!-- 6. Instrumente -->
+                                <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                    <i class="fa-solid fa-drum" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                                    <span style="flex: 1;">${formatTruncatedValue(instrumentsArr, themeColor, item.id, 'instruments')}</span>
+                                </div>
 
-                        <!-- 7. Spielzeit -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
-                            <i class="fa-solid fa-clock" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${formatTruncatedValue(durationDisplay, themeColor, item.id, 'duration')}</span>
-                        </div>
+                                <!-- 7. Spielzeit -->
+                                <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                    <i class="fa-solid fa-clock" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                                    <span style="flex: 1;">${formatTruncatedValue(durationDisplay, themeColor, item.id, 'duration')}</span>
+                                </div>
 
-                        <!-- 8. Publikum -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
-                            <i class="fa-solid fa-users" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${formatPublikumHelper(item.minPublikum, item.maxPublikum, '50 - 150')} Personen</span>
-                        </div>
+                                <!-- 8. Publikum -->
+                                <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                    <i class="fa-solid fa-users" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                                    <span style="flex: 1;">${formatPublikumHelper(item.minPublikum, item.maxPublikum, '50 - 150')} Personen</span>
+                                </div>
 
-                        <!-- 9. Technik -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
-                            <i class="fa-solid fa-sliders" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${techArr.length > 0 ? formatTruncatedValue(techArr, themeColor, item.id, 'tech') : 'nach Vereinbarung'}</span>
-                        </div>
+                                <!-- 9. Technik -->
+                                <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                    <i class="fa-solid fa-sliders" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                                    <span style="flex: 1;">${techArr.length > 0 ? formatTruncatedValue(techArr, themeColor, item.id, 'tech') : 'nach Vereinbarung'}</span>
+                                </div>
 
-                        <!-- 10. Gage/Budget -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
-                            <i class="fa-solid fa-coins" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="flex: 1;">${budgetDisplay}</span>
+                                <!-- 10. Gage/Budget -->
+                                <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                    <i class="fa-solid fa-coins" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
+                                    <span style="flex: 1;">${budgetDisplay}</span>
+                                </div>
+                            </div>
+                            ${renderTileMusicianSocialIcons(item, true)}
                         </div>
                     </div>
                     ` : `

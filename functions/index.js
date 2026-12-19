@@ -5778,12 +5778,47 @@ exports.resetAndSeedDemoProfilesHttp = functions
                 { name: 'Sommerabend im Weingarten (Demo)', city: 'Würzburg', date: '2027-07-31', eventTypes: ['Sommerfest', 'Gartenparty'], musTypes: ['Trio', 'Band'], genres: ['Latin', 'Jazz', 'Soul'], instruments: ['Gitarre', 'Bass', 'Percussion'], minB: 800, maxB: 1650, minD: 2, maxD: 4, minP: 50, maxP: 120, orgType: 'Eventagentur', desc: 'Mediterraner Sommerabend im Weingarten in Würzburg mit entspannten Latin- und Jazz-Grooves.' }
             ];
 
+            function buildDemoLinksForProfile(name, idx, isEvent) {
+                const cleanSlug = String(name || 'gigconnact')
+                    .replace(/\(demo\)/gi, '')
+                    .toLowerCase()
+                    .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                    .replace(/[^a-z0-9]+/g, '')
+                    .slice(0, 22) || `demo${idx + 1}`;
+                if (isEvent) {
+                    const website = `https://www.gigconnact.de/?demo=${cleanSlug}`;
+                    const instagram = (idx % 3 !== 2) ? `https://www.instagram.com/${cleanSlug}_event` : '';
+                    return {
+                        website,
+                        instagram,
+                        youtube: '',
+                        spotify: '',
+                        soundcloud: '',
+                        socialLinks: { website, instagram, youtube: '', spotify: '', soundcloud: '' }
+                    };
+                }
+                const website = `https://www.gigconnact.de/?demo=${cleanSlug}`;
+                const instagram = `https://www.instagram.com/${cleanSlug}_music`;
+                const youtube = (idx % 4 !== 3) ? `https://www.youtube.com/@${cleanSlug}` : '';
+                const spotify = (idx % 3 !== 2) ? `https://open.spotify.com/search/${encodeURIComponent(String(name || '').replace(/\(demo\)/gi, '').trim())}` : '';
+                const soundcloud = (idx % 3 === 1) ? `https://soundcloud.com/${cleanSlug}` : '';
+                return {
+                    website,
+                    instagram,
+                    youtube,
+                    spotify,
+                    soundcloud,
+                    socialLinks: { website, instagram, youtube, spotify, soundcloud }
+                };
+            }
+
             let batch = db.batch();
             let opCount = 0;
 
             musicianSeeds.forEach((m, idx) => {
                 const id = `mus_demo_2026_${String(idx + 1).padStart(2, '0')}`;
                 const photo = demoPhotos[idx % demoPhotos.length];
+                const links = buildDemoLinksForProfile(m.name, idx, false);
                 const docRef = db.collection('musicians').doc(id);
                 batch.set(docRef, {
                     id,
@@ -5814,6 +5849,7 @@ exports.resetAndSeedDemoProfilesHttp = functions
                     image: photo,
                     videos: [],
                     audios: [],
+                    ...links,
                     inquiryCount: 0,
                     maxInquiries: DEFAULT_MUSICIAN_MAX_INQUIRIES,
                     isDemo: true,
@@ -5828,6 +5864,7 @@ exports.resetAndSeedDemoProfilesHttp = functions
             eventSeeds.forEach((e, idx) => {
                 const id = `evt_demo_2026_${String(idx + 1).padStart(2, '0')}`;
                 const photo = demoPhotos[(idx + 3) % demoPhotos.length];
+                const links = buildDemoLinksForProfile(e.name, idx, true);
                 const docRef = db.collection('events').doc(id);
                 batch.set(docRef, {
                     id,
@@ -5860,6 +5897,7 @@ exports.resetAndSeedDemoProfilesHttp = functions
                     description: e.desc,
                     photos: [photo],
                     image: photo,
+                    ...links,
                     inquiryCount: 0,
                     maxInquiries: DEFAULT_EVENT_MAX_INQUIRIES,
                     isDemo: true,
@@ -5888,6 +5926,84 @@ exports.resetAndSeedDemoProfilesHttp = functions
             });
         } catch (err) {
             console.error('resetAndSeedDemoProfilesHttp error:', err);
+            res.status(500).json({ success: false, error: err.message });
+        }
+    });
+
+// Bestehende Demo-Profile in Firestore um Demo-Links (Homepage, Instagram, YouTube, Spotify, SoundCloud) ergänzen (ohne echte Profile anzufassen)
+exports.updateDemoSocialLinksHttp = functions
+    .region('europe-west3')
+    .https.onRequest(async (req, res) => {
+        const key = req.query.key || (req.body && req.body.key);
+        if (key !== 'gigconnact_clean_2026') {
+            res.status(403).send('Forbidden');
+            return;
+        }
+        const db = admin.firestore();
+        const now = new Date().toISOString();
+
+        function makeLinks(name, idx, isEvent) {
+            const cleanSlug = String(name || 'gigconnact')
+                .replace(/\(demo\)/gi, '')
+                .toLowerCase()
+                .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                .replace(/[^a-z0-9]+/g, '')
+                .slice(0, 22) || `demo${idx + 1}`;
+            if (isEvent) {
+                const website = `https://www.gigconnact.de/?demo=${cleanSlug}`;
+                const instagram = (idx % 3 !== 2) ? `https://www.instagram.com/${cleanSlug}_event` : '';
+                return {
+                    website,
+                    instagram,
+                    youtube: '',
+                    spotify: '',
+                    soundcloud: '',
+                    socialLinks: { website, instagram, youtube: '', spotify: '', soundcloud: '' }
+                };
+            }
+            const website = `https://www.gigconnact.de/?demo=${cleanSlug}`;
+            const instagram = `https://www.instagram.com/${cleanSlug}_music`;
+            const youtube = (idx % 4 !== 3) ? `https://www.youtube.com/@${cleanSlug}` : '';
+            const spotify = (idx % 3 !== 2) ? `https://open.spotify.com/search/${encodeURIComponent(String(name || '').replace(/\(demo\)/gi, '').trim())}` : '';
+            const soundcloud = (idx % 3 === 1) ? `https://soundcloud.com/${cleanSlug}` : '';
+            return {
+                website,
+                instagram,
+                youtube,
+                spotify,
+                soundcloud,
+                socialLinks: { website, instagram, youtube, spotify, soundcloud }
+            };
+        }
+
+        try {
+            const [musSnap, evtSnap] = await Promise.all([
+                db.collection('musicians').where('isDemo', '==', true).get(),
+                db.collection('events').where('isDemo', '==', true).get()
+            ]);
+
+            const batch = db.batch();
+            let updatedMusicians = 0;
+            let updatedEvents = 0;
+
+            musSnap.docs.forEach((doc, idx) => {
+                const data = doc.data() || {};
+                const links = makeLinks(data.name || data.title || doc.id, idx, false);
+                batch.set(doc.ref, { ...links, updatedAt: now }, { merge: true });
+                updatedMusicians++;
+            });
+
+            evtSnap.docs.forEach((doc, idx) => {
+                const data = doc.data() || {};
+                const links = makeLinks(data.name || data.title || doc.id, idx, true);
+                batch.set(doc.ref, { ...links, updatedAt: now }, { merge: true });
+                updatedEvents++;
+            });
+
+            await batch.commit();
+            res.json({ success: true, updatedMusicians, updatedEvents, total: updatedMusicians + updatedEvents });
+        } catch (err) {
+            console.error('updateDemoSocialLinksHttp error:', err);
             res.status(500).json({ success: false, error: err.message });
         }
     });

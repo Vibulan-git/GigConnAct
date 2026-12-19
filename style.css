@@ -8062,6 +8062,20 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
 }
 
+.tile-social-badge-link.tile-social-instagram {
+    color: #e1306c;
+    background: rgba(225, 48, 108, 0.08);
+    border: 1.5px solid rgba(225, 48, 108, 0.25);
+}
+
+.tile-social-badge-link.tile-social-instagram:hover:not(.disabled) {
+    background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
+    color: #ffffff;
+    border-color: #dd2a7b;
+    transform: scale(1.15);
+    box-shadow: 0 4px 12px rgba(225, 48, 108, 0.4);
+}
+
 .tile-social-badge-link.tile-social-youtube {
     color: #ff0000;
     background: rgba(255, 0, 0, 0.08);
