@@ -14093,6 +14093,60 @@ function renderProfilePage(container) {
                     </div>
                     ` : ''}
 
+                    ${(() => {
+                        const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
+                        const escSafe = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+                        if (!isMusician && state && Array.isArray(state.events)) {
+                            const myAutoEvents = state.events.filter(e => e && e.creatorId === u.id && e.autoDispatchEnabled === true);
+                            if (myAutoEvents.length > 0) {
+                                return myAutoEvents.map(evt => {
+                                    const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 5;
+                                    const evtMeds = allMeds.filter(m => m.eventId === evt.id);
+                                    const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
+                                    const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
+                                    return `
+                                        <div style="padding: 1rem 1.2rem; border-radius: 14px; background: rgba(37, 99, 235, 0.08); border: 1.5px solid rgba(37, 99, 235, 0.28); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
+                                            <div>
+                                                <div style="font-weight: 800; color: #1d4ed8; font-size: 0.94rem; display: flex; align-items: center; gap: 0.45rem;">
+                                                    <i class="fa-solid fa-bolt"></i>
+                                                    <span>Vermittlungsservice aktiv: ${escSafe(evt.name || 'Dein Event')}</span>
+                                                </div>
+                                                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.22rem;">
+                                                    <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'} erhalten · Suche läuft automatisch weiter, bis dein Ziel erreicht ist.
+                                                </div>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('');
+                            }
+                        } else if (isMusician && currentActiveProfile) {
+                            const isApActive = currentActiveProfile.autopilotActive === true && currentActiveProfile.autopilotValidUntil && new Date(currentActiveProfile.autopilotValidUntil) > new Date();
+                            if (isApActive) {
+                                const validStr = new Date(currentActiveProfile.autopilotValidUntil).toLocaleDateString('de-DE');
+                                const used = Number(currentActiveProfile.autopilotUnlocksUsed) || 0;
+                                const maxU = Number(currentActiveProfile.autopilotMaxUnlocks) || 3;
+                                const sentT = Number(currentActiveProfile.autopilotSentTotal) || 0;
+                                return `
+                                    <div style="padding: 1rem 1.2rem; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1.5px solid rgba(124, 58, 237, 0.32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                                        <div>
+                                            <div style="font-weight: 800; color: #6d28d9; font-size: 0.96rem; display: flex; align-items: center; gap: 0.45rem;">
+                                                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                                                <span>${escSafe(currentActiveProfile.autopilotPlanName || 'Vermittlungsservice aktiv')}</span>
+                                            </div>
+                                            <div style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.25rem;">
+                                                Aktiv bis <strong>${validStr}</strong> · Freischaltungen genutzt: <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong>
+                                            </div>
+                                        </div>
+                                        <span style="font-size: 0.76rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.12); padding: 0.3rem 0.65rem; border-radius: 999px;">
+                                            <i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv
+                                        </span>
+                                    </div>
+                                `;
+                            }
+                        }
+                        return '';
+                    })()}
+
                     <div id="profile-my-items-container"></div>
             <div class="profile-section-card contact-details">
                 <div class="profile-section-header">
@@ -14790,13 +14844,6 @@ function renderOrganizerEventItem(e, isActive) {
                     📷 1 / ${photos.length}
                 </span>
 
-                <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
-                ${isNewEvt ? `
-                <div class="tile-new-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
-                    NEU
-                </div>
-                ` : ''}
-
                 <!-- Crop Button (Oben rechts bei den Fotos) -->
                 <button class="btn-tile-crop" onclick="event.stopPropagation(); window.cropProfileGalleryPhoto('${e.id}', false);" style="position: absolute; top: 10px; right: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Foto zuschneiden">
                     <i class="fa-solid fa-crop-simple" style="font-size: 1.15rem; color: #ffffff; filter: drop-shadow(0 1px 3px rgba(0,0,0,0.85)) drop-shadow(0 2px 6px rgba(0,0,0,0.7));"></i>
@@ -15384,13 +15431,6 @@ function renderMyMusicianItem(m, isActive) {
                 <span class="tile-gallery-counter" style="display: none;">
                     📷 1 / ${photos.length}
                 </span>
-
-                <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
-                ${isNewMus ? `
-                <div class="tile-new-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
-                    NEU
-                </div>
-                ` : ''}
 
                 <!-- Crop Button (Oben rechts bei den Fotos) -->
                 <button class="btn-tile-crop" onclick="event.stopPropagation(); window.cropProfileGalleryPhoto('${m.id}', true);" style="position: absolute; top: 10px; right: 10px; z-index: 6; background: transparent !important; border: none !important; color: #ffffff; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: transform 0.15s; padding: 0; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important;" onmouseover="this.style.transform='scale(1.15)';" onmouseout="this.style.transform='scale(1)';" title="Foto zuschneiden">
@@ -16049,7 +16089,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- Social Media & Web Links (Webseite, YouTube, Spotify, SoundCloud) -->
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-solid fa-globe" style="color: #7c3aed; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                         </label>
                         <input type="text" inputmode="url" name="website" data-optional="true" class="input-field" placeholder="https://www.deineband.de" value="${musicianObj?.website || musicianObj?.socialLinks?.website || ''}">
                     </div>
@@ -18169,7 +18209,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- Social Media & Web Links (Webseite, YouTube, Spotify, SoundCloud) -->
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-solid fa-globe" style="color: #7c3aed; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                             </label>
                             <input type="text" inputmode="url" name="musWebsite" data-optional="true" class="input-field" placeholder="z. B. https://www.deineband.de">
                         </div>
@@ -25179,12 +25219,8 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                         </span>
                     </div>
 
-                    <!-- NEU-Flag oben links (wenn in den letzten 4 Wochen eingestellt) -->
-                    ${isNewListing ? `
-                    <div class="tile-new-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35);">
-                        NEU
-                    </div>
-                    ` : ''}
+                    <!-- Optionales Herkunfts-Badge oben links im Anfragen-Bereich -->
+                    ${window.__anfragenCardTopLeftBadge || ''}
 
                     <div id="combo-slider-${item.id}" data-idx="0" style="display: flex; width: 100%; height: 100%; transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);">
                         
@@ -29753,33 +29789,47 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `
                 <button type="button" class="btn btn-primary"
                     onclick="event.stopPropagation(); window.location.hash = '${targetHash}';"
-                    style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border-color: #059669 !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; cursor: pointer;">
+                    style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border-color: #059669 !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42) !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.95rem; cursor: pointer;">
                     <i class="fa-solid fa-comments"></i> <span>Nachricht schreiben</span>
                 </button>
             `;
         }
 
         if (med && med.status === 'matched') {
-            const label = isMusician ? 'Match! Jetzt freischalten (4,99 €)' : 'Match! Warten auf Freischaltung';
+            if (isMusician) {
+                return `
+                    <button type="button" class="btn btn-primary"
+                        onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=matches';"
+                        style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #1e293b !important; border: 1px solid #eab308 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
+                        <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
+                    </button>
+                `;
+            }
             return `
-                <button type="button" class="btn btn-primary"
+                <button type="button" class="btn"
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=matches';"
-                    style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; border-color: #d97706 !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.92rem; cursor: pointer;">
-                    <i class="fa-solid fa-handshake"></i> <span>${label}</span>
+                    style="width: 100%; background: rgba(250, 204, 21, 0.16) !important; color: #854d0e !important; border: 1.5px solid #eab308 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25) !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.88rem; cursor: pointer;">
+                    <i class="fa-solid fa-handshake"></i> <span>Match – Musiker schaltet frei</span>
                 </button>
             `;
         }
 
         if (med && med.status === 'requested') {
             const isReceived = (isMusician && med.initiatedBy === 'organizer') || (!isMusician && med.initiatedBy === 'musician');
-            const label = isReceived ? 'Anfrage erhalten – Antworten' : 'Anfrage gesendet';
             if (isReceived) {
                 return `
-                    <button type="button" class="btn btn-primary"
-                        onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests';"
-                        style="width: 100%; background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%) !important; color: #ffffff !important; border: none !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.92rem; cursor: pointer;">
-                        <i class="fa-solid fa-inbox"></i> <span>${label}</span>
-                    </button>
+                    <div style="display: flex; gap: 0.55rem; width: 100%;">
+                        <button type="button" class="btn btn-primary"
+                            onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(med.id)}', 'accept', this)"
+                            style="flex: 1; width: 50%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #ffffff !important; border: none !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.36) !important; padding: 0.78rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                            <i class="fa-solid fa-check"></i> <span>Annehmen</span>
+                        </button>
+                        <button type="button" class="btn"
+                            onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(med.id)}', 'decline', this)"
+                            style="flex: 1; width: 50%; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; color: #ffffff !important; border: none !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.32) !important; padding: 0.78rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                            <i class="fa-solid fa-xmark"></i> <span>Ablehnen</span>
+                        </button>
+                    </div>
                 `;
             }
             const tagColor = isEvents ? '#7c3aed' : '#2563eb';
@@ -29788,8 +29838,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `
                 <button type="button" class="btn"
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests&dir=sent';"
-                    style="width: 100%; background: #ffffff !important; color: ${tagColor} !important; border: 1.5px solid ${tagColor} !important; box-shadow: ${tagShadow} !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.9rem; cursor: pointer;">
-                    <i class="fa-solid fa-check" style="color: ${tagColor} !important;"></i> <span>${label}</span> ${inqBadgeTinted}
+                    style="width: 100%; background: #ffffff !important; color: ${tagColor} !important; border: 1.5px solid ${tagColor} !important; box-shadow: ${tagShadow} !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.88rem; cursor: pointer;">
+                    <i class="fa-regular fa-clock" style="color: ${tagColor} !important;"></i> <span>Ich warte auf Rückmeldung</span> ${inqBadgeTinted}
                 </button>
             `;
         }
@@ -30191,25 +30241,29 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     photos: ['unsplash_band_stage_1.jpg']
                 });
 
-                window.__anfragenCardActionOverride = () => {
-                    const isAutoService = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
-                    const scoreSuffix = (typeof m.matchScore === 'number' && m.matchScore > 0) ? ` · ${m.matchScore}% Fit` : '';
-                    const sourceBadgeHtml = isAutoService
-                        ? `<div style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 800; color: ${accentColor}; background: ${isMusician ? 'rgba(124,58,237,0.1)' : 'rgba(37,99,235,0.1)'}; border: 1px solid ${isMusician ? 'rgba(124,58,237,0.25)' : 'rgba(37,99,235,0.25)'}; padding: 0.2rem 0.55rem; border-radius: 999px; margin-bottom: 0.5rem;"><i class="fa-solid fa-bolt"></i> Über Vermittlungsservice${scoreSuffix}</div>`
-                        : `<div style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); background: rgba(148,163,184,0.12); padding: 0.2rem 0.55rem; border-radius: 999px; margin-bottom: 0.5rem;"><i class="fa-regular fa-paper-plane"></i> Direkt angefragt</div>`;
+                const isAutoService = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
+                const topLeftBadgeBg = isAutoService
+                    ? (isMusician ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)')
+                    : 'rgba(15, 23, 42, 0.78)';
+                const topLeftBadgeText = isAutoService ? 'Vermittlungsservice' : 'Direkte Anfrage';
+                window.__anfragenCardTopLeftBadge = `
+                    <div class="tile-source-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${topLeftBadgeBg}; color: #ffffff; font-family: var(--font-heading); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.3px; padding: 0.3rem 0.65rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35); backdrop-filter: blur(4px);">
+                        ${topLeftBadgeText}
+                    </div>
+                `;
 
+                window.__anfragenCardActionOverride = () => {
                     const effectiveMode = mode === 'requests'
                         ? (((isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician')) ? 'received' : 'sent')
                         : mode;
                     if (effectiveMode === 'received') {
                         return `
-                            <div style="text-align: left;">${sourceBadgeHtml}</div>
-                            <div style="display: flex; gap: 0.55rem;">
-                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; padding: 0.75rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
-                                    <i class="fa-solid fa-check"></i> <span>Akzeptieren</span>
+                            <div style="display: flex; gap: 0.55rem; width: 100%;">
+                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; width: 50%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #ffffff !important; border: none !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.36) !important; padding: 0.78rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-check"></i> <span>Annehmen</span>
                                 </button>
-                                <button type="button" class="btn btn-secondary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'decline', this)" style="padding: 0.75rem 0.9rem; border-radius: 10px; font-weight: 700; font-size: 0.86rem; cursor: pointer;">
-                                    Ablehnen
+                                <button type="button" class="btn" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'decline', this)" style="flex: 1; width: 50%; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; color: #ffffff !important; border: none !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.32) !important; padding: 0.78rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
+                                    <i class="fa-solid fa-xmark"></i> <span>Ablehnen</span>
                                 </button>
                             </div>
                         `;
@@ -30217,7 +30271,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (effectiveMode === 'sent') {
                         if (m.status === 'declined') {
                             return `
-                                <div style="text-align: left;">${sourceBadgeHtml}</div>
                                 <div style="width: 100%; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); font-weight: 700; padding: 0.72rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.86rem; box-sizing: border-box;">
                                     <i class="fa-solid fa-xmark"></i> <span>Abgelehnt</span>
                                 </div>
@@ -30225,33 +30278,30 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         }
                         const tagShadow = isMusician ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
                         return `
-                            <div style="text-align: left;">${sourceBadgeHtml}</div>
                             <div style="width: 100%; background: #ffffff; color: ${accentColor}; border: 1.5px solid ${accentColor}; box-shadow: ${tagShadow}; font-weight: 800; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.88rem; box-sizing: border-box;">
-                                <i class="fa-regular fa-clock" style="color: ${accentColor};"></i> <span>Wartet auf Antwort</span>
+                                <i class="fa-regular fa-clock" style="color: ${accentColor};"></i> <span>Ich warte auf Rückmeldung</span>
                             </div>
                         `;
                     }
                     if (mode === 'matches') {
                         if (isMusician) {
                             return `
-                                <div style="text-align: left;">${sourceBadgeHtml}</div>
-                                <div style="font-size: 0.78rem; color: #f59e0b; font-weight: 800; text-transform: uppercase; margin-bottom: 0.45rem; text-align: center;">
-                                    <i class="fa-solid fa-handshake"></i> Match bestätigt – Kontakte noch gesperrt
+                                <div style="font-size: 0.8rem; color: #a16207; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 10px; padding: 0.6rem 0.75rem; font-weight: 700; margin-bottom: 0.55rem; text-align: left; line-height: 1.38;">
+                                    <i class="fa-solid fa-handshake"></i> <strong>Match! Der Ball liegt jetzt bei Dir:</strong> Schalte die Kontaktdaten frei (einmalig 4,99 €), um direkt Kontakt aufzunehmen.
                                 </div>
                                 <label onclick="event.stopPropagation();" style="display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem; cursor: pointer; line-height: 1.35; text-align: left;">
                                     <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">
                                     <span>Ich stimme der sofortigen Freischaltung der Kontaktdaten &amp; Chatfunktion zu (Widerrufsrecht erlischt bei Ausführung).</span>
                                 </label>
-                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.8rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.9rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                                    <i class="fa-solid fa-lock-open"></i> <span>Freischalten – 4,99 €</span>
+                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #1e293b !important; border: 1px solid #eab308 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
                                 </button>
                             `;
                         }
                         return `
-                            <div style="text-align: left;">${sourceBadgeHtml}</div>
-                            <div style="background: rgba(37,99,235,0.09); border: 1px solid rgba(37,99,235,0.25); border-radius: 10px; padding: 0.75rem; font-size: 0.82rem; color: var(--text-main); line-height: 1.4; text-align: left;">
-                                <strong style="color: #2563eb;"><i class="fa-solid fa-handshake"></i> Match bestätigt!</strong><br>
-                                Wir haben ${escapeHtmlSafe(m.musicianName || 'den Musiker')} benachrichtigt. Nach Abschluss der Vermittlung werden Kontaktdaten &amp; Chat freigeschaltet.
+                            <div style="background: rgba(250, 204, 21, 0.14); border: 1.5px solid rgba(234, 179, 8, 0.4); border-radius: 10px; padding: 0.8rem; font-size: 0.82rem; color: var(--text-main); line-height: 1.42; text-align: left;">
+                                <strong style="color: #a16207;"><i class="fa-solid fa-handshake"></i> Match! Der Ball liegt jetzt beim Musiker.</strong><br>
+                                Wir haben <strong>${escapeHtmlSafe(m.musicianName || 'den Musiker')}</strong> benachrichtigt. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und ihr könnt direkt schreiben.
                             </div>
                         `;
                     }
@@ -30259,14 +30309,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     const contacts = m.unlockedContacts || {};
                     const counterpart = isMusician ? (contacts.organizer || {}) : (contacts.musician || {});
                     return `
-                        <div style="text-align: left;">${sourceBadgeHtml}</div>
                         <div style="background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.28); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.65rem; font-size: 0.83rem; color: var(--text-main); text-align: left; display: flex; flex-direction: column; gap: 0.35rem;">
                             <div><i class="fa-solid fa-user" style="width: 18px; color: #10b981;"></i> <strong>${escapeHtmlSafe(counterpart.name || 'Kontakt')}</strong></div>
                             <div><i class="fa-solid fa-envelope" style="width: 18px; color: #10b981;"></i> ${counterpart.email ? `<a href="mailto:${escapeHtmlSafe(counterpart.email)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.email)}</a>` : 'Nicht angegeben'}</div>
                             <div><i class="fa-solid fa-phone" style="width: 18px; color: #10b981;"></i> ${counterpart.phone && counterpart.phone !== 'Nicht angegeben' ? `<a href="tel:${escapeHtmlSafe(counterpart.phone)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.phone)}</a>` : 'Nicht angegeben'}</div>
                         </div>
                         ${m.chatId ? `
-                            <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.location.hash='#/postbox?chatId=${escapeHtmlSafe(m.chatId)}'" style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; padding: 0.8rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                            <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.location.hash='#/postbox?chatId=${escapeHtmlSafe(m.chatId)}'" style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42) !important; padding: 0.8rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                                 <i class="fa-solid fa-comments"></i> <span>Nachricht schreiben</span>
                             </button>
                         ` : ''}
@@ -30280,6 +30329,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         : '';
                 } finally {
                     window.__anfragenCardActionOverride = null;
+                    window.__anfragenCardTopLeftBadge = '';
                 }
                 return cardHtml;
             }).join('');
@@ -30349,33 +30399,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `flex: 1; padding: 0.8rem 0.6rem; border-radius: 12px; border: 1px solid ${isActive ? accentColor : 'var(--border-glass)'}; background: ${isActive ? accentGradient : 'var(--bg-card)'}; color: ${isActive ? '#ffffff' : 'var(--text-main)'}; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.2s;`;
         };
 
-        // Fortschritts-Box für Veranstalter mit aktivem Vermittlungsservice
-        let organizerAutoProgressHtml = '';
-        if (!isMusician && state && Array.isArray(state.events)) {
-            const myAutoEvents = state.events.filter(e => e && e.creatorId === u.id && e.autoDispatchEnabled === true);
-            if (myAutoEvents.length > 0) {
-                organizerAutoProgressHtml = myAutoEvents.map(evt => {
-                    const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 5;
-                    const evtMeds = all.filter(m => m.eventId === evt.id);
-                    const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
-                    const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
-                    return `
-                        <div style="margin-bottom: 1rem; padding: 0.9rem 1.15rem; border-radius: 14px; background: rgba(37, 99, 235, 0.08); border: 1.5px solid rgba(37, 99, 235, 0.25); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
-                            <div>
-                                <div style="font-weight: 800; color: #1d4ed8; font-size: 0.92rem; display: flex; align-items: center; gap: 0.4rem;">
-                                    <i class="fa-solid fa-bolt"></i>
-                                    <span>Vermittlungsservice aktiv: ${escapeHtmlSafe(evt.name || 'Dein Event')}</span>
-                                </div>
-                                <div style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
-                                    <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'} erhalten · Suche läuft automatisch weiter, bis dein Ziel erreicht ist.
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                }).join('');
-            }
-        }
-
         container.innerHTML = `
             <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
                 <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 1.2rem;">
@@ -30392,38 +30415,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         ${unlocked.length > 0 ? `<span style="background: ${activeTab === 'unlocked' ? 'rgba(255,255,255,0.24)' : 'rgba(16,185,129,0.18)'}; color: ${activeTab === 'unlocked' ? '#fff' : '#059669'}; padding: 0.08rem 0.45rem; border-radius: 999px; font-size: 0.72rem; font-weight: 900;">${unlocked.length}</span>` : ''}
                     </button>
                 </div>
-
-                ${organizerAutoProgressHtml}
-
-                ${(() => {
-                    if (!isMusician) return '';
-                    const activeMus = getActiveMusicianProfile(u);
-                    if (!activeMus) return '';
-                    const isApActive = activeMus.autopilotActive === true && activeMus.autopilotValidUntil && new Date(activeMus.autopilotValidUntil) > new Date();
-                    if (isApActive) {
-                        const validStr = new Date(activeMus.autopilotValidUntil).toLocaleDateString('de-DE');
-                        const used = Number(activeMus.autopilotUnlocksUsed) || 0;
-                        const maxU = Number(activeMus.autopilotMaxUnlocks) || 3;
-                        const sentT = Number(activeMus.autopilotSentTotal) || 0;
-                        return `
-                            <div style="margin-bottom: 1.25rem; padding: 1rem 1.2rem; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1.5px solid rgba(124, 58, 237, 0.32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                                <div>
-                                    <div style="font-weight: 800; color: #6d28d9; font-size: 0.96rem; display: flex; align-items: center; gap: 0.45rem;">
-                                        <i class="fa-solid fa-wand-magic-sparkles"></i>
-                                        <span>${escapeHtmlSafe(activeMus.autopilotPlanName || 'Vermittlungsservice aktiv')}</span>
-                                    </div>
-                                    <div style="font-size: 0.83rem; color: var(--text-muted); margin-top: 0.25rem;">
-                                        Aktiv bis <strong>${validStr}</strong> · Freischaltungen genutzt: <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong>
-                                    </div>
-                                </div>
-                                <span style="font-size: 0.76rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.12); padding: 0.3rem 0.65rem; border-radius: 999px;">
-                                    <i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv
-                                </span>
-                            </div>
-                        `;
-                    }
-                    return '';
-                })()}
 
                 ${subPillsHtml}
                 <div>${tabContentHtml}</div>

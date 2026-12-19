@@ -160,7 +160,6 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }
             const isAutomatedDigestOrMatch = 
                 sub.includes('top-match') ||
                 sub.includes('top match') ||
-                sub.includes('match') ||
                 sub.includes('umgebung') ||
                 sub.includes('neues event in deiner') ||
                 sub.includes('vorschlag') ||
@@ -4069,7 +4068,7 @@ exports.respondToPlatformInquiry = functions
 
                 const matchesLink = `${cleanBaseUrl}/#/vermittlungen?tab=matches`;
 
-                // Mail an Musiker: Match entstanden -> jetzt 4,99 € freischalten
+                // Mail an Musiker: Match entstanden -> Ball liegt jetzt beim Musiker
                 if (musContact.email) {
                     await sendEmail({
                         to: musContact.email,
@@ -4078,17 +4077,17 @@ exports.respondToPlatformInquiry = functions
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <h2 style="color: #7c3aed; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
                                 <p>Hallo ${musContact.name},</p>
-                                <p>beide Seiten haben Interesse für das Event <strong>"${med.eventName}"</strong> bestätigt.</p>
-                                <p>Sobald du die einmalige Vermittlungsgebühr von <strong>${MEDIATION_FEE_DISPLAY}</strong> bezahlst, werden die Kontaktdaten beider Parteien sowie die Chatfunktion sofort freigeschaltet.</p>
+                                <p>beide Seiten haben Interesse für das Event <strong>"${med.eventName}"</strong> bestätigt. <strong>Der Ball liegt jetzt bei dir!</strong></p>
+                                <p>Sobald du die Kontaktdaten für einmalig <strong>${MEDIATION_FEE_DISPLAY}</strong> freischaltest, werden die Kontaktdaten beider Parteien sowie der Chat sofort freigegeben und du kannst direkt Kontakt aufnehmen.</p>
                                 <p style="text-align: center; margin-top: 24px;">
-                                    <a href="${matchesLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zum Match &amp; Freischalten (${MEDIATION_FEE_DISPLAY})</a>
+                                    <a href="${matchesLink}" style="background: #eab308; color: #1e293b; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Kontaktdaten freischalten</a>
                                 </p>
                             </div>
                         `
                     });
                 }
 
-                // Mail an Veranstalter: Match entstanden -> Musiker schaltet nun frei
+                // Mail an Veranstalter: Match entstanden -> Ball liegt jetzt beim Musiker
                 if (orgContact.email) {
                     await sendEmail({
                         to: orgContact.email,
@@ -4098,7 +4097,7 @@ exports.respondToPlatformInquiry = functions
                                 <h2 style="color: #2563eb; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
                                 <p>Hallo ${orgContact.name},</p>
                                 <p>du und <strong>${musContact.actName}</strong> habt ein Match für dein Event <strong>"${med.eventName}"</strong>.</p>
-                                <p>Wir haben den Musiker benachrichtigt. Sobald die Vermittlung abgeschlossen ist, erhältst du automatisch die Kontaktdaten und der Chat wird freigeschaltet.</p>
+                                <p><strong>Der Ball liegt jetzt beim Musiker:</strong> Wir haben ${musContact.actName} bereits informiert. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und der Musiker kann sich direkt bei dir melden.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${matchesLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Match ansehen</a>
                                 </p>
