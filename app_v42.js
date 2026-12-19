@@ -7770,7 +7770,7 @@ function renderLandingPage(container, onNavigate) {
                 </div>
 
                 <!-- 4/5: Infinite Scrolling Partner & Band Logos Marquee -->
-                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: auto auto 0; width: 100%; max-width: 1020px; padding: 0.75rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
+                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(1.2rem, 3.5vh, 2.5rem) auto 0; width: 100%; max-width: 1020px; padding: 0.35rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
                     <div class="logo-marquee-track" style="animation-duration: 36s; gap: 0; align-items: center;">
                         ${[1, 2].map(() => `
                         <!-- 1. MIAMI PINK (Band Logo) -->
