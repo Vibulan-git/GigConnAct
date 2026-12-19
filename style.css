@@ -8048,74 +8048,26 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     font-size: 1.15rem;
 }
 
-.tile-social-badge-link.tile-social-website {
+.tile-social-badge-link.tile-social-website,
+.tile-social-badge-link.tile-social-instagram,
+.tile-social-badge-link.tile-social-youtube,
+.tile-social-badge-link.tile-social-spotify,
+.tile-social-badge-link.tile-social-soundcloud {
     color: #2563eb;
     background: rgba(37, 99, 235, 0.08);
-    border: 1.5px solid rgba(37, 99, 235, 0.25);
+    border: 1.5px solid rgba(37, 99, 235, 0.28);
 }
 
-.tile-social-badge-link.tile-social-website:hover:not(.disabled) {
+.tile-social-badge-link.tile-social-website:hover:not(.disabled),
+.tile-social-badge-link.tile-social-instagram:hover:not(.disabled),
+.tile-social-badge-link.tile-social-youtube:hover:not(.disabled),
+.tile-social-badge-link.tile-social-spotify:hover:not(.disabled),
+.tile-social-badge-link.tile-social-soundcloud:hover:not(.disabled) {
     background: #2563eb;
     color: #ffffff;
     border-color: #2563eb;
     transform: scale(1.15);
     box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
-}
-
-.tile-social-badge-link.tile-social-instagram {
-    color: #e1306c;
-    background: rgba(225, 48, 108, 0.08);
-    border: 1.5px solid rgba(225, 48, 108, 0.25);
-}
-
-.tile-social-badge-link.tile-social-instagram:hover:not(.disabled) {
-    background: linear-gradient(135deg, #f58529 0%, #dd2a7b 50%, #8134af 100%);
-    color: #ffffff;
-    border-color: #dd2a7b;
-    transform: scale(1.15);
-    box-shadow: 0 4px 12px rgba(225, 48, 108, 0.4);
-}
-
-.tile-social-badge-link.tile-social-youtube {
-    color: #ff0000;
-    background: rgba(255, 0, 0, 0.08);
-    border: 1.5px solid rgba(255, 0, 0, 0.25);
-}
-
-.tile-social-badge-link.tile-social-youtube:hover:not(.disabled) {
-    background: #ff0000;
-    color: #ffffff;
-    border-color: #ff0000;
-    transform: scale(1.15);
-    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.4);
-}
-
-.tile-social-badge-link.tile-social-spotify {
-    color: #1db954;
-    background: rgba(29, 185, 84, 0.08);
-    border: 1.5px solid rgba(29, 185, 84, 0.25);
-}
-
-.tile-social-badge-link.tile-social-spotify:hover:not(.disabled) {
-    background: #1db954;
-    color: #ffffff;
-    border-color: #1db954;
-    transform: scale(1.15);
-    box-shadow: 0 4px 12px rgba(29, 185, 84, 0.4);
-}
-
-.tile-social-badge-link.tile-social-soundcloud {
-    color: #ff5500;
-    background: rgba(255, 85, 0, 0.08);
-    border: 1.5px solid rgba(255, 85, 0, 0.25);
-}
-
-.tile-social-badge-link.tile-social-soundcloud:hover:not(.disabled) {
-    background: #ff5500;
-    color: #ffffff;
-    border-color: #ff5500;
-    transform: scale(1.15);
-    box-shadow: 0 4px 12px rgba(255, 85, 0, 0.4);
 }
 
 .tile-social-badge-link.disabled {
