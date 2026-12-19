@@ -4072,8 +4072,52 @@ exports.respondToPlatformInquiry = functions
                     updatedAt: now
                 });
 
+                const isAutoService = Boolean(med.autoDispatched || med.autoDispatchedByMusician);
+                const sourceLabel = isAutoService ? 'Vermittlungsservice' : 'Direkte Anfrage';
+                const senderLabel = med.initiatedBy === 'musician'
+                    ? `Musiker: ${musContact.actName} (${musContact.email || '—'})`
+                    : `Veranstalter: ${orgContact.name} – Event „${med.eventName || evt.name || '—'}“ (${orgContact.email || '—'})`;
+                const accepterLabel = med.initiatedBy === 'musician'
+                    ? `Veranstalter: ${orgContact.name} – Event „${med.eventName || evt.name || '—'}“ (${orgContact.email || '—'})`
+                    : `Musiker: ${musContact.actName} (${musContact.email || '—'})`;
+                const instantAutopilot = hasActiveMusicianAutopilotCredit(mus);
+
+                // Automatische Admin-Info an info@gigconnact.de bei jedem neuen Match
+                await sendEmail({
+                    to: 'info@gigconnact.de',
+                    subject: `[NEUES MATCH – ${sourceLabel.toUpperCase()}] ${musContact.actName} ↔ ${med.eventName || evt.name || 'Event'}`,
+                    skipMirror: true,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                            <h2 style="color: #7c3aed; margin-top: 0;">Neues Match auf GigConnAct 🎉</h2>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+                                <tr>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 170px;"><strong>Herkunft:</strong></td>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>${sourceLabel}</strong></td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Anfrage gesendet von:</strong></td>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${senderLabel}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Angenommen von:</strong></td>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${accepterLabel}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Event:</strong></td>
+                                    <td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${med.eventName || evt.name || '—'}${med.eventDate ? ` (${med.eventDate})` : ''}</td>
+                                </tr>
+                                <tr>
+                                    <td style="padding: 8px 0; color: #64748b;"><strong>Status:</strong></td>
+                                    <td style="padding: 8px 0;">${instantAutopilot ? 'Sofort über Musiker-Vermittlungsservice-Paket freigeschaltet' : `Wartet auf Freischaltung durch Musiker (${MEDIATION_FEE_DISPLAY})`}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    `
+                });
+
                 // Falls der Musiker ein aktives Vermittlungsservice-Paket mit freiem Kontingent hat -> sofort gratis freischalten!
-                if (hasActiveMusicianAutopilotCredit(mus)) {
+                if (instantAutopilot) {
                     const unlockRes = await unlockMediationAfterPayment(mediationId, {
                         id: 'autopilot_credit',
                         payment_intent: mus.autopilotPaymentIntentId || null,
