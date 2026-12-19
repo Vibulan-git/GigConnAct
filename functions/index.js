@@ -5282,6 +5282,200 @@ exports.dailyMusicianAutopilotCheck = functions
         return null;
     });
 
+// PASSWORTLOSE MUSIKER-ERSTELLUNG + DIREKTER STRIPE CHECKOUT FÜR VERMITTLUNGSSERVICE (S / M / L)
+exports.createMusicianAutopilotWithProfile = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        const { musicianData, planId, targetInquiriesPerWave, baseUrl } = data || {};
+        const plan = MUSICIAN_AUTOPILOT_PLANS[planId];
+        if (!plan) {
+            throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Vermittlungsservice-Paket.');
+        }
+
+        const emailRaw = musicianData && musicianData.email ? String(musicianData.email).trim().toLowerCase() : '';
+        const contactName = musicianData && musicianData.contactName ? String(musicianData.contactName).trim() : '';
+        const phoneRaw = musicianData && musicianData.phone ? String(musicianData.phone).trim() : '';
+        const bandName = musicianData && musicianData.bandName ? String(musicianData.bandName).trim() : '';
+        const locationRaw = musicianData && musicianData.location ? String(musicianData.location).trim() : '';
+
+        if (!emailRaw || !emailRaw.includes('@')) {
+            throw new functions.https.HttpsError('invalid-argument', 'Bitte gib eine gültige E-Mail-Adresse an.');
+        }
+        if (!bandName || !locationRaw) {
+            throw new functions.https.HttpsError('invalid-argument', 'Bitte gib mindestens deinen Künstlernamen und Standort an.');
+        }
+
+        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        if (!stripeKey) {
+            throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
+        }
+
+        const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+        const cleanTarget = Math.max(4, Math.min(20, Number(targetInquiriesPerWave) || 10));
+        const db = admin.firestore();
+        const now = new Date().toISOString();
+
+        try {
+            let userRecord = null;
+            let isNewAccount = false;
+
+            try {
+                userRecord = await admin.auth().getUserByEmail(emailRaw);
+            } catch (lookupErr) {
+                if (lookupErr.code === 'auth/user-not-found') {
+                    isNewAccount = true;
+                    userRecord = await admin.auth().createUser({
+                        email: emailRaw,
+                        displayName: contactName || bandName,
+                        emailVerified: false
+                    });
+                } else {
+                    throw lookupErr;
+                }
+            }
+
+            const uid = userRecord.uid;
+            const musicianId = `mus_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
+            const nameParts = (contactName || bandName).split(/\s+/);
+            const firstName = nameParts[0] || bandName;
+            const lastName = nameParts.slice(1).join(' ');
+
+            const userDocRef = db.collection('users').doc(uid);
+            const existingUserDoc = await userDocRef.get();
+            if (!existingUserDoc.exists) {
+                await userDocRef.set({
+                    id: uid,
+                    role: 'musician',
+                    email: emailRaw,
+                    firstName: firstName,
+                    lastName: lastName,
+                    contactName: contactName || bandName,
+                    phone: phoneRaw,
+                    profileId: musicianId,
+                    passwordlessMusician: true,
+                    createdAt: now,
+                    updatedAt: now
+                });
+            } else {
+                const uUpdate = { updatedAt: now };
+                if (!existingUserDoc.data().profileId) uUpdate.profileId = musicianId;
+                if (phoneRaw && !existingUserDoc.data().phone) uUpdate.phone = phoneRaw;
+                await userDocRef.update(uUpdate);
+            }
+
+            const musTypesArr = Array.isArray(musicianData.musicianTypes) && musicianData.musicianTypes.length > 0 ? musicianData.musicianTypes : ['Musiker'];
+            const genresArr = Array.isArray(musicianData.genres) && musicianData.genres.length > 0 ? musicianData.genres : ['Pop'];
+            const instrumentsArr = Array.isArray(musicianData.instruments) ? musicianData.instruments : [];
+            const technikArr = Array.isArray(musicianData.technik) && musicianData.technik.length > 0 ? musicianData.technik : ['nach Vereinbarung'];
+
+            const musRecord = {
+                id: musicianId,
+                creatorId: uid,
+                name: bandName,
+                title: bandName,
+                type: musTypesArr[0],
+                musicianTypes: musTypesArr,
+                location: locationRaw,
+                locations: [locationRaw],
+                genres: genresArr,
+                instruments: instrumentsArr,
+                technik: technikArr,
+                minBudget: Number(musicianData.minBudget) || 0,
+                maxBudget: Number(musicianData.maxBudget) || 0,
+                budget: Number(musicianData.maxBudget) || Number(musicianData.minBudget) || 0,
+                description: musicianData.description ? String(musicianData.description).trim() : '',
+                youtube: musicianData.youtube ? String(musicianData.youtube).trim() : '',
+                spotify: musicianData.spotify ? String(musicianData.spotify).trim() : '',
+                soundcloud: musicianData.soundcloud ? String(musicianData.soundcloud).trim() : '',
+                contactName: contactName || bandName,
+                email: emailRaw,
+                phone: phoneRaw,
+                inquiryCount: 0,
+                maxInquiries: DEFAULT_MUSICIAN_MAX_INQUIRIES,
+                isOnline: true,
+                createdAt: now,
+                updatedAt: now
+            };
+
+            await db.collection('musicians').doc(musicianId).set(musRecord);
+
+            // 1-Klick Magic Link zusenden, damit sich der Musiker jederzeit wieder einloggen kann
+            try {
+                const actionCodeSettings = {
+                    url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=musician`,
+                    handleCodeInApp: true
+                };
+                const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
+                await sendEmail({
+                    to: emailRaw,
+                    subject: `Dein Musiker-Profil auf GigConnAct ist angelegt 🎸`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                            <h2 style="color: #7c3aed; margin-top: 0;">Willkommen bei GigConnAct! 🎸</h2>
+                            <p>Hallo ${contactName || bandName},</p>
+                            <p>dein Musiker-Profil <strong>"${bandName}"</strong> wurde soeben angelegt. Nach Abschluss deiner Stripe-Zahlung startet dein Vermittlungsservice sofort automatisch.</p>
+                            <p>Über diesen 1-Klick-Link kannst du dich jederzeit in dein Konto einloggen, deine Vermittlungen verfolgen und selbst auf dem Gig-Markt stöbern:</p>
+                            <p style="text-align: center; margin-top: 24px;">
+                                <a href="${magicLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinem Musiker-Konto</a>
+                            </p>
+                        </div>
+                    `
+                });
+            } catch (magicErr) {
+                console.warn('Could not send musician welcome magic link:', magicErr.message);
+            }
+
+            const Stripe = require('stripe');
+            const stripe = Stripe(stripeKey);
+
+            const session = await stripe.checkout.sessions.create({
+                mode: 'payment',
+                customer_email: emailRaw,
+                line_items: [
+                    {
+                        price_data: {
+                            currency: 'eur',
+                            unit_amount: plan.priceCents,
+                            product_data: {
+                                name: `GigConnAct ${plan.name}`,
+                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei 0 Vermittlungen).`
+                            }
+                        },
+                        quantity: 1
+                    }
+                ],
+                metadata: {
+                    type: 'musician_autopilot',
+                    planId: plan.id,
+                    musicianId: musicianId,
+                    musicianCreatorId: uid,
+                    targetInquiriesPerWave: String(cleanTarget),
+                    baseUrl: cleanBaseUrl
+                },
+                success_url: `${cleanBaseUrl}/#/vermittlungen?autopilot=success&musicianId=${encodeURIComponent(musicianId)}&planId=${encodeURIComponent(plan.id)}&session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${cleanBaseUrl}/#/vermittlungen?autopilot=cancelled`
+            });
+
+            let customToken = null;
+            if (isNewAccount) {
+                customToken = await admin.auth().createCustomToken(uid);
+            }
+
+            return {
+                url: session.url,
+                sessionId: session.id,
+                musicianId: musicianId,
+                customToken: customToken
+            };
+        } catch (error) {
+            if (error instanceof functions.https.HttpsError) throw error;
+            console.error('Error in createMusicianAutopilotWithProfile:', error);
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Vermittlungsservices.');
+        }
+    });
+
 
 
 
