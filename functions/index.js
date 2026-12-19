@@ -64,6 +64,12 @@ function htmlToReadableChatText(subject, html) {
 // Helper: Jede ausgehende GigConnAct-Mail automatisch als Nachricht im GigConnAct-Chat des Nutzers spiegeln
 async function mirrorEmailToUserChat({ to, subject, html }) {
     try {
+        // Schutz gegen Endlosschleifen: Niemals Chat-Benachrichtigungs-Mails erneut in den Chat spiegeln!
+        const subLower = String(subject || '').toLowerCase();
+        if (subLower.startsWith('neue nachricht von') || subLower.includes('[antwort im nachrichten-chat]')) {
+            return;
+        }
+
         const recipients = (Array.isArray(to) ? to : [to])
             .map(r => String(r || '').trim().toLowerCase())
             .filter(r => r && r.includes('@') && !isAdminEmail(r));
@@ -572,8 +578,18 @@ exports.onNewChatMessage = functions
 
         const latestMessage = messagesAfter[messagesAfter.length - 1];
 
-        // Systemnachrichten ignorieren
-        if (!latestMessage.senderId || latestMessage.senderName === 'System' || latestMessage.senderId === 'system') return null;
+        const chatIdParam = (context && context.params && context.params.chatId) ? String(context.params.chatId) : String(after.id || '');
+        // Offizielle GigConnAct-Spiegel-Chats & Systemnachrichten NIEMALS erneut per E-Mail triggern (Endlosschleifen-Schutz!)
+        if (
+            after.isGigConnActOfficial === true ||
+            chatIdParam.startsWith('chat_gigconnact_') ||
+            !latestMessage.senderId ||
+            latestMessage.senderName === 'System' ||
+            latestMessage.senderId === 'system' ||
+            latestMessage.senderId === 'gigconnact-official'
+        ) {
+            return null;
+        }
 
         // Empfänger ermitteln (die andere Partei im Chat)
         const recipientId = after.participants 
@@ -615,7 +631,7 @@ exports.onNewChatMessage = functions
             chatId: context.params.chatId || (after && after.id) || null
         });
 
-        await sendEmail({ to: recipient.email, subject, html });
+        await sendEmail({ to: recipient.email, subject, html, skipMirror: true });
         return null;
     });
 
