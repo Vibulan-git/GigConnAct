@@ -1447,13 +1447,13 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
             <p><strong>So nutzt du GigConnAct jetzt optimal:</strong></p>
             <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
                 <li><strong>Selbst auf dem Gig-Markt:</strong> Stöbere kostenlos durch aktuelle Events, sende &amp; erhalte Anfragen. Erst bei einem gegenseitigen Match entscheidest du, ob du Kontaktdaten &amp; Chat für einmalig <strong>4,99 €</strong> freischaltest.</li>
-                <li><strong>Bequemer – unser Vermittlungsservice:</strong> Da dein Profil bereits fertig angelegt ist, kannst du mit einem Klick unseren automatischen Vermittlungsservice aktivieren (<strong>S: 3 Monate 14,99 €</strong> · <strong>M: 6 Monate 24,99 €</strong> · <strong>L: 12 Monate 44,99 €</strong>). Wir schlagen dein Profil laufend passenden Events vor – akzeptierte Kontakte werden direkt <strong>kostenlos</strong> freigeschaltet!</li>
+                <li><strong>Bequemer – unser Vermittlungsservice:</strong> Da dein Profil bereits fertig angelegt ist, kannst du mit einem Klick unseren automatischen Vermittlungsservice aktivieren (<strong>S: 3 Monate 19,99 €</strong> · <strong>M: 6 Monate 34,99 €</strong> · <strong>L: 12 Monate 59,99 €</strong>). Wir schlagen dein Profil laufend passenden Events vor – akzeptierte Kontakte werden direkt <strong>kostenlos</strong> freigeschaltet!</li>
             </ul>
             <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 0.9rem; color: #065f46;">
                 <strong>100 % Geld-zurück-Garantie:</strong> Entsteht während der gesamten Laufzeit deines Pakets nicht mindestens 1 Vermittlung, bekommst du dein Geld zurück.
             </div>
             <p style="margin-top: 22px; text-align: center;">
-                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background: #7c3aed; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum Vermittlungsservice (ab 14,99 €)</a><br>
+                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background: #7c3aed; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum Vermittlungsservice (ab 19,99 €)</a><br>
                 <a href="https://www.gigconnact.de/#/events" style="background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; padding: 10px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 6px;">Zum Gig-Markt</a>
             </p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 26px; margin-bottom: 14px;">
@@ -3570,9 +3570,9 @@ const AUTO_DISPATCH_DURATION_DAYS = 28; // 4 Wochen
 const AUTO_DISPATCH_WAVE_INTERVAL_DAYS = 7; // Nachrücken nach 1 Woche
 
 const MUSICIAN_AUTOPILOT_PLANS = {
-    '3m':  { id: '3m',  name: 'Vermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  priceCents: 1499, priceDisplay: '14,99 €' },
-    '6m':  { id: '6m',  name: 'Vermittlungsservice M (6 Monate)',  shortLabel: 'M – 6 Monate',  months: 6,  maxUnlocks: 6,  priceCents: 2499, priceDisplay: '24,99 €' },
-    '12m': { id: '12m', name: 'Vermittlungsservice L (12 Monate)', shortLabel: 'L – 12 Monate', months: 12, maxUnlocks: 12, priceCents: 4499, priceDisplay: '44,99 €' }
+    '3m':  { id: '3m',  name: 'Vermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  priceCents: 1999, priceDisplay: '19,99 €' },
+    '6m':  { id: '6m',  name: 'Vermittlungsservice M (6 Monate)',  shortLabel: 'M – 6 Monate',  months: 6,  maxUnlocks: 6,  priceCents: 3499, priceDisplay: '34,99 €' },
+    '12m': { id: '12m', name: 'Vermittlungsservice L (12 Monate)', shortLabel: 'L – 12 Monate', months: 12, maxUnlocks: 12, priceCents: 5999, priceDisplay: '59,99 €' }
 };
 
 function hasActiveMusicianAutopilotCredit(mus) {
@@ -5020,9 +5020,9 @@ exports.dailyOrganizerAutoDispatchCheck = functions
 
 // ============================================================================
 // MUSIKER-VERMITTLUNGSSERVICE (AUTOPILOT S / M / L)
-// - S (3 Monate): 14,99 € (bis zu 3 Vermittlungen)
-// - M (6 Monate): 24,99 € (bis zu 6 Vermittlungen)
-// - L (12 Monate): 44,99 € (bis zu 12 Vermittlungen)
+// - S (3 Monate): 19,99 € (bis zu 3 Vermittlungen)
+// - M (6 Monate): 34,99 € (bis zu 6 Vermittlungen)
+// - L (12 Monate): 59,99 € (bis zu 12 Vermittlungen)
 // - Geld-zurück-Garantie, wenn während der Laufzeit nicht mind. 1 Vermittlung entsteht
 // - Keine Bevorzugung im Matching (rein nach calculateMatch)
 // ============================================================================
