@@ -5404,43 +5404,55 @@ exports.dailyMusicianAutopilotCheck = functions
             const unlocksUsed = Number(mus.autopilotUnlocksUsed) || 0;
             const maxUnlocks = Number(mus.autopilotMaxUnlocks) || 3;
 
-            // 1. Laufzeit abgelaufen -> Paket beenden & Geld-zurück-Garantie prüfen
+            // 1. Laufzeit abgelaufen -> Paket beenden & bei 0 Vermittlungen automatische Auswahl-Mail (3 Monate gratis vs. Geld zurück) + Admin-Info senden
             if (validUntil && nowDate >= validUntil) {
                 expiredCount++;
                 let refundStatus = mus.autopilotRefundStatus || 'none';
+                const updatePayload = {
+                    autopilotActive: false,
+                    updatedAt: nowIso
+                };
 
-                if (unlocksUsed === 0 && mus.autopilotRefundGuaranteeEligible !== false && refundStatus !== 'refunded') {
+                if (
+                    unlocksUsed === 0 &&
+                    mus.autopilotRefundGuaranteeEligible !== false &&
+                    mus.autopilotStoppedByUser !== true &&
+                    refundStatus !== 'refunded' &&
+                    refundStatus !== 'choice_sent'
+                ) {
                     const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
-                    let autoRefundSucceeded = false;
+                    const crypto = require('crypto');
+                    const guaranteeToken = crypto.randomBytes(24).toString('hex');
+                    const fnBase = 'https://europe-west3-gigconnact.cloudfunctions.net/handleAutopilotGuaranteeChoiceHttp';
+                    const extendUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=extend3m`;
+                    const refundUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=refund`;
 
-                    if (stripe && mus.autopilotPaymentIntentId) {
-                        try {
-                            await stripe.refunds.create({
-                                payment_intent: mus.autopilotPaymentIntentId,
-                                reason: 'requested_by_customer'
-                            });
-                            autoRefundSucceeded = true;
-                            refundStatus = 'refunded';
-                            refundedCount++;
-                        } catch (refundErr) {
-                            console.warn(`[dailyMusicianAutopilotCheck] Auto-Refund failed for ${mus.id}:`, refundErr.message);
-                            refundStatus = 'manual_review_required';
-                        }
-                    } else {
-                        refundStatus = 'manual_review_required';
-                    }
+                    refundStatus = 'choice_sent';
+                    updatePayload.autopilotGuaranteeToken = guaranteeToken;
+                    updatePayload.autopilotGuaranteeSentAt = nowIso;
+                    refundedCount++;
 
-                    if (autoRefundSucceeded && musContact.email) {
+                    if (musContact.email) {
                         await sendEmail({
                             to: musContact.email,
-                            subject: `Deine GigConnAct Geld-zurück-Garantie wurde eingelöst`,
+                            subject: `Dein Vermittlungsservice ist abgelaufen – 3 Monate gratis oder Geld zurück?`,
                             html: `
-                                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                    <h2 style="color: #7c3aed; margin-top: 0;">Geld-zurück-Garantie eingelöst</h2>
+                                <div style="font-family: Arial, sans-serif; padding: 22px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
+                                    <h2 style="color: #7c3aed; margin-top: 0;">Deine Geld-zurück-Garantie greift 🛡️</h2>
                                     <p>Hallo ${musContact.name},</p>
-                                    <p>dein Paket <strong>${mus.autopilotPlanName || 'Vermittlungsservice'}</strong> ist abgelaufen und es ist leider keine Vermittlung entstanden.</p>
-                                    <p>Wie versprochen haben wir dir den vollen Betrag soeben automatisch über deine ursprüngliche Zahlungsmethode zurückerstattet.</p>
-                                    <p>Dein Musiker-Profil bleibt weiterhin kostenlos auf GigConnAct aktiv.</p>
+                                    <p>die Laufzeit deines Pakets <strong>${mus.autopilotPlanName || 'Vermittlungsservice'}</strong> ist heute abgelaufen und es ist leider noch keine Vermittlung entstanden.</p>
+                                    <p>Du hast jetzt die volle Wahl – mit nur einem Klick:</p>
+                                    <div style="margin: 22px 0; text-align: center;">
+                                        <a href="${extendUrl}" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #ffffff; padding: 13px 22px; text-decoration: none; border-radius: 10px; font-weight: 800; display: inline-block; margin-bottom: 12px;">
+                                            ✨ 3 Monate kostenlos verlängern
+                                        </a>
+                                        <br>
+                                        <a href="${refundUrl}" style="background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; padding: 11px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; display: inline-block;">
+                                            💶 100 % Geld zurückfordern
+                                        </a>
+                                    </div>
+                                    <p style="font-size: 0.88rem; color: #64748b;">Wenn du dich für die kostenlose Verlängerung entscheidest, suchen wir weitere 3 Monate automatisch für dich weiter. Bei einer Rückerstattung erstatten wir den vollen Paketpreis direkt über deine ursprüngliche Zahlungsmethode.</p>
+                                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0;">Liebe Grüße,<br>Dein GigConnAct-Team</p>
                                 </div>
                             `
                         });
@@ -5448,21 +5460,22 @@ exports.dailyMusicianAutopilotCheck = functions
 
                     await sendEmail({
                         to: 'info@gigconnact.de',
-                        subject: `[GELD-ZURÜCK-GARANTIE ${autoRefundSucceeded ? 'ERSTATTET' : 'MANUELL PRÜFEN'}] ${musContact.actName}`,
+                        subject: `[VERMITTLUNGSSERVICE ABGELAUFEN – 0 VERMITTLUNGEN] ${musContact.actName}`,
                         html: `
-                            <p><strong>Status:</strong> ${autoRefundSucceeded ? 'Automatisch über Stripe erstattet' : 'Manuelle Rückerstattung erforderlich (z.B. >180 Tage oder fehlender PaymentIntent)'}</p>
-                            <p><strong>Musiker:</strong> ${musContact.actName} (${musContact.email})</p>
-                            <p><strong>Paket:</strong> ${mus.autopilotPlanName || mus.autopilotPlan}</p>
-                            <p><strong>PaymentIntent:</strong> ${mus.autopilotPaymentIntentId || '—'}</p>
+                            <div style="font-family: Arial, sans-serif; padding: 18px; color: #1e293b;">
+                                <h3 style="color: #7c3aed; margin-top: 0;">Laufzeit ohne Vermittlung abgelaufen</h3>
+                                <p><strong>Musiker / Act:</strong> ${musContact.actName} (${musContact.email || 'keine E-Mail'})</p>
+                                <p><strong>Paket:</strong> ${mus.autopilotPlanName || mus.autopilotPlan || '—'}</p>
+                                <p><strong>Musiker-ID:</strong> ${mus.id}</p>
+                                <p><strong>PaymentIntent:</strong> ${mus.autopilotPaymentIntentId || '—'}</p>
+                                <p><strong>Aktion:</strong> Dem Musiker wurde automatisch die Auswahl-Mail gesendet (<strong>3 Monate kostenlos verlängern</strong> ODER <strong>100 % Rückerstattung</strong>). Sobald er klickt, wird die Wahl automatisch ausgeführt und du erhältst eine weitere Info.</p>
+                            </div>
                         `
                     });
                 }
 
-                await doc.ref.update({
-                    autopilotActive: false,
-                    autopilotRefundStatus: refundStatus,
-                    updatedAt: nowIso
-                });
+                updatePayload.autopilotRefundStatus = refundStatus;
+                await doc.ref.update(updatePayload);
                 continue;
             }
 
@@ -5484,8 +5497,164 @@ exports.dailyMusicianAutopilotCheck = functions
             }
         }
 
-        console.log(`[dailyMusicianAutopilotCheck] Fertig. Neue Anfragen: ${totalDispatched}, Abgelaufen: ${expiredCount}, Erstattet: ${refundedCount}`);
+        console.log(`[dailyMusicianAutopilotCheck] Fertig. Neue Anfragen: ${totalDispatched}, Abgelaufen: ${expiredCount}, Garantie-Auswahl gesendet: ${refundedCount}`);
         return null;
+    });
+
+// 1-KLICK AUTOMATISIERUNG FÜR GELD-ZURÜCK-GARANTIE: 3 MONATE KOSTENLOS VERLÄNGERN ODER AUTOMATISCHE ERSTATTUNG
+exports.handleAutopilotGuaranteeChoiceHttp = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY', 'STRIPE_SECRET_KEY'] })
+    .https.onRequest(async (req, res) => {
+        const musicianId = String(req.query.musicianId || '').trim();
+        const token = String(req.query.token || '').trim();
+        const choice = String(req.query.choice || '').trim();
+
+        const renderPage = (title, bodyHtml, accent = '#7c3aed') => {
+            res.set('Content-Type', 'text/html; charset=utf-8');
+            res.status(200).send(`<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${title} – GigConnAct</title>
+<style>body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f8fafc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1.25rem;box-sizing:border-box;}
+.card{max-width:480px;width:100%;background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:2rem;text-align:center;box-shadow:0 16px 35px rgba(15,23,42,0.08);}
+h1{font-size:1.35rem;margin:0 0 0.75rem;color:${accent};}p{font-size:0.95rem;line-height:1.55;color:#475569;margin:0 0 1rem;}
+a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius:10px;background:linear-gradient(135deg,#7c3aed 0%,#2563eb 100%);color:#fff;text-decoration:none;font-weight:800;font-size:0.92rem;}</style>
+</head><body><div class="card"><h1>${title}</h1>${bodyHtml}<a class="btn" href="https://www.gigconnact.de/#/profile">Zu meinem Profil</a></div></body></html>`);
+        };
+
+        if (!musicianId || !token || !['extend3m', 'refund'].includes(choice)) {
+            return renderPage('Ungültiger Link', '<p>Dieser Garantie-Link ist leider unvollständig oder ungültig. Bei Fragen melde dich gerne an info@gigconnact.de.</p>', '#dc2626');
+        }
+
+        try {
+            const db = admin.firestore();
+            const docRef = db.collection('musicians').doc(musicianId);
+            const snap = await docRef.get();
+            if (!snap.exists) {
+                return renderPage('Profil nicht gefunden', '<p>Das zugehörige Musiker-Profil wurde nicht gefunden.</p>', '#dc2626');
+            }
+
+            const mus = { id: snap.id, ...snap.data() };
+            if (!mus.autopilotGuaranteeToken || mus.autopilotGuaranteeToken !== token) {
+                return renderPage('Link bereits verwendet', '<p>Diese Auswahl wurde bereits bearbeitet oder der Link ist abgelaufen. Schau gerne in dein Profil oder schreib uns an info@gigconnact.de.</p>', '#64748b');
+            }
+
+            const nowDate = new Date();
+            const nowIso = nowDate.toISOString();
+            const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
+
+            if (choice === 'extend3m') {
+                const newValidUntil = new Date(nowDate);
+                newValidUntil.setMonth(newValidUntil.getMonth() + 3);
+                const newValidStr = newValidUntil.toLocaleDateString('de-DE');
+
+                await docRef.update({
+                    autopilotActive: true,
+                    autopilotValidUntil: newValidUntil.toISOString(),
+                    autopilotRefundStatus: 'extended_3m',
+                    autopilotExtendedFreeMonths: 3,
+                    autopilotGuaranteeToken: admin.firestore.FieldValue.delete(),
+                    autopilotGuaranteeChosenAt: nowIso,
+                    updatedAt: nowIso
+                });
+
+                if (musContact.email) {
+                    await sendEmail({
+                        to: musContact.email,
+                        subject: `Dein Vermittlungsservice wurde 3 Monate kostenlos verlängert 🎉`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px;">
+                                <h2 style="color: #16a34a; margin-top: 0;">3 Monate kostenlos verlängert! 🎉</h2>
+                                <p>Hallo ${musContact.name},</p>
+                                <p>wie gewünscht haben wir deinen <strong>GigConnAct Vermittlungsservice</strong> ab sofort um <strong>3 weitere Monate kostenlos</strong> bis zum <strong>${newValidStr}</strong> verlängert.</p>
+                                <p>Wir senden dein Profil weiterhin automatisch an passende Veranstalter – viel Erfolg bei deinen kommenden Gigs!</p>
+                            </div>
+                        `
+                    });
+                }
+
+                await sendEmail({
+                    to: 'info@gigconnact.de',
+                    subject: `[GARANTIE: 3 MONATE GRATIS GEWÄHLT] ${musContact.actName}`,
+                    html: `<p><strong>${musContact.actName}</strong> (${musContact.email || '—'}) hat soeben die <strong>kostenlose Verlängerung um 3 Monate</strong> (bis ${newValidStr}) gewählt. Das Paket wurde automatisch wieder aktiviert.</p>`
+                });
+
+                return renderPage(
+                    '3 Monate kostenlos verlängert! 🎉',
+                    `<p>Dein Vermittlungsservice ist ab sofort wieder aktiv und läuft kostenlos bis zum <strong>${newValidStr}</strong> weiter.</p><p>Wir halten automatisch weiter Ausschau nach passenden Gigs für dich.</p>`,
+                    '#16a34a'
+                );
+            }
+
+            // choice === 'refund'
+            const stripeKey = process.env.STRIPE_SECRET_KEY || null;
+            const stripe = stripeKey ? require('stripe')(stripeKey) : null;
+            let autoRefundSucceeded = false;
+            let refundStatus = 'manual_review_required';
+
+            if (stripe && mus.autopilotPaymentIntentId) {
+                try {
+                    await stripe.refunds.create({
+                        payment_intent: mus.autopilotPaymentIntentId,
+                        reason: 'requested_by_customer'
+                    });
+                    autoRefundSucceeded = true;
+                    refundStatus = 'refunded';
+                } catch (refundErr) {
+                    console.warn(`[handleAutopilotGuaranteeChoiceHttp] Auto-Refund failed for ${mus.id}:`, refundErr.message);
+                    refundStatus = 'manual_review_required';
+                }
+            }
+
+            await docRef.update({
+                autopilotActive: false,
+                autopilotRefundStatus: refundStatus,
+                autopilotGuaranteeToken: admin.firestore.FieldValue.delete(),
+                autopilotGuaranteeChosenAt: nowIso,
+                updatedAt: nowIso
+            });
+
+            if (musContact.email) {
+                await sendEmail({
+                    to: musContact.email,
+                    subject: autoRefundSucceeded
+                        ? `Deine GigConnAct Rückerstattung wurde veranlasst`
+                        : `Deine Rückerstattungsanfrage ist eingegangen`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px;">
+                            <h2 style="color: #7c3aed; margin-top: 0;">Geld-zurück-Garantie</h2>
+                            <p>Hallo ${musContact.name},</p>
+                            <p>${autoRefundSucceeded
+                                ? 'wir haben dir den vollen Paketpreis soeben automatisch über deine ursprüngliche Zahlungsmethode zurückerstattet.'
+                                : 'deine Rückerstattungsanfrage ist bei uns eingegangen. Unser Team erstattet dir den vollen Betrag kurzfristig manuell zurück.'}</p>
+                            <p>Dein Musiker-Profil bleibt weiterhin kostenlos auf GigConnAct aktiv.</p>
+                        </div>
+                    `
+                });
+            }
+
+            await sendEmail({
+                to: 'info@gigconnact.de',
+                subject: `[GARANTIE: ${autoRefundSucceeded ? 'ERSTATTET' : 'MANUELL ERSTATTEN'}] ${musContact.actName}`,
+                html: `
+                    <p><strong>${musContact.actName}</strong> (${musContact.email || '—'}) hat die <strong>Geld-zurück-Garantie</strong> gewählt.</p>
+                    <p><strong>Status:</strong> ${autoRefundSucceeded ? 'Automatisch über Stripe erstattet' : 'Manuelle Rückerstattung erforderlich'}</p>
+                    <p><strong>Paket:</strong> ${mus.autopilotPlanName || mus.autopilotPlan || '—'}</p>
+                    <p><strong>PaymentIntent:</strong> ${mus.autopilotPaymentIntentId || '—'}</p>
+                `
+            });
+
+            return renderPage(
+                autoRefundSucceeded ? 'Rückerstattung veranlasst ✅' : 'Rückerstattung angefordert ✅',
+                autoRefundSucceeded
+                    ? '<p>Wie versprochen wurde dir der volle Paketpreis soeben automatisch über deine ursprüngliche Zahlungsmethode zurückerstattet.</p><p>Dein Musiker-Profil bleibt weiterhin kostenlos auf GigConnAct aktiv.</p>'
+                    : '<p>Deine Rückerstattung wurde vorgemerkt und wird von unserem Team kurzfristig veranlasst. Du erhältst eine Bestätigung per E-Mail.</p>',
+                '#7c3aed'
+            );
+        } catch (err) {
+            console.error('handleAutopilotGuaranteeChoiceHttp error:', err);
+            return renderPage('Fehler', '<p>Es ist ein technischer Fehler aufgetreten. Bitte wende dich kurz an info@gigconnact.de.</p>', '#dc2626');
+        }
     });
 
 // PASSWORTLOSE MUSIKER-ERSTELLUNG + DIREKTER STRIPE CHECKOUT FÜR VERMITTLUNGSSERVICE (S / M / L)

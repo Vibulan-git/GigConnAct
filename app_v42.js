@@ -7578,7 +7578,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                             <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.96rem, 3.1vw, 1.7rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.3px; margin-top: 0.12rem; line-height: 1.15;">Vermittlungsservice</span>
                         </div>
                     </button>
-                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.2rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="position: relative; overflow: visible !important; background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.35rem 0.65rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                        <span style="position: absolute; top: -14px; left: 50%; transform: translateX(-50%); z-index: 5; display: inline-flex; align-items: center; gap: 0.35rem; font-size: clamp(0.76rem, 2.2vw, 0.92rem); font-weight: 800; color: #ffffff; background: #16a34a; border: 2px solid #bbf7d0; padding: 0.28rem 0.85rem; border-radius: 999px; box-shadow: 0 5px 14px rgba(22, 163, 74, 0.5); white-space: nowrap;">
+                            <i class="fa-solid fa-circle-check" style="font-size: 0.82rem; color: #ffffff;"></i> Kostenloser Account
+                        </span>
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.22;">
                             <i class="fa-solid fa-guitar" style="font-size: clamp(1.7rem, 3.8vw, 2.2rem); margin-bottom: 0.4rem; color: #ffffff;"></i>
                             <span style="font-family: var(--font-heading); font-size: clamp(0.84rem, 2vw, 1.05rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte zum</span>
@@ -14013,6 +14016,69 @@ function renderProfilePage(container) {
                     ${(() => {
                         const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
                         const escSafe = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+                        window.stopOrganizerMediationService = async function(eventId) {
+                            if (!eventId) return;
+                            const ok = confirm('Möchtest du den automatischen Vermittlungsservice für dieses Event wirklich stoppen? Es werden dann keine weiteren Musiker mehr automatisch angefragt.');
+                            if (!ok) return;
+                            try {
+                                const nowIso = new Date().toISOString();
+                                if (typeof db !== 'undefined' && db) {
+                                    await db.collection('events').doc(eventId).set({
+                                        autoDispatchEnabled: false,
+                                        autoDispatchStoppedAt: nowIso,
+                                        updatedAt: nowIso
+                                    }, { merge: true });
+                                }
+                                const localEvt = state && Array.isArray(state.events) ? state.events.find(x => x && x.id === eventId) : null;
+                                if (localEvt) {
+                                    localEvt.autoDispatchEnabled = false;
+                                    localEvt.autoDispatchStoppedAt = nowIso;
+                                }
+                                if (typeof showToast === 'function') {
+                                    showToast({ title: 'Vermittlungsservice gestoppt', message: 'Für dieses Event werden keine weiteren automatischen Anfragen mehr versendet.' });
+                                }
+                                const main = document.getElementById('app-main');
+                                if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+                            } catch (err) {
+                                console.error('stopOrganizerMediationService error:', err);
+                                if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
+                            }
+                        };
+
+                        window.stopMusicianMediationService = async function(musicianId) {
+                            if (!musicianId) return;
+                            const ok = confirm('Möchtest du den Vermittlungsservice wirklich vorzeitig stoppen?\n\nHinweis: Bei einer vorzeitigen Beendigung durch dich erfolgt keine Rückerstattung des Paketpreises (die Geld-zurück-Garantie entfällt).');
+                            if (!ok) return;
+                            try {
+                                const nowIso = new Date().toISOString();
+                                if (typeof db !== 'undefined' && db) {
+                                    await db.collection('musicians').doc(musicianId).set({
+                                        autopilotActive: false,
+                                        autopilotStoppedByUser: true,
+                                        autopilotRefundGuaranteeEligible: false,
+                                        autopilotStoppedAt: nowIso,
+                                        updatedAt: nowIso
+                                    }, { merge: true });
+                                }
+                                const localMus = state && Array.isArray(state.musicians) ? state.musicians.find(x => x && x.id === musicianId) : null;
+                                if (localMus) {
+                                    localMus.autopilotActive = false;
+                                    localMus.autopilotStoppedByUser = true;
+                                    localMus.autopilotRefundGuaranteeEligible = false;
+                                    localMus.autopilotStoppedAt = nowIso;
+                                }
+                                if (typeof showToast === 'function') {
+                                    showToast({ title: 'Vermittlungsservice gestoppt', message: 'Dein Vermittlungsservice wurde beendet. Dein Musiker-Profil bleibt weiterhin kostenlos aktiv.' });
+                                }
+                                const main = document.getElementById('app-main');
+                                if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+                            } catch (err) {
+                                console.error('stopMusicianMediationService error:', err);
+                                if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
+                            }
+                        };
+
                         if (!isMusician && state && Array.isArray(state.events)) {
                             const myAutoEvents = state.events.filter(e => e && e.creatorId === u.id && e.autoDispatchEnabled === true);
                             if (myAutoEvents.length > 0) {
@@ -14022,8 +14088,8 @@ function renderProfilePage(container) {
                                     const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
                                     const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
                                     return `
-                                        <div style="padding: 1rem 1.2rem; border-radius: 14px; background: rgba(37, 99, 235, 0.08); border: 1.5px solid rgba(37, 99, 235, 0.28); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.65rem;">
-                                            <div>
+                                        <div style="padding: 1rem 1.2rem; border-radius: 14px; background: rgba(37, 99, 235, 0.08); border: 1.5px solid rgba(37, 99, 235, 0.28); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
+                                            <div style="flex: 1; min-width: 220px;">
                                                 <div style="font-weight: 800; color: #1d4ed8; font-size: 0.94rem; display: flex; align-items: center; gap: 0.45rem;">
                                                     <i class="fa-solid fa-bolt"></i>
                                                     <span>Vermittlungsservice aktiv: ${escSafe(evt.name || 'Dein Event')}</span>
@@ -14032,6 +14098,9 @@ function renderProfilePage(container) {
                                                     <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'} erhalten · Suche läuft automatisch weiter, bis dein Ziel erreicht ist.
                                                 </div>
                                             </div>
+                                            <button type="button" onclick="window.stopOrganizerMediationService('${escSafe(evt.id)}')" style="padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.38rem; white-space: nowrap;">
+                                                <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
+                                            </button>
                                         </div>
                                     `;
                                 }).join('');
@@ -14045,7 +14114,7 @@ function renderProfilePage(container) {
                                 const sentT = Number(currentActiveProfile.autopilotSentTotal) || 0;
                                 return `
                                     <div style="padding: 1rem 1.2rem; border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(99, 102, 241, 0.08) 100%); border: 1.5px solid rgba(124, 58, 237, 0.32); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;">
-                                        <div>
+                                        <div style="flex: 1; min-width: 220px;">
                                             <div style="font-weight: 800; color: #6d28d9; font-size: 0.96rem; display: flex; align-items: center; gap: 0.45rem;">
                                                 <i class="fa-solid fa-wand-magic-sparkles"></i>
                                                 <span>${escSafe(currentActiveProfile.autopilotPlanName || 'Vermittlungsservice aktiv')}</span>
@@ -14054,9 +14123,14 @@ function renderProfilePage(container) {
                                                 Aktiv bis <strong>${validStr}</strong> · Freischaltungen genutzt: <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong>
                                             </div>
                                         </div>
-                                        <span style="font-size: 0.76rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.12); padding: 0.3rem 0.65rem; border-radius: 999px;">
-                                            <i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv
-                                        </span>
+                                        <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                            <span style="font-size: 0.76rem; font-weight: 700; color: #059669; background: rgba(16,185,129,0.12); padding: 0.3rem 0.65rem; border-radius: 999px;">
+                                                <i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv
+                                            </span>
+                                            <button type="button" onclick="window.stopMusicianMediationService('${escSafe(currentActiveProfile.id)}')" style="padding: 0.42rem 0.85rem; border-radius: 999px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.78rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.38rem; white-space: nowrap;">
+                                                <i class="fa-solid fa-stop"></i> Stoppen
+                                            </button>
+                                        </div>
                                     </div>
                                 `;
                             }
