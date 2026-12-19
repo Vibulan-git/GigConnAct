@@ -7764,24 +7764,20 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     return `
         <div class="${animClass}" style="position: relative; display: flex; gap: 1.2rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
             <!-- Button 1: Musiker (lila) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.35rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 176px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.18;">
-                    <i class="fa-solid fa-guitar" style="font-size: clamp(2rem, 4.6vw, 2.7rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Musiker</span>
-                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92); margin-top: 0.1rem;">und suche</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Gigs</span>
+            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
+                    <i class="fa-solid fa-guitar" style="font-size: clamp(2.2rem, 5vw, 2.9rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(1rem, 2.4vw, 1.25rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.9rem, 4.6vw, 2.65rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff;">Musiker</span>
                 </div>
             </button>
 
             <!-- Button 2: Veranstalter (blau) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.35rem 1.15rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 176px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.18;">
-                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2rem, 4.6vw, 2.7rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Veranstalter</span>
-                    <span style="font-size: clamp(0.9rem, 2vw, 1.08rem); font-weight: 600; color: rgba(255, 255, 255, 0.92); margin-top: 0.1rem;">und suche</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.75rem, 4.2vw, 2.4rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.12; color: #ffffff;">Acts</span>
+            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.45rem 1.2rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 172px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
+                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2.2rem, 5vw, 2.9rem); margin-bottom: 0.55rem; color: #ffffff;"></i>
+                    <span style="font-size: clamp(1rem, 2.4vw, 1.25rem); font-weight: 600; color: rgba(255, 255, 255, 0.94);">Ich bin</span>
+                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.9rem, 4.6vw, 2.65rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff;">Veranstalter</span>
                 </div>
             </button>
         </div>
@@ -15905,7 +15901,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         audios: musicianObj?.audio ? [...musicianObj.audio] : []
     };
 
-    // Extract current types with fallback
+    // Extract current types (keine Vorauswahl bei neuem Profil)
     let currentTypes = [];
     const rawTypesSource = musicianObj?.type || musicianObj?.musicianTypes || musicianObj?.musicianType;
     if (Array.isArray(rawTypesSource)) {
@@ -15913,13 +15909,10 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     } else if (typeof rawTypesSource === 'string' && rawTypesSource.trim()) {
         currentTypes = rawTypesSource.split(',').map(s => s.trim()).filter(Boolean);
     }
-    if (currentTypes.length === 0) {
-        currentTypes = ['Solokünstler'];
-    }
 
-    // Helper to check if weekday availability day is active with fallback
+    // Helper to check if weekday availability day is active (keine Vorauswahl bei neuem Profil)
     const isDayActiveRaw = (dayKey) => {
-        if (!musicianObj) return true; // Default to checked for new profiles
+        if (!musicianObj) return false;
         const avail = musicianObj.availability;
         if (!avail) return false;
         if (Array.isArray(avail)) {
@@ -15948,8 +15941,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         'sa': isDayActiveRaw('sa'),
         'so': isDayActiveRaw('so')
     };
-    const hasAnyDayActive = Object.values(activeDaysMap).some(Boolean);
-    const isDayActive = (dayKey) => hasAnyDayActive ? activeDaysMap[dayKey] : true;
+    const isDayActive = (dayKey) => Boolean(activeDaysMap[dayKey]);
 
     // Helper to get prefilled start/end time
     const getDayTime = (dayKey, type) => {
@@ -15981,9 +15973,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     } else if (typeof rawEvtSource === 'string' && rawEvtSource.trim()) {
         currentEventTypes = rawEvtSource.split(',').map(s => s.trim()).filter(Boolean);
     }
-    if (currentEventTypes.length === 0) {
-        currentEventTypes = ['Geburtstag', 'Hochzeit – Party', 'Firmenfeier'];
-    }
     const musEventTypes = currentEventTypes.map(musCleanTypeStr);
 
     let currentGenres = [];
@@ -15992,9 +15981,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         currentGenres = rawGenresSource.map(s => String(s).trim()).filter(Boolean);
     } else if (typeof rawGenresSource === 'string' && rawGenresSource.trim()) {
         currentGenres = rawGenresSource.split(',').map(s => s.trim()).filter(Boolean);
-    }
-    if (currentGenres.length === 0) {
-        currentGenres = ['Pop', 'Rock'];
     }
     const cleanGenres = currentGenres.map(g => g.toLowerCase());
 
@@ -16005,9 +15991,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     } else if (typeof rawInstSource === 'string' && rawInstSource.trim()) {
         currentInstruments = rawInstSource.split(',').map(s => s.trim()).filter(Boolean);
     }
-    if (currentInstruments.length === 0) {
-        currentInstruments = ['Gesang'];
-    }
     const cleanInstruments = currentInstruments.map(i => i.toLowerCase());
 
     let currentTechnik = [];
@@ -16016,9 +15999,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         currentTechnik = rawTechSource.map(s => String(s).trim()).filter(Boolean);
     } else if (typeof rawTechSource === 'string' && rawTechSource.trim()) {
         currentTechnik = rawTechSource.split(',').map(s => s.trim()).filter(Boolean);
-    }
-    if (currentTechnik.length === 0) {
-        currentTechnik = ['Technik vorhanden'];
     }
     const cleanTechnik = currentTechnik.map(t => t.toLowerCase());
 
@@ -16029,7 +16009,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                 <button class="close-modal-btn" id="btn-close-musician-modal">&times;</button>
             </div>
             <div class="modal-body">
-                <form id="musician-editor-form">
+                <form id="musician-editor-form" novalidate>
 
                     <!-- 1. Musiker- oder Bandname -->
                     <div class="form-group">
@@ -16498,7 +16478,10 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             fileInput.type = 'file';
             fileInput.multiple = true;
             fileInput.accept = 'image/*';
-            fileInput.style.display = 'none';
+            fileInput.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+            document.body.appendChild(fileInput);
+            const cleanupPhotoInput = () => { try { fileInput.remove(); } catch (e) {} };
+            fileInput.addEventListener('cancel', cleanupPhotoInput);
             fileInput.addEventListener('change', () => {
                 if (fileInput.files.length > 0) {
                     const validFiles = [];
@@ -16559,6 +16542,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                         });
                     });
                 }
+                cleanupPhotoInput();
             });
             fileInput.click();
         });
@@ -16580,7 +16564,10 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             fileInput.type = 'file';
             fileInput.multiple = true;
             fileInput.accept = 'video/*';
-            fileInput.style.display = 'none';
+            fileInput.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+            document.body.appendChild(fileInput);
+            const cleanupVideoInput = () => { try { fileInput.remove(); } catch (e) {} };
+            fileInput.addEventListener('cancel', cleanupVideoInput);
             fileInput.addEventListener('change', () => {
                 if (fileInput.files.length > 0) {
                     const validFiles = [];
@@ -16653,12 +16640,24 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             const fileInput = document.createElement('input');
             fileInput.type = 'file';
             fileInput.multiple = true;
-            fileInput.accept = 'audio/*';
-            fileInput.style.display = 'none';
+            fileInput.accept = '.mp3,.wav,.m4a,.aac,.ogg,.flac,.wma,audio/mpeg,audio/wav,audio/x-m4a,audio/mp4,audio/ogg,audio/aac,audio/flac';
+            fileInput.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+            document.body.appendChild(fileInput);
+            const cleanupAudioInput = () => { try { fileInput.remove(); } catch (e) {} };
+            fileInput.addEventListener('cancel', cleanupAudioInput);
             fileInput.addEventListener('change', () => {
                 if (fileInput.files.length > 0) {
                     const validFiles = [];
                     for (const file of Array.from(fileInput.files)) {
+                        const isImageOrVideo = file.type && (file.type.startsWith('image/') || file.type.startsWith('video/'));
+                        const isAudioExt = /\.(mp3|wav|m4a|aac|ogg|flac|wma|opus)$/i.test(file.name || '');
+                        if (isImageOrVideo || (!isAudioExt && file.type && !file.type.startsWith('audio/'))) {
+                            showToast({
+                                title: "Nur Audiodateien erlaubt 🎵",
+                                message: `"${file.name}" ist keine Audiodatei. Bitte wähle eine MP3-, WAV- oder M4A-Datei aus deinen Dateien.`
+                            });
+                            continue;
+                        }
                         if (file.size > 100 * 1024 * 1024) {
                             showToast({
                                 title: "Hörprobe zu groß ⚠️",
@@ -17523,7 +17522,10 @@ function showEventModal(eventObj = null, isDuplication = false) {
             fileInput.type = 'file';
             fileInput.multiple = true;
             fileInput.accept = 'image/*';
-            fileInput.style.display = 'none';
+            fileInput.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+            document.body.appendChild(fileInput);
+            const cleanupPhotoInput = () => { try { fileInput.remove(); } catch (e) {} };
+            fileInput.addEventListener('cancel', cleanupPhotoInput);
             fileInput.addEventListener('change', () => {
                 if (fileInput.files.length > 0) {
                     const validFiles = [];
@@ -20154,13 +20156,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
             stepEl.dataset.stepRole = role;
-            if (questionTitle) {
-                const h4 = document.createElement('h4');
-                h4.className = 'reg-wizard-question-title';
-                const isOptional = opts && opts.optional;
+            if (opts && opts.optional) {
+                const optWrap = document.createElement('div');
+                optWrap.style.marginBottom = '0.5rem';
                 const pillClass = role === 'organizer' ? 'reg-wizard-optional-pill role-organizer' : 'reg-wizard-optional-pill';
-                h4.innerHTML = questionTitle + (isOptional ? ` <span class="${pillClass}">Optional</span>` : '');
-                stepEl.appendChild(h4);
+                optWrap.innerHTML = `<span class="${pillClass}">Optional</span>`;
+                stepEl.appendChild(optWrap);
             }
             if (opts && opts.hint) {
                 const p = document.createElement('p');
@@ -24533,12 +24534,11 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             const stepEl = document.createElement('div');
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
-            if (questionTitle) {
-                const h4 = document.createElement('h4');
-                h4.className = 'reg-wizard-question-title';
-                const isOpt = opts && opts.optional;
-                h4.innerHTML = questionTitle + (isOpt ? ' <span class="reg-wizard-optional-pill role-organizer">Optional</span>' : '');
-                stepEl.appendChild(h4);
+            if (opts && opts.optional) {
+                const optWrap = document.createElement('div');
+                optWrap.style.marginBottom = '0.5rem';
+                optWrap.innerHTML = '<span class="reg-wizard-optional-pill role-organizer">Optional</span>';
+                stepEl.appendChild(optWrap);
             }
             if (opts && opts.hint) {
                 const p = document.createElement('p');
@@ -26816,7 +26816,10 @@ window.showMediaModal = function(itemId, isEvents) {
             fileInput.type = 'file';
             fileInput.multiple = true;
             fileInput.accept = 'image/*';
-            fileInput.style.display = 'none';
+            fileInput.style.cssText = 'position:fixed; left:-9999px; top:-9999px; opacity:0;';
+            document.body.appendChild(fileInput);
+            const cleanupPhotoInput = () => { try { fileInput.remove(); } catch (e) {} };
+            fileInput.addEventListener('cancel', cleanupPhotoInput);
             fileInput.addEventListener('change', () => {
                 if (fileInput.files.length > 0) {
                     const validFiles = [];
@@ -29872,7 +29875,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const inqCount = Number(item.inquiryCount || 0);
         const inqMax = Number(item.maxInquiries || (isEvents ? 10 : 100));
         const isLimitReached = inqCount >= inqMax;
-        const inqBadgeLight = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; gap: 0.3rem; background: rgba(255,255,255,0.2); padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;"><i class="fa-solid fa-envelope-open-text" style="font-size: 0.72rem;"></i> ${inqCount}/${inqMax}</span>`;
+        const inqBadgeLight = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; background: rgba(255,255,255,0.2); padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;">${inqCount}/${inqMax}</span>`;
 
         if (!u) {
             if (isLimitReached) {
@@ -29897,7 +29900,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (item.creatorId === u.id) {
             return `
                 <div style="text-align: center; padding: 0.65rem; border-radius: 10px; background: rgba(148,163,184,0.12); color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">
-                    Dein eigenes Inserat · <i class="fa-solid fa-envelope-open-text" style="margin: 0 3px;"></i>${inqCount}/${inqMax}
+                    Dein eigenes Inserat · ${inqCount}/${inqMax}
                 </div>
             `;
         }
@@ -29941,7 +29944,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
             const tagColor = isEvents ? '#7c3aed' : '#2563eb';
             const tagShadow = isEvents ? '0 2px 6px rgba(124, 58, 237, 0.14)' : '0 2px 6px rgba(37, 99, 235, 0.16)';
-            const inqBadgeTinted = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; gap: 0.3rem; background: ${isEvents ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${tagColor}; padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;"><i class="fa-solid fa-envelope-open-text" style="font-size: 0.72rem; color: ${tagColor} !important;"></i> ${inqCount}/${inqMax}</span>`;
+            const inqBadgeTinted = `<span title="${inqCount} von max. ${inqMax} Anfragen erhalten" style="display: inline-flex; align-items: center; background: ${isEvents ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${tagColor}; padding: 0.16rem 0.5rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; margin-left: 0.2rem;">${inqCount}/${inqMax}</span>`;
             return `
                 <button type="button" class="btn"
                     onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=requests&dir=sent';"
@@ -30794,6 +30797,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
     window.initEditorFormWizard = function(form, opts = {}) {
         if (!form || form.dataset.wizardInitialized === 'true') return;
         form.dataset.wizardInitialized = 'true';
+        form.setAttribute('novalidate', 'true');
 
         const isOrg = opts.role === 'organizer';
         const roleKey = isOrg ? 'organizer' : 'musician';
@@ -30829,13 +30833,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
             stepEl.dataset.stepRole = roleKey;
-            if (questionTitle) {
-                const h4 = document.createElement('h4');
-                h4.className = 'reg-wizard-question-title';
-                const isOptional = stepOpts && stepOpts.optional;
+            if (stepOpts && stepOpts.optional) {
+                const optWrap = document.createElement('div');
+                optWrap.style.marginBottom = '0.5rem';
                 const pillClass = isOrg ? 'reg-wizard-optional-pill role-organizer' : 'reg-wizard-optional-pill';
-                h4.innerHTML = questionTitle + (isOptional ? ` <span class="${pillClass}">Optional</span>` : '');
-                stepEl.appendChild(h4);
+                optWrap.innerHTML = `<span class="${pillClass}">Optional</span>`;
+                stepEl.appendChild(optWrap);
             }
             if (stepOpts && stepOpts.hint) {
                 const p = document.createElement('p');
@@ -30979,7 +30982,78 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (modalContent) modalContent.scrollTop = 0;
         }
 
+        function validateCurrentStep() {
+            const step = stepEls[currentIdx];
+            if (!step) return true;
+            const key = step.dataset.stepKey;
+            const warn = (msg) => {
+                if (typeof showToast === 'function') {
+                    showToast({ title: 'Bitte ausfüllen ⚠️', message: msg, type: 'error' });
+                }
+                return false;
+            };
+            switch (key) {
+                case 'mus-name':
+                    if (!(form.querySelector('input[name="bandName"]')?.value || '').trim()) return warn('Bitte gib deinen Musiker- oder Bandnamen ein.');
+                    return true;
+                case 'mus-location':
+                    if (!(form.querySelector('input[name="location"]')?.value || '').trim()) return warn('Bitte gib deinen Standort (Stadt) an.');
+                    return true;
+                case 'mus-availability':
+                    if (form.querySelectorAll('input[name="availDays"]:checked').length === 0) return warn('Bitte wähle mindestens einen Wochentag aus.');
+                    return true;
+                case 'mus-type':
+                    if (form.querySelectorAll('input[name="musicianTypes"]:checked').length === 0) return warn('Bitte wähle mindestens einen Musiker-Typ aus.');
+                    return true;
+                case 'mus-event-types':
+                    if (form.querySelectorAll('input[name="eventTypes"]:checked').length === 0) return warn('Bitte wähle mindestens einen Event-Typ aus.');
+                    return true;
+                case 'mus-genres':
+                    if (form.querySelectorAll('input[name="genres"]:checked').length === 0) return warn('Bitte wähle mindestens ein Genre aus.');
+                    return true;
+                case 'mus-instruments':
+                    if (form.querySelectorAll('input[name="instruments"]:checked').length === 0) return warn('Bitte wähle mindestens ein Instrument aus.');
+                    return true;
+                case 'mus-technik':
+                    if (form.querySelectorAll('input[name="musTechnik"]:checked').length === 0) return warn('Bitte wähle mindestens eine Technik-Option aus.');
+                    return true;
+                case 'mus-desc':
+                    if (!(form.querySelector('textarea[name="description"]')?.value || '').trim()) return warn('Bitte erzähle kurz etwas über dich.');
+                    return true;
+                case 'org-type':
+                    if (!(form.querySelector('select[name="organizerType"]')?.value || '').trim()) return warn('Bitte wähle deinen Veranstalter-Typ aus.');
+                    return true;
+                case 'org-name':
+                    if (!(form.querySelector('input[name="eventName"]')?.value || '').trim()) return warn('Bitte gib einen Eventnamen ein.');
+                    return true;
+                case 'org-location':
+                    if (!(form.querySelector('#modal-input-org-location-search')?.value || '').trim()) return warn('Bitte gib den Veranstaltungsort an.');
+                    return true;
+                case 'org-event-types':
+                    if (form.querySelectorAll('input[name="orgEventTypes"]:checked').length === 0) return warn('Bitte wähle mindestens einen Event-Typ aus.');
+                    return true;
+                case 'org-musician-types':
+                    if (form.querySelectorAll('input[name="orgMusicianTypes"]:checked').length === 0) return warn('Bitte wähle mindestens einen Musiker-Typ aus.');
+                    return true;
+                case 'org-genres':
+                    if (form.querySelectorAll('input[name="orgGenres"]:checked').length === 0) return warn('Bitte wähle mindestens ein Genre aus.');
+                    return true;
+                case 'org-instruments':
+                    if (form.querySelectorAll('input[name="orgInstruments"]:checked').length === 0) return warn('Bitte wähle mindestens ein Instrument aus.');
+                    return true;
+                case 'org-technik':
+                    if (form.querySelectorAll('input[name="orgTechnik"]:checked').length === 0) return warn('Bitte wähle mindestens eine Technik-Option aus.');
+                    return true;
+                case 'org-desc':
+                    if (!(form.querySelector('textarea[name="orgDescription"]')?.value || '').trim()) return warn('Bitte beschreibe kurz dein Event.');
+                    return true;
+                default:
+                    return true;
+            }
+        }
+
         btnNext.addEventListener('click', () => {
+            if (!validateCurrentStep()) return;
             if (currentIdx < stepEls.length - 1) {
                 currentIdx++;
                 renderStep();
