@@ -28989,6 +28989,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 <div><strong style="color: #7c3aed;">2. Automatische Anfragen:</strong> Wir senden dein Profil laufend an passende Veranstalter.</div>
                                 <div><strong style="color: #7c3aed;">3. Direkt freigeschaltet:</strong> Bei Interesse werden eure Kontakte sofort kostenlos freigegeben – inkl. <strong>100 % Geld-zurück-Garantie</strong> bei 0 Vermittlungen.</div>
                             </div>
+                            <button type="button" onclick="if(typeof closeModal === 'function') closeModal(); window.appNavigate('events');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                                <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
+                            </button>
                         </div>
                     </div>
                     ` : ''}
@@ -30756,6 +30759,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 29,99 € (6 Monate)</span>
                     </button>
                 `))}
+                <button type="button" id="btn-autopilot-browse-market" style="width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                    <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
+                </button>
             </div>
         `;
 
@@ -30764,6 +30770,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             modalContainer.innerHTML = '';
         };
         modalContainer.querySelector('#btn-close-autopilot-modal')?.addEventListener('click', closeAp);
+        modalContainer.querySelector('#btn-autopilot-browse-market')?.addEventListener('click', () => {
+            closeAp();
+            if (typeof window.appNavigate === 'function') window.appNavigate('events');
+        });
 
         const updateCheckoutBtnLabel = () => {
             const lbl = modalContainer.querySelector('#btn-autopilot-checkout-label');
