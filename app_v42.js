@@ -9877,7 +9877,7 @@ function renderMarket(container, type, onNavigate) {
 
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
-                    ${!showOnlyFavorites ? `
+                    ${(!showOnlyFavorites && !getCurrentUser()) ? `
                     <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer"></div>
                     <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
                         <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(${Boolean(isEvents)})" role="button" tabindex="0">
