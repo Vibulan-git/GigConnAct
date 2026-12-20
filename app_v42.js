@@ -26985,34 +26985,34 @@ function renderDatenschutzPage(container) {
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Recht auf Datenübertragbarkeit (Art. 20 DSGVO)</h3>
                 <p>
                     Sie haben das Recht, Daten, die wir auf Grundlage Ihrer Einwilligung oder in Erfüllung eines Vertrags automatisiert verarbeiten, an sich oder an einen Dritten in einem gängigen, maschinenlesbaren Format aushändigen zu lassen.
-                      <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem;">3. Datenerfassung und Sichtbarkeit auf unserer Plattform</h2>
+                </p>
+
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem;">3. Datenerfassung und Sichtbarkeit auf unserer Plattform</h2>
                 <p>
                     Im Rahmen der Vermittlung von Musikern und Veranstaltern verarbeiten wir spezifische personenbezogene Daten. Diese Verarbeitung erfolgt zur Erfüllung unseres Vertrages bzw. zur Durchführung vorvertraglicher Maßnahmen (Art. 6 Abs. 1 lit. b DSGVO).
                 </p>
                 <h3 style="font-size: 1.1rem; margin-top: 1rem; color: var(--text-main);">Datenkategorien Musiker</h3>
                 <p>
-                    Bei der Registrierung und Profilgestaltung von Musikern erfassen und verarbeiten wir: Künstlername, E-Mail-Adresse, Telefonnummer (falls angegeben), Standort (Umkreis), Profilbild, Band- und Künstlerbeschreibung, Genres, Instrumente, Fotos, Videos, Audiodateien, Gagenvorstellungen sowie Verfügbarkeiten.
+                    Bei der Registrierung und Profilgestaltung von Musikern erfassen und verarbeiten wir: Künstlername, E-Mail-Adresse, Telefonnummer (optional), Standort (Umkreis), Profilbild, Band- und Künstlerbeschreibung, Genres, Instrumente, Fotos, Videos, Audiodateien, Social-Media-/Website-Links, Gagenvorstellungen sowie Verfügbarkeiten.
                 </p>
                 <h3 style="font-size: 1.1rem; margin-top: 1rem; color: var(--text-main);">Datenkategorien Veranstalter</h3>
                 <p>
-                    Bei der Registrierung und Erstellung von Events von Veranstaltern erfassen und verarbeiten wir: Name/Firma, E-Mail-Adresse, Telefonnummer, Veranstaltungsort, Eventdaten (Datum, Uhrzeit, Budget, Spieldauer, gesuchtes Genre/Typ) sowie Chatnachrichten.
+                    Bei der Registrierung und Erstellung von Events von Veranstaltern erfassen und verarbeiten wir: Name/Firma, E-Mail-Adresse, Telefonnummer (optional), Veranstaltungsort, Eventdaten (Datum, Uhrzeit, Gästeanzahl, Budget, Spieldauer, gesuchtes Genre/Typ, Beschreibung, Fotos) sowie Nachrichten.
                 </p>
-                <h3 style="font-size: 1.1rem; margin-top: 1rem; color: var(--text-main);">Öffentliche Sichtbarkeit vs. Registrierte Nutzer (Plattform-Zugang)</h3>
+                <h3 style="font-size: 1.1rem; margin-top: 1rem; color: var(--text-main);">Sichtbarkeit von Profilen &amp; Weitergabe von Kontaktdaten</h3>
                 <p>
-                    Um den Datenschutz unserer Nutzer zu maximieren, gilt folgendes Sichtbarkeitskonzept:
+                    Um den Datenschutz unserer Nutzer zu maximieren, gilt folgendes Sichtbarkeits- und Freigabekonzept:
                     <ul style="padding-left: 1.5rem; margin-top: 0.5rem; line-height: 1.6;">
-                        <li><strong>Öffentlicher Bereich (nicht eingeloggt):</strong> Auf den öffentlichen Marktplätzen sind Musiker-Profile und Events ausschließlich <strong>anonymisiert</strong> sichtbar. Es werden keine Klarnamen oder konkrete Kontaktdaten (E-Mail, Telefon) angezeigt.</li>
-                        <li><strong>Registrierte & eingeloggte Nutzer:</strong> Die vollständigen Profile und Kontaktdaten (Künstlername bzw. Name/Firma, E-Mail-Adresse, Telefonnummer) sind für alle registrierten und angemeldeten Nutzer auf der Plattform einsehbar, sobald sie über ein Benutzerkonto verfügen.</li>
-                        <li><strong>Kommunikation (Postbox):</strong> Die über das Postfach geführten Chatverläufe und Nachrichten sind vertraulich und nur für die jeweiligen beiden Kommunikationspartner einsehbar. Zur Unterstützung der Vermittlung wird den Nutzern lediglich ein berechneter Match-Score (Übereinstimmungsgrad) angezeigt.</li>
+                        <li><strong>Marktplätze (Gig-Markt &amp; Act-Markt):</strong> Auf den Marktplätzen werden ausschließlich die zur Vermittlung erforderlichen Profil- bzw. Eventinformationen (z. B. Künstlername, Fotos, Videos, Hörproben, Beschreibung, Standort/Umkreis, Genres, Gagen-/Budgetrahmen) angezeigt. Private Kontaktdaten (Klarnamen, E-Mail-Adresse, Telefonnummer) werden <strong>nicht</strong> öffentlich angezeigt.</li>
+                        <li><strong>Weitergabe von Kontaktdaten erst nach Freischaltung / Vermittlung:</strong> Die vollständigen Kontaktdaten (Name, E-Mail-Adresse und – sofern vom Nutzer freigegeben – Telefonnummer) werden erst nach beidseitigem Interesse (Match) und erfolgreicher Kontaktfreischaltung durch den Musiker bzw. im Rahmen eines aktiven Musiker-Vermittlungsservice-Pakets gegenseitig freigegeben und per E-Mail sowie in der Plattform übermittelt.</li>
+                        <li><strong>Kommunikation (Nachrichten):</strong> Die über den Bereich „Nachrichten“ geführten Chatverläufe sind vertraulich und nur für die jeweiligen beiden Kommunikationspartner einsehbar (bei direkten Antworten an den offiziellen GigConnAct-Support-Chat werden diese zur Bearbeitung an den Plattformbetreiber weitergeleitet).</li>
                     </ul>
                 </p>
 
-                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Datenverarbeitung im Rahmen von Vermittlungsanfragen (Mediation)</h3>
+                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Datenverarbeitung im Rahmen des Vermittlungsservices</h3>
                 <p>
-                    Wenn Sie über das Vermittlungsformular eine Anfrage für einen passenden Act einreichen, erfassen wir Ihre personenbezogenen Kontaktdaten (Name, E-Mail-Adresse und Telefonnummer). 
-                    Deine Kontaktdaten bleiben geschützt und sind nicht öffentlich einsehbar. Sie werden ausschließlich an Musiker weitergegeben, an denen du Interesse zeigst. Das erstellte Event-Profil wird auf dem öffentlichen Event-Marktplatz ausschließlich in anonymisierter Form (ohne Ihren Namen, Ihre E-Mail-Adresse oder Ihre Telefonnummer) veröffentlicht.
-                    Erst bei beidseitigem Interesse (erfolgreiche Vermittlung, nachdem ein vorgeschlagener Musiker die Vermittlungsanfrage bestätigt hat) werden die vollständigen Kontaktdaten (Name, Telefonnummer und E-Mail-Adresse) gegenseitig freigegeben und automatisch übermittelt, damit eine direkte Kontaktaufnahme zur Buchungsabsprache erfolgen kann.
-                    Für Musiker gilt entsprechend, dass deren Kontaktdaten ebenfalls erst bei beidseitigem Interesse (nach Bestätigung der Vermittlung) an den Veranstalter übermittelt werden. Diese Weitergabe basiert auf Art. 6 Abs. 1 lit. b DSGVO zur Durchführung der Vermittlungsdienstleistung.
+                    Wenn Sie als Veranstalter oder Musiker unseren automatisierten Vermittlungsservice nutzen, verarbeiten wir Ihre Profil-, Event- und Kontaktdaten (Name, E-Mail-Adresse und ggf. Telefonnummer), um automatisiert passende Gegenstücke (Matches) zu ermitteln und Vermittlungsanfragen zu versenden.
+                    Ihre Kontaktdaten bleiben geschützt und sind nicht öffentlich einsehbar. Erst bei beidseitigem Interesse und erfolgter Kontaktfreischaltung (Einzelzahlung oder aktives Vermittlungsservice-Paket) werden die Kontaktdaten gegenseitig übermittelt, damit eine direkte Kontaktaufnahme zur Buchungsabsprache erfolgen kann. Diese Speicherung und Weitergabe basiert auf Art. 6 Abs. 1 lit. b DSGVO zur Durchführung der Vermittlungsdienstleistung.
                 </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem;">4. Datenerfassung auf dieser Website (Technische Dienstleister)</h2>
@@ -27033,6 +27033,12 @@ function renderDatenschutzPage(container) {
                 <p>
                     Für den automatisierten Versand von System-E-Mails (z. B. Login-Links, Match-Empfehlungen und Chat-Benachrichtigungen) nutzen wir den Dienst <strong>Resend</strong> (Resend Labs Inc., 2261 Market St #4079, San Francisco, CA 94114, USA).
                     Hierbei wird Ihre E-Mail-Adresse und ggf. Ihr Vorname an Resend übertragen. Die Verarbeitung erfolgt zur Erfüllung unserer vertraglichen Pflichten (Art. 6 Abs. 1 lit. b DSGVO) sowie zur Gewährleistung der Kommunikationsgeschwindigkeit. Die Übertragung in die USA wird durch Standardvertragsklauseln abgesichert.
+                </p>
+
+                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Zahlungsabwicklung (Stripe)</h3>
+                <p>
+                    Für die Abwicklung kostenpflichtiger Leistungen (z. B. einzelne Kontaktfreischaltungen und Musiker-Vermittlungsservice-Pakete) sowie etwaiger Rückerstattungen nutzen wir den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland; Muttergesellschaft: Stripe, Inc., USA).
+                    Im Rahmen des Bezahlvorgangs werden die von Ihnen angegebenen Zahlungs- und Rechnungsdaten (z. B. Name, E-Mail-Adresse, gewählte Zahlungsmethode, Transaktionsbetrag) direkt an Stripe übermittelt. GigConnAct selbst speichert keine vollständigen Kreditkarten- oder Bankdaten. Die Verarbeitung erfolgt zur Vertragserfüllung gemäß Art. 6 Abs. 1 lit. b DSGVO. Soweit Daten in die USA übertragen werden, ist dies über EU-Standardvertragsklauseln sowie die Zertifizierung nach dem EU-US Data Privacy Framework abgesichert. Weitere Informationen finden Sie in der Datenschutzerklärung von Stripe unter <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--color-purple); text-decoration: underline;">https://stripe.com/de/privacy</a>.
                 </p>
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Cookies & Einwilligungs-Management (Cookie-Banner)</h3>
@@ -27144,10 +27150,13 @@ function renderAgbPage(container) {
                 <p>
                     (6) Eventuelle Gagen oder Auslagen für einen Auftritt vereinbaren Veranstalter und Musiker direkt und eigenverantwortlich miteinander. GigConnAct erhebt keine prozentuale Provision auf die Auftrittsgage.
                 </p>
+                <p>
+                    (7) <strong>Preisänderungen:</strong> GigConnAct ist berechtigt, die Preise für zukünftige einzelne Kontaktfreischaltungen sowie für die Vermittlungsservice-Pakete jederzeit anzupassen. Maßgeblich für eine kostenpflichtige Buchung ist stets der zum Zeitpunkt des Vertragsschlusses auf der Plattform angezeigte Preis. Bereits gebuchte und bezahlte Vermittlungsservice-Pakete oder Kontaktfreischaltungen bleiben von nachträglichen Preisänderungen unberührt.
+                </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Ablauf der Vermittlung, Anfragen-Limits &amp; Geld-zurück-Garantie</h2>
                 <p>
-                    (1) <strong>Veranstalter-Vermittlungsservice:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, an wie viele der am besten passenden Musiker das Event automatisch gesendet werden soll. GigConnAct sendet die Anfrage sofort an die entsprechenden Top-Matches. Ist nach einer Woche die gewünschte Anzahl an Angeboten/Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt. Die automatische Vermittlung läuft maximal <strong>4 Wochen</strong> (bzw. bis zum Event-Datum, sofern dieses früher liegt).
+                    (1) <strong>Veranstalter-Vermittlungsservice:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage automatisch an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Vermittlungsservice in seinem Profil stoppt.
                 </p>
                 <p>
                     (2) <strong>Anfragen-Limits:</strong> Zum Schutz vor Überflutung und zur Sicherung der Qualität gelten auf der Plattform Obergrenzen für erhaltene Anfragen (Standard: maximal <strong>100 Anfragen</strong> pro Musiker-Profil und maximal <strong>10 Anfragen</strong> pro Event, sofern vom Veranstalter keine andere Anzahl gewählt wurde).
@@ -27156,7 +27165,7 @@ function renderAgbPage(container) {
                     (3) <strong>Gleichzeitige Marktplatz-Nutzung:</strong> Nutzer des Vermittlungsservices (sowohl Musiker als auch Veranstalter) können sich jederzeit einloggen, den Status ihrer Anfragen verfolgen und zusätzlich frei auf dem Gig- bzw. Act-Markt stöbern.
                 </p>
                 <p>
-                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entsteht während der gesamten Laufzeit eines gebuchten Musiker-Vermittlungsservice-Pakets (S, M oder L) <strong>nicht mindestens eine (1) erfolgreiche Vermittlung / Kontaktfreischaltung</strong>, erstattet GigConnAct den vollen Paketpreis zurück. Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht oder gesperrt wurde.
+                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entsteht während der gesamten Laufzeit eines gebuchten Musiker-Vermittlungsservice-Pakets (S, M oder L) <strong>nicht mindestens eine (1) erfolgreiche Vermittlung / Kontaktfreischaltung</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
                 </p>
                 <p>
                     (5) <strong>Keine Auftrittsgarantie:</strong> Die Vermittlungsgebühr bzw. der Paketpreis vergütet die technische Vermittlungs- und Kontaktfreischaltungsleistung von GigConnAct. Ein Anspruch auf das Zustandekommen eines konkreten Auftrittsvertrags zwischen Musiker und Veranstalter besteht nicht.
@@ -27170,21 +27179,35 @@ function renderAgbPage(container) {
                     (2) <strong>Widerruf / Abmeldung:</strong> Der Nutzer kann diese Einwilligung jederzeit mit Wirkung für die Zukunft formlos widerrufen – beispielsweise per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> oder über einen entsprechenden Abmeldehinweis in den jeweiligen E-Mails. Die kostenlose Nutzung der Plattform bleibt davon unberührt.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 7 Pflichten der Nutzer, Urheberrechte &amp; Freistellung</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 7 Pflichten der Nutzer, Urheber- &amp; Nutzungsrechte sowie Freistellung</h2>
                 <p>
                     (1) Der Nutzer ist für sämtliche Inhalte (Fotos, Audioaufnahmen, Videos, Profiltexte, Links, Bandnamen), die er auf GigConnAct hochlädt oder veröffentlicht, vollumfänglich selbst verantwortlich.
                 </p>
                 <p>
-                    (2) <strong>Rechtegarantie:</strong> Der Nutzer garantiert ausdrücklich, dass er Inhaber aller erforderlichen Urheber-, Leistungsschutz-, Marken- und Persönlichkeitsrechte an den von ihm eingestellten Medien ist und keine Rechte Dritter (einschließlich Fotografen, GEMA oder sonstiger Verwertungsgesellschaften) verletzt werden.
+                    (2) <strong>Rechtegarantie:</strong> Der Nutzer garantiert ausdrücklich, dass er Inhaber aller erforderlichen Urheber-, Leistungsschutz-, Marken- und Persönlichkeitsrechte an den von ihm eingestellten Medien ist und keine Rechte Dritter (einschließlich Fotografen, abgebildeter Personen, GEMA oder sonstiger Verwertungsgesellschaften) verletzt werden.
                 </p>
                 <p>
-                    (3) <strong>Rechtswidrige Inhalte:</strong> Es ist streng untersagt, Inhalte einzustellen, die gegen geltendes Recht verstoßen, rassistisch, diskriminierend, verleumderisch, pornografisch oder sittenwidrig sind. GigConnAct behält sich vor, unzulässige Inhalte unverzüglich und ohne Vorankündigung zu sperren oder zu entfernen.
+                    (3) <strong>Nutzungsrechtseinräumung (Fotos, Videos, Audio &amp; Texte):</strong> Mit dem Hochladen von Medien (insbesondere Fotos, Videos, Hörproben/Audiodateien) sowie Profil- und Eventtexten räumt der Nutzer GigConnAct für die Dauer der Veröffentlichung ein einfaches, unentgeltliches, weltweites und auf den Plattformzweck beschränktes Nutzungsrecht ein. Dies umfasst das Recht zur Speicherung, technischen Verarbeitung und Anpassung (z. B. Komprimierung, Format- und Darstellungsanpassung), zur öffentlichen Zugänglichmachung auf der Plattform sowie zur Übermittlung im Rahmen des Matchings und Vermittlungsservices (einschließlich E-Mail-Vorschlägen an passende Nutzer). Mit Löschung der Inhalte bzw. des Benutzerkontos endet dieses Nutzungsrecht für die Zukunft.
                 </p>
                 <p>
-                    (4) <strong>Freistellung:</strong> Der Nutzer stellt GigConnAct von allen Ansprüchen, Schäden, Kosten und Rechtsverfolgungskosten frei, die Dritte wegen einer Verletzung ihrer Rechte durch die vom Nutzer eingestellten Inhalte geltend machen, es sei denn, der Nutzer hat die Rechtsverletzung nicht zu vertreten.
+                    (4) <strong>Rechtswidrige Inhalte:</strong> Es ist streng untersagt, Inhalte einzustellen, die gegen geltendes Recht verstoßen, rassistisch, diskriminierend, verleumderisch, pornografisch oder sittenwidrig sind. GigConnAct behält sich vor, unzulässige Inhalte unverzüglich und ohne Vorankündigung zu sperren oder zu entfernen.
+                </p>
+                <p>
+                    (5) <strong>Freistellung:</strong> Der Nutzer stellt GigConnAct von allen Ansprüchen, Schäden, Kosten und Rechtsverfolgungskosten frei, die Dritte wegen einer Verletzung ihrer Rechte durch die vom Nutzer eingestellten Inhalte geltend machen, es sei denn, der Nutzer hat die Rechtsverletzung nicht zu vertreten.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 8 Haftungsbeschränkung von GigConnAct</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 8 Datenschutz, Datenspeicherung &amp; Weitergabe von Kontaktdaten</h2>
+                <p>
+                    (1) GigConnAct erhebt, speichert und verarbeitet personenbezogene Daten der Nutzer (insbesondere Registrierungs-, Profil-, Event-, Medien-, Kommunikations- und Zahlungsdaten) ausschließlich im Einklang mit den gesetzlichen Datenschutzbestimmungen (insbesondere DSGVO und BDSG) sowie unserer <a href="#/datenschutz" style="color: var(--color-purple); text-decoration: underline;">Datenschutzerklärung</a>.
+                </p>
+                <p>
+                    (2) <strong>Zweckgebundene Weitergabe von Kontaktdaten:</strong> Private Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) werden nicht öffentlich angezeigt. Eine gegenseitige Weitergabe zwischen Musiker und Veranstalter erfolgt ausschließlich zur Vertrags- und Vermittlungsdurchführung, sobald ein gegenseitiges Match vorliegt und die Kontaktfreischaltung durch den Musiker bezahlt wurde bzw. im Rahmen eines aktiven Musiker-Vermittlungsservice-Pakets erfolgt.
+                </p>
+                <p>
+                    (3) Nähere Informationen zu Art, Umfang, Speicherdauer, eingesetzten technischen Dienstleistern (wie Google Firebase, Resend und Stripe) sowie Ihren Betroffenenrechten (Auskunft, Löschung, Widerruf) finden Sie jederzeit in unserer <a href="#/datenschutz" style="color: var(--color-purple); text-decoration: underline;">Datenschutzerklärung</a>.
+                </p>
+
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 9 Haftungsbeschränkung von GigConnAct</h2>
                 <p>
                     (1) GigConnAct haftet unbeschränkt bei Vorsatz, grober Fahrlässigkeit sowie bei Verletzung des Lebens, des Körpers oder der Gesundheit nach den gesetzlichen Bestimmungen.
                 </p>
@@ -27198,7 +27221,7 @@ function renderAgbPage(container) {
                     (4) GigConnAct bemüht sich um eine kontinuierliche Verfügbarkeit der Plattform, gewährleistet jedoch keine unterbrechungsfreie Erreichbarkeit (z. B. infolge von Server-Wartungen oder technischen Störungen außerhalb unseres Einflussbereichs).
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 9 Kündigung und Beendigung des Kontos</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 10 Kündigung und Beendigung des Kontos</h2>
                 <p>
                     (1) Sowohl Musiker als auch Veranstalter können ihr kostenloses Benutzerkonto jederzeit ohne Einhaltung einer Frist direkt in den Kontoeinstellungen („Konto löschen“) oder per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> löschen.
                 </p>
@@ -27206,7 +27229,7 @@ function renderAgbPage(container) {
                     (2) Das Recht beider Parteien zur fristlosen außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund für GigConnAct liegt insbesondere vor bei schwerwiegenden oder wiederholten Verstößen gegen diese AGB oder vorsätzlich falschen Profilangaben.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 10 Schlussbestimmungen</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 11 Schlussbestimmungen</h2>
                 <p>
                     (1) Auf Verträge zwischen GigConnAct und den Nutzern findet das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts Anwendung. Bei Verbrauchern gilt diese Rechtswahl nur insoweit, als nicht der gewährte Schutz durch zwingende Bestimmungen des Rechts des Staates, in dem der Verbraucher seinen gewöhnlichen Aufenthalt hat, entzogen wird.
                 </p>
