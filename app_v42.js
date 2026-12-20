@@ -3741,12 +3741,23 @@ class StateManager {
                 if (pendingReg && pendingReg.email && pendingReg.email.toLowerCase() === email.toLowerCase()) {
                     const isOrganizer = pendingReg.role === 'organizer';
                     const isMusician = pendingReg.role === 'musician' || !isOrganizer;
+                    const existingUserData = userDoc.exists ? userDoc.data() : null;
+                    const isAddingToExisting = Boolean(existingUserData || pendingReg._addToExistingAccount);
 
                     if (isMusician) {
-                        // Free Musician: Complete registration immediately
-                        console.log("Completing free musician registration for user:", email);
-                        const profileId = 'mus_' + user.uid;
-                        const newUser = {
+                        // Free Musician: Complete registration or add additional profile to existing account
+                        console.log("Completing free musician registration for user:", email, "existing:", isAddingToExisting);
+                        const profileId = isAddingToExisting ? (`mus_${user.uid}_${Date.now()}`) : ('mus_' + user.uid);
+                        const newUser = existingUserData ? {
+                            ...existingUserData,
+                            id: user.uid,
+                            role: existingUserData.role || 'musician',
+                            firstName: existingUserData.firstName || pendingReg.firstName || "",
+                            lastName: existingUserData.lastName || pendingReg.lastName || "",
+                            phone: existingUserData.phone || pendingReg.phone || "",
+                            email: existingUserData.email || pendingReg.email || email,
+                            profileId: existingUserData.profileId || profileId
+                        } : {
                             id: user.uid,
                             role: 'musician',
                             firstName: pendingReg.firstName || "",
@@ -3829,14 +3840,25 @@ class StateManager {
                         db.collection('pendingRegistrations').doc(email.toLowerCase()).delete().catch(()=>{});
 
                         showToast({
-                            title: "Registrierung abgeschlossen! 🎉",
-                            message: "Dein Musiker-Profil wurde erfolgreich erstellt."
+                            title: isAddingToExisting ? "Willkommen zurück! 🎉" : "Registrierung abgeschlossen! 🎉",
+                            message: isAddingToExisting
+                                ? "Du wurdest eingeloggt und dein neues Musiker-Profil wurde deinem Account hinzugefügt."
+                                : "Dein Musiker-Profil wurde erfolgreich erstellt."
                         });
                     } else {
-                        // Free Organizer: Complete registration immediately
-                        console.log("Completing free organizer registration for user:", email);
-                        const profileId = 'evt_' + user.uid;
-                        const newUser = {
+                        // Free Organizer: Complete registration or add additional event to existing account
+                        console.log("Completing free organizer registration for user:", email, "existing:", isAddingToExisting);
+                        const profileId = isAddingToExisting ? (`evt_${user.uid}_${Date.now()}`) : ('evt_' + user.uid);
+                        const newUser = existingUserData ? {
+                            ...existingUserData,
+                            id: user.uid,
+                            role: existingUserData.role || 'organizer',
+                            firstName: existingUserData.firstName || pendingReg.firstName || "",
+                            lastName: existingUserData.lastName || pendingReg.lastName || "",
+                            phone: existingUserData.phone || pendingReg.phone || "",
+                            email: existingUserData.email || pendingReg.email || email,
+                            profileId: existingUserData.profileId || profileId
+                        } : {
                             id: user.uid,
                             role: 'organizer',
                             firstName: pendingReg.firstName || "",
@@ -3916,8 +3938,10 @@ class StateManager {
                         db.collection('pendingRegistrations').doc(email.toLowerCase()).delete().catch(()=>{});
 
                         showToast({
-                            title: "Registrierung abgeschlossen! 🎉",
-                            message: "Dein Profil wurde erfolgreich erstellt."
+                            title: isAddingToExisting ? "Willkommen zurück! 🎉" : "Registrierung abgeschlossen! 🎉",
+                            message: isAddingToExisting
+                                ? "Du wurdest eingeloggt und dein neues Event wurde deinem Account hinzugefügt."
+                                : "Dein Profil wurde erfolgreich erstellt."
                         });
                     }
                 } else {
@@ -5728,27 +5752,44 @@ class StateManager {
                 snapshot = await db.collection('users').where('email', '==', emailTrimmed).get();
             }
 
-            const emailExistsLocal = this.musicians.some(m => m.email && m.email.toLowerCase().trim() === emailLower) || 
-                                     this.events.some(e => e.email && e.email.toLowerCase().trim() === emailLower);
-            
-            if (!snapshot.empty || emailExistsLocal) {
-                return { success: false, message: "Diese E-Mail-Adresse wird bereits verwendet." };
+            let existingUser = null;
+            if (!snapshot.empty) {
+                existingUser = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
+            } else {
+                const existingMus = this.musicians.find(m => m.email && m.email.toLowerCase().trim() === emailLower && !m.isDemo);
+                const existingEvt = this.events.find(e => e.email && e.email.toLowerCase().trim() === emailLower && !e.isDemo);
+                if (existingMus) existingUser = { role: 'musician', email: emailLower };
+                else if (existingEvt) existingUser = { role: 'organizer', email: emailLower };
             }
 
+            const isExistingAccount = Boolean(existingUser);
+            if (isExistingAccount && existingUser.role && payload.role && existingUser.role !== payload.role) {
+                const existingRoleLabel = existingUser.role === 'musician' ? 'Musiker-Account' : 'Veranstalter-Account';
+                return {
+                    success: false,
+                    message: `Diese E-Mail-Adresse ist bereits als ${existingRoleLabel} registriert. Bitte nutze dafür eine andere E-Mail-Adresse.`
+                };
+            }
+
+            const pendingPayload = {
+                ...payload,
+                _addToExistingAccount: isExistingAccount
+            };
+
             // Save pending registration payload to Firestore for cross-device support (e.g. mobile mail links)
-            await db.collection('pendingRegistrations').doc(emailLower).set(payload, { merge: true });
+            await db.collection('pendingRegistrations').doc(emailLower).set(pendingPayload, { merge: true });
             window.localStorage.setItem('emailForSignIn', emailTrimmed);
-            window.localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(payload));
+            window.localStorage.setItem('GigConnAct_pending_registration', JSON.stringify(pendingPayload));
 
             const sendCustomSignInEmail = firebase.app().functions('europe-west3').httpsCallable('sendCustomSignInEmail');
             await sendCustomSignInEmail({
                 email: emailTrimmed,
                 name: payload.firstName ? `${payload.firstName} ${payload.lastName}` : (payload.contactName || 'Nutzer'),
-                isNewUser: true,
+                isNewUser: !isExistingAccount,
                 role: payload.role
             });
 
-            return { success: true };
+            return { success: true, isExistingAccount };
         } catch (err) {
             console.error("registerPasswordless failed:", err);
             return { success: false, message: err.message || "Registrierung fehlgeschlagen." };
@@ -19653,11 +19694,23 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 const user = activeAuthUser;
                 const isOrg = payload.role === 'organizer';
                 const isMusician = payload.role === 'musician' || !isOrg;
+                const existingGoogleUserDoc = await db.collection('users').doc(user.uid).get().catch(() => null);
+                const existingGoogleUserData = (existingGoogleUserDoc && existingGoogleUserDoc.exists) ? existingGoogleUserDoc.data() : null;
+                const isAddingToExistingGoogle = Boolean(existingGoogleUserData);
 
                 if (isMusician) {
-                    // Free Musician: create account immediately
-                    const profileId = 'mus_' + user.uid;
-                    const newUser = {
+                    // Free Musician: create account or add new profile to existing account
+                    const profileId = isAddingToExistingGoogle ? (`mus_${user.uid}_${Date.now()}`) : ('mus_' + user.uid);
+                    const newUser = existingGoogleUserData ? {
+                        ...existingGoogleUserData,
+                        id: user.uid,
+                        role: existingGoogleUserData.role || 'musician',
+                        firstName: existingGoogleUserData.firstName || firstName || '',
+                        lastName: existingGoogleUserData.lastName || lastName || '',
+                        phone: existingGoogleUserData.phone || payload.phone || '',
+                        email: existingGoogleUserData.email || user.email || payload.email || '',
+                        profileId: existingGoogleUserData.profileId || profileId
+                    } : {
                         id: user.uid,
                         role: 'musician',
                         firstName: firstName || '',
@@ -19762,9 +19815,18 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     return;
                 }
 
-                // Free Organizer: create account immediately
-                const profileId = 'evt_' + user.uid;
-                const newUser = {
+                // Free Organizer: create account or add new event to existing account
+                const profileId = isAddingToExistingGoogle ? (`evt_${user.uid}_${Date.now()}`) : ('evt_' + user.uid);
+                const newUser = existingGoogleUserData ? {
+                    ...existingGoogleUserData,
+                    id: user.uid,
+                    role: existingGoogleUserData.role || 'organizer',
+                    firstName: existingGoogleUserData.firstName || firstName || '',
+                    lastName: existingGoogleUserData.lastName || lastName || '',
+                    phone: existingGoogleUserData.phone || payload.phone || '',
+                    email: existingGoogleUserData.email || user.email || payload.email || '',
+                    profileId: existingGoogleUserData.profileId || profileId
+                } : {
                     id: user.uid,
                     role: 'organizer',
                     firstName: firstName || '',
