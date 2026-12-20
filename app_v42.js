@@ -9878,11 +9878,19 @@ function renderMarket(container, type, onNavigate) {
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
                     ${!showOnlyFavorites ? `
-                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" role="button" tabindex="0" title="Vermittlungsservice starten">
-                        <div class="market-sticky-verm-face market-sticky-verm-text">
+                    <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer"></div>
+                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(${Boolean(isEvents)})" role="button" tabindex="0">
+                            <strong>Kostenlos Anfragen senden und erhalten</strong>
+                        </div>
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-2" onclick="window.openMarketCreateListing(${Boolean(isEvents)})" role="button" tabindex="0">
+                            <i class="fa-solid fa-plus"></i>
+                            <span>${isEvents ? 'Profil erstellen' : 'Event hochladen'}</span>
+                        </div>
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" role="button" tabindex="0">
                             <strong>Keine Zeit selbst zu suchen?</strong>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-cta">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" role="button" tabindex="0">
                             <i class="fa-solid fa-handshake"></i>
                             <span>Hier geht es zum Vermittlungsservice</span>
                         </div>
@@ -9921,15 +9929,35 @@ function renderMarket(container, type, onNavigate) {
         });
     }
 
-    // Dynamic positioning of floating filter button centered over the market grid on desktop/laptop
+    // Dynamic positioning of floating filter button & fixed market action bar aligned with market grid
     window.updateFloatingFilterPillPosition = function() {
         const pill = document.getElementById('btn-floating-market-filter');
+        const grid = document.getElementById('market-items-grid');
+        const bar = document.getElementById('market-vermittlungsservice-bar');
+        const header = document.querySelector('.app-header');
+
+        if (bar) {
+            const headerBottom = header ? Math.max(0, Math.round(header.getBoundingClientRect().bottom)) : (window.innerWidth <= 900 ? 60 : 70);
+            bar.style.top = `${headerBottom + 8}px`;
+            if (grid) {
+                const rect = grid.getBoundingClientRect();
+                if (rect && rect.width > 0) {
+                    const leftPx = Math.max(8, Math.round(rect.left));
+                    const maxW = Math.max(200, window.innerWidth - (leftPx * 2));
+                    const widthPx = Math.min(Math.round(rect.width), window.innerWidth - leftPx - 8);
+                    bar.style.left = `${leftPx}px`;
+                    bar.style.right = 'auto';
+                    bar.style.width = `${widthPx}px`;
+                    bar.style.maxWidth = `${maxW + leftPx}px`;
+                }
+            }
+        }
+
         if (!pill) return;
         if (window.innerWidth <= 900) {
             pill.style.left = '';
             return;
         }
-        const grid = document.getElementById('market-items-grid');
         if (grid) {
             const rect = grid.getBoundingClientRect();
             if (rect && rect.width > 0) {
@@ -30470,6 +30498,45 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (typeof window.showAgencyBookingForm === 'function') {
                 window.showAgencyBookingForm();
             }
+        }
+    };
+
+    window.openMarketCreateListing = function(isEventsMarket) {
+        const u = getCurrentUser();
+        const targetRole = isEventsMarket ? 'musician' : 'organizer';
+        if (!u) {
+            if (typeof showModal === 'function') {
+                showModal('auth', () => {
+                    if (typeof handleRouting === 'function') handleRouting();
+                    setTimeout(() => {
+                        const loggedIn = getCurrentUser();
+                        if (!loggedIn) return;
+                        if (isEventsMarket && loggedIn.role === 'musician' && typeof showMusicianModal === 'function') {
+                            showMusicianModal(null);
+                        } else if (!isEventsMarket && loggedIn.role === 'organizer' && typeof showEventModal === 'function') {
+                            showEventModal(null);
+                        }
+                    }, 300);
+                }, targetRole);
+            }
+            return;
+        }
+        if (isEventsMarket) {
+            if (u.role !== 'musician') {
+                if (typeof showToast === 'function') {
+                    showToast({ title: 'Musiker-Account erforderlich', message: 'Um ein Musiker-Profil zu erstellen, melde dich bitte mit einem Musiker-Account an.', type: 'info' });
+                }
+                return;
+            }
+            if (typeof showMusicianModal === 'function') showMusicianModal(null);
+        } else {
+            if (u.role !== 'organizer') {
+                if (typeof showToast === 'function') {
+                    showToast({ title: 'Veranstalter-Account erforderlich', message: 'Um ein Event hochzuladen, melde dich bitte mit einem Veranstalter-Account an.', type: 'info' });
+                }
+                return;
+            }
+            if (typeof showEventModal === 'function') showEventModal(null);
         }
     };
 

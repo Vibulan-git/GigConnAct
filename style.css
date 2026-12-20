@@ -8088,20 +8088,27 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     transform: scale(1.05);
 }
 
-/* Sticky Animated Vermittlungsservice Bar on Gig-Markt & Act-Markt (3s Text -> 5s Button) */
-.market-sticky-verm-bar {
-    position: sticky;
-    top: 72px;
-    z-index: 45;
+/* Fixed Animated Info & CTA Bar on Gig-Markt & Act-Markt (3s -> 5s -> 3s -> 5s = 16s loop) */
+.market-sticky-verm-spacer {
+    height: 54px;
+    margin-bottom: 1.15rem;
     width: 100%;
-    max-width: 100%;
-    height: 50px;
+    pointer-events: none;
+}
+.market-sticky-verm-bar {
+    position: fixed;
+    top: 74px;
+    left: 12px;
+    right: 12px;
+    z-index: 45;
+    width: auto;
+    max-width: calc(100vw - 24px);
+    height: 52px;
     box-sizing: border-box;
     border-radius: 14px;
-    margin-bottom: 1.15rem;
     overflow: hidden;
     cursor: pointer;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.12);
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
     transition: transform 0.18s ease;
     -webkit-tap-highlight-color: transparent;
 }
@@ -8117,57 +8124,111 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     gap: 0.5rem;
     padding: 0 0.85rem;
     font-family: var(--font-heading);
-    font-size: clamp(0.94rem, 3.8vw, 1.12rem);
+    font-size: clamp(0.84rem, 3.5vw, 1.08rem);
     font-weight: 800;
     white-space: nowrap;
     box-sizing: border-box;
-}
-.market-sticky-verm-bar.theme-musician .market-sticky-verm-text,
-.market-sticky-verm-bar.theme-musician .market-sticky-verm-cta {
+    border-radius: 14px;
     background: #ffffff;
+}
+.market-sticky-verm-bar.theme-musician .market-sticky-verm-face {
     color: #7c3aed;
     border: 1.5px solid rgba(124, 58, 237, 0.42);
-    border-radius: 14px;
 }
-.market-sticky-verm-bar.theme-organizer .market-sticky-verm-text,
-.market-sticky-verm-bar.theme-organizer .market-sticky-verm-cta {
-    background: #ffffff;
+.market-sticky-verm-bar.theme-organizer .market-sticky-verm-face {
     color: #2563eb;
     border: 1.5px solid rgba(37, 99, 235, 0.42);
-    border-radius: 14px;
 }
-.market-sticky-verm-text {
-    animation: marketVermTextPhase 8s ease-in-out infinite;
+.market-sticky-verm-phase-1 {
+    animation: marketBarPhase1 16s ease-in-out infinite;
 }
-.market-sticky-verm-cta {
-    animation: marketVermCtaPhase 8s ease-in-out infinite;
+.market-sticky-verm-phase-2 {
+    animation: marketBarPhase2 16s ease-in-out infinite;
 }
-@keyframes marketVermTextPhase {
-    0%, 34% {
+.market-sticky-verm-phase-3 {
+    animation: marketBarPhase3 16s ease-in-out infinite;
+}
+.market-sticky-verm-phase-4 {
+    animation: marketBarPhase4 16s ease-in-out infinite;
+}
+@keyframes marketBarPhase1 {
+    0%, 16% {
         opacity: 1;
         transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
     }
-    39%, 95% {
+    19%, 97% {
         opacity: 0;
         transform: translateY(-100%);
+        visibility: hidden;
+        pointer-events: none;
     }
     100% {
         opacity: 1;
         transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
     }
 }
-@keyframes marketVermCtaPhase {
-    0%, 34% {
+@keyframes marketBarPhase2 {
+    0%, 16% {
         opacity: 0;
         transform: translateY(100%);
+        visibility: hidden;
+        pointer-events: none;
     }
-    39%, 95% {
+    19%, 47% {
         opacity: 1;
         transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+    50%, 100% {
+        opacity: 0;
+        transform: translateY(-100%);
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+@keyframes marketBarPhase3 {
+    0%, 47% {
+        opacity: 0;
+        transform: translateY(100%);
+        visibility: hidden;
+        pointer-events: none;
+    }
+    50%, 66% {
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+    }
+    69%, 100% {
+        opacity: 0;
+        transform: translateY(-100%);
+        visibility: hidden;
+        pointer-events: none;
+    }
+}
+@keyframes marketBarPhase4 {
+    0%, 66% {
+        opacity: 0;
+        transform: translateY(100%);
+        visibility: hidden;
+        pointer-events: none;
+    }
+    69%, 97% {
+        opacity: 1;
+        transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
     }
     100% {
         opacity: 0;
-        transform: translateY(100%);
+        transform: translateY(-100%);
+        visibility: hidden;
+        pointer-events: none;
     }
 }
 @media (max-width: 900px) {
