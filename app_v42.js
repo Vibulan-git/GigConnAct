@@ -27131,9 +27131,9 @@ function renderAgbPage(container) {
                     (4) <strong>Optionaler Musiker-Vermittlungsservice (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Vermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
                 </p>
                 <ul style="padding-left: 1.25rem; margin: 0.5rem 0 1rem; line-height: 1.75;">
-                    <li><strong>Paket S (3 Monate):</strong> <strong>19,99 €</strong> – inklusive bis zu <strong>3</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
-                    <li><strong>Paket M (6 Monate):</strong> <strong>34,99 €</strong> – inklusive bis zu <strong>6</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
-                    <li><strong>Paket L (12 Monate):</strong> <strong>59,99 €</strong> – inklusive bis zu <strong>12</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
+                    <li><strong>Paket S (3 Monate):</strong> <strong>17,99 €</strong> – inklusive bis zu <strong>3</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
+                    <li><strong>Paket M (6 Monate):</strong> <strong>29,99 €</strong> – inklusive bis zu <strong>6</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
+                    <li><strong>Paket L (12 Monate):</strong> <strong>49,99 €</strong> – inklusive bis zu <strong>12</strong> kostenlosen Kontaktfreischaltungen/Vermittlungen.</li>
                 </ul>
                 <p>
                     Innerhalb des gebuchten Pakets schlägt GigConnAct das Musiker-Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter eine Anfrage, werden die Kontaktdaten im Rahmen des verfügbaren Paket-Kontingents direkt ohne weitere Zusatzkosten freigeschaltet. Nach Ausschöpfung des Inklusiv-Kontingents bleibt das Profil aktiv; weitere Freischaltungen sind regulär für je 6,99 € möglich.
@@ -28956,9 +28956,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const musInstruments = ['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'];
     const musTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
     const autopilotPlans = [
-        { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '19,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
-        { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '34,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
-        { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '59,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
+        { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
+        { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
+        { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
     ];
     let selectedAutopilotPlanId = '6m';
     let selectedAutopilotWaveCount = 10;
@@ -29157,7 +29157,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             Weiter
                         </button>
                         <button type="submit" class="btn btn-primary btn-wizard-submit hidden" id="btn-mus-inq-submit" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; color: #ffffff !important;">
-                            ${isAutopilotMode ? 'Weiter zur Bezahlung (34,99 €)' : 'Anfrage senden'}
+                            ${isAutopilotMode ? 'Weiter zur Bezahlung (29,99 €)' : 'Anfrage senden'}
                         </button>
                     </div>
                 </form>
@@ -30684,9 +30684,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const activeMus = isMusician ? getActiveMusicianProfile(u) : null;
 
         const plans = [
-            { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '19,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
-            { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '34,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
-            { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '59,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
+            { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
+            { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
+            { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
         ];
 
         let selectedPlanId = '6m';
@@ -30753,7 +30753,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 ` : `
                     <button type="button" id="btn-autopilot-checkout" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
-                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 34,99 € (6 Monate)</span>
+                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 29,99 € (6 Monate)</span>
                     </button>
                 `))}
             </div>
