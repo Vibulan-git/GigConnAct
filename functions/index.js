@@ -5459,55 +5459,100 @@ exports.dailyMusicianAutopilotCheck = functions
             const unlocksUsed = Number(mus.autopilotUnlocksUsed) || 0;
             const maxUnlocks = Number(mus.autopilotMaxUnlocks) || 3;
 
-            // 1. Laufzeit abgelaufen -> Paket beenden & bei 0 Vermittlungen automatische Auswahl-Mail (3 Monate gratis vs. Geld zurück) + Admin-Info senden
-            if (validUntil && nowDate >= validUntil) {
+            // 1. Laufzeit abgelaufen ODER Kontingent voll ausgeschöpft -> Paket beenden & Abschluss-Mail + Admin-Info senden
+            const isExpired = Boolean(validUntil && nowDate >= validUntil);
+            const isQuotaFull = unlocksUsed >= maxUnlocks;
+
+            if (isExpired || isQuotaFull) {
                 expiredCount++;
                 let refundStatus = mus.autopilotRefundStatus || 'none';
+                const plan = MUSICIAN_AUTOPILOT_PLANS[mus.autopilotPlan] || MUSICIAN_AUTOPILOT_PLANS['3m'];
+                const planName = mus.autopilotPlanName || plan.name;
+                const planMonths = plan.months || 3;
+
                 const updatePayload = {
                     autopilotActive: false,
+                    autopilotEndedReason: isQuotaFull ? 'quota_reached' : 'expired',
+                    autopilotEndedAt: nowIso,
                     updatedAt: nowIso
                 };
 
-                if (
-                    unlocksUsed === 0 &&
-                    mus.autopilotRefundGuaranteeEligible !== false &&
-                    mus.autopilotStoppedByUser !== true &&
-                    refundStatus !== 'refunded' &&
-                    refundStatus !== 'choice_sent'
-                ) {
+                const alreadyNotifiedForCycle = Boolean(
+                    mus.autopilotEndNoticeSentAt &&
+                    (!mus.autopilotStartedAt || mus.autopilotEndNoticeSentAt >= mus.autopilotStartedAt)
+                );
+
+                if (!alreadyNotifiedForCycle) {
                     const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
                     const crypto = require('crypto');
                     const guaranteeToken = crypto.randomBytes(24).toString('hex');
                     const fnBase = 'https://europe-west3-gigconnact.cloudfunctions.net/handleAutopilotGuaranteeChoiceHttp';
-                    const extendUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=extend3m`;
+                    const extendUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=extend_same`;
                     const refundUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=refund`;
+                    const bookNewUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=book_new`;
 
-                    refundStatus = 'choice_sent';
+                    const guaranteeEligible = (
+                        unlocksUsed === 0 &&
+                        mus.autopilotRefundGuaranteeEligible !== false &&
+                        mus.autopilotStoppedByUser !== true &&
+                        refundStatus !== 'refunded'
+                    );
+
+                    if (guaranteeEligible) {
+                        refundStatus = 'choice_sent';
+                        updatePayload.autopilotGuaranteeSentAt = nowIso;
+                        refundedCount++;
+                    }
+
                     updatePayload.autopilotGuaranteeToken = guaranteeToken;
-                    updatePayload.autopilotGuaranteeSentAt = nowIso;
-                    refundedCount++;
+                    updatePayload.autopilotEndNoticeSentAt = nowIso;
+
+                    const endReasonText = isQuotaFull
+                        ? `alle <strong>${unlocksUsed} von ${maxUnlocks}</strong> enthaltenen Vermittlungen deines Pakets <strong>${planName}</strong> erfolgreich bereitgestellt wurden`
+                        : `die Laufzeit deines Pakets <strong>${planName}</strong> heute abgelaufen ist`;
+
+                    const vermittlungsSummaryHtml = unlocksUsed === 0
+                        ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #991b1b; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurde leider noch <strong>keine (0) Vermittlung</strong> bereitgestellt.</div>`
+                        : `<div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #166534; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden insgesamt <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> (von ${maxUnlocks} möglichen) für dich bereitgestellt.</div>`;
+
+                    const buttonsHtml = guaranteeEligible ? `
+                        <p>Deine <strong>100 % Geld-zurück-Garantie</strong> greift – wähle einfach mit einem Klick, wie es weitergehen soll:</p>
+                        <div style="margin: 22px 0; text-align: center;">
+                            <a href="${extendUrl}" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #ffffff; padding: 13px 22px; text-decoration: none; border-radius: 10px; font-weight: 800; display: inline-block; margin-bottom: 10px;">
+                                ✨ Gleiches Paket kostenlos verlängern (${planMonths} Monate)
+                            </a>
+                            <br>
+                            <a href="${refundUrl}" style="background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; padding: 11px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; display: inline-block; margin-bottom: 10px;">
+                                💶 100 % Geld zurückerstatten
+                            </a>
+                            <br>
+                            <a href="${bookNewUrl}" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; padding: 11px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; display: inline-block;">
+                                🚀 Neues Paket buchen
+                            </a>
+                        </div>
+                    ` : `
+                        <p>Möchtest du weiterhin automatisch passende Gigs vorgeschlagen bekommen?</p>
+                        <div style="margin: 22px 0; text-align: center;">
+                            <a href="${bookNewUrl}" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; padding: 13px 22px; text-decoration: none; border-radius: 10px; font-weight: 800; display: inline-block;">
+                                🚀 Neues Paket buchen
+                            </a>
+                        </div>
+                    `;
 
                     if (musContact.email) {
                         await sendEmail({
                             to: musContact.email,
-                            subject: `Dein Vermittlungsservice ist abgelaufen – 3 Monate gratis oder Geld zurück?`,
+                            subject: unlocksUsed === 0
+                                ? `Dein Vermittlungsservice ist beendet – jetzt Option wählen`
+                                : `Dein Vermittlungsservice ist beendet (${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'})`,
                             html: `
                                 <div style="font-family: Arial, sans-serif; padding: 22px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
-                                    <h2 style="color: #7c3aed; margin-top: 0;">Deine Geld-zurück-Garantie greift 🛡️</h2>
+                                    <h2 style="color: #7c3aed; margin-top: 0;">Dein Vermittlungsservice ist beendet</h2>
                                     <p>Hallo ${musContact.name},</p>
-                                    <p>die Laufzeit deines Pakets <strong>${mus.autopilotPlanName || 'Vermittlungsservice'}</strong> ist heute abgelaufen und es ist leider noch keine Vermittlung entstanden.</p>
-                                    <p>Du hast jetzt die volle Wahl – mit nur einem Klick:</p>
-                                    <div style="margin: 22px 0; text-align: center;">
-                                        <a href="${extendUrl}" style="background: linear-gradient(135deg, #16a34a 0%, #15803d 100%); color: #ffffff; padding: 13px 22px; text-decoration: none; border-radius: 10px; font-weight: 800; display: inline-block; margin-bottom: 12px;">
-                                            ✨ 3 Monate kostenlos verlängern
-                                        </a>
-                                        <br>
-                                        <a href="${refundUrl}" style="background: #f1f5f9; color: #334155; border: 1.5px solid #cbd5e1; padding: 11px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; display: inline-block;">
-                                            💶 100 % Geld zurückfordern
-                                        </a>
-                                    </div>
-                                    <p style="font-size: 0.88rem; color: #64748b;">Wenn du dich für die kostenlose Verlängerung entscheidest, suchen wir weitere 3 Monate automatisch für dich weiter. Bei einer Rückerstattung erstatten wir den vollen Paketpreis direkt über deine ursprüngliche Zahlungsmethode.</p>
-                                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0;">Liebe Grüße,<br>Dein GigConnAct-Team</p>
+                                    <p>dein GigConnAct Vermittlungsservice wurde beendet, weil ${endReasonText}.</p>
+                                    ${vermittlungsSummaryHtml}
+                                    ${buttonsHtml}
+                                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0;">Dein Musiker-Profil bleibt selbstverständlich weiterhin kostenlos auf GigConnAct aktiv.<br><br>Liebe Grüße,<br>Dein GigConnAct-Team</p>
                                 </div>
                             `
                         });
@@ -5515,15 +5560,18 @@ exports.dailyMusicianAutopilotCheck = functions
 
                     await sendEmail({
                         to: 'info@gigconnact.de',
-                        subject: `[VERMITTLUNGSSERVICE ABGELAUFEN – 0 VERMITTLUNGEN] ${musContact.actName}`,
+                        skipMirror: true,
+                        subject: `[VERMITTLUNGSSERVICE BEENDET – ${unlocksUsed}/${maxUnlocks} VERMITTLUNGEN] ${musContact.actName}`,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 18px; color: #1e293b;">
-                                <h3 style="color: #7c3aed; margin-top: 0;">Laufzeit ohne Vermittlung abgelaufen</h3>
+                                <h3 style="color: #7c3aed; margin-top: 0;">Musiker-Vermittlungsservice beendet</h3>
                                 <p><strong>Musiker / Act:</strong> ${musContact.actName} (${musContact.email || 'keine E-Mail'})</p>
-                                <p><strong>Paket:</strong> ${mus.autopilotPlanName || mus.autopilotPlan || '—'}</p>
+                                <p><strong>Paket:</strong> ${planName}</p>
+                                <p><strong>Grund:</strong> ${isQuotaFull ? 'Kontingent vollständig ausgeschöpft' : 'Laufzeit abgelaufen'}</p>
+                                <p><strong>Bereitgestellte Vermittlungen:</strong> ${unlocksUsed} von ${maxUnlocks}</p>
                                 <p><strong>Musiker-ID:</strong> ${mus.id}</p>
                                 <p><strong>PaymentIntent:</strong> ${mus.autopilotPaymentIntentId || '—'}</p>
-                                <p><strong>Aktion:</strong> Dem Musiker wurde automatisch die Auswahl-Mail gesendet (<strong>3 Monate kostenlos verlängern</strong> ODER <strong>100 % Rückerstattung</strong>). Sobald er klickt, wird die Wahl automatisch ausgeführt und du erhältst eine weitere Info.</p>
+                                <p><strong>Versendete Kunden-Mail:</strong> ${guaranteeEligible ? 'Auswahl-Mail mit 3 Optionen (Gleiches Paket kostenlos verlängern / Geld zurück / Neues Paket buchen)' : 'Abschluss-Mail mit Vermittlungsanzahl & Button „Neues Paket buchen“'}. Sobald der Kunde einen Button klickt, erhältst du sofort eine weitere E-Mail.</p>
                             </div>
                         `
                     });
@@ -5535,7 +5583,7 @@ exports.dailyMusicianAutopilotCheck = functions
             }
 
             // 2. Noch aktiv & noch freie Vermittlungen im Kontingent -> neue passende Events anfragen
-            if (!isMusicianActive(mus) || unlocksUsed >= maxUnlocks) {
+            if (!isMusicianActive(mus)) {
                 continue;
             }
 
@@ -5577,8 +5625,8 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
 </head><body><div class="card"><h1>${title}</h1>${bodyHtml}<a class="btn" href="https://www.gigconnact.de/#/profile">Zu meinem Profil</a></div></body></html>`);
         };
 
-        if (!musicianId || !token || !['extend3m', 'refund'].includes(choice)) {
-            return renderPage('Ungültiger Link', '<p>Dieser Garantie-Link ist leider unvollständig oder ungültig. Bei Fragen melde dich gerne an info@gigconnact.de.</p>', '#dc2626');
+        if (!musicianId || !token || !['extend_same', 'extend3m', 'refund', 'book_new'].includes(choice)) {
+            return renderPage('Ungültiger Link', '<p>Dieser Link ist leider unvollständig oder ungültig. Bei Fragen melde dich gerne an info@gigconnact.de.</p>', '#dc2626');
         }
 
         try {
@@ -5597,18 +5645,50 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
             const nowDate = new Date();
             const nowIso = nowDate.toISOString();
             const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
+            const plan = MUSICIAN_AUTOPILOT_PLANS[mus.autopilotPlan] || MUSICIAN_AUTOPILOT_PLANS['3m'];
+            const planName = mus.autopilotPlanName || plan.name;
+            const planMonths = choice === 'extend3m' ? 3 : (plan.months || 3);
+            const unlocksUsed = Number(mus.autopilotUnlocksUsed) || 0;
+            const maxUnlocks = Number(mus.autopilotMaxUnlocks) || plan.maxUnlocks || 3;
 
-            if (choice === 'extend3m') {
+            if (choice === 'book_new') {
+                await sendEmail({
+                    to: 'info@gigconnact.de',
+                    skipMirror: true,
+                    subject: `[VERMITTLUNGSSERVICE: NEUES PAKET GEKLICKT] ${musContact.actName}`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; padding: 18px; color: #1e293b;">
+                            <h3 style="color: #7c3aed; margin-top: 0;">Kunde hat „Neues Paket buchen“ geklickt</h3>
+                            <p><strong>Musiker / Act:</strong> ${musContact.actName} (${musContact.email || '—'})</p>
+                            <p><strong>Bisheriges Paket:</strong> ${planName}</p>
+                            <p><strong>Bereitgestellte Vermittlungen:</strong> ${unlocksUsed} von ${maxUnlocks}</p>
+                            <p><strong>Musiker-ID:</strong> ${mus.id}</p>
+                            <p>Der Kunde wurde automatisch in sein Profil zur Buchung eines neuen Pakets weitergeleitet.</p>
+                        </div>
+                    `
+                });
+                return res.redirect(302, 'https://www.gigconnact.de/#/profile');
+            }
+
+            if (unlocksUsed > 0 || mus.autopilotRefundGuaranteeEligible === false) {
+                return renderPage('Nicht verfügbar', '<p>Für dieses Paket wurden bereits Vermittlungen bereitgestellt oder die Garantie ist nicht anwendbar. Du kannst jederzeit in deinem Profil ein neues Paket buchen.</p>', '#64748b');
+            }
+
+            if (choice === 'extend_same' || choice === 'extend3m') {
                 const newValidUntil = new Date(nowDate);
-                newValidUntil.setMonth(newValidUntil.getMonth() + 3);
+                newValidUntil.setMonth(newValidUntil.getMonth() + planMonths);
                 const newValidStr = newValidUntil.toLocaleDateString('de-DE');
 
                 await docRef.update({
                     autopilotActive: true,
                     autopilotValidUntil: newValidUntil.toISOString(),
-                    autopilotRefundStatus: 'extended_3m',
-                    autopilotExtendedFreeMonths: 3,
+                    autopilotStartedAt: nowIso,
+                    autopilotMaxUnlocks: plan.maxUnlocks || maxUnlocks,
+                    autopilotUnlocksUsed: 0,
+                    autopilotRefundStatus: 'extended_same',
+                    autopilotExtendedFreeMonths: planMonths,
                     autopilotGuaranteeToken: admin.firestore.FieldValue.delete(),
+                    autopilotEndNoticeSentAt: admin.firestore.FieldValue.delete(),
                     autopilotGuaranteeChosenAt: nowIso,
                     updatedAt: nowIso
                 });
@@ -5616,12 +5696,12 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
                 if (musContact.email) {
                     await sendEmail({
                         to: musContact.email,
-                        subject: `Dein Vermittlungsservice wurde 3 Monate kostenlos verlängert 🎉`,
+                        subject: `Dein Paket (${planMonths} Monate) wurde kostenlos verlängert 🎉`,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px;">
-                                <h2 style="color: #16a34a; margin-top: 0;">3 Monate kostenlos verlängert! 🎉</h2>
+                                <h2 style="color: #16a34a; margin-top: 0;">${planMonths} Monate kostenlos verlängert! 🎉</h2>
                                 <p>Hallo ${musContact.name},</p>
-                                <p>wie gewünscht haben wir deinen <strong>GigConnAct Vermittlungsservice</strong> ab sofort um <strong>3 weitere Monate kostenlos</strong> bis zum <strong>${newValidStr}</strong> verlängert.</p>
+                                <p>wie gewünscht haben wir dein Paket <strong>${planName}</strong> ab sofort kostenlos um weitere <strong>${planMonths} Monate</strong> bis zum <strong>${newValidStr}</strong> verlängert.</p>
                                 <p>Wir senden dein Profil weiterhin automatisch an passende Veranstalter – viel Erfolg bei deinen kommenden Gigs!</p>
                             </div>
                         `
@@ -5630,13 +5710,14 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
 
                 await sendEmail({
                     to: 'info@gigconnact.de',
-                    subject: `[GARANTIE: 3 MONATE GRATIS GEWÄHLT] ${musContact.actName}`,
-                    html: `<p><strong>${musContact.actName}</strong> (${musContact.email || '—'}) hat soeben die <strong>kostenlose Verlängerung um 3 Monate</strong> (bis ${newValidStr}) gewählt. Das Paket wurde automatisch wieder aktiviert.</p>`
+                    skipMirror: true,
+                    subject: `[GARANTIE: KOSTENLOSE VERLÄNGERUNG (${planMonths} MONATE)] ${musContact.actName}`,
+                    html: `<p><strong>${musContact.actName}</strong> (${musContact.email || '—'}) hat soeben die <strong>kostenlose Verlängerung seines Pakets (${planName} – ${planMonths} Monate</strong>, bis ${newValidStr}) gewählt. Das Paket wurde automatisch wieder aktiviert.</p>`
                 });
 
                 return renderPage(
-                    '3 Monate kostenlos verlängert! 🎉',
-                    `<p>Dein Vermittlungsservice ist ab sofort wieder aktiv und läuft kostenlos bis zum <strong>${newValidStr}</strong> weiter.</p><p>Wir halten automatisch weiter Ausschau nach passenden Gigs für dich.</p>`,
+                    `${planMonths} Monate kostenlos verlängert! 🎉`,
+                    `<p>Dein Paket <strong>${planName}</strong> ist ab sofort wieder aktiv und läuft kostenlos bis zum <strong>${newValidStr}</strong> weiter.</p><p>Wir halten automatisch weiter Ausschau nach passenden Gigs für dich.</p>`,
                     '#16a34a'
                 );
             }
@@ -5690,11 +5771,12 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
 
             await sendEmail({
                 to: 'info@gigconnact.de',
+                skipMirror: true,
                 subject: `[GARANTIE: ${autoRefundSucceeded ? 'ERSTATTET' : 'MANUELL ERSTATTEN'}] ${musContact.actName}`,
                 html: `
                     <p><strong>${musContact.actName}</strong> (${musContact.email || '—'}) hat die <strong>Geld-zurück-Garantie</strong> gewählt.</p>
                     <p><strong>Status:</strong> ${autoRefundSucceeded ? 'Automatisch über Stripe erstattet' : 'Manuelle Rückerstattung erforderlich'}</p>
-                    <p><strong>Paket:</strong> ${mus.autopilotPlanName || mus.autopilotPlan || '—'}</p>
+                    <p><strong>Paket:</strong> ${planName}</p>
                     <p><strong>PaymentIntent:</strong> ${mus.autopilotPaymentIntentId || '—'}</p>
                 `
             });
