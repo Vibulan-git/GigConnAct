@@ -24751,35 +24751,47 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
         if (!musicianId) {
             const introBox = document.createElement('div');
-            introBox.style.cssText = 'display: flex; flex-direction: column; gap: 0.85rem; padding: 0.2rem 0 0.5rem;';
+            introBox.style.cssText = 'display: flex; flex-direction: column; gap: 0.75rem; padding: 0.15rem 0 0.45rem;';
             introBox.innerHTML = `
                 <div class="verm-stepper is-organizer">
-                    <div class="verm-step">
+                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                         <div class="verm-step-body">
-                            <div class="verm-step-title">Event-Informationen übermitteln</div>
+                            <div class="verm-step-head">
+                                <div class="verm-step-title">Infos übermitteln</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
                             <div class="verm-step-desc">Kurz dein Event, Datum &amp; Musikwünsche angeben – dauert nur 2 Minuten.</div>
                         </div>
                     </div>
-                    <div class="verm-step">
+                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
                         <div class="verm-step-body">
-                            <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
-                            <div class="verm-step-desc">Wir fragen sofort die bestpassendsten Musiker für dein Event an.</div>
+                            <div class="verm-step-head">
+                                <div class="verm-step-title">Sofortige Anfragen</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
+                            <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.</div>
                         </div>
                     </div>
-                    <div class="verm-step">
+                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                         <div class="verm-step-body">
-                            <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                            <div class="verm-step-head">
+                                <div class="verm-step-title">Schnelle Rückmeldung</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
                             <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.</div>
                         </div>
                     </div>
                 </div>
-                <div class="verm-guarantee-card is-organizer">
+                <div class="verm-guarantee-card is-organizer" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                     <div class="verm-guarantee-icon"><i class="fa-solid fa-circle-check"></i></div>
-                    <div>
-                        <div class="verm-guarantee-title">100 % kostenlos &amp; unverbindlich für Veranstalter</div>
+                    <div class="verm-guarantee-content">
+                        <div class="verm-guarantee-head">
+                            <div class="verm-guarantee-title">100 % kostenlos &amp; unverbindlich</div>
+                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                        </div>
                         <div class="verm-guarantee-desc">Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.</div>
                     </div>
                 </div>
@@ -24790,29 +24802,29 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
         makeStep('agency-location', [fgOf('#input-org-location-search')], 'Wo findet dein Event statt?');
         makeStep('agency-dates', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
-        makeStep('agency-time', [fgOf('input[name="eventStartTime"]')], 'Um welche Uhrzeit findet dein Event statt?');
+        makeStep('agency-time', [fgOf('input[name="eventStartTime"]')], 'Wann geht es los?');
         makeStep('agency-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
-        makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Art von Act suchst du?');
-        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
-        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente sollen dabei sein?');
-        makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
+        makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
+        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
+        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
+        makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
-        makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
+        makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
         makeStep('agency-budget', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
-        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Erzähle kurz etwas über dein Event');
-        makeStep('agency-media', [fgOf('#reg-organizer-photos-preview')], 'Möchtest du Fotos zu deinem Event hinzufügen?', {
+        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Worum geht es beim Event?');
+        makeStep('agency-media', [fgOf('#reg-organizer-photos-preview')], 'Möchtest du Fotos hochladen?', {
             optional: true,
             hint: 'Du kannst diesen Schritt auch einfach überspringen.'
         });
         makeStep('agency-type', [
             form.querySelector('#reg-organizer-type-container'),
             form.querySelector('#reg-org-company-dynamic-container')
-        ], 'Was für ein Veranstalter bist du?');
+        ], 'Welcher Veranstalter bist du?');
 
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
                 form.querySelector('#agency-target-offers-group')
-            ], 'An wie viele Top-Ergebnisse sollen wir dein Event senden?');
+            ], 'Wie viele Acts anfragen?');
             form.querySelectorAll('.agency-target-count-option').forEach(opt => {
                 opt.addEventListener('click', () => {
                     form.querySelectorAll('.agency-target-count-option').forEach(o => {
@@ -24833,7 +24845,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             fgOf('#input-reg-fullname'),
             form.querySelector('.form-row'),
             consentRow
-        ], 'Welche Kontaktdaten darf der Musiker bei Zusage erhalten?');
+        ], 'Wie bist du erreichbar?');
 
         // Hide leftover static headers/dividers directly in form
         let agencyBrowseBtn = form.querySelector('#btn-agency-browse-market');
@@ -24874,6 +24886,10 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 titleEl.textContent = agencyStepTitles[curKey];
             }
 
+            const agencyBarWrap = form.querySelector('#agency-wizard-bar-wrap');
+            if (agencyBarWrap) {
+                agencyBarWrap.style.display = curKey === 'agency-intro' ? 'none' : '';
+            }
             if (barFill) {
                 barFill.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
             }
@@ -29468,37 +29484,49 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Step 0: Moderne 3-Schritte-Erklärung + Geld-zurück-Garantie -->
+                    <!-- Step 0: Moderne 3-Schritte-Erklärung (einklappbar) + Geld-zurück-Garantie -->
                     <div class="reg-wizard-step" data-step-key="intro">
-                        <div style="display: flex; flex-direction: column; gap: 0.85rem; padding: 0.2rem 0 0.5rem;">
+                        <div style="display: flex; flex-direction: column; gap: 0.75rem; padding: 0.15rem 0 0.45rem;">
                             <div class="verm-stepper">
-                                <div class="verm-step">
+                                <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                                     <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                                     <div class="verm-step-body">
-                                        <div class="verm-step-title">Musiker-Informationen übermitteln</div>
-                                        <div class="verm-step-desc">Kurz deine Infos, Genres &amp; Region angeben – dauert nur 2 Minuten.</div>
+                                        <div class="verm-step-head">
+                                            <div class="verm-step-title">Infos übermitteln</div>
+                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                        </div>
+                                        <div class="verm-step-desc">Musiker-Informationen, Genres &amp; Region kurz angeben – dauert nur 2 Minuten.</div>
                                     </div>
                                 </div>
-                                <div class="verm-step">
+                                <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                                     <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
                                     <div class="verm-step-body">
-                                        <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
-                                        <div class="verm-step-desc">Wir senden dein Profil direkt an die bestpassendsten Veranstalter.</div>
+                                        <div class="verm-step-head">
+                                            <div class="verm-step-title">Sofortige Anfragen</div>
+                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                        </div>
+                                        <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
                                     </div>
                                 </div>
-                                <div class="verm-step">
+                                <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                                     <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                                     <div class="verm-step-body">
-                                        <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                                        <div class="verm-step-head">
+                                            <div class="verm-step-title">Schnelle Rückmeldung</div>
+                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                        </div>
                                         <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
                                     </div>
                                 </div>
                             </div>
 
-                            <div class="verm-guarantee-card">
+                            <div class="verm-guarantee-card" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                                 <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                                <div>
-                                    <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
+                                <div class="verm-guarantee-content">
+                                    <div class="verm-guarantee-head">
+                                        <div class="verm-guarantee-title">100 % Geld-zurück-Garantie</div>
+                                        <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                    </div>
                                     <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                                 </div>
                             </div>
@@ -29508,7 +29536,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 1: Band/Künstlername -->
                     <div class="reg-wizard-step" data-step-key="name">
-                        <h4 class="reg-wizard-question-title">Wie lautet dein Künstler- oder Bandname?</h4>
+                        <h4 class="reg-wizard-question-title">Wie heißt dein Act?</h4>
                         <div class="form-group">
                             <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="z. B. The Velvet Grooves">
                         </div>
@@ -29524,7 +29552,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 3: Musiker-Typ -->
                     <div class="reg-wizard-step" data-step-key="type">
-                        <h4 class="reg-wizard-question-title">Welcher Musiker-Typ passt zu dir?</h4>
+                        <h4 class="reg-wizard-question-title">Welcher Musiker-Typ bist du?</h4>
                         <div class="form-group">
                             <div class="checkbox-tag-grid" id="grid-mus-inq-types">
                                 ${musTypes.map(t => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqTypes" value="${t}"><span>${t}</span></label>`).join('')}
@@ -29544,7 +29572,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 5: Instrumente -->
                     <div class="reg-wizard-step" data-step-key="instruments">
-                        <h4 class="reg-wizard-question-title">Welche Instrumente bringst du mit?</h4>
+                        <h4 class="reg-wizard-question-title">Welche Instrumente spielst du?</h4>
                         <div class="form-group">
                             <div class="checkbox-tag-grid" id="grid-mus-inq-instruments">
                                 ${musInstruments.map(ins => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqInstruments" value="${ins}"><span>${ins}</span></label>`).join('')}
@@ -29554,7 +29582,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 6: Technik -->
                     <div class="reg-wizard-step" data-step-key="technik">
-                        <h4 class="reg-wizard-question-title">Wie sieht es mit deiner Technik aus?</h4>
+                        <h4 class="reg-wizard-question-title">Hast du eigene Technik?</h4>
                         <div class="form-group">
                             <div class="checkbox-tag-grid" id="grid-mus-inq-technik">
                                 ${musTechnik.map(t => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqTechnik" value="${t}"><span>${t}</span></label>`).join('')}
@@ -29564,6 +29592,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 7: Gage -->
                     <div class="reg-wizard-step" data-step-key="budget">
+                        <h4 class="reg-wizard-question-title">Wo liegt deine Gage?</h4>
                         <div class="form-group">
                             <div class="slider-value-display">
                                 <label>Gage (€)</label>
@@ -29580,6 +29609,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8: Beschreibung -->
                     <div class="reg-wizard-step" data-step-key="desc">
+                        <h4 class="reg-wizard-question-title">Wie stellst du dich vor?</h4>
                         <div class="form-group">
                             <label>Beschreibung</label>
                             <textarea name="musDescription" id="textarea-mus-inq-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe."></textarea>
@@ -29588,6 +29618,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 9: Social Media (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
+                        <h4 class="reg-wizard-question-title">Deine Social-Media-Links?</h4>
                         <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <div class="form-group">
                             <label><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube-Link</label>
@@ -29605,7 +29636,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 10: Kontaktdaten & AGB -->
                     <div class="reg-wizard-step" data-step-key="contact">
-                        <h4 class="reg-wizard-question-title">Welche Kontaktdaten darf der Veranstalter bei Zusage erhalten?</h4>
+                        <h4 class="reg-wizard-question-title">Wie bist du erreichbar?</h4>
                         <div class="form-group">
                             <label>Vor- und Nachname</label>
                             <input type="text" name="fullName" class="input-field" maxlength="50" placeholder="z. B. Max Mustermann">
@@ -29631,7 +29662,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     ${isAutopilotMode ? `
                     <!-- Letzter Schritt im Vermittlungsservice: Erklärung + Auswahl eines der 3 Pakete -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
-                        <h4 class="reg-wizard-question-title">Wähle dein Vermittlungsservice-Paket</h4>
+                        <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
                         <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
                             Wir senden dein Profil automatisch an passende Veranstalter. Akzeptiert ein Veranstalter, werden eure Kontaktdaten direkt <strong>kostenlos freigeschaltet</strong>. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.
                         </p>
@@ -29645,10 +29676,13 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 </div>
                             `).join('')}
                         </div>
-                        <div class="verm-guarantee-card" style="margin-bottom: 0.95rem;">
+                        <div class="verm-guarantee-card" onclick="this.classList.toggle('is-open')" role="button" tabindex="0" style="margin-bottom: 0.95rem;">
                             <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                            <div>
-                                <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
+                            <div class="verm-guarantee-content">
+                                <div class="verm-guarantee-head">
+                                    <div class="verm-guarantee-title">100 % Geld-zurück-Garantie</div>
+                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                </div>
                                 <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                             </div>
                         </div>
@@ -29750,6 +29784,10 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         const titleEl = modalWrapper.querySelector('#mus-inq-modal-title');
         if (titleEl && musStepTitles[curKey]) {
             titleEl.textContent = musStepTitles[curKey];
+        }
+        const musBarWrap = form.querySelector('.reg-wizard-bar-wrap');
+        if (musBarWrap) {
+            musBarWrap.style.display = curKey === 'intro' ? 'none' : '';
         }
         if (barFill) barFill.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
         btnPrev.classList.toggle('hidden', idx === 0);
@@ -31117,32 +31155,44 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 ` : `
                     <div class="verm-stepper is-organizer" style="margin-bottom: 0.85rem;">
-                        <div class="verm-step">
+                        <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                             <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                             <div class="verm-step-body">
-                                <div class="verm-step-title">Event-Informationen übermitteln</div>
+                                <div class="verm-step-head">
+                                    <div class="verm-step-title">Infos übermitteln</div>
+                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                </div>
                                 <div class="verm-step-desc">Dein Event-Profil ist bereit – wähle einfach deine gewünschte Anzahl an Anfragen.</div>
                             </div>
                         </div>
-                        <div class="verm-step">
+                        <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                             <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
                             <div class="verm-step-body">
-                                <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
-                                <div class="verm-step-desc">Wir fragen sofort die bestpassendsten Musiker für dein Event an.</div>
+                                <div class="verm-step-head">
+                                    <div class="verm-step-title">Sofortige Anfragen</div>
+                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                </div>
+                                <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.</div>
                             </div>
                         </div>
-                        <div class="verm-step">
+                        <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                             <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                             <div class="verm-step-body">
-                                <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                                <div class="verm-step-head">
+                                    <div class="verm-step-title">Schnelle Rückmeldung</div>
+                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                </div>
                                 <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.</div>
                             </div>
                         </div>
                     </div>
-                    <div class="verm-guarantee-card is-organizer" style="margin-bottom: 1rem;">
+                    <div class="verm-guarantee-card is-organizer" onclick="this.classList.toggle('is-open')" role="button" tabindex="0" style="margin-bottom: 1rem;">
                         <div class="verm-guarantee-icon"><i class="fa-solid fa-circle-check"></i></div>
-                        <div>
-                            <div class="verm-guarantee-title">100 % kostenlos &amp; unverbindlich für Veranstalter</div>
+                        <div class="verm-guarantee-content">
+                            <div class="verm-guarantee-head">
+                                <div class="verm-guarantee-title">100 % kostenlos &amp; unverbindlich</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
                             <div class="verm-guarantee-desc">Du zahlst keinen Cent – die Laufzeit endet automatisch, sobald dein Ziel erreicht ist${evtDateStr ? ` (spätestens am <strong>${evtDateStr}</strong>)` : ''}.</div>
                         </div>
                     </div>
@@ -31300,34 +31350,46 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </p>
                 </div>
 
-                <div class="verm-stepper" style="margin-bottom: 1rem;">
-                    <div class="verm-step">
+                <div class="verm-stepper" style="margin-bottom: 0.9rem;">
+                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                         <div class="verm-step-body">
-                            <div class="verm-step-title">Musiker-Informationen übermitteln</div>
+                            <div class="verm-step-head">
+                                <div class="verm-step-title">Infos übermitteln</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
                             <div class="verm-step-desc">Dein Profil wird direkt für die automatische Vermittlung genutzt.</div>
                         </div>
                     </div>
-                    <div class="verm-step">
+                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
                         <div class="verm-step-body">
-                            <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
-                            <div class="verm-step-desc">Wir senden dein Profil direkt an die bestpassendsten Veranstalter.</div>
+                            <div class="verm-step-head">
+                                <div class="verm-step-title">Sofortige Anfragen</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
+                            <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
                         </div>
                     </div>
-                    <div class="verm-step">
+                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                         <div class="verm-step-body">
-                            <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                            <div class="verm-step-head">
+                                <div class="verm-step-title">Schnelle Rückmeldung</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
                             <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
                         </div>
                     </div>
                 </div>
 
-                <div class="verm-guarantee-card" style="margin-bottom: 1.15rem;">
+                <div class="verm-guarantee-card" onclick="this.classList.toggle('is-open')" role="button" tabindex="0" style="margin-bottom: 1.1rem;">
                     <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <div>
-                        <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
+                    <div class="verm-guarantee-content">
+                        <div class="verm-guarantee-head">
+                            <div class="verm-guarantee-title">100 % Geld-zurück-Garantie</div>
+                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                        </div>
                         <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
                     </div>
                 </div>
