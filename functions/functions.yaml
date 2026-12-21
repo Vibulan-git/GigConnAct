@@ -27,6 +27,33 @@
       "labels": {},
       "entryPoint": "onNewChatMessage"
     },
+    "onFeedbackCreated": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "eventTrigger": {
+        "eventType": "providers/cloud.firestore/eventTypes/document.create",
+        "eventFilters": {
+          "resource": "projects/gigconnact/databases/(default)/documents/feedbacks/{feedbackId}"
+        },
+        "retry": false
+      },
+      "labels": {},
+      "entryPoint": "onFeedbackCreated"
+    },
     "dailyRadiusAlertsCheck": {
       "platform": "gcfv1",
       "availableMemoryMb": null,
@@ -941,6 +968,60 @@
       "labels": {},
       "entryPoint": "dailyMusicianAutopilotCheck"
     },
+    "handleAutopilotGuaranteeChoiceHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        },
+        {
+          "key": "STRIPE_SECRET_KEY"
+        }
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "handleAutopilotGuaranteeChoiceHttp"
+    },
+    "dailyInquiryReminderCheck": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "scheduleTrigger": {
+        "schedule": "0 10 * * *",
+        "retryConfig": {
+          "retryCount": null,
+          "maxDoublings": null,
+          "maxRetryDuration": null,
+          "maxBackoffDuration": null,
+          "minBackoffDuration": null
+        },
+        "timeZone": "Europe/Berlin"
+      },
+      "labels": {},
+      "entryPoint": "dailyInquiryReminderCheck"
+    },
     "createMusicianAutopilotWithProfile": {
       "platform": "gcfv1",
       "labels": {},
@@ -980,6 +1061,21 @@
       "httpsTrigger": {},
       "entryPoint": "resetAndSeedDemoProfilesHttp"
     },
+    "updateDemoSocialLinksHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "updateDemoSocialLinksHttp"
+    },
     "sendTestWelcomeEmailHttp": {
       "platform": "gcfv1",
       "availableMemoryMb": null,
@@ -999,6 +1095,37 @@
       ],
       "httpsTrigger": {},
       "entryPoint": "sendTestWelcomeEmailHttp"
+    },
+    "dailyNrwAprilCountdownCheck": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "scheduleTrigger": {
+        "schedule": "0 9 * * *",
+        "retryConfig": {
+          "retryCount": null,
+          "maxDoublings": null,
+          "maxRetryDuration": null,
+          "maxBackoffDuration": null,
+          "minBackoffDuration": null
+        },
+        "timeZone": "Europe/Berlin"
+      },
+      "labels": {},
+      "entryPoint": "dailyNrwAprilCountdownCheck"
     }
   },
   "specVersion": "v1alpha1",
