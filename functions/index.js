@@ -3062,9 +3062,19 @@ async function sendMediationFeedbackEmailsInternal({ force = false, targetMediat
     return results;
 }
 
-async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId = null } = {}) {
+const PLATFORM_FEEDBACK_STAGES = [
+    { id: '1w',  days: 7,   label: '1 Woche',   subject: '1 Woche GigConnAct – Wie war Dein Start? ⭐' },
+    { id: '4w',  days: 28,  label: '4 Wochen',  subject: '4 Wochen GigConnAct – Wie läuft es bisher? ⭐' },
+    { id: '3m',  days: 90,  label: '3 Monate',  subject: '3 Monate GigConnAct – Wie gefällt es Dir? ⭐' },
+    { id: '6m',  days: 180, label: '6 Monate',  subject: '6 Monate GigConnAct – Wie gefällt es Dir? ⭐' },
+    { id: '12m', days: 365, label: '12 Monate', subject: '1 Jahr GigConnAct – Dein Feedback zählt! ⭐' }
+];
+const DAY_MS_FEEDBACK = 24 * 60 * 60 * 1000;
+
+async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId = null, stage: forcedStage = null } = {}) {
     const results = { sent: 0, skipped: 0, errors: [], details: [] };
     const now = new Date();
+    const nowMs = now.getTime();
 
     try {
         let query = admin.firestore().collection('users');
@@ -3078,7 +3088,7 @@ async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId 
             const userId = doc.id;
 
             try {
-                if (!u.email) {
+                if (!u.email || isAdminEmail(u.email)) {
                     results.skipped++;
                     continue;
                 }
@@ -3100,15 +3110,37 @@ async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId 
                     continue;
                 }
 
-                const isDue = force || (createdAtMs && (now.getTime() - createdAtMs) >= THREE_MONTHS_MS);
-                if (!isDue) {
-                    results.skipped++;
-                    continue;
+                // Track sent stages (preserve legacy platformFeedbackSentAt as 3m)
+                const sentStages = (u.platformFeedbackSentStages && typeof u.platformFeedbackSentStages === 'object')
+                    ? { ...u.platformFeedbackSentStages }
+                    : {};
+                if (u.platformFeedbackSentAt && !sentStages['3m']) {
+                    sentStages['3m'] = u.platformFeedbackSentAt;
                 }
 
-                if (u.platformFeedbackSentAt && !force) {
-                    results.skipped++;
-                    continue;
+                let targetStageObj = null;
+                const skippedPastIds = [];
+
+                if (force) {
+                    targetStageObj = PLATFORM_FEEDBACK_STAGES.find(s => s.id === forcedStage) || PLATFORM_FEEDBACK_STAGES[0];
+                } else {
+                    const ageMs = nowMs - createdAtMs;
+                    const dueStages = PLATFORM_FEEDBACK_STAGES.filter(s => ageMs >= s.days * DAY_MS_FEEDBACK);
+                    if (dueStages.length === 0) {
+                        results.skipped++;
+                        continue;
+                    }
+                    const latestDue = dueStages[dueStages.length - 1];
+                    if (sentStages[latestDue.id]) {
+                        results.skipped++;
+                        continue;
+                    }
+                    targetStageObj = latestDue;
+                    for (const s of dueStages) {
+                        if (s.id !== latestDue.id && !sentStages[s.id]) {
+                            skippedPastIds.push(s.id);
+                        }
+                    }
                 }
 
                 const recipientName = u.firstName || u.name || (u.role === 'organizer' ? 'Veranstalter' : 'Musiker');
@@ -3116,22 +3148,32 @@ async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId 
                     recipientName: recipientName,
                     role: u.role || 'musician',
                     userId: userId,
+                    stage: targetStageObj.id,
                     baseUrl: 'https://gigconnact.de'
                 });
 
+                // sendEmail() spiegelt die Nachricht automatisch auch in das GigConnAct-Postfach (chat_gigconnact_<uid>)
                 await sendEmail({
                     to: u.email,
-                    subject: "3 Monate GigConnAct – Wie gefällt es Dir? Dein Feedback ⭐",
+                    subject: targetStageObj.subject,
                     html: html,
                     headers: { 'Reply-To': 'info@gigconnact.de' }
                 });
 
+                const isoNow = now.toISOString();
+                sentStages[targetStageObj.id] = isoNow;
+                for (const pastId of skippedPastIds) {
+                    sentStages[pastId] = `skipped_past_${isoNow}`;
+                }
+
                 await doc.ref.update({
-                    platformFeedbackSentAt: now.toISOString()
+                    platformFeedbackSentStages: sentStages,
+                    platformFeedbackSentAt: isoNow,
+                    platformFeedbackLastStage: targetStageObj.id
                 });
 
                 results.sent++;
-                results.details.push({ userId: userId, email: u.email });
+                results.details.push({ userId: userId, email: u.email, stage: targetStageObj.id });
 
             } catch (userErr) {
                 console.error(`Error processing platform feedback for user ${userId}:`, userErr);
@@ -3159,14 +3201,14 @@ exports.dailyMediationFeedbackCheck = functions
         return null;
     });
 
-// 2. Täglicher Check für 3-Monate Plattform-Feedbacks (12:00 Uhr Berliner Zeit)
+// 2. Täglicher Check für Plattform-Feedbacks (1w, 4w, 3m, 6m, 12m nach Registrierung – 12:00 Uhr Berliner Zeit)
 exports.dailyPlatformFeedbackCheck = functions
     .region('europe-west3')
     .runWith({ secrets: ['RESEND_API_KEY'] })
     .pubsub.schedule('0 12 * * *')
     .timeZone('Europe/Berlin')
     .onRun(async (context) => {
-        console.log("Starte täglichen Check für 3-monatige Plattform-Feedback-Mails...");
+        console.log("Starte täglichen Check für Plattform-Feedback-Mails (1w, 4w, 3m, 6m, 12m)...");
         const res = await sendPlatformFeedbackEmailsInternal();
         console.log("Platform Feedback Check abgeschlossen:", JSON.stringify(res));
         return null;
@@ -3187,7 +3229,7 @@ exports.triggerMediationFeedback = functions
         return await sendMediationFeedbackEmailsInternal({ force, targetMediationId });
     });
 
-    exports.triggerPlatformFeedback = functions
+exports.triggerPlatformFeedback = functions
     .region('europe-west3')
     .runWith({ secrets: ['RESEND_API_KEY'] })
     .https.onCall(async (data, context) => {
@@ -3198,7 +3240,83 @@ exports.triggerMediationFeedback = functions
         }
         const force = Boolean(data && data.force && isAdmin);
         const targetUserId = data && data.userId ? String(data.userId).trim() : null;
-        return await sendPlatformFeedbackEmailsInternal({ force, targetUserId });
+        const stage = data && data.stage ? String(data.stage).trim() : null;
+        return await sendPlatformFeedbackEmailsInternal({ force, targetUserId, stage });
+    });
+
+// Sofortige E-Mail-Weiterleitung jedes abgegebenen Feedbacks an info@gigconnact.de
+exports.onFeedbackCreated = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .firestore.document('feedbacks/{feedbackId}')
+    .onCreate(async (snap, context) => {
+        const fb = snap.data() || {};
+        const feedbackId = context.params.feedbackId;
+        const stars = Number(fb.stars || 0);
+        const starIcons = stars > 0 ? '★'.repeat(stars) + '☆'.repeat(Math.max(0, 5 - stars)) : 'Keine Sterne';
+        const comment = (fb.comment || '').trim();
+        const typeLabel = fb.type === 'mediation' ? 'Vermittlungs-Feedback' : 'Plattform-Feedback';
+        const stageMap = {
+            '1w': '1 Woche',
+            '4w': '4 Wochen',
+            '3m': '3 Monate',
+            '6m': '6 Monate',
+            '12m': '12 Monate'
+        };
+        const stageLabel = fb.stage ? (stageMap[fb.stage] || fb.stage) : null;
+
+        let userName = fb.authorName || '';
+        let userEmail = fb.authorEmail || '';
+        let userRole = fb.role || '';
+        const lookupUid = fb.authorUid || fb.targetUserId;
+
+        if (lookupUid && (!userName || !userEmail)) {
+            try {
+                const uDoc = await admin.firestore().collection('users').doc(String(lookupUid)).get();
+                if (uDoc.exists) {
+                    const uData = uDoc.data() || {};
+                    if (!userName) userName = uData.firstName || uData.name || uData.bandName || '';
+                    if (!userEmail) userEmail = uData.email || '';
+                    if (!userRole) userRole = uData.role || '';
+                }
+            } catch (e) {
+                console.warn('onFeedbackCreated user lookup error:', e.message);
+            }
+        }
+
+        const roleLabel = userRole === 'organizer' ? 'Veranstalter' : (userRole === 'musician' ? 'Musiker' : (userRole || 'Unbekannt'));
+        const subject = `Neues ${typeLabel}${stageLabel ? ` (${stageLabel})` : ''}: ${stars}/5 ★${userName ? ` – ${userName}` : ''}`;
+
+        const html = `
+            <div style="font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc;">
+                <h2 style="margin-top: 0; color: #6d28d9; font-size: 1.25rem;">Neues ${typeLabel} eingegangen</h2>
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; margin: 16px 0;">
+                    <p style="margin: 0 0 10px; font-size: 1.2rem; color: #d97706; font-weight: 800;">${starIcons} (${stars} / 5)</p>
+                    <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem; color: #334155;">
+                        <tr><td style="padding: 4px 0; font-weight: 700; width: 130px;">Typ:</td><td>${typeLabel}${stageLabel ? ` (${stageLabel})` : ''}</td></tr>
+                        <tr><td style="padding: 4px 0; font-weight: 700;">Nutzer:</td><td>${userName || 'Unbekannt'} (${roleLabel})</td></tr>
+                        <tr><td style="padding: 4px 0; font-weight: 700;">E-Mail:</td><td>${userEmail ? `<a href="mailto:${userEmail}" style="color: #6d28d9;">${userEmail}</a>` : 'Nicht angegeben'}</td></tr>
+                        ${fb.mediationId ? `<tr><td style="padding: 4px 0; font-weight: 700;">Vermittlung-ID:</td><td>${fb.mediationId}</td></tr>` : ''}
+                        <tr><td style="padding: 4px 0; font-weight: 700;">Feedback-ID:</td><td style="color: #64748b; font-size: 0.82rem;">${feedbackId}</td></tr>
+                    </table>
+                    <div style="margin-top: 14px; padding: 12px 14px; border-radius: 8px; background: #f1f5f9; color: #0f172a; font-size: 0.94rem; line-height: 1.5; white-space: pre-wrap;">
+                        ${comment ? comment.replace(/</g, '&lt;').replace(/>/g, '&gt;') : '<em style="color:#64748b;">(Kein zusätzlicher Freitext angegeben)</em>'}
+                    </div>
+                </div>
+                <p style="font-size: 0.8rem; color: #64748b; margin: 0;">
+                    ${userEmail ? 'Du kannst direkt auf diese E-Mail antworten, um dem Nutzer zu schreiben.' : 'Automatische Benachrichtigung von GigConnAct.'}
+                </p>
+            </div>
+        `;
+
+        await sendEmail({
+            to: 'info@gigconnact.de',
+            subject,
+            html,
+            headers: userEmail ? { 'Reply-To': userEmail } : {},
+            skipMirror: true
+        });
+        return null;
     });
 
 // Permanent deletion of market item (event or musician) with full Admin SDK privileges

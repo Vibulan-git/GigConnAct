@@ -28814,6 +28814,7 @@ window.renderFeedbackPage = async function(container) {
     const urlParams = new URLSearchParams(queryStr);
     const type = urlParams.get('type') || 'platform'; // 'mediation' or 'platform'
     const medId = urlParams.get('medId') || '';
+    const stage = urlParams.get('stage') || '';
     const role = urlParams.get('role') || (state && state.currentUser ? state.currentUser.role : '');
     const userId = urlParams.get('userId') || (state && state.currentUser ? state.currentUser.id : '');
     let initialStars = parseInt(urlParams.get('stars'), 10);
@@ -28994,12 +28995,14 @@ window.renderFeedbackPage = async function(container) {
 
             const feedbackData = {
                 type: type,
+                stage: stage || null,
                 stars: currentRating,
                 comment: comment,
                 mediationId: medId || null,
                 targetUserId: userId || null,
                 role: role || (state && state.currentUser ? state.currentUser.role : null),
                 authorUid: (state && state.currentUser ? state.currentUser.id : null),
+                authorName: (state && state.currentUser ? (state.currentUser.firstName || state.currentUser.name || state.currentUser.bandName || null) : null),
                 authorEmail: (state && state.currentUser ? state.currentUser.email : null),
                 source: 'email_feedback_link',
                 createdAt: (typeof firebase !== 'undefined' && firebase.firestore) 
