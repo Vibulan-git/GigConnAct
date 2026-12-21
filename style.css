@@ -10254,3 +10254,87 @@ html, body {
 .verm-guarantee-card.is-organizer .verm-guarantee-desc {
     color: #1e40af;
 }
+
+/* ============================================================================
+   Homepage Hero: Permanent Headline + Sleek Glassmorphism Benefit Pills
+   ============================================================================ */
+.hero-headline-block {
+    position: relative;
+    z-index: 25;
+    width: 100%;
+    max-width: min(1160px, 94vw);
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.85rem, 2vh, 1.45rem);
+    box-sizing: border-box;
+}
+
+.hero-glass-pills-stage {
+    position: relative;
+    width: 100%;
+    min-height: 44px;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    justify-items: center;
+}
+
+.hero-glass-pills-row {
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: clamp(0.45rem, 1.2vw, 0.85rem);
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+    pointer-events: none;
+}
+
+.hero-glass-pills-row.is-active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
+.hero-glass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: clamp(0.42rem, 0.9vh, 0.56rem) clamp(0.8rem, 1.8vw, 1.15rem);
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.52);
+    border: 1px solid rgba(255, 255, 255, 0.24);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    color: rgba(255, 255, 255, 0.95);
+    font-family: var(--font-heading);
+    font-size: clamp(0.76rem, 1.1vw, 0.96rem);
+    font-weight: 700;
+    letter-spacing: 0.1px;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.hero-glass-pill i {
+    background: linear-gradient(135deg, #c084fc 0%, #60a5fa 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    font-size: 0.95em;
+}
+
+@media (max-width: 480px) {
+    .hero-glass-pills-stage {
+        min-height: 38px;
+    }
+    .hero-glass-pill {
+        padding: 0.36rem 0.68rem;
+        font-size: 0.74rem;
+        gap: 0.35rem;
+    }
+}
