@@ -7773,12 +7773,6 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
 
-                <!-- NRW Aufbauphase Banner (Start für Veranstalter ab 01. April) -->
-                <div id="nrw-launch-hero-banner" class="nrw-launch-hero-banner" style="position: relative; z-index: 30; width: 100%; max-width: min(920px, 94vw); margin: 0 auto; padding: clamp(0.45rem, 1vh, 0.65rem) clamp(0.75rem, 1.8vw, 1.15rem); border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.28) 0%, rgba(37, 99, 235, 0.28) 100%); border: 1px solid rgba(196, 181, 253, 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); color: #f8fafc; font-family: var(--font-body); font-size: clamp(0.74rem, 1.1vw, 0.94rem); line-height: 1.4; text-align: center; box-sizing: border-box;">
-                    <span style="display: inline-block; background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%); color: #ffffff; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.4px; text-transform: uppercase; padding: 0.14rem 0.5rem; border-radius: 999px; margin-right: 0.45rem; vertical-align: middle;">NRW-Start</span>
-                    <span><strong>Aufbauphase (Köln, Münster, Bielefeld, Bonn &amp; Dortmund):</strong> Aktuell holen wir Musiker an Bord – <strong>ab dem 01. April</strong> öffnen wir für Veranstalter &amp; die Events in deiner Umgebung gehen live!</span>
-                </div>
-
                 <!-- Center Stage: Vertikal exakt zentriert auf jedem Bildschirm (Smartphone bis Ultrawide) -->
                 <div class="hero-main-stage">
                 <!-- 1/3: 3D Medal Flip: Headline (Front) <-> 3 Benefits Tiles (Back) -->
@@ -9930,40 +9924,54 @@ function renderMarket(container, type, onNavigate) {
 
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
-                    ${(!showOnlyFavorites && !isUserLoggedIn) ? `
+                    ${(!showOnlyFavorites && isEvents) ? `
+                    <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer is-nrw-spacer"></div>
+                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar theme-musician is-nrw-unified ${isUserLoggedIn ? 'is-static-single' : ''}" role="region" aria-label="NRW-Start und Schnellaktionen">
+                        ${!isUserLoggedIn ? `
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-1 nrw-face-highlight" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
+                            <span class="market-bar-badge"><i class="fa-solid fa-gift"></i> NRW-Start</span>
+                            <span class="market-bar-text">Meld dich jetzt an und gewinne einen <strong class="market-bar-gold">100&nbsp;&euro; Music Store Gutschein</strong>!</span>
+                            <span class="market-bar-cta-pill">Jetzt anmelden <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-2 nrw-face-launch" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
+                            <span class="market-bar-badge"><i class="fa-solid fa-rocket"></i> Ab 01.04.</span>
+                            <span class="market-bar-text">Am <strong>01.04.</strong> öffnen wir den Markt für Veranstalter, sodass du ab dann direkt Kontakte knüpfen kannst.</span>
+                            <span class="market-bar-cta-pill">Profil erstellen <i class="fa-solid fa-plus"></i></span>
+                        </div>
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
+                            <span class="market-bar-badge is-subtle"><i class="fa-solid fa-guitar"></i> Kostenlos</span>
+                            <span class="market-bar-text"><strong>Kostenlos Anfragen senden und erhalten</strong> – starte direkt mit deinem Musiker-Profil.</span>
+                            <span class="market-bar-cta-pill is-outline">Profil erstellen <i class="fa-solid fa-plus"></i></span>
+                        </div>
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(true)" role="button" tabindex="0">
+                            <span class="market-bar-badge is-subtle"><i class="fa-solid fa-handshake"></i> Service</span>
+                            <span class="market-bar-text"><strong>Keine Zeit selbst zu suchen?</strong> Lass uns passende Gigs für dich finden.</span>
+                            <span class="market-bar-cta-pill is-outline">Zum Vermittlungsservice <i class="fa-solid fa-arrow-right"></i></span>
+                        </div>
+                        ` : `
+                        <div class="market-sticky-verm-face nrw-face-launch is-static-face" role="status">
+                            <span class="market-bar-badge"><i class="fa-solid fa-rocket"></i> NRW-Start</span>
+                            <span class="market-bar-text">Du bist dabei! Am <strong>01.04.</strong> öffnen wir den Markt für Veranstalter, sodass du ab dann direkt Kontakte knüpfen kannst.</span>
+                        </div>
+                        `}
+                    </div>
+                    ` : (!showOnlyFavorites && !isUserLoggedIn) ? `
                     <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer"></div>
-                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(${Boolean(isEvents)})" role="button" tabindex="0">
+                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar theme-organizer" role="region" aria-label="Schnellaktionen">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(false)" role="button" tabindex="0">
                             <strong>Kostenlos Anfragen senden und erhalten</strong>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-2" onclick="window.openMarketCreateListing(${Boolean(isEvents)})" role="button" tabindex="0">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-2" onclick="window.openMarketCreateListing(false)" role="button" tabindex="0">
                             <i class="fa-solid fa-plus"></i>
-                            <span>${isEvents ? 'Profil erstellen' : 'Event hochladen'}</span>
+                            <span>Event hochladen</span>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" role="button" tabindex="0">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketVermittlungsservice(false)" role="button" tabindex="0">
                             <strong>Keine Zeit selbst zu suchen?</strong>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(${Boolean(isEvents)})" role="button" tabindex="0">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(false)" role="button" tabindex="0">
                             <i class="fa-solid fa-handshake"></i>
                             <span>Hier geht es zum Vermittlungsservice</span>
                         </div>
-                    </div>
-                    ` : ''}
-                    ${isEvents ? `
-                    <div id="nrw-launch-market-banner" style="margin-bottom: 1.35rem; padding: 1rem 1.2rem; border-radius: 16px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.09) 0%, rgba(37, 99, 235, 0.09) 100%); border: 1.5px solid rgba(124, 58, 237, 0.28); box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem; box-sizing: border-box;">
-                        <div style="flex: 1 1 280px; min-width: 0;">
-                            <div style="display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-heading); font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; color: #7c3aed; margin-bottom: 0.3rem;">
-                                <i class="fa-solid fa-rocket"></i> Aufbauphase NRW &bull; Start am 01. April
-                            </div>
-                            <p style="margin: 0; font-family: var(--font-body); font-size: 0.9rem; color: #1e293b; line-height: 1.5;">
-                                Wir bauen gerade das Musiker-Netzwerk in <strong>Köln, Münster, Bielefeld, Bonn &amp; Dortmund</strong> auf. <strong>Ab dem 01. April</strong> öffnen wir GigConnAct für Veranstalter – dann erscheinen hier laufend neue Events in deiner Umgebung. Erstelle jetzt schon dein Profil, um von Tag 1 an dabei zu sein!
-                            </p>
-                        </div>
-                        ${!isUserLoggedIn ? `
-                        <button type="button" onclick="window.openMarketCreateListing(true)" style="flex-shrink: 0; padding: 0.7rem 1.15rem; border-radius: 12px; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28); white-space: nowrap;">
-                            <i class="fa-solid fa-plus" style="margin-right: 0.35rem;"></i>Jetzt Profil anlegen
-                        </button>
-                        ` : ''}
                     </div>
                     ` : ''}
                     <div id="market-items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 2rem;">
