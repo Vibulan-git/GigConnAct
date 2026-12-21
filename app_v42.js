@@ -24833,18 +24833,40 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
         if (!musicianId) {
             const introBox = document.createElement('div');
-            introBox.style.cssText = 'display: flex; flex-direction: column; gap: 0.75rem; padding: 0.25rem 0 0.5rem;';
+            introBox.style.cssText = 'display: flex; flex-direction: column; gap: 0.85rem; padding: 0.2rem 0 0.5rem;';
             introBox.innerHTML = `
-                <p style="margin: 0; font-size: 0.92rem; color: #334155; line-height: 1.5;">
-                    Unser <strong>kostenloser Vermittlungsservice</strong> übernimmt die Suche nach der passenden Live-Musik für dich:
-                </p>
-                <div style="display: flex; flex-direction: column; gap: 0.55rem; background: rgba(37, 99, 235, 0.06); border: 1px solid rgba(37, 99, 235, 0.2); border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.86rem; color: #1e293b; line-height: 1.45;">
-                    <div><strong style="color: #2563eb;">1. Event kurz beschreiben:</strong> Du gibst einmal deine Wunsch-Kriterien an.</div>
-                    <div><strong style="color: #2563eb;">2. Automatische Anfragen:</strong> Wir senden dein Event sofort an deine besten passenden Top-Acts.</div>
-                    <div><strong style="color: #2563eb;">3. Direkt Kontakt erhalten:</strong> Sagt ein Act zu, entsteht ein Match und der Musiker meldet sich bei dir.</div>
+                <div class="verm-stepper is-organizer">
+                    <div class="verm-step">
+                        <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
+                        <div class="verm-step-body">
+                            <div class="verm-step-title">Event-Informationen übermitteln</div>
+                            <div class="verm-step-desc">Kurz dein Event, Datum &amp; Musikwünsche angeben – dauert nur 2 Minuten.</div>
+                        </div>
+                    </div>
+                    <div class="verm-step">
+                        <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
+                        <div class="verm-step-body">
+                            <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
+                            <div class="verm-step-desc">Wir fragen sofort die bestpassendsten Musiker für dein Event an.</div>
+                        </div>
+                    </div>
+                    <div class="verm-step">
+                        <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
+                        <div class="verm-step-body">
+                            <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                            <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="verm-guarantee-card is-organizer">
+                    <div class="verm-guarantee-icon"><i class="fa-solid fa-circle-check"></i></div>
+                    <div>
+                        <div class="verm-guarantee-title">100 % kostenlos &amp; unverbindlich für Veranstalter</div>
+                        <div class="verm-guarantee-desc">Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.</div>
+                    </div>
                 </div>
             `;
-            makeStep('agency-intro', [introBox], 'So funktioniert\'s');
+            makeStep('agency-intro', [introBox], '');
         }
 
         makeStep('agency-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
@@ -24896,8 +24918,26 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         ], 'Welche Kontaktdaten darf der Musiker bei Zusage erhalten?');
 
         // Hide leftover static headers/dividers directly in form
+        let agencyBrowseBtn = form.querySelector('#btn-agency-browse-market');
+        if (!musicianId && !agencyBrowseBtn) {
+            agencyBrowseBtn = document.createElement('button');
+            agencyBrowseBtn.type = 'button';
+            agencyBrowseBtn.id = 'btn-agency-browse-market';
+            agencyBrowseBtn.style.cssText = 'width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;';
+            agencyBrowseBtn.innerHTML = '<i class="fa-solid fa-guitar"></i> Erstmal auf dem Act-Markt umschauen';
+            agencyBrowseBtn.addEventListener('click', () => {
+                if (typeof closeModal === 'function') closeModal();
+                window.appNavigate('musicians');
+            });
+            const agencyNavEl = form.querySelector('#agency-wizard-nav');
+            if (agencyNavEl && agencyNavEl.parentNode) {
+                agencyNavEl.parentNode.insertBefore(agencyBrowseBtn, agencyNavEl.nextSibling);
+            } else {
+                form.appendChild(agencyBrowseBtn);
+            }
+        }
         Array.from(form.children).forEach(ch => {
-            if (ch !== host && ch.id !== 'agency-wizard-bar-wrap' && ch.id !== 'agency-wizard-nav') {
+            if (ch !== host && ch.id !== 'agency-wizard-bar-wrap' && ch.id !== 'agency-wizard-nav' && ch.id !== 'btn-agency-browse-market') {
                 ch.style.display = 'none';
             }
         });
@@ -24923,6 +24963,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             const isLast = idx === steps.length - 1;
             btnNext.classList.toggle('hidden', isLast);
             btnSubmit.classList.toggle('hidden', !isLast);
+            if (agencyBrowseBtn) {
+                agencyBrowseBtn.style.display = curKey === 'agency-intro' ? 'inline-flex' : 'none';
+            }
             if (!isLast) {
                 btnNext.textContent = curKey === 'agency-intro' ? 'Los geht\'s' : 'Weiter';
             }
@@ -29541,10 +29584,6 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                     <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                                 </div>
                             </div>
-
-                            <button type="button" onclick="if(typeof closeModal === 'function') closeModal(); window.appNavigate('events');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                                <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
-                            </button>
                         </div>
                     </div>
                     ` : ''}
@@ -29719,6 +29758,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             ${isAutopilotMode ? 'Weiter zur Bezahlung (29,99 €)' : 'Anfrage senden'}
                         </button>
                     </div>
+                    ${isAutopilotMode ? `
+                    <button type="button" id="btn-mus-inq-browse-market" onclick="if(typeof closeModal === 'function') closeModal(); window.appNavigate('events');" style="width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
+                    </button>
+                    ` : ''}
                 </form>
             </div>
         </div>
@@ -29794,6 +29838,10 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         const isLast = idx === steps.length - 1;
         btnNext.classList.toggle('hidden', isLast);
         btnSubmit.classList.toggle('hidden', !isLast);
+        const musBrowseBtn = form.querySelector('#btn-mus-inq-browse-market');
+        if (musBrowseBtn) {
+            musBrowseBtn.style.display = curKey === 'intro' ? 'inline-flex' : 'none';
+        }
         if (!isLast) {
             if (curKey === 'intro') {
                 btnNext.innerHTML = 'Los geht\'s';
