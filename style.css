@@ -10361,6 +10361,29 @@ html, body {
     box-sizing: border-box;
 }
 
+.hero-headline-swap-stage {
+    position: relative;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    justify-items: center;
+}
+
+.hero-headline-slide {
+    grid-area: 1 / 1;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.75s ease, transform 0.75s ease;
+    pointer-events: none;
+}
+
+.hero-headline-slide.is-active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+}
+
 .hero-glass-pills-stage {
     position: relative;
     width: 100%;

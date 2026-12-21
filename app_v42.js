@@ -7775,19 +7775,25 @@ function renderLandingPage(container, onNavigate) {
 
                 <!-- Center Stage: Vertikal exakt zentriert auf jedem Bildschirm (Smartphone bis Ultrawide) -->
                 <div class="hero-main-stage">
-                <!-- 1/2: Permanente Headline + schlanke Glassmorphism-Pills darunter -->
+                <!-- 1/2: Headline (wechselt nach 10s sanft) + schlanke Glassmorphism-Pills darunter -->
                 <div class="hero-headline-block">
-                    <h1 class="hero-main-headline" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.6rem, 3.8vw, 3.85rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.68);">
-                        <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungsplattform</span></span>
-                        <span style="display: block; margin-top: 0.12rem;">für <span style="color: #a855f7; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
-                    </h1>
+                    <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
+                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.68);">
+                            <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span></span>
+                            <span style="display: block; margin-top: 0.12rem;">für <span style="color: #a855f7; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+                        </h1>
+                        <h1 class="hero-main-headline hero-headline-slide" data-headline-idx="1" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.68);">
+                            <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">KONTAKTE</span> für</span>
+                            <span style="display: block; margin-top: 0.12rem;"><span style="color: #a855f7; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Events</span></span>
+                        </h1>
+                    </div>
 
                     <!-- Schlanke Glass-Pills mit sanftem Cross-Fade (Vorteile <-> Anlässe <-> Ablauf) -->
                     <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                         <div class="hero-glass-pills-row is-active" data-pill-set="0">
-                            <span class="hero-glass-pill"><i class="fa-solid fa-circle-check"></i><span>Unkompliziert</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-users"></i><span>500+ Kontakte</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-shield-halved"></i><span>Unverbindlich</span></span>
+                            <span class="hero-glass-pill"><i class="fa-solid fa-star"></i><span>Exklusive Kontakte</span></span>
+                            <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Direkte Anfragen</span></span>
+                            <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Vermittlungsservice</span></span>
                         </div>
                         <div class="hero-glass-pills-row" data-pill-set="1">
                             <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
@@ -7960,10 +7966,25 @@ function renderLandingPage(container, onNavigate) {
         heroBgVideo.play().catch(() => {});
     }
 
-    // Sanfter Cross-Fade der Glass-Pills unter der permanenten Headline (alle 4,5 Sek.)
+    // Sanfter Cross-Fade der Glass-Pills (alle 4,5 Sek.) + einmaliger Headline-Wechsel nach 10 Sek.
     if (window.__heroMedalFlipInterval) {
         clearInterval(window.__heroMedalFlipInterval);
         window.__heroMedalFlipInterval = null;
+    }
+    if (window.__heroHeadlineSwapTimer) {
+        clearTimeout(window.__heroHeadlineSwapTimer);
+        window.__heroHeadlineSwapTimer = null;
+    }
+    const headlineStage = document.getElementById('hero-headline-swap-stage');
+    if (headlineStage) {
+        const slides = Array.from(headlineStage.querySelectorAll('.hero-headline-slide'));
+        if (slides.length >= 2) {
+            window.__heroHeadlineSwapTimer = setTimeout(() => {
+                if (!document.body.contains(headlineStage)) return;
+                slides[0].classList.remove('is-active');
+                slides[1].classList.add('is-active');
+            }, 10000);
+        }
     }
     const pillsStage = document.getElementById('hero-glass-pills-stage');
     if (pillsStage) {
