@@ -10082,3 +10082,175 @@ html, body {
         display: none;
     }
 }
+
+/* ============================================================================
+   Modern 3-Step Vermittlungsservice Stepper & Prominent Guarantee Seal
+   ============================================================================ */
+.verm-stepper {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    padding: 0.95rem 1rem;
+    border-radius: 16px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1.5px solid rgba(124, 58, 237, 0.18);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    box-sizing: border-box;
+    text-align: left;
+}
+
+.verm-stepper.is-organizer {
+    border-color: rgba(37, 99, 235, 0.2);
+}
+
+.verm-step {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.85rem;
+}
+
+.verm-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 38px;
+    bottom: -14px;
+    width: 2px;
+    background: linear-gradient(180deg, rgba(124, 58, 237, 0.45) 0%, rgba(124, 58, 237, 0.12) 100%);
+    border-radius: 2px;
+}
+
+.verm-stepper.is-organizer .verm-step:not(:last-child)::before {
+    background: linear-gradient(180deg, rgba(37, 99, 235, 0.45) 0%, rgba(37, 99, 235, 0.12) 100%);
+}
+
+.verm-step-badge {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.92rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28);
+    position: relative;
+    z-index: 2;
+}
+
+.verm-stepper.is-organizer .verm-step-badge {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+}
+
+.verm-step-num {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 17px;
+    height: 17px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #6d28d9;
+    border: 1.5px solid #7c3aed;
+    font-family: var(--font-heading);
+    font-size: 0.65rem;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.verm-stepper.is-organizer .verm-step-num {
+    color: #1d4ed8;
+    border-color: #2563eb;
+}
+
+.verm-step-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding-top: 1px;
+}
+
+.verm-step-title {
+    font-family: var(--font-heading);
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+    margin-bottom: 0.16rem;
+}
+
+.verm-step-desc {
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    color: #475569;
+    line-height: 1.42;
+}
+
+.verm-guarantee-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.95rem 1.05rem;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    border: 2px solid #10b981;
+    box-shadow: 0 8px 22px rgba(16, 185, 129, 0.18);
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.verm-guarantee-card.is-organizer {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    border-color: #2563eb;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.16);
+}
+
+.verm-guarantee-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32);
+}
+
+.verm-guarantee-card.is-organizer .verm-guarantee-icon {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.32);
+}
+
+.verm-guarantee-title {
+    font-family: var(--font-heading);
+    font-size: 0.96rem;
+    font-weight: 900;
+    color: #064e3b;
+    line-height: 1.25;
+    margin-bottom: 0.18rem;
+}
+
+.verm-guarantee-card.is-organizer .verm-guarantee-title {
+    color: #1e3a8a;
+}
+
+.verm-guarantee-desc {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    color: #065f46;
+    line-height: 1.4;
+}
+
+.verm-guarantee-card.is-organizer .verm-guarantee-desc {
+    color: #1e40af;
+}

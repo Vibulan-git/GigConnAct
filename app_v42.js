@@ -29506,17 +29506,41 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Step 0: Kurze Erklärung -->
+                    <!-- Step 0: Moderne 3-Schritte-Erklärung + Geld-zurück-Garantie -->
                     <div class="reg-wizard-step" data-step-key="intro">
-                        <div style="display: flex; flex-direction: column; gap: 0.75rem; padding: 0.25rem 0 0.5rem;">
-                            <p style="margin: 0; font-size: 0.92rem; color: #334155; line-height: 1.5;">
-                                Mit dem <strong>Vermittlungsservice</strong> finden wir automatisch passende Gigs für dich:
-                            </p>
-                            <div style="display: flex; flex-direction: column; gap: 0.55rem; background: rgba(124, 58, 237, 0.06); border: 1px solid rgba(124, 58, 237, 0.2); border-radius: 12px; padding: 0.9rem 1rem; font-size: 0.86rem; color: #1e293b; line-height: 1.45;">
-                                <div><strong style="color: #7c3aed;">1. Profil &amp; Paket wählen:</strong> Du trägst deine Infos ein und wählst 3, 6 oder 12 Monate.</div>
-                                <div><strong style="color: #7c3aed;">2. Automatische Anfragen:</strong> Wir senden dein Profil laufend an passende Veranstalter.</div>
-                                <div><strong style="color: #7c3aed;">3. Direkt freigeschaltet:</strong> Bei Interesse werden eure Kontakte sofort kostenlos freigegeben – inkl. <strong>100 % Geld-zurück-Garantie</strong> bei 0 Vermittlungen.</div>
+                        <div style="display: flex; flex-direction: column; gap: 0.85rem; padding: 0.2rem 0 0.5rem;">
+                            <div class="verm-stepper">
+                                <div class="verm-step">
+                                    <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
+                                    <div class="verm-step-body">
+                                        <div class="verm-step-title">Musiker-Informationen übermitteln</div>
+                                        <div class="verm-step-desc">Kurz deine Infos, Genres &amp; Region angeben – dauert nur 2 Minuten.</div>
+                                    </div>
+                                </div>
+                                <div class="verm-step">
+                                    <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
+                                    <div class="verm-step-body">
+                                        <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
+                                        <div class="verm-step-desc">Wir senden dein Profil direkt an die bestpassendsten Veranstalter.</div>
+                                    </div>
+                                </div>
+                                <div class="verm-step">
+                                    <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
+                                    <div class="verm-step-body">
+                                        <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                                        <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
+                                    </div>
+                                </div>
                             </div>
+
+                            <div class="verm-guarantee-card">
+                                <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                                <div>
+                                    <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
+                                    <div class="verm-guarantee-desc">Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück.</div>
+                                </div>
+                            </div>
+
                             <button type="button" onclick="if(typeof closeModal === 'function') closeModal(); window.appNavigate('events');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
                                 <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
                             </button>
@@ -29663,9 +29687,12 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 </div>
                             `).join('')}
                         </div>
-                        <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 10px; padding: 0.7rem 0.85rem; margin-bottom: 0.9rem; font-size: 0.8rem; color: #065f46; display: flex; align-items: flex-start; gap: 0.5rem; line-height: 1.4;">
-                            <i class="fa-solid fa-shield-halved" style="color: #059669; margin-top: 2px; flex-shrink: 0;"></i>
-                            <span><strong>100 % Geld-zurück-Garantie:</strong> Entsteht während der Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück.</span>
+                        <div class="verm-guarantee-card" style="margin-bottom: 0.95rem;">
+                            <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                            <div>
+                                <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
+                                <div class="verm-guarantee-desc">Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück.</div>
+                            </div>
                         </div>
                         <div style="margin-bottom: 0.25rem;">
                             <div style="font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem;">An wie viele passende Events sollen wir dein Profil zum Start senden?</div>
@@ -31122,9 +31149,35 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
                     </button>
                 ` : `
-                    <div style="background: rgba(37, 99, 235, 0.06); border: 1.5px solid rgba(37, 99, 235, 0.2); border-radius: 14px; padding: 0.95rem 1rem; font-size: 0.85rem; color: #1e293b; line-height: 1.5; margin-bottom: 1rem;">
-                        <div style="font-weight: 800; color: #1d4ed8; margin-bottom: 0.3rem;">100 % kostenlos für Veranstalter</div>
-                        Wir senden dein Event automatisch an die am besten passenden Top-Acts. Die Laufzeit endet automatisch, sobald deine Wunsch-Anzahl an Angeboten erreicht ist${evtDateStr ? ` (spätestens am <strong>${evtDateStr}</strong>)` : ''}.
+                    <div class="verm-stepper is-organizer" style="margin-bottom: 0.85rem;">
+                        <div class="verm-step">
+                            <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
+                            <div class="verm-step-body">
+                                <div class="verm-step-title">Event-Informationen übermitteln</div>
+                                <div class="verm-step-desc">Dein Event-Profil ist bereit – wähle einfach deine gewünschte Anzahl an Anfragen.</div>
+                            </div>
+                        </div>
+                        <div class="verm-step">
+                            <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
+                            <div class="verm-step-body">
+                                <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
+                                <div class="verm-step-desc">Wir fragen sofort die bestpassendsten Musiker für dein Event an.</div>
+                            </div>
+                        </div>
+                        <div class="verm-step">
+                            <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
+                            <div class="verm-step-body">
+                                <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                                <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="verm-guarantee-card is-organizer" style="margin-bottom: 1rem;">
+                        <div class="verm-guarantee-icon"><i class="fa-solid fa-circle-check"></i></div>
+                        <div>
+                            <div class="verm-guarantee-title">100 % kostenlos &amp; unverbindlich für Veranstalter</div>
+                            <div class="verm-guarantee-desc">Du zahlst keinen Cent – die Laufzeit endet automatisch, sobald dein Ziel erreicht ist${evtDateStr ? ` (spätestens am <strong>${evtDateStr}</strong>)` : ''}.</div>
+                        </div>
                     </div>
                     <div style="margin-bottom: 1.1rem;">
                         <div style="font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.45rem;">Wie viele Top-Acts sollen wir automatisch anfragen?</div>
@@ -31280,6 +31333,38 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </p>
                 </div>
 
+                <div class="verm-stepper" style="margin-bottom: 1rem;">
+                    <div class="verm-step">
+                        <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
+                        <div class="verm-step-body">
+                            <div class="verm-step-title">Musiker-Informationen übermitteln</div>
+                            <div class="verm-step-desc">Dein Profil wird direkt für die automatische Vermittlung genutzt.</div>
+                        </div>
+                    </div>
+                    <div class="verm-step">
+                        <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
+                        <div class="verm-step-body">
+                            <div class="verm-step-title">GigConnAct schickt unmittelbar Anfragen</div>
+                            <div class="verm-step-desc">Wir senden dein Profil direkt an die bestpassendsten Veranstalter.</div>
+                        </div>
+                    </div>
+                    <div class="verm-step">
+                        <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
+                        <div class="verm-step-body">
+                            <div class="verm-step-title">Zeitnahe Rückmeldung bei Interesse</div>
+                            <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="verm-guarantee-card" style="margin-bottom: 1.15rem;">
+                    <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div>
+                        <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
+                        <div class="verm-guarantee-desc">Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
+                    </div>
+                </div>
+
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;" id="autopilot-plan-grid">
                     ${plans.map(p => `
                         <div class="autopilot-plan-card" data-plan-id="${p.id}" style="position: relative; border: 2px solid ${p.id === selectedPlanId ? '#7c3aed' : 'var(--border-glass)'}; background: ${p.id === selectedPlanId ? 'rgba(124, 58, 237, 0.06)' : '#ffffff'}; border-radius: 14px; padding: 1.1rem 0.9rem; text-align: center; cursor: pointer; transition: all 0.15s;">
@@ -31289,13 +31374,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">${p.sub}</div>
                         </div>
                     `).join('')}
-                </div>
-
-                <div style="background: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.28); border-radius: 12px; padding: 0.85rem 1rem; margin-bottom: 1.15rem; font-size: 0.84rem; color: #065f46; display: flex; align-items: flex-start; gap: 0.65rem; line-height: 1.45;">
-                    <i class="fa-solid fa-shield-halved" style="font-size: 1.15rem; color: #059669; margin-top: 2px; flex-shrink: 0;"></i>
-                    <div>
-                        <strong>100 % Geld-zurück-Garantie:</strong> Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Marktplatz stöbern.
-                    </div>
                 </div>
 
                 <div style="margin-bottom: 1.25rem;">
