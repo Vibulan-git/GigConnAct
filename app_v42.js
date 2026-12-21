@@ -7762,8 +7762,8 @@ function renderLandingPage(container, onNavigate) {
                 }
             </style>
             
-            <!-- 1. Fullscreen 100vh Hero Background Section (Option 3: Single-Screen / App-Erlebnis ohne Scrollen) -->
-            <div class="landing-hero" style="position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; height: 100%; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; align-items: center; text-align: center; overflow: hidden; margin: 0; padding: clamp(0.45rem, 1.4vh, 1.1rem) 1.2rem clamp(0.3rem, 1vh, 0.6rem); border-bottom: none; box-shadow: none; background-color: #0d0e12; box-sizing: border-box;">
+            <!-- 1. Fullscreen 100vh Hero Background Section (Responsive 3-Zone Layout für alle Geräte) -->
+            <div class="landing-hero" style="position: relative; width: 100%; min-height: 100vh; min-height: 100dvh; height: 100%; flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; overflow: hidden; margin: 0; padding: calc(70px + clamp(0.45rem, 1.4vh, 1.15rem)) clamp(0.85rem, 2.5vw, 2rem) clamp(0.55rem, 1.5vh, 1.1rem); border-bottom: none; box-shadow: none; background-color: #0d0e12; box-sizing: border-box;">
                 
                 <!-- Live Band Hero Video Background (MIAMI PINK - Image Video, trimmed) -->
                 <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="hero_bg_poster.jpg?v=miamipink_image_v2" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; z-index: 1; pointer-events: none;">
@@ -7773,12 +7773,20 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
 
+                <!-- NRW Aufbauphase Banner (Start für Veranstalter ab 01. April) -->
+                <div id="nrw-launch-hero-banner" class="nrw-launch-hero-banner" style="position: relative; z-index: 30; width: 100%; max-width: min(920px, 94vw); margin: 0 auto; padding: clamp(0.45rem, 1vh, 0.65rem) clamp(0.75rem, 1.8vw, 1.15rem); border-radius: 14px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.28) 0%, rgba(37, 99, 235, 0.28) 100%); border: 1px solid rgba(196, 181, 253, 0.42); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28); color: #f8fafc; font-family: var(--font-body); font-size: clamp(0.74rem, 1.1vw, 0.94rem); line-height: 1.4; text-align: center; box-sizing: border-box;">
+                    <span style="display: inline-block; background: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 100%); color: #ffffff; font-weight: 800; font-size: 0.72rem; letter-spacing: 0.4px; text-transform: uppercase; padding: 0.14rem 0.5rem; border-radius: 999px; margin-right: 0.45rem; vertical-align: middle;">NRW-Start</span>
+                    <span><strong>Aufbauphase (Köln, Münster, Bielefeld, Bonn &amp; Dortmund):</strong> Aktuell holen wir Musiker an Bord – <strong>ab dem 01. April</strong> öffnen wir für Veranstalter &amp; die Events in deiner Umgebung gehen live!</span>
+                </div>
+
+                <!-- Center Stage: Vertikal exakt zentriert auf jedem Bildschirm (Smartphone bis Ultrawide) -->
+                <div class="hero-main-stage">
                 <!-- 1/3: 3D Medal Flip: Headline (Front) <-> 3 Benefits Tiles (Back) -->
                 <div class="hero-medal-flip-scene">
                     <div class="hero-medal-flip-card" id="hero-medal-flip-card">
                         <!-- Front: Headline -->
                         <div class="hero-medal-face hero-medal-face-front" id="hero-medal-front">
-                            <h1 style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.4rem, 5vw, 3.35rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.2; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
+                            <h1 class="hero-main-headline" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.85rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 16px rgba(0,0,0,0.65);">
                                 <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">Vermittlungsplattform</span></span>
                                 <span style="display: block; margin-top: 0.1rem;">für <span style="color: #a855f7; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.12em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
                             </h1>
@@ -7804,14 +7812,17 @@ function renderLandingPage(container, onNavigate) {
                 </div>
 
                 <!-- 2/3: Hero CTA Buttons (Lila Musiker & Blau Veranstalter -> 2 Folge-Buttons) -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 780px; margin: clamp(0.65rem, 1.8vh, 1.35rem) auto 0; box-sizing: border-box;">
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(0.85rem, 2.2vh, 1.85rem) auto 0; box-sizing: border-box;">
                     <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
                         ${window.getHeroCtaHTML('initial')}
                     </div>
                 </div>
+                </div>
 
+                <!-- Bottom Dock: Partner-Marquee + Legal-Leiste sauber am unteren Bildschirmrand -->
+                <div class="hero-bottom-dock">
                 <!-- 4/5: Infinite Scrolling Partner & Band Logos Marquee -->
-                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: clamp(1.2rem, 3.5vh, 2.5rem) auto 0; width: 100%; max-width: 1020px; padding: 0.35rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
+                <div class="logo-marquee-wrapper" style="position: relative; z-index: 3; margin: 0 auto; width: 100%; max-width: min(1320px, 94vw); padding: 0.35rem 0.5rem 0.1rem; box-sizing: border-box; mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent); -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);">
                     <div class="logo-marquee-track" style="animation-duration: 36s; gap: 0; align-items: center;">
                         ${[1, 2].map(() => `
                         <!-- 1. MIAMI PINK (Band Logo) -->
@@ -7932,17 +7943,18 @@ function renderLandingPage(container, onNavigate) {
                 </div>
 
                 <!-- 5. Sleek Discreet Hero Footer / Legal Bar (Perfect Optical & Geometrical Centering) -->
-                <div style="position: relative; z-index: 3; margin-top: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; margin-bottom: clamp(0.1rem, 0.4vh, 0.3rem); width: 100%; text-align: center;">
-                    <div class="hero-legal-bar" style="display: flex; align-items: center; justify-content: center; gap: clamp(0.6rem, 2vw, 1.2rem); flex-wrap: wrap; font-size: clamp(0.74rem, 1.5vw, 0.84rem); color: rgba(255, 255, 255, 0.7); font-weight: 500; margin: 0 auto; padding: 0.1rem 0.5rem; user-select: none;">
-                        <a href="#/agb" style="color: rgba(255, 255, 255, 0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.7)';">AGB</a>
+                <div class="hero-footer-bar" style="position: relative; z-index: 3; margin-top: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; margin-bottom: clamp(0.1rem, 0.4vh, 0.3rem); width: 100%; text-align: center;">
+                    <div class="hero-legal-bar" style="display: flex; align-items: center; justify-content: center; gap: clamp(0.6rem, 2vw, 1.2rem); flex-wrap: wrap; font-size: clamp(0.74rem, 1.1vw, 0.88rem); color: rgba(255, 255, 255, 0.72); font-weight: 500; margin: 0 auto; padding: 0.1rem 0.5rem; user-select: none;">
+                        <a href="#/agb" style="color: rgba(255, 255, 255, 0.72); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.72)';">AGB</a>
                         <span style="color: rgba(255,255,255,0.25);">&bull;</span>
-                        <a href="#/datenschutz" style="color: rgba(255, 255, 255, 0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.7)';">Datenschutz</a>
+                        <a href="#/datenschutz" style="color: rgba(255, 255, 255, 0.72); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.72)';">Datenschutz</a>
                         <span style="color: rgba(255,255,255,0.25);">&bull;</span>
-                        <a href="#/impressum" style="color: rgba(255, 255, 255, 0.7); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.7)';">Impressum</a>
+                        <a href="#/impressum" style="color: rgba(255, 255, 255, 0.72); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.72)';">Impressum</a>
                     </div>
-                    <div style="font-size: clamp(0.68rem, 1.3vw, 0.76rem); color: rgba(255, 255, 255, 0.45); font-weight: 500; user-select: none; letter-spacing: 0.2px;">
+                    <div style="font-size: clamp(0.68rem, 0.95vw, 0.8rem); color: rgba(255, 255, 255, 0.48); font-weight: 500; user-select: none; letter-spacing: 0.2px;">
                         &copy; 2026 GigConnAct
                     </div>
+                </div>
                 </div>
             </div>
 
@@ -9918,7 +9930,7 @@ function renderMarket(container, type, onNavigate) {
 
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
-                    ${(!showOnlyFavorites && !getCurrentUser()) ? `
+                    ${(!showOnlyFavorites && !isUserLoggedIn) ? `
                     <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer"></div>
                     <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
                         <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(${Boolean(isEvents)})" role="button" tabindex="0">
@@ -9935,6 +9947,23 @@ function renderMarket(container, type, onNavigate) {
                             <i class="fa-solid fa-handshake"></i>
                             <span>Hier geht es zum Vermittlungsservice</span>
                         </div>
+                    </div>
+                    ` : ''}
+                    ${isEvents ? `
+                    <div id="nrw-launch-market-banner" style="margin-bottom: 1.35rem; padding: 1rem 1.2rem; border-radius: 16px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.09) 0%, rgba(37, 99, 235, 0.09) 100%); border: 1.5px solid rgba(124, 58, 237, 0.28); box-shadow: 0 4px 16px rgba(124, 58, 237, 0.08); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.9rem; box-sizing: border-box;">
+                        <div style="flex: 1 1 280px; min-width: 0;">
+                            <div style="display: inline-flex; align-items: center; gap: 0.4rem; font-family: var(--font-heading); font-size: 0.76rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.45px; color: #7c3aed; margin-bottom: 0.3rem;">
+                                <i class="fa-solid fa-rocket"></i> Aufbauphase NRW &bull; Start am 01. April
+                            </div>
+                            <p style="margin: 0; font-family: var(--font-body); font-size: 0.9rem; color: #1e293b; line-height: 1.5;">
+                                Wir bauen gerade das Musiker-Netzwerk in <strong>Köln, Münster, Bielefeld, Bonn &amp; Dortmund</strong> auf. <strong>Ab dem 01. April</strong> öffnen wir GigConnAct für Veranstalter – dann erscheinen hier laufend neue Events in deiner Umgebung. Erstelle jetzt schon dein Profil, um von Tag 1 an dabei zu sein!
+                            </p>
+                        </div>
+                        ${!isUserLoggedIn ? `
+                        <button type="button" onclick="window.openMarketCreateListing(true)" style="flex-shrink: 0; padding: 0.7rem 1.15rem; border-radius: 12px; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 800; cursor: pointer; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.28); white-space: nowrap;">
+                            <i class="fa-solid fa-plus" style="margin-right: 0.35rem;"></i>Jetzt Profil anlegen
+                        </button>
+                        ` : ''}
                     </div>
                     ` : ''}
                     <div id="market-items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 2rem;">

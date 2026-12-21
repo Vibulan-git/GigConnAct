@@ -9707,3 +9707,198 @@ body.theme-organizer .tile-type-flag span[style*="color"],
         padding: 0.25rem 0.55rem;
     }
 }
+
+/* ============================================================================
+   GLOBAL MULTI-DEVICE RESPONSIVE SYSTEM (Mobile, Tablet, Laptop, Desktop, Ultrawide)
+   ============================================================================ */
+html, body {
+    max-width: 100%;
+    overflow-x: clip;
+}
+
+/* 1. Header: Ausgewogene Breite auf Laptop, externem Monitor & Ultrawide */
+.header-container {
+    width: 100% !important;
+    max-width: min(1760px, 96vw) !important;
+    padding-left: clamp(0.85rem, 2.6vw, 2.5rem) !important;
+    padding-right: clamp(0.85rem, 2.6vw, 2.5rem) !important;
+}
+
+/* 2. Landing Page 3-Zonen-Layout (Header -> Zentrierte Stage -> Bottom Dock) */
+.hero-main-stage {
+    position: relative;
+    z-index: 25;
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(0.65rem, 2vh, 1.8rem) 0;
+    box-sizing: border-box;
+}
+
+.hero-bottom-dock {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    flex-shrink: 0;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(0.25rem, 0.9vh, 0.75rem);
+    box-sizing: border-box;
+}
+
+.hero-medal-flip-scene {
+    margin-top: 0 !important;
+    max-width: min(1160px, 94vw) !important;
+}
+
+.hero-medal-face-back {
+    max-width: min(760px, 94vw) !important;
+}
+
+.hero-trust-grid {
+    grid-template-columns: repeat(3, minmax(0, clamp(104px, 14vw, 188px))) !important;
+    gap: clamp(0.65rem, 2vw, 1.65rem) !important;
+}
+
+.hero-cta-card-btn {
+    min-height: clamp(148px, 19vh, 224px) !important;
+}
+
+/* 3. Marktplatz & App-Unterseiten (Gig-Markt, Act-Markt, Vermittlungen, Nachrichten, Profil) */
+.market-content-wrapper {
+    max-width: min(1680px, 96vw) !important;
+    padding-left: clamp(0.75rem, 2vw, 2rem) !important;
+    padding-right: clamp(0.75rem, 2vw, 2rem) !important;
+}
+
+#market-items-grid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)) !important;
+    gap: clamp(1rem, 1.8vw, 2rem) !important;
+}
+
+.bottom-bar-content {
+    max-width: min(820px, 96vw) !important;
+}
+
+.modal-content {
+    max-height: 92dvh !important;
+}
+
+/* 4. Große externe Monitore (1440px - 1919px, z.B. 24"-27" Full-HD / QHD) */
+@media (min-width: 1440px) {
+    .app-header,
+    .transparent-header {
+        height: 76px !important;
+    }
+
+    .landing-hero {
+        padding-top: calc(76px + clamp(0.65rem, 1.8vh, 1.4rem)) !important;
+    }
+
+    .hero-trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 186px)) !important;
+        gap: 1.5rem !important;
+    }
+
+    .hero-trust-tile-icon {
+        font-size: clamp(2.25rem, 2.5vw, 3rem) !important;
+    }
+
+    .hero-trust-tile-text {
+        font-size: clamp(0.95rem, 1.05vw, 1.15rem) !important;
+    }
+
+    .hero-center-stack {
+        max-width: 900px !important;
+    }
+
+    .hero-cta-card-btn {
+        min-height: clamp(185px, 21vh, 232px) !important;
+        border-radius: 26px !important;
+    }
+
+    #market-items-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
+}
+
+/* 5. Sehr große Monitore / 4K / Ultrawide (>= 1920px) */
+@media (min-width: 1920px) {
+    .app-header,
+    .transparent-header {
+        height: 82px !important;
+    }
+
+    .landing-hero {
+        padding-top: calc(82px + clamp(0.75rem, 2vh, 1.6rem)) !important;
+    }
+
+    .header-container {
+        max-width: min(1920px, 92vw) !important;
+    }
+
+    .hero-trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 212px)) !important;
+        gap: 1.85rem !important;
+    }
+
+    .hero-center-stack {
+        max-width: 1020px !important;
+    }
+
+    .hero-cta-card-btn {
+        min-height: clamp(205px, 22vh, 255px) !important;
+    }
+
+    .logo-marquee-wrapper {
+        max-width: min(1480px, 88vw) !important;
+    }
+
+    .market-content-wrapper {
+        max-width: min(1840px, 92vw) !important;
+    }
+}
+
+/* 6. Tablets (640px - 1023px) */
+@media (min-width: 640px) and (max-width: 1023px) {
+    #market-items-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    }
+}
+
+/* 7. Kompakte Smartphones & sehr niedrige Laptop-Fenster */
+@media (max-width: 639px) {
+    .landing-hero {
+        padding-top: calc(64px + 0.55rem) !important;
+        padding-left: 0.75rem !important;
+        padding-right: 0.75rem !important;
+    }
+
+    .hero-trust-grid {
+        grid-template-columns: repeat(3, minmax(0, 114px)) !important;
+        gap: 0.5rem !important;
+    }
+
+    .hero-cta-card-btn {
+        min-height: 146px !important;
+    }
+
+    #market-items-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-height: 700px) {
+    .hero-main-stage {
+        padding: 0.4rem 0 !important;
+    }
+
+    .hero-cta-card-btn {
+        min-height: 136px !important;
+    }
+}
