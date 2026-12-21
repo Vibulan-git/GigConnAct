@@ -54,6 +54,58 @@
       "labels": {},
       "entryPoint": "onFeedbackCreated"
     },
+    "weeklyAdminMediationMonitorCheck": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "scheduleTrigger": {
+        "schedule": "0 9 * * 1",
+        "retryConfig": {
+          "retryCount": null,
+          "maxDoublings": null,
+          "maxRetryDuration": null,
+          "maxBackoffDuration": null,
+          "minBackoffDuration": null
+        },
+        "timeZone": "Europe/Berlin"
+      },
+      "labels": {},
+      "entryPoint": "weeklyAdminMediationMonitorCheck"
+    },
+    "triggerAdminMediationMonitor": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "callableTrigger": {},
+      "labels": {},
+      "entryPoint": "triggerAdminMediationMonitor"
+    },
     "dailyRadiusAlertsCheck": {
       "platform": "gcfv1",
       "availableMemoryMb": null,

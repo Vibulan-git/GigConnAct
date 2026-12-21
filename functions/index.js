@@ -6858,6 +6858,157 @@ exports.dailyNrwAprilCountdownCheck = functions
         }
     });
 
+// ============================================================================
+// ADMIN VERMITTLUNGSSERVICE-MONITOR: WOCHENBERICHT (MONTAG 09:00) + MANUELLER TRIGGER
+// ============================================================================
+async function sendAdminMediationMonitorReportInternal() {
+    const db = admin.firestore();
+    const nowMs = Date.now();
+    const DAY_MS = 24 * 60 * 60 * 1000;
+
+    const [musSnap, evtSnap, medSnap] = await Promise.all([
+        db.collection('musicians').where('autopilotActive', '==', true).get(),
+        db.collection('events').where('autoDispatchEnabled', '==', true).get(),
+        db.collection('mediations').get()
+    ]);
+
+    const allMeds = medSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const parseTs = (v) => {
+        if (!v) return null;
+        if (typeof v.toDate === 'function') return v.toDate().getTime();
+        if (typeof v === 'number') return v;
+        const t = new Date(v).getTime();
+        return isNaN(t) ? null : t;
+    };
+
+    const musRows = musSnap.docs.map(d => {
+        const m = { id: d.id, ...d.data() };
+        const validUntilMs = parseTs(m.autopilotValidUntil);
+        const daysLeft = validUntilMs !== null ? Math.ceil((validUntilMs - nowMs) / DAY_MS) : null;
+        const maxU = Number(m.autopilotMaxUnlocks) || (m.autopilotPlan === '12m' ? 12 : (m.autopilotPlan === '6m' ? 6 : 3));
+        const rel = allMeds.filter(x => x.musicianId === m.id);
+        const unlocked = rel.filter(x => x.status === 'unlocked').length;
+        const matched = rel.filter(x => x.status === 'matched').length;
+        const requested = rel.filter(x => x.status === 'requested').length;
+        const used = Math.max(Number(m.autopilotUnlocksUsed) || 0, unlocked);
+        const isCritical = used === 0 && daysLeft !== null && daysLeft <= 30;
+        const isWarning = !isCritical && (used === 0 || (daysLeft !== null && daysLeft <= 45 && used < Math.ceil(maxU / 2)));
+        const severity = isCritical ? 0 : (isWarning ? 1 : 2);
+        return {
+            name: m.name || 'Musiker',
+            location: m.location || 'Ohne Ort',
+            plan: m.autopilotPlanName || m.autopilotPlan || 'Paket',
+            used, maxU, requested, matched, unlocked, daysLeft, severity
+        };
+    }).sort((a, b) => a.severity - b.severity || (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999));
+
+    const evtRows = evtSnap.docs.map(d => {
+        const e = { id: d.id, ...d.data() };
+        const target = Number(e.autoDispatchTargetOffers || e.maxInquiries) || 5;
+        const rel = allMeds.filter(x => x.eventId === e.id);
+        const unlocked = rel.filter(x => x.status === 'unlocked').length;
+        const matched = rel.filter(x => x.status === 'matched').length;
+        const requested = rel.filter(x => x.status === 'requested').length;
+        const used = unlocked + matched;
+        const rawDate = e.date || (Array.isArray(e.dates) && e.dates[0]) || '';
+        const evtMs = parseTs(rawDate);
+        const daysLeft = evtMs !== null ? Math.ceil((evtMs - nowMs) / DAY_MS) : null;
+        const isCritical = used === 0 && daysLeft !== null && daysLeft <= 14;
+        const isWarning = !isCritical && (used === 0 || (daysLeft !== null && daysLeft <= 30 && unlocked === 0));
+        const severity = isCritical ? 0 : (isWarning ? 1 : 2);
+        return {
+            name: e.name || e.title || 'Event',
+            location: e.location || 'Ohne Ort',
+            date: rawDate || 'Offen',
+            used, target, requested, matched, unlocked, daysLeft, severity
+        };
+    }).sort((a, b) => a.severity - b.severity || (a.daysLeft ?? 9999) - (b.daysLeft ?? 9999));
+
+    const criticalCount = musRows.filter(x => x.severity === 0).length + evtRows.filter(x => x.severity === 0).length;
+    const warningCount = musRows.filter(x => x.severity === 1).length + evtRows.filter(x => x.severity === 1).length;
+    const iconFor = (sev) => sev === 0 ? '🔴' : (sev === 1 ? '🟡' : '🟢');
+
+    const musHtml = musRows.length > 0 ? musRows.map(r => `
+        <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${iconFor(r.severity)} <strong>${esc(r.name)}</strong><br><span style="color:#64748b;font-size:12px;">${esc(r.location)} &bull; ${esc(r.plan)}</span></td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: 800; color: #6d28d9; white-space: nowrap;">${r.used} / ${r.maxU}</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155;">${r.requested} angefragt &bull; ${r.matched} Match &bull; ${r.unlocked} vermittelt</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: ${r.severity === 0 ? '#dc2626' : '#334155'};">${r.daysLeft !== null ? `${Math.max(0, r.daysLeft)} Tage` : '–'}</td>
+        </tr>
+    `).join('') : '<tr><td colspan="4" style="padding: 12px; color: #64748b;">Aktuell keine aktiven Musiker-Pakete.</td></tr>';
+
+    const evtHtml = evtRows.length > 0 ? evtRows.map(r => `
+        <tr>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0;">${iconFor(r.severity)} <strong>${esc(r.name)}</strong><br><span style="color:#64748b;font-size:12px;">${esc(r.location)} &bull; Termin: ${esc(r.date)}</span></td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-weight: 800; color: #2563eb; white-space: nowrap;">${r.used} / ${r.target}</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px; color: #334155;">${r.requested} angefragt &bull; ${r.matched} Match &bull; ${r.unlocked} vermittelt</td>
+            <td style="padding: 8px; border-bottom: 1px solid #e2e8f0; font-size: 12px; font-weight: 700; color: ${r.severity === 0 ? '#dc2626' : '#334155'};">${r.daysLeft !== null ? `in ${Math.max(0, r.daysLeft)} Tagen` : '–'}</td>
+        </tr>
+    `).join('') : '<tr><td colspan="4" style="padding: 12px; color: #64748b;">Aktuell keine aktiven Veranstalter-Events im Auto-Dispatch.</td></tr>';
+
+    const subject = `${criticalCount > 0 ? `🔴 ${criticalCount} kritisch – ` : ''}Vermittlungsservice-Report (${musRows.length} Musiker · ${evtRows.length} Events)`;
+    const html = `
+        <div style="font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #1e293b; max-width: 720px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc;">
+            <h2 style="margin-top: 0; color: #6d28d9;">GigConnAct Vermittlungsservice-Monitor</h2>
+            <p style="font-size: 14px; color: #334155;">
+                <strong>Zusammenfassung:</strong> ${musRows.length} aktive Musiker-Pakete &bull; ${evtRows.length} aktive Veranstalter-Events &bull;
+                <span style="color: #dc2626; font-weight: 800;">🔴 ${criticalCount} kritisch</span> &bull;
+                <span style="color: #d97706; font-weight: 800;">🟡 ${warningCount} beobachten</span>
+            </p>
+            <h3 style="color: #6d28d9; margin-bottom: 8px;">Musiker-Pakete (${musRows.length})</h3>
+            <table style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 20px;">
+                <thead><tr style="background: #f5f3ff; text-align: left; font-size: 12px; color: #5b21b6;"><th style="padding: 8px;">Musiker</th><th style="padding: 8px;">Stand</th><th style="padding: 8px;">Pipeline</th><th style="padding: 8px;">Restzeit</th></tr></thead>
+                <tbody>${musHtml}</tbody>
+            </table>
+            <h3 style="color: #2563eb; margin-bottom: 8px;">Veranstalter-Events (${evtRows.length})</h3>
+            <table style="width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 20px;">
+                <thead><tr style="background: #eff6ff; text-align: left; font-size: 12px; color: #1d4ed8;"><th style="padding: 8px;">Event</th><th style="padding: 8px;">Stand</th><th style="padding: 8px;">Pipeline</th><th style="padding: 8px;">Termin</th></tr></thead>
+                <tbody>${evtHtml}</tbody>
+            </table>
+            <div style="text-align: center;">
+                <a href="https://www.gigconnact.de/#/profile" style="display: inline-block; padding: 10px 20px; border-radius: 999px; background: #6d28d9; color: #ffffff; text-decoration: none; font-weight: 700; font-size: 14px;">Im Admin-Reporting öffnen</a>
+            </div>
+        </div>
+    `;
+
+    await sendEmail({
+        to: 'info@gigconnact.de',
+        subject,
+        html,
+        skipMirror: true
+    });
+
+    return {
+        musicianActive: musRows.length,
+        organizerActive: evtRows.length,
+        criticalCount,
+        warningCount
+    };
+}
+
+exports.weeklyAdminMediationMonitorCheck = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .pubsub.schedule('0 9 * * 1')
+    .timeZone('Europe/Berlin')
+    .onRun(async () => {
+        console.log('[weeklyAdminMediationMonitorCheck] Starte wöchentlichen Vermittlungsservice-Report...');
+        const res = await sendAdminMediationMonitorReportInternal();
+        console.log('[weeklyAdminMediationMonitorCheck] Fertig:', JSON.stringify(res));
+        return null;
+    });
+
+exports.triggerAdminMediationMonitor = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth || !context.auth.token || !isAdminEmail(context.auth.token.email)) {
+            throw new functions.https.HttpsError('permission-denied', 'Nur für Administratoren erlaubt.');
+        }
+        return await sendAdminMediationMonitorReportInternal();
+    });
+
 
 
 

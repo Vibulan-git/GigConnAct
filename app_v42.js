@@ -12429,7 +12429,11 @@ window.showSubscriptionChangeSuccessModal = showSubscriptionChangeSuccessModal;
 
 // --- ADMIN KPI & ANALYTICS HELPER FUNCTIONS ---
 window.__analyticsFilterState = {
-    activeTab: 'users', // 'users' | 'profiles' | 'mediations' | 'subscriptions' | 'messages'
+    activeTab: 'users', // 'users' | 'profiles' | 'mediations' | 'vermittlungsservice' | 'subscriptions' | 'messages'
+    vermittlungsservice: {
+        subTab: 'musicians', // 'musicians' | 'organizers' | 'critical'
+        includeEnded: false
+    },
     users: {
         rangeMode: 'all', // 'all' | '4weeks' | 'custom'
         xAxisMode: 'weeks', // 'weeks' (Voreinstellung) | 'month' | 'year'
@@ -13478,6 +13482,371 @@ window.downloadAdminCsv = function(type, bucketKey) {
     triggerDownload(`${filePrefix}_${rangeSuffix}_${dateStr}`, headers, rows);
 };
 
+window.setVermittlungsMonitorSubTab = function(subTab) {
+    if (!window.__analyticsFilterState.vermittlungsservice) {
+        window.__analyticsFilterState.vermittlungsservice = { subTab: 'musicians', includeEnded: false };
+    }
+    window.__analyticsFilterState.vermittlungsservice.subTab = subTab;
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.toggleVermittlungsMonitorEnded = function(checked) {
+    if (!window.__analyticsFilterState.vermittlungsservice) {
+        window.__analyticsFilterState.vermittlungsservice = { subTab: 'musicians', includeEnded: false };
+    }
+    window.__analyticsFilterState.vermittlungsservice.includeEnded = Boolean(checked);
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.openMarketFromMonitor = function(targetMarket, location) {
+    window.pendingHeroSearch = {
+        target: targetMarket,
+        location: location || '',
+        radius: location ? 100 : 500,
+        isFresh: true
+    };
+    if (typeof window.appNavigate === 'function') {
+        window.appNavigate(targetMarket);
+    } else {
+        window.location.hash = `#/${targetMarket}`;
+    }
+};
+
+window.triggerAdminMediationMonitorEmailUI = async function(btnEl) {
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Sende Report...';
+    }
+    try {
+        const fn = firebase.app().functions('europe-west3').httpsCallable('triggerAdminMediationMonitor');
+        const res = await fn({});
+        const data = res && res.data ? res.data : {};
+        if (typeof showToast === 'function') {
+            showToast({
+                title: 'Report versendet',
+                message: `Vermittlungsservice-Report wurde an info@gigconnact.de gesendet (${data.musicianActive || 0} Musiker, ${data.organizerActive || 0} Veranstalter).`
+            });
+        } else {
+            alert('Vermittlungsservice-Report wurde an info@gigconnact.de gesendet!');
+        }
+    } catch (err) {
+        console.error('triggerAdminMediationMonitor error:', err);
+        alert('Fehler beim Senden des Reports: ' + (err.message || err));
+    } finally {
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Report an info@gigconnact.de senden';
+        }
+    }
+};
+
+function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
+    const data = window.__adminKpiData || {};
+    const monitorState = window.__analyticsFilterState.vermittlungsservice || { subTab: 'musicians', includeEnded: false };
+    const subTab = monitorState.subTab || 'musicians';
+    const includeEnded = Boolean(monitorState.includeEnded);
+
+    const nowMs = Date.now();
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const allMeds = Array.isArray(data.mediations) ? data.mediations : [];
+    const usersById = {};
+    (data.users || []).forEach(u => { if (u && u.id) usersById[u.id] = u; });
+
+    const parseTsMs = (val) => {
+        if (!val) return null;
+        if (typeof val.toDate === 'function') return val.toDate().getTime();
+        if (typeof val === 'number') return val;
+        const parsed = new Date(val).getTime();
+        return isNaN(parsed) ? null : parsed;
+    };
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    // 1. Musiker-Vermittlungsservice (Autopilot)
+    const musicianItems = (data.realMusicians || [])
+        .filter(m => m && (m.autopilotActive === true || m.autopilotPlan || m.autopilotValidUntil || m.autopilotStatus))
+        .map(m => {
+            const isActive = m.autopilotActive === true;
+            const validUntilMs = parseTsMs(m.autopilotValidUntil);
+            const daysLeft = validUntilMs !== null ? Math.ceil((validUntilMs - nowMs) / DAY_MS) : null;
+            const maxUnlocks = Number(m.autopilotMaxUnlocks) || (m.autopilotPlan === '12m' ? 12 : (m.autopilotPlan === '6m' ? 6 : 3));
+            const relMeds = allMeds.filter(med => med && med.musicianId === m.id);
+            const unlockedCount = relMeds.filter(med => med.status === 'unlocked').length;
+            const matchedCount = relMeds.filter(med => med.status === 'matched').length;
+            const requestedCount = relMeds.filter(med => med.status === 'requested').length;
+            const declinedCount = relMeds.filter(med => med.status === 'declined').length;
+            const used = Math.max(Number(m.autopilotUnlocksUsed) || 0, unlockedCount);
+            const pct = Math.min(100, Math.round((used / Math.max(1, maxUnlocks)) * 100));
+            const planLabel = m.autopilotPlanName || (m.autopilotPlan === '12m' ? 'Paket L (12 Mon.)' : (m.autopilotPlan === '6m' ? 'Paket M (6 Mon.)' : 'Paket S (3 Mon.)'));
+            const owner = usersById[m.creatorId] || null;
+            const email = m.email || m._ownerEmail || (owner && owner.email) || '';
+            const staleRequests = relMeds.filter(med => {
+                if (med.status !== 'requested') return false;
+                const ts = parseTsMs(med.createdAt);
+                return ts && (nowMs - ts) > 3 * DAY_MS;
+            }).length;
+
+            let severity = 2; // 0=critical, 1=warning, 2=ok, 3=done
+            let badgeText = 'Läuft';
+            let badgeColor = '#10b981';
+            let badgeBg = 'rgba(16, 185, 129, 0.12)';
+            let hintText = daysLeft !== null ? `Noch ${Math.max(0, daysLeft)} Tage` : 'Aktiv';
+
+            if (!isActive || used >= maxUnlocks) {
+                severity = 3;
+                badgeText = used >= maxUnlocks ? 'Ziel erreicht' : (m.autopilotStatus === 'refunded' ? 'Erstattet' : 'Beendet');
+                badgeColor = '#64748b';
+                badgeBg = 'rgba(100, 116, 139, 0.12)';
+                hintText = used >= maxUnlocks ? 'Kontingent voll erfüllt' : (daysLeft !== null && daysLeft < 0 ? 'Abgelaufen' : 'Gestoppt');
+            } else if (used === 0 && daysLeft !== null && daysLeft <= 30) {
+                severity = 0;
+                badgeText = 'Kritisch';
+                badgeColor = '#dc2626';
+                badgeBg = 'rgba(220, 38, 38, 0.12)';
+                hintText = `⚠️ Noch ${Math.max(0, daysLeft)} Tage – 0 Vermittlungen (Garantie-Risiko!)`;
+            } else if (used === 0 || staleRequests > 0 || (daysLeft !== null && daysLeft <= 45 && pct < 50)) {
+                severity = 1;
+                badgeText = 'Beobachten';
+                badgeColor = '#d97706';
+                badgeBg = 'rgba(245, 158, 11, 0.14)';
+                hintText = staleRequests > 0
+                    ? `${staleRequests} offene Anfrage${staleRequests > 1 ? 'n' : ''} > 3 Tage · Noch ${daysLeft !== null ? Math.max(0, daysLeft) + ' Tage' : 'aktiv'}`
+                    : (used === 0 ? `Noch 0 Vermittlungen · Noch ${daysLeft !== null ? Math.max(0, daysLeft) + ' Tage' : 'aktiv'}` : `Noch ${Math.max(0, daysLeft)} Tage`);
+            }
+
+            return {
+                kind: 'musician',
+                id: m.id,
+                name: m.name || 'Musiker-Profil',
+                location: m.location || 'Ohne Ort',
+                email,
+                planLabel,
+                isActive,
+                used,
+                max: maxUnlocks,
+                pct,
+                requestedCount,
+                matchedCount,
+                unlockedCount,
+                declinedCount,
+                daysLeft,
+                severity,
+                badgeText,
+                badgeColor,
+                badgeBg,
+                hintText,
+                searchTarget: 'events'
+            };
+        });
+
+    // 2. Veranstalter-Vermittlungsservice (Auto-Dispatch / Vermittlungs-Events)
+    const organizerItems = (data.events || [])
+        .filter(e => e && !e.isDeleted && !e.deleted && (e.autoDispatchEnabled === true || e.autoDispatchStatus || e.isAgencyRequest === true || e.isMediation === true))
+        .map(e => {
+            const isActive = e.autoDispatchEnabled === true || (e.isActive !== false && e.isOnline !== false && e.autoDispatchStatus !== 'completed' && e.autoDispatchStatus !== 'expired' && e.autoDispatchStatus !== 'stopped');
+            const targetOffers = Number(e.autoDispatchTargetOffers || e.maxInquiries) || 5;
+            const relMeds = allMeds.filter(med => med && med.eventId === e.id);
+            const unlockedCount = relMeds.filter(med => med.status === 'unlocked').length;
+            const matchedCount = relMeds.filter(med => med.status === 'matched').length;
+            const requestedCount = relMeds.filter(med => med.status === 'requested').length;
+            const declinedCount = relMeds.filter(med => med.status === 'declined').length;
+            const used = unlockedCount + matchedCount;
+            const pct = Math.min(100, Math.round((used / Math.max(1, targetOffers)) * 100));
+            const rawDate = e.date || (Array.isArray(e.dates) && e.dates[0]) || '';
+            const eventMs = parseTsMs(rawDate);
+            const daysUntilEvent = eventMs !== null ? Math.ceil((eventMs - nowMs) / DAY_MS) : null;
+            const owner = usersById[e.creatorId] || null;
+            const email = e.clientEmail || e.email || e._ownerEmail || (owner && owner.email) || '';
+
+            let severity = 2;
+            let badgeText = 'Läuft';
+            let badgeColor = '#10b981';
+            let badgeBg = 'rgba(16, 185, 129, 0.12)';
+            let hintText = daysUntilEvent !== null ? `Event in ${Math.max(0, daysUntilEvent)} Tagen` : 'Aktiv';
+
+            if (!isActive || (daysUntilEvent !== null && daysUntilEvent < 0) || unlockedCount >= targetOffers) {
+                severity = 3;
+                badgeText = unlockedCount >= targetOffers ? 'Versorgt' : 'Beendet';
+                badgeColor = '#64748b';
+                badgeBg = 'rgba(100, 116, 139, 0.12)';
+                hintText = daysUntilEvent !== null && daysUntilEvent < 0 ? 'Event-Termin vorbei' : 'Abgeschlossen';
+            } else if (used === 0 && daysUntilEvent !== null && daysUntilEvent <= 14) {
+                severity = 0;
+                badgeText = 'Kritisch';
+                badgeColor = '#dc2626';
+                badgeBg = 'rgba(220, 38, 38, 0.12)';
+                hintText = `⚠️ Event in ${Math.max(0, daysUntilEvent)} Tagen – noch 0 Zusagen!`;
+            } else if (used === 0 || (daysUntilEvent !== null && daysUntilEvent <= 30 && unlockedCount === 0)) {
+                severity = 1;
+                badgeText = 'Beobachten';
+                badgeColor = '#d97706';
+                badgeBg = 'rgba(245, 158, 11, 0.14)';
+                hintText = daysUntilEvent !== null ? `Event in ${Math.max(0, daysUntilEvent)} Tagen · noch 0 freigeschaltet` : 'Noch 0 Vermittlungen';
+            }
+
+            return {
+                kind: 'organizer',
+                id: e.id,
+                name: e.name || e.title || 'Event',
+                location: e.location || 'Ohne Ort',
+                email,
+                planLabel: rawDate ? `Termin: ${rawDate}` : 'Veranstalter-Service',
+                isActive,
+                used,
+                max: targetOffers,
+                pct,
+                requestedCount,
+                matchedCount,
+                unlockedCount,
+                declinedCount,
+                daysLeft: daysUntilEvent,
+                severity,
+                badgeText,
+                badgeColor,
+                badgeBg,
+                hintText,
+                searchTarget: 'musicians'
+            };
+        });
+
+    const sortByUrgency = (arr) => [...arr].sort((a, b) => {
+        if (a.severity !== b.severity) return a.severity - b.severity;
+        const da = a.daysLeft !== null ? a.daysLeft : 9999;
+        const db = b.daysLeft !== null ? b.daysLeft : 9999;
+        return da - db;
+    });
+
+    const activeMusicians = musicianItems.filter(x => x.isActive && x.severity < 3);
+    const activeOrganizers = organizerItems.filter(x => x.isActive && x.severity < 3);
+    const criticalAll = sortByUrgency([...activeMusicians, ...activeOrganizers].filter(x => x.severity === 0 || x.severity === 1));
+    const totalUsed = activeMusicians.reduce((s, x) => s + x.used, 0) + activeOrganizers.reduce((s, x) => s + x.used, 0);
+    const totalMax = activeMusicians.reduce((s, x) => s + x.max, 0) + activeOrganizers.reduce((s, x) => s + x.max, 0);
+
+    let visibleList = [];
+    if (subTab === 'musicians') {
+        visibleList = sortByUrgency(includeEnded ? musicianItems : activeMusicians);
+    } else if (subTab === 'organizers') {
+        visibleList = sortByUrgency(includeEnded ? organizerItems : activeOrganizers);
+    } else {
+        visibleList = criticalAll;
+    }
+
+    const renderRow = (item) => {
+        const accent = item.kind === 'musician' ? '#7c3aed' : '#2563eb';
+        const dotIcon = item.severity === 0 ? '🔴' : (item.severity === 1 ? '🟡' : (item.severity === 2 ? '🟢' : '⚪'));
+        return `
+            <div style="background: var(--bg-card); border: 1.5px solid ${item.severity === 0 ? 'rgba(220,38,38,0.45)' : (item.severity === 1 ? 'rgba(245,158,11,0.4)' : 'var(--border-glass)')}; border-radius: 14px; padding: 0.95rem 1.05rem; display: flex; flex-direction: column; gap: 0.65rem; box-shadow: 0 2px 8px rgba(15,23,42,0.04);">
+                <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                    <div style="min-width: 0; flex: 1 1 220px;">
+                        <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                            <span style="font-size: 0.92rem;">${dotIcon}</span>
+                            <strong style="font-family: var(--font-heading); font-size: 1rem; color: var(--text-main);">${esc(item.name)}</strong>
+                            <span style="font-size: 0.72rem; font-weight: 800; padding: 0.16rem 0.55rem; border-radius: 999px; background: ${item.badgeBg}; color: ${item.badgeColor};">${esc(item.badgeText)}</span>
+                        </div>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem;">
+                            <i class="fa-solid fa-location-dot" style="color: ${accent}; margin-right: 4px;"></i>${esc(item.location)} &bull; ${esc(item.planLabel)}
+                        </div>
+                    </div>
+                    <div style="text-align: right; flex-shrink: 0;">
+                        <div style="font-family: var(--font-heading); font-size: 1.02rem; font-weight: 900; color: ${accent};">${item.used} / ${item.max} Vermittlungen</div>
+                        <div style="font-size: 0.75rem; font-weight: 700; color: ${item.severity === 0 ? '#dc2626' : (item.severity === 1 ? '#b45309' : 'var(--text-muted)')}; margin-top: 2px;">${esc(item.hintText)}</div>
+                    </div>
+                </div>
+
+                <!-- Fortschrittsbalken -->
+                <div style="width: 100%; height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.22); overflow: hidden;">
+                    <div style="width: ${item.pct}%; height: 100%; border-radius: 999px; background: ${item.severity === 0 ? '#ef4444' : accent}; transition: width 0.3s ease;"></div>
+                </div>
+
+                <!-- Pipeline + Aktionen -->
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;">
+                    <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; font-size: 0.76rem; font-weight: 700;">
+                        <span style="padding: 0.2rem 0.55rem; border-radius: 8px; background: rgba(124,58,237,0.09); color: #6d28d9;">${item.requestedCount} angefragt</span>
+                        <span style="padding: 0.2rem 0.55rem; border-radius: 8px; background: rgba(245,158,11,0.12); color: #b45309;">${item.matchedCount} Match</span>
+                        <span style="padding: 0.2rem 0.55rem; border-radius: 8px; background: rgba(16,185,129,0.12); color: #047857;">${item.unlockedCount} vermittelt</span>
+                        ${item.declinedCount > 0 ? `<span style="padding: 0.2rem 0.55rem; border-radius: 8px; background: rgba(148,163,184,0.16); color: #475569;">${item.declinedCount} abgesagt</span>` : ''}
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                        <button type="button" onclick="window.openMarketFromMonitor('${item.searchTarget}', '${esc(item.location).replace(/'/g, "\\'")}')" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid ${accent}; background: #ffffff; color: ${accent}; font-size: 0.76rem; font-weight: 800; cursor: pointer;">
+                            <i class="fa-solid fa-magnifying-glass"></i> Passende suchen
+                        </button>
+                        ${item.email ? `
+                        <a href="mailto:${esc(item.email)}?subject=${encodeURIComponent('Dein GigConnAct Vermittlungsservice')}" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: none; background: ${accent}; color: #ffffff; font-size: 0.76rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
+                            <i class="fa-solid fa-envelope"></i> Kontakt
+                        </a>
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    };
+
+    contentEl.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 0.9rem;">
+            <!-- Bereichs-Auswahl (konsistent mit den anderen Reporting-Tabs) -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;">
+                <select class="input-field reporting-filter-select" style="max-width: 280px; width: auto !important;" onchange="window.setAnalyticsActiveTab(this.value)">
+                    ${tabs.map(t => `<option value="${t.key}" ${t.key === activeTab ? 'selected' : ''}>${t.label}</option>`).join('')}
+                </select>
+                <button type="button" onclick="window.triggerAdminMediationMonitorEmailUI(this)" style="padding: 0.5rem 0.9rem; border-radius: 10px; border: 1.5px solid rgba(124,58,237,0.38); background: rgba(124,58,237,0.08); color: #6d28d9; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.45rem;">
+                    <i class="fa-solid fa-paper-plane"></i> Report an info@gigconnact.de senden
+                </button>
+            </div>
+
+            <!-- 4 KPI-Karten -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.65rem;">
+                <div style="background: rgba(124,58,237,0.07); border: 1px solid rgba(124,58,237,0.25); border-radius: 12px; padding: 0.8rem 0.9rem;">
+                    <div style="font-size: 0.74rem; font-weight: 700; color: #6d28d9;">Aktive Musiker-Pakete</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 900; color: var(--text-main); margin-top: 0.15rem;">${activeMusicians.length}</div>
+                </div>
+                <div style="background: rgba(37,99,235,0.07); border: 1px solid rgba(37,99,235,0.25); border-radius: 12px; padding: 0.8rem 0.9rem;">
+                    <div style="font-size: 0.74rem; font-weight: 700; color: #2563eb;">Aktive Veranstalter-Events</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 900; color: var(--text-main); margin-top: 0.15rem;">${activeOrganizers.length}</div>
+                </div>
+                <div style="background: ${criticalAll.some(x => x.severity === 0) ? 'rgba(220,38,38,0.09)' : 'rgba(245,158,11,0.09)'}; border: 1px solid ${criticalAll.some(x => x.severity === 0) ? 'rgba(220,38,38,0.35)' : 'rgba(245,158,11,0.35)'}; border-radius: 12px; padding: 0.8rem 0.9rem;">
+                    <div style="font-size: 0.74rem; font-weight: 700; color: ${criticalAll.some(x => x.severity === 0) ? '#dc2626' : '#b45309'};">Handlungsbedarf (🔴/🟡)</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 900; color: var(--text-main); margin-top: 0.15rem;">${criticalAll.length}</div>
+                </div>
+                <div style="background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.28); border-radius: 12px; padding: 0.8rem 0.9rem;">
+                    <div style="font-size: 0.74rem; font-weight: 700; color: #047857;">Vermittlungen (aktiv)</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.5rem; font-weight: 900; color: var(--text-main); margin-top: 0.15rem;">${totalUsed} / ${totalMax}</div>
+                </div>
+            </div>
+
+            <!-- Sub-Tabs & Filter -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;">
+                <div style="display: inline-flex; gap: 0.4rem; flex-wrap: wrap;">
+                    <button type="button" onclick="window.setVermittlungsMonitorSubTab('musicians')" style="padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 800; cursor: pointer; border: 1.5px solid #7c3aed; background: ${subTab === 'musicians' ? '#7c3aed' : '#ffffff'}; color: ${subTab === 'musicians' ? '#ffffff' : '#7c3aed'};">
+                        Musiker-Pakete (${includeEnded ? musicianItems.length : activeMusicians.length})
+                    </button>
+                    <button type="button" onclick="window.setVermittlungsMonitorSubTab('organizers')" style="padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 800; cursor: pointer; border: 1.5px solid #2563eb; background: ${subTab === 'organizers' ? '#2563eb' : '#ffffff'}; color: ${subTab === 'organizers' ? '#ffffff' : '#2563eb'};">
+                        Veranstalter-Events (${includeEnded ? organizerItems.length : activeOrganizers.length})
+                    </button>
+                    <button type="button" onclick="window.setVermittlungsMonitorSubTab('critical')" style="padding: 0.45rem 0.85rem; border-radius: 999px; font-size: 0.8rem; font-weight: 800; cursor: pointer; border: 1.5px solid #dc2626; background: ${subTab === 'critical' ? '#dc2626' : '#ffffff'}; color: ${subTab === 'critical' ? '#ffffff' : '#dc2626'};">
+                        🔴/🟡 Handlungsbedarf (${criticalAll.length})
+                    </button>
+                </div>
+                ${subTab !== 'critical' ? `
+                <label style="display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); cursor: pointer;">
+                    <input type="checkbox" ${includeEnded ? 'checked' : ''} onchange="window.toggleVermittlungsMonitorEnded(this.checked)">
+                    Beendete anzeigen
+                </label>
+                ` : ''}
+            </div>
+
+            <!-- Liste -->
+            <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                ${visibleList.length > 0
+                    ? visibleList.map(renderRow).join('')
+                    : `<div style="padding: 2rem 1rem; text-align: center; border-radius: 12px; background: rgba(148,163,184,0.08); color: var(--text-muted); font-size: 0.9rem; font-weight: 600;">Keine Einträge in dieser Ansicht vorhanden.</div>`
+                }
+            </div>
+        </div>
+    `;
+}
+
 function renderAdminKpiCards(contentEl, statsInput) {
     const stats = statsInput || window.__adminKpiStats || {};
     window.__adminKpiStats = stats;
@@ -13490,9 +13859,15 @@ function renderAdminKpiCards(contentEl, statsInput) {
         { key: 'users', label: 'User' },
         { key: 'profiles', label: 'Profile' },
         { key: 'mediations', label: 'Vermittlungen' },
+        { key: 'vermittlungsservice', label: 'Vermittlungsservice-Monitor' },
         { key: 'subscriptions', label: 'Abonnements' },
         { key: 'messages', label: 'Nachrichten' }
     ];
+
+    if (activeTab === 'vermittlungsservice') {
+        renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab);
+        return;
+    }
 
     let buckets = [];
     let seriesDefs = [];
