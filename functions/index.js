@@ -1465,7 +1465,7 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
                 <li><strong>Bequemer – unser Vermittlungsservice:</strong> Da dein Profil bereits fertig angelegt ist, kannst du mit einem Klick unseren automatischen Vermittlungsservice aktivieren (<strong>S: 3 Monate 17,99 €</strong> · <strong>M: 6 Monate 29,99 €</strong> · <strong>L: 12 Monate 49,99 €</strong>). Wir schlagen dein Profil laufend passenden Events vor – akzeptierte Kontakte werden direkt <strong>kostenlos</strong> freigeschaltet!</li>
             </ul>
             <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 0.9rem; color: #065f46;">
-                <strong>100 % Geld-zurück-Garantie:</strong> Entsteht während der gesamten Laufzeit deines Pakets nicht mindestens 1 Vermittlung, bekommst du dein Geld zurück.
+                <strong>100 % Geld-zurück-Garantie:</strong> Entstehen während der gesamten Laufzeit deines Pakets nicht mindestens 1 Vermittlung (Paket S), 2 Vermittlungen (Paket M) bzw. 3 Vermittlungen (Paket L), bekommst du dein Geld zurück.
             </div>
             <p style="margin-top: 22px; text-align: center;">
                 <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background: #7c3aed; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum Vermittlungsservice (ab 17,99 €)</a><br>
@@ -3843,9 +3843,9 @@ const AUTO_DISPATCH_DURATION_DAYS = 28; // 4 Wochen
 const AUTO_DISPATCH_WAVE_INTERVAL_DAYS = 7; // Nachrücken nach 1 Woche
 
 const MUSICIAN_AUTOPILOT_PLANS = {
-    '3m':  { id: '3m',  name: 'Vermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  priceCents: 1799, priceDisplay: '17,99 €' },
-    '6m':  { id: '6m',  name: 'Vermittlungsservice M (6 Monate)',  shortLabel: 'M – 6 Monate',  months: 6,  maxUnlocks: 6,  priceCents: 2999, priceDisplay: '29,99 €' },
-    '12m': { id: '12m', name: 'Vermittlungsservice L (12 Monate)', shortLabel: 'L – 12 Monate', months: 12, maxUnlocks: 12, priceCents: 4999, priceDisplay: '49,99 €' }
+    '3m':  { id: '3m',  name: 'Vermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  minGuaranteeUnlocks: 1, priceCents: 1799, priceDisplay: '17,99 €' },
+    '6m':  { id: '6m',  name: 'Vermittlungsservice M (6 Monate)',  shortLabel: 'M – 6 Monate',  months: 6,  maxUnlocks: 6,  minGuaranteeUnlocks: 2, priceCents: 2999, priceDisplay: '29,99 €' },
+    '12m': { id: '12m', name: 'Vermittlungsservice L (12 Monate)', shortLabel: 'L – 12 Monate', months: 12, maxUnlocks: 12, minGuaranteeUnlocks: 3, priceCents: 4999, priceDisplay: '49,99 €' }
 };
 
 function hasActiveMusicianAutopilotCredit(mus) {
@@ -5528,7 +5528,7 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
                         <li><strong>Laufzeit:</strong> bis zum ${validUntilFormatted}</li>
                         <li><strong>Inklusive Vermittlungen:</strong> bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen</li>
                         <li><strong>Sofort-Start:</strong> Wir haben dein Profil soeben automatisch an <strong>${dispatchRes.dispatchedCount} passende Events</strong> gesendet und suchen ab sofort täglich nach neuen Gigs für dich!</li>
-                        <li><strong>Geld-zurück-Garantie:</strong> Sollte während der gesamten Laufzeit nicht mindestens 1 Vermittlung entstehen, erhältst du dein Geld zurück.</li>
+                        <li><strong>Geld-zurück-Garantie:</strong> Sollten während der gesamten Laufzeit nicht mindestens ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Vermittlung' : 'Vermittlungen'} entstehen, erhältst du dein Geld zurück.</li>
                     </ul>
                     <p style="text-align: center; margin-top: 24px;">
                         <a href="${cleanBaseUrl}/#/vermittlungen" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Vermittlungen</a>
@@ -5608,7 +5608,7 @@ exports.createMusicianAutopilotCheckoutSession = functions
                             unit_amount: plan.priceCents,
                             product_data: {
                                 name: `GigConnAct ${plan.name}`,
-                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei 0 Vermittlungen).`
+                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Vermittlung' : 'Vermittlungen'}).`
                             }
                         },
                         quantity: 1
@@ -5753,8 +5753,9 @@ exports.dailyMusicianAutopilotCheck = functions
                     const refundUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=refund`;
                     const bookNewUrl = `${fnBase}?musicianId=${encodeURIComponent(mus.id)}&token=${guaranteeToken}&choice=book_new`;
 
+                    const minGuaranteeUnlocks = Number(plan.minGuaranteeUnlocks) || (mus.autopilotPlan === '12m' ? 3 : (mus.autopilotPlan === '6m' ? 2 : 1));
                     const guaranteeEligible = (
-                        unlocksUsed === 0 &&
+                        unlocksUsed < minGuaranteeUnlocks &&
                         mus.autopilotRefundGuaranteeEligible !== false &&
                         mus.autopilotStoppedByUser !== true &&
                         refundStatus !== 'refunded'
@@ -5773,8 +5774,8 @@ exports.dailyMusicianAutopilotCheck = functions
                         ? `alle <strong>${unlocksUsed} von ${maxUnlocks}</strong> enthaltenen Vermittlungen deines Pakets <strong>${planName}</strong> erfolgreich bereitgestellt wurden`
                         : `die Laufzeit deines Pakets <strong>${planName}</strong> heute abgelaufen ist`;
 
-                    const vermittlungsSummaryHtml = unlocksUsed === 0
-                        ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #991b1b; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurde leider noch <strong>keine (0) Vermittlung</strong> bereitgestellt.</div>`
+                    const vermittlungsSummaryHtml = guaranteeEligible
+                        ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #991b1b; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> bereitgestellt – damit wurde das Garantie-Ziel von mindestens <strong>${minGuaranteeUnlocks} ${minGuaranteeUnlocks === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> leider nicht erreicht.</div>`
                         : `<div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #166534; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden insgesamt <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> (von ${maxUnlocks} möglichen) für dich bereitgestellt.</div>`;
 
                     const buttonsHtml = guaranteeEligible ? `
@@ -5804,7 +5805,7 @@ exports.dailyMusicianAutopilotCheck = functions
                     if (musContact.email) {
                         await sendEmail({
                             to: musContact.email,
-                            subject: unlocksUsed === 0
+                            subject: guaranteeEligible
                                 ? `Dein Vermittlungsservice ist beendet – jetzt Option wählen`
                                 : `Dein Vermittlungsservice ist beendet (${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'})`,
                             html: `
@@ -5932,8 +5933,9 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
                 return res.redirect(302, 'https://www.gigconnact.de/#/profile');
             }
 
-            if (unlocksUsed > 0 || mus.autopilotRefundGuaranteeEligible === false) {
-                return renderPage('Nicht verfügbar', '<p>Für dieses Paket wurden bereits Vermittlungen bereitgestellt oder die Garantie ist nicht anwendbar. Du kannst jederzeit in deinem Profil ein neues Paket buchen.</p>', '#64748b');
+            const minGuaranteeUnlocks = Number(plan.minGuaranteeUnlocks) || (mus.autopilotPlan === '12m' ? 3 : (mus.autopilotPlan === '6m' ? 2 : 1));
+            if (unlocksUsed >= minGuaranteeUnlocks || mus.autopilotRefundGuaranteeEligible === false) {
+                return renderPage('Nicht verfügbar', '<p>Für dieses Paket wurde das Garantie-Ziel bereits erreicht oder die Garantie ist nicht anwendbar. Du kannst jederzeit in deinem Profil ein neues Paket buchen.</p>', '#64748b');
             }
 
             if (choice === 'extend_same' || choice === 'extend3m') {
@@ -6317,7 +6319,7 @@ exports.createMusicianAutopilotWithProfile = functions
                             unit_amount: plan.priceCents,
                             product_data: {
                                 name: `GigConnAct ${plan.name}`,
-                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei 0 Vermittlungen).`
+                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Vermittlung' : 'Vermittlungen'}).`
                             }
                         },
                         quantity: 1
@@ -6887,13 +6889,14 @@ async function sendAdminMediationMonitorReportInternal() {
         const validUntilMs = parseTs(m.autopilotValidUntil);
         const daysLeft = validUntilMs !== null ? Math.ceil((validUntilMs - nowMs) / DAY_MS) : null;
         const maxU = Number(m.autopilotMaxUnlocks) || (m.autopilotPlan === '12m' ? 12 : (m.autopilotPlan === '6m' ? 6 : 3));
+        const minGuarantee = m.autopilotPlan === '12m' ? 3 : (m.autopilotPlan === '6m' ? 2 : 1);
         const rel = allMeds.filter(x => x.musicianId === m.id);
         const unlocked = rel.filter(x => x.status === 'unlocked').length;
         const matched = rel.filter(x => x.status === 'matched').length;
         const requested = rel.filter(x => x.status === 'requested').length;
         const used = Math.max(Number(m.autopilotUnlocksUsed) || 0, unlocked);
-        const isCritical = used === 0 && daysLeft !== null && daysLeft <= 30;
-        const isWarning = !isCritical && (used === 0 || (daysLeft !== null && daysLeft <= 45 && used < Math.ceil(maxU / 2)));
+        const isCritical = used < minGuarantee && daysLeft !== null && daysLeft <= 30;
+        const isWarning = !isCritical && (used < minGuarantee || (daysLeft !== null && daysLeft <= 45 && used < Math.ceil(maxU / 2)));
         const severity = isCritical ? 0 : (isWarning ? 1 : 2);
         return {
             name: m.name || 'Musiker',

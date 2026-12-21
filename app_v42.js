@@ -7612,14 +7612,14 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                     <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.2rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.22;">
                             <i class="fa-solid fa-handshake" style="font-size: clamp(1.7rem, 3.8vw, 2.2rem); margin-bottom: 0.4rem; color: #ffffff;"></i>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.84rem, 2vw, 1.05rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte zum</span>
+                            <span style="font-family: var(--font-heading); font-size: clamp(0.84rem, 2vw, 1.05rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Zum</span>
                             <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.96rem, 3.1vw, 1.7rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.3px; margin-top: 0.12rem; line-height: 1.15;">Vermittlungsservice</span>
                         </div>
                     </button>
                     <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.2rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                         <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.22;">
                             <i class="fa-solid fa-guitar" style="font-size: clamp(1.7rem, 3.8vw, 2.2rem); margin-bottom: 0.4rem; color: #ffffff;"></i>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.84rem, 2vw, 1.05rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte zum</span>
+                            <span style="font-family: var(--font-heading); font-size: clamp(0.84rem, 2vw, 1.05rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Zum</span>
                             <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.1rem, 3.4vw, 1.85rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.3px; margin-top: 0.12rem; line-height: 1.15;">Gig-Markt</span>
                         </div>
                     </button>
@@ -13572,6 +13572,7 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
             const validUntilMs = parseTsMs(m.autopilotValidUntil);
             const daysLeft = validUntilMs !== null ? Math.ceil((validUntilMs - nowMs) / DAY_MS) : null;
             const maxUnlocks = Number(m.autopilotMaxUnlocks) || (m.autopilotPlan === '12m' ? 12 : (m.autopilotPlan === '6m' ? 6 : 3));
+            const minGuarantee = m.autopilotPlan === '12m' ? 3 : (m.autopilotPlan === '6m' ? 2 : 1);
             const relMeds = allMeds.filter(med => med && med.musicianId === m.id);
             const unlockedCount = relMeds.filter(med => med.status === 'unlocked').length;
             const matchedCount = relMeds.filter(med => med.status === 'matched').length;
@@ -13600,20 +13601,20 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
                 badgeColor = '#64748b';
                 badgeBg = 'rgba(100, 116, 139, 0.12)';
                 hintText = used >= maxUnlocks ? 'Kontingent voll erfüllt' : (daysLeft !== null && daysLeft < 0 ? 'Abgelaufen' : 'Gestoppt');
-            } else if (used === 0 && daysLeft !== null && daysLeft <= 30) {
+            } else if (used < minGuarantee && daysLeft !== null && daysLeft <= 30) {
                 severity = 0;
                 badgeText = 'Kritisch';
                 badgeColor = '#dc2626';
                 badgeBg = 'rgba(220, 38, 38, 0.12)';
-                hintText = `⚠️ Noch ${Math.max(0, daysLeft)} Tage – 0 Vermittlungen (Garantie-Risiko!)`;
-            } else if (used === 0 || staleRequests > 0 || (daysLeft !== null && daysLeft <= 45 && pct < 50)) {
+                hintText = `⚠️ Noch ${Math.max(0, daysLeft)} Tage – ${used}/${minGuarantee} Mindest-Vermittl. (Garantie-Risiko!)`;
+            } else if (used < minGuarantee || staleRequests > 0 || (daysLeft !== null && daysLeft <= 45 && pct < 50)) {
                 severity = 1;
                 badgeText = 'Beobachten';
                 badgeColor = '#d97706';
                 badgeBg = 'rgba(245, 158, 11, 0.14)';
                 hintText = staleRequests > 0
                     ? `${staleRequests} offene Anfrage${staleRequests > 1 ? 'n' : ''} > 3 Tage · Noch ${daysLeft !== null ? Math.max(0, daysLeft) + ' Tage' : 'aktiv'}`
-                    : (used === 0 ? `Noch 0 Vermittlungen · Noch ${daysLeft !== null ? Math.max(0, daysLeft) + ' Tage' : 'aktiv'}` : `Noch ${Math.max(0, daysLeft)} Tage`);
+                    : (used < minGuarantee ? `Garantie-Ziel: ${used}/${minGuarantee} · Noch ${daysLeft !== null ? Math.max(0, daysLeft) + ' Tage' : 'aktiv'}` : `Noch ${Math.max(0, daysLeft)} Tage`);
             }
 
             return {
@@ -27667,7 +27668,7 @@ function renderAgbPage(container) {
                     (3) <strong>Gleichzeitige Marktplatz-Nutzung:</strong> Nutzer des Vermittlungsservices (sowohl Musiker als auch Veranstalter) können sich jederzeit einloggen, den Status ihrer Anfragen verfolgen und zusätzlich frei auf dem Gig- bzw. Act-Markt stöbern.
                 </p>
                 <p>
-                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entsteht während der gesamten Laufzeit eines gebuchten Musiker-Vermittlungsservice-Pakets (S, M oder L) <strong>nicht mindestens eine (1) erfolgreiche Vermittlung / Kontaktfreischaltung</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
+                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entstehen während der gesamten Laufzeit eines gebuchten Musiker-Vermittlungsservice-Pakets <strong>nicht mindestens eine (1) erfolgreiche Vermittlung im Paket S, zwei (2) erfolgreiche Vermittlungen im Paket M bzw. drei (3) erfolgreiche Vermittlungen im Paket L</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
                 </p>
                 <p>
                     (5) <strong>Keine Auftrittsgarantie:</strong> Die Vermittlungsgebühr bzw. der Paketpreis vergütet die technische Vermittlungs- und Kontaktfreischaltungsleistung von GigConnAct. Ein Anspruch auf das Zustandekommen eines konkreten Auftrittsvertrags zwischen Musiker und Veranstalter besteht nicht.
@@ -29537,7 +29538,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
                                 <div>
                                     <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
-                                    <div class="verm-guarantee-desc">Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück.</div>
+                                    <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                                 </div>
                             </div>
 
@@ -29691,7 +29692,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
                             <div>
                                 <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
-                                <div class="verm-guarantee-desc">Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück.</div>
+                                <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                             </div>
                         </div>
                         <div style="margin-bottom: 0.25rem;">
@@ -31286,7 +31287,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div><strong>Gewähltes Paket:</strong> ${escapeHtmlSafe(planLabel)}</div>
                     <div><strong>Restlaufzeit:</strong> noch <strong>${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'}</strong> (aktiv bis <strong>${validStr}</strong>)</div>
                     <div><strong>Vermittlungen genutzt:</strong> <strong>${used} / ${maxU}</strong> · Automatisch angefragt: <strong>${sentT}</strong></div>
-                    <div style="color: #059669; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> 100 % Geld-zurück-Garantie aktiv (bei 0 Vermittlungen)</div>
+                    <div style="color: #059669; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> 100 % Geld-zurück-Garantie aktiv (mind. ${mus.autopilotPlan === '12m' ? '3 Vermittlungen' : (mus.autopilotPlan === '6m' ? '2 Vermittlungen' : '1 Vermittlung')})</div>
                 </div>
 
                 <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
@@ -31361,7 +31362,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
                     <div>
                         <div class="verm-guarantee-title">100 % Geld-zurück-Garantie – Null Risiko</div>
-                        <div class="verm-guarantee-desc">Entsteht während der gesamten Laufzeit nicht mindestens 1 Vermittlung, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
+                        <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
                     </div>
                 </div>
 
