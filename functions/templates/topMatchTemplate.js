@@ -124,7 +124,7 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
                             </td>
                             <td style="text-align: right; vertical-align: middle; width: 95px; padding-left: 10px;">
                                 <span style="background: ${matchColor}; color: #ffffff; padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: bold; display: inline-block; white-space: nowrap; font-family: Arial, sans-serif; box-shadow: 0 2px 5px rgba(16,185,129,0.25);">
-                                    ${m.matchScore}% Match
+                                    ${m.matchScore}% Score
                                 </span>
                             </td>
                         </tr>
@@ -220,11 +220,11 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
  
     const pName = profileName || (isOrganizer ? 'dein Event' : 'dein Profil');
     const headingText = isOrganizer 
-        ? `Neue Top-Matches für dein Event "${pName}"! 🌟` 
-        : `Deine neuen Top-Matches für "${pName}"! 🌟`;
+        ? `Neue Top-Ergebnisse für dein Event "${pName}"! 🌟` 
+        : `Deine neuen Top-Ergebnisse für "${pName}"! 🌟`;
     const subHeadingText = isOrganizer 
-        ? `wir haben neue Top-Matches der letzten 24 Stunden auf dem Markt für dein Event <strong>"${pName}"</strong> gefunden:`
-        : `wir haben neue Top-Matches der letzten 24 Stunden auf dem Markt für <strong>"${pName}"</strong> gefunden:`;
+        ? `wir haben neue Top-Ergebnisse der letzten 24 Stunden auf dem Markt für dein Event <strong>"${pName}"</strong> gefunden:`
+        : `wir haben neue Top-Ergebnisse der letzten 24 Stunden auf dem Markt für <strong>"${pName}"</strong> gefunden:`;
  
     return `
         <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; background: #f8fafc;">

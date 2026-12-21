@@ -9523,7 +9523,7 @@ function renderMarket(container, type, onNavigate) {
                             <div class="market-sort-container-round" style="width: 42px !important; height: 42px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; flex-shrink: 0; position: relative; margin: 0; cursor: pointer; transition: all 0.2s;">
                                 <i class="fa-solid fa-arrow-down-wide-short" style="color: #ffffff; font-size: 1.15rem; pointer-events: none;"></i>
                                 <select id="sort-select" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none; margin: 0; z-index: 5;">
-                                    <option value="match">Match-Faktor absteigend</option>
+                                    <option value="match">Score absteigend</option>
                                     <option value="newest">Neueste zuerst</option>
                                     <option value="price">Günstig zuerst</option>
                                     <option value="distance">Nächste zuerst</option>
@@ -10897,7 +10897,7 @@ function renderMarket(container, type, onNavigate) {
         const labelEl = container.querySelector('#market-title-label');
         if (labelEl) {
             if (showOnlyTopMatches) {
-                labelEl.textContent = 'Top-Matches';
+                labelEl.textContent = 'Top-Ergebnisse';
             } else if (showOnlyFavorites) {
                 labelEl.textContent = 'Favoriten';
             } else {
@@ -12279,7 +12279,7 @@ window.toggleFavorite = function(id) {
             const hasMatch = starContainer.getAttribute('data-has-match') === 'true';
             if (hasMatch) {
                 starContainer.innerHTML = `
-                    <div class="tile-top-match-badge" title="Top Match" style="background: transparent; border: none; box-shadow: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; pointer-events: none; cursor: default; padding: 0;">
+                    <div class="tile-top-match-badge" title="Top-Score" style="background: transparent; border: none; box-shadow: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; pointer-events: none; cursor: default; padding: 0;">
                         <i class="fa-solid fa-star" style="color: #eab308; font-size: 1.15rem; margin: 0; filter: drop-shadow(0 1px 3px rgba(234, 179, 8, 0.4));"></i>
                     </div>
                 `;
@@ -14493,7 +14493,7 @@ function renderMatchesPage(container) {
                         <div id="matches-results-header" style="display: flex; align-items: baseline; justify-content: center; gap: 0.65rem; text-align: center;">
                             <h1 id="matches-results-title" class="market-sub-header-title matches-sub-header-title">
                                 <span id="top-matches-count">${selectedId ? '0' : '0'}</span>
-                                <span id="top-matches-label">Top-Matches</span>
+                                <span id="top-matches-label">Top-Ergebnisse</span>
                             </h1>
                         </div>
                     </div>
@@ -24496,7 +24496,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
                 form.querySelector('#agency-target-offers-group')
-            ], 'An wie viele Top-Matches sollen wir dein Event senden?');
+            ], 'An wie viele Top-Ergebnisse sollen wir dein Event senden?');
             form.querySelectorAll('.agency-target-count-option').forEach(opt => {
                 opt.addEventListener('click', () => {
                     form.querySelectorAll('.agency-target-count-option').forEach(o => {
@@ -25331,7 +25331,7 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                     <div class="tile-match-score-badge" style="position: absolute; top: 12px; right: 12px; z-index: 25; pointer-events: none; transform: translateZ(10px); will-change: transform; display: flex; flex-direction: column; align-items: center;">
                         <div style="background: ${isEvents ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #1e40af 0%, #2563eb 100%)'}; color: #fff; padding: 0.35rem 0.45rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 4px 10px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-width: 48px;">
                             <span style="font-size: 0.95rem; font-weight: 900;">${item.matchScore}%</span>
-                            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px; opacity: 0.95; margin-top: 2px;">Fit</span>
+                            <span style="font-size: 0.72rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.6px; opacity: 0.95; margin-top: 2px;">Score</span>
                         </div>
                     </div>
                     ` : ''}
@@ -27300,7 +27300,7 @@ function renderAgbPage(container) {
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 6 E-Mail-Benachrichtigungen, Matching-Updates &amp; Newsletter (Marketing-Einwilligung)</h2>
                 <p>
-                    (1) Mit der Registrierung auf GigConnAct und der Zustimmung zu diesen AGB willigt der Nutzer ein, von GigConnAct per E-Mail über passende neue Events, neue Musiker-Profile, persönliche Top-Matches, Umkreis-Benachrichtigungen sowie über Neuigkeiten, Aktionen und Newsletter rund um die Plattform informiert zu werden.
+                    (1) Mit der Registrierung auf GigConnAct und der Zustimmung zu diesen AGB willigt der Nutzer ein, von GigConnAct per E-Mail über passende neue Events, neue Musiker-Profile, persönliche Top-Ergebnisse, Umkreis-Benachrichtigungen sowie über Neuigkeiten, Aktionen und Newsletter rund um die Plattform informiert zu werden.
                 </p>
                 <p>
                     (2) <strong>Widerruf / Abmeldung:</strong> Der Nutzer kann diese Einwilligung jederzeit mit Wirkung für die Zukunft formlos widerrufen – beispielsweise per E-Mail an <a href="mailto:info@gigconnact.de" style="color: var(--color-purple); text-decoration: underline;">info@gigconnact.de</a> oder über einen entsprechenden Abmeldehinweis in den jeweiligen E-Mails. Die kostenlose Nutzung der Plattform bleibt davon unberührt.
@@ -28024,11 +28024,11 @@ window.renderRecommendationPage = async function(container, mediationId) {
                                     <div class="tile-match-score-badge" style="position: absolute; top: 12px; right: 12px; z-index: 25; pointer-events: none; transform: translateZ(10px); will-change: transform; display: flex; flex-direction: column; align-items: center; gap: 6px;">
                                         <div style="background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%); color: #fff; padding: 0.35rem 0.45rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 4px 10px rgba(0,0,0,0.4); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; min-width: 48px;">
                                             <span style="font-size: 0.95rem; font-weight: 900;">${mus.matchScore}%</span>
-                                            <span style="font-size: 0.45rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; opacity: 0.95; margin-top: 1px;">Match</span>
+                                            <span style="font-size: 0.55rem; text-transform: uppercase; font-weight: 800; letter-spacing: 0.5px; opacity: 0.95; margin-top: 1px;">Score</span>
                                         </div>
 
                                         ${mus.matchScore >= 70 ? `
-                                            <div class="tile-top-match-badge" title="Top Match" style="background: transparent; border: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; box-shadow: none; pointer-events: none; cursor: default; padding: 0;">
+                                            <div class="tile-top-match-badge" title="Top-Score" style="background: transparent; border: none; width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; box-shadow: none; pointer-events: none; cursor: default; padding: 0;">
                                                 <i class="fa-solid fa-star" style="color: #eab308; font-size: 1.15rem; margin: 0; filter: drop-shadow(0 1px 3px rgba(234, 179, 8, 0.4));"></i>
                                             </div>
                                         ` : ''}

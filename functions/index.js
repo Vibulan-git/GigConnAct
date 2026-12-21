@@ -12,6 +12,7 @@ const getSignInEmailHtml = require('./templates/signInTemplate');
 const getMediationOrganizerReminderEmailHtml = require('./templates/mediationReminderOrganizerTemplate');
 const getMediationFeedbackEmailHtml = require('./templates/mediationFeedbackTemplate');
 const getPlatformFeedbackEmailHtml = require('./templates/platformFeedbackTemplate');
+const getNrwAprilCountdownEmailHtml = require('./templates/nrwAprilCountdownTemplate');
 
 admin.initializeApp();
 
@@ -160,11 +161,14 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }
             const isAutomatedDigestOrMatch = 
                 sub.includes('top-match') ||
                 sub.includes('top match') ||
+                sub.includes('top-ergebnis') ||
+                sub.includes('top ergebnis') ||
                 sub.includes('umgebung') ||
                 sub.includes('neues event in deiner') ||
                 sub.includes('vorschlag') ||
                 sub.includes('vorschläge') ||
-                sub.includes('matches auf gigconnact');
+                sub.includes('matches auf gigconnact') ||
+                sub.includes('ergebnisse auf gigconnact');
 
             if (isAutomatedDigestOrMatch) {
                 console.log(`[GUARD] Blocked automated match/digest email to admin recipient (${recipients.join(', ')}): "${subject}"`);
@@ -816,7 +820,7 @@ exports.dailyTopMatchesCheck = functions
                         console.log(`Skipping daily top-matches email for admin musician: ${userDetails.email}`);
                         return;
                     }
-                    const subject = `Neue Top-Matches auf GigConnAct (${topMatches.length} Vorschlag${topMatches.length > 1 ? 'e' : ''})`;
+                    const subject = `Neue Top-Ergebnisse auf GigConnAct (${topMatches.length} ${topMatches.length === 1 ? 'Vorschlag' : 'Vorschläge'})`;
                     const html = getTopMatchEmailHtml({
                         userName: userDetails.name,
                         role: 'musician',
@@ -871,7 +875,7 @@ exports.dailyTopMatchesCheck = functions
                             console.log(`Skipping daily top-matches email for admin organizer: ${userDetails.email}`);
                             return;
                         }
-                        const subject = `Neue Top-Matches für dein Event (${topMatches.length} Profil${topMatches.length > 1 ? 'e' : ''})`;
+                        const subject = `Neue Top-Ergebnisse für dein Event (${topMatches.length} Profil${topMatches.length > 1 ? 'e' : ''})`;
                         const html = getTopMatchEmailHtml({
                             userName: userDetails.name,
                             role: 'organizer',
@@ -1498,6 +1502,114 @@ function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
 }
 
 // ==========================================
+// NRW-Erkennung & Countdown-Helper (Start am 01. April)
+// ==========================================
+const NRW_CITY_KEYWORDS = [
+    'nordrhein-westfalen', 'nrw',
+    'köln', 'koeln', 'cologne', 'münster', 'muenster', 'bielefeld', 'bonn', 'dortmund',
+    'düsseldorf', 'duesseldorf', 'essen', 'duisburg', 'bochum', 'wuppertal', 'gelsenkirchen',
+    'mönchengladbach', 'moenchengladbach', 'aachen', 'krefeld', 'oberhausen', 'hagen', 'hamm',
+    'mülheim', 'muelheim', 'leverkusen', 'solingen', 'herne', 'neuss', 'paderborn', 'bottrop',
+    'recklinghausen', 'bergisch gladbach', 'remscheid', 'moers', 'siegen', 'gütersloh', 'guetersloh',
+    'witten', 'iserlohn', 'düren', 'dueren', 'ratingen', 'lünen', 'luenen', 'marl', 'velbert',
+    'minden', 'viersen', 'rheine', 'gladbeck', 'troisdorf', 'dorsten', 'detmold', 'arnsberg',
+    'castrop-rauxel', 'lüdenscheid', 'luedenscheid', 'bocholt', 'lippstadt', 'dinslaken', 'herford',
+    'kerpen', 'dormagen', 'grevenbroich', 'herten', 'bergheim', 'wesel', 'hürth', 'huerth',
+    'langenfeld', 'unna', 'euskirchen', 'stolberg', 'eschweiler', 'sankt augustin', 'hilden',
+    'meerbusch', 'hattingen', 'pulheim', 'ahlen', 'bad salzuflen', 'menden', 'frechen', 'kleve',
+    'ibbenbüren', 'ibbenbueren', 'gummersbach', 'willich', 'bergkamen', 'bad oeynhausen', 'gronau',
+    'erftstadt', 'soest', 'bornheim', 'schwerte', 'hennef', 'brühl', 'bruehl', 'bünde', 'buende',
+    'erkrath', 'kaarst', 'kamen', 'löhne', 'loehne', 'nettetal', 'borken', 'monheim', 'siegburg',
+    'lemgo', 'königswinter', 'koenigswinter', 'coesfeld', 'warendorf', 'olpe', 'steinfurt',
+    'heinsberg', 'mettmann', 'rhein-sieg', 'rhein-erft', 'oberberg', 'hochsauerland', 'ruhrgebiet'
+];
+
+function isNrwPostalCode(zipStr) {
+    if (!zipStr) return false;
+    const match = String(zipStr).match(/\b(\d{5})\b/);
+    if (!match) return false;
+    const n = parseInt(match[1], 10);
+    return (
+        (n >= 32000 && n <= 33829) ||
+        (n >= 40000 && n <= 42999) ||
+        (n >= 44000 && n <= 48739) ||
+        (n >= 50000 && n <= 53949) ||
+        (n >= 57000 && n <= 59969)
+    );
+}
+
+function isNrwMusician(musician) {
+    if (!musician || typeof musician !== 'object') return false;
+    const rawFields = [
+        musician.state,
+        musician.bundesland,
+        musician.region,
+        musician.location,
+        musician.city,
+        musician.zip,
+        musician.plz,
+        musician.postalCode
+    ].filter(Boolean).map(v => String(v).trim());
+
+    const combined = rawFields.join(' ').toLowerCase();
+    if (!combined) return false;
+
+    if (isNrwPostalCode(combined)) return true;
+
+    for (const kw of NRW_CITY_KEYWORDS) {
+        const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`(^|[^a-zäöüß])${escaped}($|[^a-zäöüß])`, 'i');
+        if (re.test(combined)) return true;
+    }
+
+    return false;
+}
+
+function getBerlinDateParts(date = new Date()) {
+    const fmt = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Europe/Berlin',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+    });
+    const [y, m, d] = fmt.format(date).split('-').map(Number);
+    return { year: y, month: m, day: d };
+}
+
+function getNextAprilFirstIso(referenceDate = new Date()) {
+    const { year, month, day } = getBerlinDateParts(referenceDate);
+    // Wenn wir noch vor dem 01. April sind -> aktuelles Jahr, sonst nächstes Jahr
+    const targetYear = (month < 4) ? year : (year + 1);
+    return `${targetYear}-04-01`;
+}
+
+function getDaysBetweenIsoDates(fromDate, targetIso) {
+    const { year, month, day } = getBerlinDateParts(fromDate);
+    const fromUtc = Date.UTC(year, month - 1, day);
+    const [ty, tm, td] = String(targetIso).split('-').map(Number);
+    const targetUtc = Date.UTC(ty, tm - 1, td);
+    return Math.round((targetUtc - fromUtc) / (24 * 60 * 60 * 1000));
+}
+
+function getNrwCountdownSubject(stage, daysRemaining) {
+    const d = Math.max(0, Math.round(daysRemaining));
+    switch (stage) {
+        case 'day0':
+            return `⏳ Countdown läuft: Noch ${d} Tage bis zum NRW-Start am 01. April!`;
+        case 'month1':
+            return `⏳ NRW-Update: Nur noch ${d} Tage bis zum 01. April auf GigConnAct!`;
+        case 'month2':
+            return `🔥 Endspurt: Noch ${d} Tage bis zur Veranstalter-Öffnung am 01. April!`;
+        case 'weekBefore':
+            return `🎸 Noch 1 Woche! Am 01. April geht GigConnAct in NRW richtig los!`;
+        case 'dayBefore':
+            return `🎉 Morgen ist der 01. April – GigConnAct öffnet für Veranstalter in NRW!`;
+        default:
+            return `⏳ Countdown zum 01. April auf GigConnAct (noch ${d} Tage)`;
+    }
+}
+
+// ==========================================
 // REGEL 4: Bestätigungs- & Admin-Mails bei Musiker-Profil-Erstellung
 // ==========================================
 exports.onMusicianProfileCreated = functions
@@ -1530,6 +1642,38 @@ exports.onMusicianProfileCreated = functions
             const musicianSubject = `Willkommen bei GigConnAct! Dein Musiker-Profil ist online 🎸`;
             const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act');
             await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml });
+
+            // NRW-Musiker: Sofortige Countdown-Mail am 1. Tag der Registrierung (Ziel: 01. April)
+            if (isNrwMusician(musician)) {
+                const now = new Date();
+                const nowIso = now.toISOString();
+                const targetIso = getNextAprilFirstIso(now);
+                const daysRemaining = getDaysBetweenIsoDates(now, targetIso);
+                if (daysRemaining > 0) {
+                    const countdownSubject = getNrwCountdownSubject('day0', daysRemaining);
+                    const countdownHtml = getNrwAprilCountdownEmailHtml({
+                        userName: name,
+                        profileName: musician.name || 'Dein Act',
+                        location: musician.location || 'NRW',
+                        daysRemaining,
+                        stage: 'day0',
+                        targetDateLabel: '01. April'
+                    });
+                    await sendEmail({ to: email, subject: countdownSubject, html: countdownHtml });
+                    try {
+                        await snapshot.ref.set({
+                            nrwLaunchCountdown: {
+                                isNrw: true,
+                                targetDate: targetIso,
+                                registeredAt: musician.createdAt || nowIso,
+                                day0SentAt: nowIso
+                            }
+                        }, { merge: true });
+                    } catch (trackErr) {
+                        console.warn('[onMusicianProfileCreated] Failed to store nrwLaunchCountdown:', trackErr.message);
+                    }
+                }
+            }
         }
 
         // 2. Info-Mail an Admin (info@gigconnact.de)
@@ -2470,7 +2614,7 @@ exports.requestMoreRecommendations = functions
                 <p>Der Veranstalter von Event <strong>"${med.eventName}"</strong> (${med.organizerEmail || 'Keine E-Mail angegeben'}) hat auf <strong>„Weitere Vorschläge“</strong> geklickt.</p>
                 <div style="background: #eff6ff; border-left: 4px solid #2563eb; padding: 12px 16px; border-radius: 4px; margin: 15px 0; color: #1e3a8a;">
                     <strong>Automatische Freischaltung erfolgt:</strong><br>
-                    Das System hat automatisch die nächsten passenden Top-Match-Acts ermittelt und für den Veranstalter freigeschaltet. Du musst diese <u>nicht mehr manuell</u> heraussuchen oder hinzufügen.
+                    Das System hat automatisch die nächsten passenden Top-Ergebnis-Acts ermittelt und für den Veranstalter freigeschaltet. Du musst diese <u>nicht mehr manuell</u> heraussuchen oder hinzufügen.
                 </div>
                 ${latestMusicianNames.length > 0 ? `
                 <p><strong>Zuletzt automatisch hinzugefügte Acts (bis zu 5):</strong><br>
@@ -4745,7 +4889,7 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
                         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                             <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
                             <p>Hallo ${musContact.name},</p>
-                            <p>dein Profil wurde als Top-Match (<strong>${score}%</strong>) für das Event <strong>"${eventTitle}"</strong>${eventRecord.location ? ` in <strong>${eventRecord.location}</strong>` : ''} ausgewählt!</p>
+                            <p>dein Profil wurde als Top-Ergebnis (<strong>${score}% Score</strong>) für das Event <strong>"${eventTitle}"</strong>${eventRecord.location ? ` in <strong>${eventRecord.location}</strong>` : ''} ausgewählt!</p>
                             <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen und die Kontaktdaten für <strong>${MEDIATION_FEE_DISPLAY}</strong> freizuschalten.</p>
                             <p style="text-align: center; margin-top: 24px;">
                                 <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
@@ -5172,7 +5316,7 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
                         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                             <h2 style="color: #2563eb; margin-top: 0;">Passender Musiker für dein Event gefunden 🎵</h2>
                             <p>Hallo ${orgContact.name},</p>
-                            <p><strong>${musicianName}</strong> (Match-Score: <strong>${score}%</strong>) passt perfekt zu deinem Event <strong>"${eventName}"</strong> und hat eine Anfrage gesendet.</p>
+                            <p><strong>${musicianName}</strong> (Score: <strong>${score}%</strong>) passt perfekt zu deinem Event <strong>"${eventName}"</strong> und hat eine Anfrage gesendet.</p>
                             <p>Wenn du die Anfrage annimmst, werden die Kontaktdaten für euch direkt freigeschaltet!</p>
                             <p style="text-align: center; margin-top: 24px;">
                                 <a href="${inboxLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
@@ -6479,6 +6623,120 @@ exports.sendTestWelcomeEmailHttp = functions
         } catch (err) {
             console.error('sendTestWelcomeEmailHttp error:', err);
             res.status(500).json({ success: false, error: err.message });
+        }
+    });
+
+// ==========================================
+// TÄGLICHER NRW-APRIL-COUNTDOWN FÜR MUSIKER
+// Versandzeitpunkte:
+//  - Tag 0 (Registrierung -> via onMusicianProfileCreated)
+//  - 1 Monat nach Registrierung (ab Tag 30, wenn > 7 Tage vor 01.04.)
+//  - 2 Monate nach Registrierung (ab Tag 60, wenn > 7 Tage vor 01.04.)
+//  - 1 Woche vor dem 01. April (daysRemaining === 7)
+//  - 1 Tag vor dem 01. April (daysRemaining === 1)
+// ==========================================
+exports.dailyNrwAprilCountdownCheck = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .pubsub.schedule('0 9 * * *')
+    .timeZone('Europe/Berlin')
+    .onRun(async () => {
+        const db = admin.firestore();
+        const now = new Date();
+        const nowIso = now.toISOString();
+
+        try {
+            const snap = await db.collection('musicians').get();
+            if (snap.empty) {
+                console.log('[dailyNrwAprilCountdownCheck] Keine Musiker-Profile gefunden.');
+                return null;
+            }
+
+            let sentCount = 0;
+
+            for (const doc of snap.docs) {
+                const musician = doc.data() || {};
+                const musicianId = String(doc.id || musician.id || '');
+
+                const isDemoMusician = Boolean(
+                    musician.isDemo === true ||
+                    musicianId.startsWith('mus_gen_') ||
+                    musicianId.startsWith('demo_') ||
+                    musicianId === 'mus_1_dup' ||
+                    /^mus_(\d+|zero|five)$/.test(musicianId)
+                );
+                if (isDemoMusician) continue;
+
+                const tracking = musician.nrwLaunchCountdown || {};
+                const inNrw = tracking.isNrw === true || isNrwMusician(musician);
+                if (!inNrw) continue;
+
+                const createdRaw = tracking.registeredAt || musician.createdAt || null;
+                let createdDate = null;
+                if (createdRaw) {
+                    createdDate = typeof createdRaw.toDate === 'function' ? createdRaw.toDate() : new Date(createdRaw);
+                } else if (doc.createTime && typeof doc.createTime.toDate === 'function') {
+                    createdDate = doc.createTime.toDate();
+                }
+                if (!createdDate || Number.isNaN(createdDate.getTime())) continue;
+
+                const targetIso = tracking.targetDate || getNextAprilFirstIso(createdDate);
+                const daysRemaining = getDaysBetweenIsoDates(now, targetIso);
+
+                // Nach dem 01. April keine Countdown-Mails mehr senden
+                if (daysRemaining <= 0) continue;
+
+                const daysSinceRegistration = Math.floor((now.getTime() - createdDate.getTime()) / (24 * 60 * 60 * 1000));
+
+                // Priorisierte Ermittlung der heute fälligen Mail (max. 1 Mail pro Tag)
+                let stageToSend = null;
+                if (daysRemaining === 1 && !tracking.dayBeforeSentAt) {
+                    stageToSend = 'dayBefore';
+                } else if (daysRemaining === 7 && !tracking.weekBeforeSentAt) {
+                    stageToSend = 'weekBefore';
+                } else if (daysSinceRegistration >= 60 && daysRemaining > 7 && !tracking.month2SentAt) {
+                    stageToSend = 'month2';
+                } else if (daysSinceRegistration >= 30 && daysRemaining > 7 && !tracking.month1SentAt) {
+                    stageToSend = 'month1';
+                }
+
+                if (!stageToSend) continue;
+
+                const userDetails = await getUserDetails(musician.id || musicianId);
+                const email = musician.email || (userDetails ? userDetails.email : null);
+                const name = musician.contactName || musician.name || (userDetails ? userDetails.name : 'Musiker');
+                if (!email) continue;
+
+                const subject = getNrwCountdownSubject(stageToSend, daysRemaining);
+                const html = getNrwAprilCountdownEmailHtml({
+                    userName: name,
+                    profileName: musician.name || 'Dein Act',
+                    location: musician.location || 'NRW',
+                    daysRemaining,
+                    stage: stageToSend,
+                    targetDateLabel: '01. April'
+                });
+
+                await sendEmail({ to: email, subject, html });
+
+                const sentField = `${stageToSend}SentAt`;
+                await doc.ref.set({
+                    nrwLaunchCountdown: {
+                        isNrw: true,
+                        targetDate: targetIso,
+                        registeredAt: createdDate.toISOString(),
+                        [sentField]: nowIso
+                    }
+                }, { merge: true });
+
+                sentCount++;
+            }
+
+            console.log(`[dailyNrwAprilCountdownCheck] Fertig. Versendete NRW-Countdown-Mails: ${sentCount}`);
+            return null;
+        } catch (err) {
+            console.error('[dailyNrwAprilCountdownCheck] Fehler:', err);
+            return null;
         }
     });
 
