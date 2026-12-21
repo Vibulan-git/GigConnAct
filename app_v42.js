@@ -29408,7 +29408,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
                                     </div>
                                 </div>
-                                <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                                <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                                     <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                                     <div class="verm-step-body">
                                         <div class="verm-step-head">
@@ -29418,16 +29418,15 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
                                     </div>
                                 </div>
-                            </div>
-
-                            <div class="verm-guarantee-card" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                                <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                                <div class="verm-guarantee-content">
-                                    <div class="verm-guarantee-head">
-                                        <div class="verm-guarantee-title">100 % Geld-zurück-Garantie</div>
-                                        <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                                    <div class="verm-guarantee-inline-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                                    <div class="verm-guarantee-inline-content">
+                                        <div class="verm-guarantee-head">
+                                            <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
+                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                        </div>
+                                        <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                                     </div>
-                                    <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
                                 </div>
                             </div>
                         </div>
@@ -29580,7 +29579,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
                             <div class="verm-guarantee-content">
                                 <div class="verm-guarantee-head">
-                                    <div class="verm-guarantee-title">100 % Geld-zurück-Garantie</div>
+                                    <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
                                     <i class="fa-solid fa-chevron-down verm-chevron"></i>
                                 </div>
                                 <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
@@ -29612,7 +29611,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
                     ${isAutopilotMode ? `
                     <button type="button" id="btn-mus-inq-browse-market" onclick="if(typeof closeModal === 'function') closeModal(); window.appNavigate('events');" style="width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                        <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
+                        <i class="fa-solid fa-guitar"></i> Selbst nach Gigs schauen
                     </button>
                     ` : ''}
                 </form>
@@ -31271,7 +31270,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
                         </div>
                     </div>
-                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                    <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                         <div class="verm-step-body">
                             <div class="verm-step-head">
@@ -31281,16 +31280,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
                         </div>
                     </div>
-                </div>
-
-                <div class="verm-guarantee-card" onclick="this.classList.toggle('is-open')" role="button" tabindex="0" style="margin-bottom: 1.1rem;">
-                    <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                    <div class="verm-guarantee-content">
-                        <div class="verm-guarantee-head">
-                            <div class="verm-guarantee-title">100 % Geld-zurück-Garantie</div>
-                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                    <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                        <div class="verm-guarantee-inline-icon"><i class="fa-solid fa-shield-halved"></i></div>
+                        <div class="verm-guarantee-inline-content">
+                            <div class="verm-guarantee-head">
+                                <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
+                            <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
                         </div>
-                        <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
                     </div>
                 </div>
 
@@ -31334,7 +31332,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 `))}
                 <button type="button" id="btn-autopilot-browse-market" style="width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                    <i class="fa-solid fa-guitar"></i> Erstmal auf dem Gig-Markt umschauen
+                    <i class="fa-solid fa-guitar"></i> Selbst nach Gigs schauen
                 </button>
             </div>
         `;
