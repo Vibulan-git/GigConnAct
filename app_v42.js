@@ -7790,12 +7790,12 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 3/3: Glass-Pills direkt unter den Buttons (an der bisherigen Zurück-Position) -->
+                <!-- 3/3: 3-Spalten-Trust-Zeile direkt unter den Buttons (ohne Rahmen, Icon + Text) -->
                 <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                     <div class="hero-glass-pills-row is-active" data-pill-set="0">
-                        <span class="hero-glass-pill"><i class="fa-solid fa-star"></i><span>Exklusive Kontakte</span></span>
-                        <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Direkte Anfragen</span></span>
-                        <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Vermittlungsservice</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive Kontakte</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte Anfragen</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Vermittlungsservice</span></span>
                     </div>
                     <div class="hero-glass-pills-row" data-pill-set="1">
                         <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
@@ -7803,8 +7803,8 @@ function renderLandingPage(container, onNavigate) {
                         <span class="hero-glass-pill"><i class="fa-solid fa-champagne-glasses"></i><span>Firmenfeiern</span></span>
                     </div>
                     <div class="hero-glass-pills-row" data-pill-set="2">
-                        <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Anfragen</span></span>
-                        <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Matches</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Anfragen</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Matches</span></span>
                         <span class="hero-glass-pill"><i class="fa-solid fa-unlock-keyhole"></i><span>Vermittlungen</span></span>
                     </div>
                 </div>
