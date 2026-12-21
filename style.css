@@ -9751,6 +9751,10 @@ html, body {
     box-sizing: border-box;
 }
 
+.hero-bottom-dock .logo-marquee-wrapper {
+    margin-bottom: clamp(1.1rem, 3.2vh, 2.5rem) !important;
+}
+
 .hero-medal-flip-scene {
     margin-top: 0 !important;
     max-width: min(1160px, 94vw) !important;
