@@ -7597,6 +7597,12 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
         const animClass = direction === 'forward' ? 'hero-cta-fly-in-right' : 'hero-cta-fly-in-left';
         container.innerHTML = window.getHeroCtaHTML(mode, animClass);
     }
+    const backSlot = document.getElementById('hero-back-slot');
+    if (backSlot) {
+        const showBack = (mode === 'musician' || mode === 'organizer');
+        backSlot.classList.toggle('is-visible', showBack);
+        backSlot.setAttribute('aria-hidden', showBack ? 'false' : 'true');
+    }
     const searchWrapper = document.getElementById('hero-search-wrapper');
     if (searchWrapper) {
         searchWrapper.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
@@ -7607,58 +7613,44 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
 window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'musician') {
         return `
-            <div class="${animClass}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%; box-sizing: border-box;">
-                <div style="display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                    <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                            <i class="fa-solid fa-handshake" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte</span>
-                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">an Veranstalter vermittelt werden</span>
-                        </div>
-                    </button>
-                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                            <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
-                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">Anfragen senden</span>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.72rem, 1.5vw, 0.88rem); font-weight: 600; color: rgba(255, 255, 255, 0.85); margin-top: 0.16rem;">auf dem Gig-Markt</span>
-                        </div>
-                    </button>
-                </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 1.15rem;">
-                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.92); font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
-                        <i class="fa-solid fa-arrow-left"></i> Zurück
-                    </a>
-                </div>
+            <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
+                <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
+                        <i class="fa-solid fa-handshake" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte</span>
+                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">an Veranstalter vermittelt werden</span>
+                    </div>
+                </button>
+                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
+                        <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
+                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">Anfragen senden</span>
+                        <span style="font-family: var(--font-heading); font-size: clamp(0.72rem, 1.5vw, 0.88rem); font-weight: 600; color: rgba(255, 255, 255, 0.85); margin-top: 0.16rem;">auf dem Gig-Markt</span>
+                    </div>
+                </button>
             </div>
         `;
     }
     
     if (mode === 'organizer') {
         return `
-            <div class="${animClass}" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.55rem; width: 100%; box-sizing: border-box;">
-                <div style="display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                    <button class="btn hero-cta-card-btn" onclick="window.showAgencyBookingForm()" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                            <i class="fa-solid fa-handshake" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte</span>
-                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">passende Musiker vermittelt bekommen</span>
-                        </div>
-                    </button>
-                    <button class="btn hero-cta-card-btn" onclick="window.appNavigate('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 168px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                        <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                            <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
-                            <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">Anfragen senden</span>
-                            <span style="font-family: var(--font-heading); font-size: clamp(0.72rem, 1.5vw, 0.88rem); font-weight: 600; color: rgba(255, 255, 255, 0.85); margin-top: 0.16rem;">auf dem Act-Markt</span>
-                        </div>
-                    </button>
-                </div>
-                <div style="width: 100%; display: flex; align-items: center; justify-content: center; pointer-events: auto; margin-top: 1.15rem;">
-                    <a href="javascript:void(0)" onclick="window.setHeroCtaMode('initial', 'back')" style="color: rgba(255, 255, 255, 0.92); font-size: clamp(0.88rem, 2.2vw, 0.98rem); font-weight: 700; text-decoration: none; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; text-shadow: 0 2px 6px rgba(0,0,0,0.75);">
-                        <i class="fa-solid fa-arrow-left"></i> Zurück
-                    </a>
-                </div>
+            <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
+                <button class="btn hero-cta-card-btn" onclick="window.showAgencyBookingForm()" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
+                        <i class="fa-solid fa-handshake" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte</span>
+                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">passende Musiker vermittelt bekommen</span>
+                    </div>
+                </button>
+                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
+                        <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
+                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
+                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">Anfragen senden</span>
+                        <span style="font-family: var(--font-heading); font-size: clamp(0.72rem, 1.5vw, 0.88rem); font-weight: 600; color: rgba(255, 255, 255, 0.85); margin-top: 0.16rem;">auf dem Act-Markt</span>
+                    </div>
+                </button>
             </div>
         `;
     }
@@ -7792,31 +7784,38 @@ function renderLandingPage(container, onNavigate) {
                 </div>
 
                 <!-- 2/3: Hero CTA Buttons (Lila Musiker & Blau Veranstalter -> 2 Folge-Buttons) -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(0.85rem, 2.2vh, 1.85rem) auto 0; box-sizing: border-box;">
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(1.45rem, 3.8vh, 2.9rem) auto 0; box-sizing: border-box;">
                     <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
                         ${window.getHeroCtaHTML('initial')}
                     </div>
                 </div>
+
+                <!-- 3/3: Glass-Pills direkt unter den Buttons (an der bisherigen Zurück-Position) -->
+                <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
+                    <div class="hero-glass-pills-row is-active" data-pill-set="0">
+                        <span class="hero-glass-pill"><i class="fa-solid fa-star"></i><span>Exklusive Kontakte</span></span>
+                        <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Direkte Anfragen</span></span>
+                        <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Vermittlungsservice</span></span>
+                    </div>
+                    <div class="hero-glass-pills-row" data-pill-set="1">
+                        <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
+                        <span class="hero-glass-pill"><i class="fa-solid fa-cake-candles"></i><span>Geburtstage</span></span>
+                        <span class="hero-glass-pill"><i class="fa-solid fa-champagne-glasses"></i><span>Firmenfeiern</span></span>
+                    </div>
+                    <div class="hero-glass-pills-row" data-pill-set="2">
+                        <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Anfragen</span></span>
+                        <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Matches</span></span>
+                        <span class="hero-glass-pill"><i class="fa-solid fa-unlock-keyhole"></i><span>Vermittlungen</span></span>
+                    </div>
+                </div>
                 </div>
 
-                <!-- Bottom Dock: Infos (Glass-Pills) + Legal-Leiste sauber am unteren Bildschirmrand -->
+                <!-- Bottom Dock: Zurück-Button (im Musiker-/Veranstalter-Modus) + Legal-Leiste am unteren Bildschirmrand -->
                 <div class="hero-bottom-dock">
-                    <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
-                        <div class="hero-glass-pills-row is-active" data-pill-set="0">
-                            <span class="hero-glass-pill"><i class="fa-solid fa-star"></i><span>Exklusive Kontakte</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Direkte Anfragen</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Vermittlungsservice</span></span>
-                        </div>
-                        <div class="hero-glass-pills-row" data-pill-set="1">
-                            <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-cake-candles"></i><span>Geburtstage</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-champagne-glasses"></i><span>Firmenfeiern</span></span>
-                        </div>
-                        <div class="hero-glass-pills-row" data-pill-set="2">
-                            <span class="hero-glass-pill"><i class="fa-solid fa-paper-plane"></i><span>Anfragen</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-handshake"></i><span>Matches</span></span>
-                            <span class="hero-glass-pill"><i class="fa-solid fa-unlock-keyhole"></i><span>Vermittlungen</span></span>
-                        </div>
+                    <div class="hero-back-slot" id="hero-back-slot" aria-hidden="true">
+                        <a href="javascript:void(0)" class="hero-back-btn" onclick="window.setHeroCtaMode('initial', 'back')">
+                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                        </a>
                     </div>
 
                 <!-- 5. Sleek Discreet Hero Footer / Legal Bar (Perfect Optical & Geometrical Centering) -->
