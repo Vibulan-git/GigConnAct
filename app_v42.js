@@ -9747,28 +9747,28 @@ function renderMarket(container, type, onNavigate) {
                     <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar theme-musician is-nrw-unified ${isUserLoggedIn ? 'is-static-single' : ''}" role="region" aria-label="Aktionen und Schnellaktionen">
                         ${!isUserLoggedIn ? `
                         <div class="market-sticky-verm-face market-sticky-verm-phase-1 nrw-face-highlight" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge"><i class="fa-solid fa-gift"></i> Gewinnspiel</span>
+                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
                             <span class="market-bar-text">Meld dich jetzt an und gewinne einen <strong class="market-bar-gold">100&nbsp;&euro; Music Store Gutschein</strong>!</span>
                             <span class="market-bar-cta-pill">Jetzt anmelden <i class="fa-solid fa-arrow-right"></i></span>
                         </div>
                         <div class="market-sticky-verm-face market-sticky-verm-phase-2 nrw-face-launch" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge"><i class="fa-solid fa-rocket"></i> Ab 01.04.</span>
+                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-rocket"></i></span>
                             <span class="market-bar-text">Am <strong>01.04.</strong> öffnen wir den Markt für Veranstalter, sodass du ab dann direkt Kontakte knüpfen kannst.</span>
                             <span class="market-bar-cta-pill">Profil erstellen <i class="fa-solid fa-plus"></i></span>
                         </div>
                         <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge"><i class="fa-solid fa-guitar"></i> Kostenlos</span>
+                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-guitar"></i></span>
                             <span class="market-bar-text"><strong>Kostenlos Anfragen senden und erhalten</strong> – starte direkt mit deinem Musiker-Profil.</span>
                             <span class="market-bar-cta-pill">Profil erstellen <i class="fa-solid fa-plus"></i></span>
                         </div>
                         <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge"><i class="fa-solid fa-handshake"></i> Service</span>
+                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
                             <span class="market-bar-text"><strong>Keine Zeit selbst zu suchen?</strong> Lass uns passende Gigs für dich finden.</span>
                             <span class="market-bar-cta-pill">Zum Vermittlungsservice <i class="fa-solid fa-arrow-right"></i></span>
                         </div>
                         ` : `
                         <div class="market-sticky-verm-face nrw-face-launch is-static-face" role="status">
-                            <span class="market-bar-badge"><i class="fa-solid fa-rocket"></i> Ab 01.04.</span>
+                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-rocket"></i></span>
                             <span class="market-bar-text">Du bist dabei! Am <strong>01.04.</strong> öffnen wir den Markt für Veranstalter, sodass du ab dann direkt Kontakte knüpfen kannst.</span>
                         </div>
                         `}
