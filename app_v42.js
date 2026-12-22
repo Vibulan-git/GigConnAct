@@ -9891,7 +9891,6 @@ function renderMarket(container, type, onNavigate) {
                             </div>
                             <div class="market-action-banner-copy">
                                 <div class="market-action-banner-title">${isEvents ? 'Bereit für Live-Auftritte?' : 'Passenden Act anfragen?'}</div>
-                                <div class="market-action-banner-sub">${isEvents ? 'Erstelle kostenlos dein Profil oder lass dich vermitteln.' : 'Lade kostenlos dein Event hoch oder nutze unseren Vermittlungsservice.'}</div>
                             </div>
                         </div>
                         <div class="market-action-banner-btns">
