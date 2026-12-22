@@ -8537,13 +8537,13 @@ window.showMarketWelcomeOverlay = function(marketType) {
             pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
             title: 'Events entdecken',
-            desc: 'Schau dich unverbindlich um und filtere Events nach Region, Genre, Datum und Gage.'
+            desc: 'Schau dich unverbindlich auf dem <strong style="color: #7c3aed;">Gig-Markt</strong> um und filtere Events nach Region, Genre, Datum und Gage.'
         },
         {
             pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
-            desc: 'Erstelle in 2 Minuten kostenlos dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events online gehen.'
+            desc: 'Erstelle in 2 Minuten kostenlos dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events auf dem <strong style="color: #7c3aed;">Gig-Markt</strong> online gehen.'
         },
         {
             pill: 'Schritt 3 von 3',
@@ -8563,13 +8563,13 @@ window.showMarketWelcomeOverlay = function(marketType) {
             pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
             title: 'Live-Acts entdecken',
-            desc: 'Stöbere unverbindlich durch Musiker, Bands und DJs nach Genre, Region und Budget.'
+            desc: 'Stöbere unverbindlich auf dem <strong style="color: #7c3aed;">Act-Markt</strong> durch Musiker, Bands und DJs nach Genre, Region und Budget.'
         },
         {
             pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
-            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – damit du direkt passende Live-Musiker, Bands und DJs kontaktieren kannst.'
+            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – damit du auf dem <strong style="color: #7c3aed;">Act-Markt</strong> direkt passende Live-Musiker, Bands und DJs kontaktieren kannst.'
         },
         {
             pill: 'Schritt 3 von 3',
@@ -8591,14 +8591,13 @@ window.showMarketWelcomeOverlay = function(marketType) {
     overlay.className = `market-welcome-overlay ${themeClass}`;
     overlay.setAttribute('role', 'dialog');
     overlay.setAttribute('aria-modal', 'true');
-    overlay.setAttribute('aria-labelledby', 'market-welcome-title');
+    overlay.setAttribute('aria-label', title);
     overlay.innerHTML = `
         <div class="market-welcome-card">
             <button type="button" class="market-welcome-close-btn" id="market-welcome-close-btn" aria-label="Schließen">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div class="market-welcome-body">
-                <h2 class="market-welcome-title" id="market-welcome-title">${title}</h2>
+            <div class="market-welcome-body" style="padding-top: 2.6rem;">
                 ${window.renderOnboardingCarouselHTML({
                     id: 'market-welcome-carousel',
                     theme: isGigMarket ? 'musician' : 'organizer',
