@@ -15198,16 +15198,11 @@ function renderOrganizerEventItem(e, isActive) {
                             <i class="fa-solid fa-location-dot" style="color: ${themeColor}; width: 16px; text-align: center;"></i>
                             <span>${window.normalizeCityName(e.location)}</span>
                         </div>
-                        <!-- 3. Datum -->
-                        <div style="display: flex; align-items: center; gap: 0.6rem;">
-                            <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 16px; text-align: center;"></i>
-                            <span>${formattedDate}</span>
-                        </div>
-                        <!-- 4. Gesucht (Musiker-Typen) + Mehr Details Button -->
-                        <div id="tile-type-row-${e.id}" class="tile-details-toggle-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: nowrap; line-height: 1.35; margin-top: 0.15rem;">
-                            <div style="display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; overflow: hidden;">
-                                <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 16px; text-align: center; flex-shrink: 0;"></i>
-                                <span id="tile-type-preview-${e.id}" class="tile-type-preview-text" style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.35;">${formatTruncatedValue((Array.isArray(e.musicianTypes) && e.musicianTypes.length > 0) ? e.musicianTypes : (typeof e.musicianTypes === 'string' && e.musicianTypes.trim() !== '' ? e.musicianTypes : (e.musicianType || 'Solo / Band')), themeColor, e.id, 'musiciantype')}</span>
+                        <!-- 3. Datum + Mehr Details Button -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0;">
+                                <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 16px; text-align: center; flex-shrink: 0;"></i>
+                                <span>${formattedDate}</span>
                             </div>
                             <button id="toggle-details-btn-${e.id}" onclick="event.stopPropagation(); window.toggleTileDetails('${e.id}')" style="background: none; border: none; padding: 0.1rem 0.25rem; cursor: pointer; color: ${themeColor}; font-family: var(--font-heading); font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; flex-shrink: 0; white-space: nowrap; margin-left: auto; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.75';" onmouseout="this.style.opacity='1';">
                                 <span id="toggle-text-${e.id}">Mehr Details</span>
@@ -15218,6 +15213,11 @@ function renderOrganizerEventItem(e, isActive) {
 
                     <!-- Collapsible details wrapper (standardmäßig eingeklappt) -->
                     <div id="collapsible-details-${e.id}" style="display: none; flex-direction: column; gap: 0.45rem; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem; font-size: 0.84rem; color: var(--text-main);">
+                        <!-- 4. Gesucht (Musiker-Typen) -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.6rem; line-height: 1.35;">
+                            <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 16px; text-align: center; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                            <span style="flex: 1;">${formatTruncatedValue((Array.isArray(e.musicianTypes) && e.musicianTypes.length > 0) ? e.musicianTypes : (typeof e.musicianTypes === 'string' && e.musicianTypes.trim() !== '' ? e.musicianTypes : (e.musicianType || 'Solo / Band')), themeColor, e.id, 'musiciantype', true)}</span>
+                        </div>
                         <!-- 5. Genres -->
                         <div style="display: flex; align-items: flex-start; gap: 0.6rem; line-height: 1.35;">
                             <i class="fa-solid fa-music" style="color: ${themeColor}; width: 16px; text-align: center; margin-top: 0.15rem;"></i>
@@ -15798,16 +15798,11 @@ function renderMyMusicianItem(m, isActive) {
                             <i class="fa-solid fa-location-dot" style="color: ${themeColor}; width: 16px; text-align: center;"></i>
                             <span>${window.normalizeCityName(m.location)}</span>
                         </div>
-                        <!-- 3. Verfügbarkeit -->
-                        <div style="display: flex; align-items: center; gap: 0.6rem;">
-                            <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 16px; text-align: center;"></i>
-                            <span>${availDaysStr}</span>
-                        </div>
-                        <!-- 4. Event-Typen (Gesucht) + Mehr Details Button -->
-                        <div id="tile-type-row-${m.id}" class="tile-details-toggle-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: nowrap; line-height: 1.35; margin-top: 0.15rem;">
-                            <div style="display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0; overflow: hidden;">
-                                <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 16px; text-align: center; flex-shrink: 0;"></i>
-                                <span id="tile-type-preview-${m.id}" class="tile-type-preview-text" style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.35;">${formatTruncatedValue(m.eventTypes && m.eventTypes.length > 0 ? m.eventTypes : ['Hochzeit', 'Geburtstag', 'Firmenfeier'], themeColor, m.id, 'eventtypes')}</span>
+                        <!-- 3. Verfügbarkeit + Mehr Details Button -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;">
+                            <div style="display: flex; align-items: center; gap: 0.6rem; flex: 1; min-width: 0;">
+                                <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 16px; text-align: center; flex-shrink: 0;"></i>
+                                <span>${availDaysStr}</span>
                             </div>
                             <button id="toggle-details-btn-${m.id}" onclick="event.stopPropagation(); window.toggleTileDetails('${m.id}')" style="background: none; border: none; padding: 0.1rem 0.25rem; cursor: pointer; color: ${themeColor}; font-family: var(--font-heading); font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; flex-shrink: 0; white-space: nowrap; margin-left: auto; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.75';" onmouseout="this.style.opacity='1';">
                                 <span id="toggle-text-${m.id}">Mehr Details</span>
@@ -15818,6 +15813,11 @@ function renderMyMusicianItem(m, isActive) {
 
                     <!-- Collapsible details wrapper (standardmäßig eingeklappt) -->
                     <div id="collapsible-details-${m.id}" style="display: none; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem; font-size: 0.84rem; color: var(--text-main);">
+                        <!-- 4. Event-Typen (Gesucht) -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.6rem; line-height: 1.35; margin-bottom: 0.45rem;">
+                            <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 16px; text-align: center; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                            <span style="flex: 1;">${formatTruncatedValue(m.eventTypes && m.eventTypes.length > 0 ? m.eventTypes : ['Hochzeit', 'Geburtstag', 'Firmenfeier'], themeColor, m.id, 'eventtypes')}</span>
+                        </div>
                         <!-- 5. Genres bis 10. Gage + Social Links rechts daneben (startend ab Genres) -->
                         <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem;">
                             <div style="display: flex; flex-direction: column; gap: 0.45rem; flex: 1; min-width: 0;">
@@ -25822,17 +25822,11 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                             <span style="flex: 1;">${formatTruncatedValue(window.normalizeCityName(item.location || 'Deutschlandweit'), themeColor, item.id, 'location')}</span>
                         </div>
                         
-                        <!-- 3. Datum -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35;">
-                            <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
-                            <span style="word-break: break-word; line-height: 1.35; flex: 1;">${dateDisplay}</span>
-                        </div>
-
-                        <!-- 4. Gesuchte Musiker-Typen + 'Mehr Details' Button -->
-                        <div id="tile-type-row-${item.id}" class="tile-details-toggle-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: nowrap; line-height: 1.35; margin-top: 0.15rem;">
-                            <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; overflow: hidden;">
-                                <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; flex-shrink: 0;"></i>
-                                <span id="tile-type-preview-${item.id}" class="tile-type-preview-text" style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.35;">${formatTruncatedValue((Array.isArray(item.musicianTypes) && item.musicianTypes.length > 0) ? item.musicianTypes : (typeof item.musicianTypes === 'string' && item.musicianTypes.trim() !== '' ? item.musicianTypes : (item.musicianType || 'Solo / Band')), themeColor, item.id, 'musiciantype')}</span>
+                        <!-- 3. Datum + 'Mehr Details' Button -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; line-height: 1.35;">
+                            <div style="display: flex; align-items: flex-start; gap: 0.75rem; flex: 1; min-width: 0;">
+                                <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                                <span style="word-break: break-word; line-height: 1.35; flex: 1;">${dateDisplay}</span>
                             </div>
                             <button id="toggle-details-btn-${item.id}" onclick="event.stopPropagation(); window.toggleTileDetails('${item.id}')" style="background: none; border: none; padding: 0.1rem 0.25rem; cursor: pointer; color: ${themeColor}; font-family: var(--font-heading); font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; flex-shrink: 0; white-space: nowrap; margin-left: auto; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.75';" onmouseout="this.style.opacity='1';">
                                 <span id="toggle-text-${item.id}">Mehr Details</span>
@@ -25843,6 +25837,11 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
 
                     <!-- Collapsible details wrapper (opens on click with all remaining infos) für Events -->
                     <div id="collapsible-details-${item.id}" style="display: none; flex-direction: column; gap: 0.5rem; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem;">
+                        <!-- 4. Gesuchte Musiker-Typen -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                            <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                            <span style="flex: 1;">${formatTruncatedValue((Array.isArray(item.musicianTypes) && item.musicianTypes.length > 0) ? item.musicianTypes : (typeof item.musicianTypes === 'string' && item.musicianTypes.trim() !== '' ? item.musicianTypes : (item.musicianType || 'Solo / Band')), themeColor, item.id, 'musiciantype')}</span>
+                        </div>
                         ${eventTimeDisplay ? `
                         <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
                             <i class="fa-regular fa-clock" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
@@ -25913,17 +25912,11 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                             <span style="flex: 1;">${formatTruncatedValue(window.normalizeCityName(item.location || 'Deutschlandweit'), themeColor, item.id, 'location')}</span>
                         </div>
                         
-                        <!-- 3. Datum/Verfügbarkeit -->
-                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35;">
-                            <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
-                            <span style="word-break: break-word; line-height: 1.35; flex: 1;">${dateDisplay}</span>
-                        </div>
-
-                        <!-- 4. Event-Typen + 'Mehr Details' Button -->
-                        <div id="tile-type-row-${item.id}" class="tile-details-toggle-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: nowrap; line-height: 1.35; margin-top: 0.15rem;">
-                            <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; overflow: hidden;">
-                                <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; flex-shrink: 0;"></i>
-                                <span id="tile-type-preview-${item.id}" class="tile-type-preview-text" style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.35;">${formatTruncatedValue(item.eventTypes && item.eventTypes.length > 0 ? item.eventTypes : ['Hochzeit', 'Geburtstag', 'Firmenfeier'], themeColor, item.id, 'eventtypes')}</span>
+                        <!-- 3. Datum/Verfügbarkeit + 'Mehr Details' Button -->
+                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; line-height: 1.35;">
+                            <div style="display: flex; align-items: flex-start; gap: 0.75rem; flex: 1; min-width: 0;">
+                                <i class="fa-solid fa-calendar-days" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                                <span style="word-break: break-word; line-height: 1.35; flex: 1;">${dateDisplay}</span>
                             </div>
                             <button id="toggle-details-btn-${item.id}" onclick="event.stopPropagation(); window.toggleTileDetails('${item.id}')" style="background: none; border: none; padding: 0.1rem 0.25rem; cursor: pointer; color: ${themeColor}; font-family: var(--font-heading); font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; flex-shrink: 0; white-space: nowrap; margin-left: auto; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.75';" onmouseout="this.style.opacity='1';">
                                 <span id="toggle-text-${item.id}">Mehr Details</span>
@@ -25934,6 +25927,11 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
 
                     <!-- Collapsible details wrapper (opens on click with all remaining infos) -->
                     <div id="collapsible-details-${item.id}" style="display: none; flex-direction: column; width: 100%; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem;">
+                        <!-- 4. Event-Typen -->
+                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">
+                            <i class="fa-solid fa-magnifying-glass" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                            <span style="flex: 1;">${formatTruncatedValue(item.eventTypes && item.eventTypes.length > 0 ? item.eventTypes : ['Hochzeit', 'Geburtstag', 'Firmenfeier'], themeColor, item.id, 'eventtypes')}</span>
+                        </div>
                         ${(Array.isArray(item.musicianTypes) && item.musicianTypes.length > 1) ? `
                         <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main); margin-bottom: 0.5rem;">
                             <i class="fa-solid fa-guitar" style="color: ${themeColor}; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
@@ -28527,17 +28525,11 @@ window.renderRecommendationPage = async function(container, mediationId) {
                                             <span style="flex: 1;">${(mus.location || 'Deutschlandweit').split(' (')[0]}</span>
                                         </div>
 
-                                        <!-- 3. Verfügbarkeit -->
-                                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35;">
-                                            <i class="fa-solid fa-calendar-days" style="color: #2563eb; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
-                                            <span style="word-break: break-word; line-height: 1.35; flex: 1;">${dateDisplay}</span>
-                                        </div>
-
-                                        <!-- 4. Event-Typen + 'Mehr Details' Button -->
-                                        <div id="tile-type-row-${mus.id}" class="tile-details-toggle-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: nowrap; line-height: 1.35; margin-top: 0.15rem;">
-                                            <div style="display: flex; align-items: center; gap: 0.75rem; flex: 1; min-width: 0; overflow: hidden;">
-                                                <i class="fa-solid fa-magnifying-glass" style="color: #2563eb; width: 18px; text-align: center; font-size: 0.95rem; flex-shrink: 0;"></i>
-                                                <span id="tile-type-preview-${mus.id}" class="tile-type-preview-text" style="flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; line-height: 1.35;">${formatTruncatedValue(mus.eventTypes && mus.eventTypes.length > 0 ? mus.eventTypes : ['Hochzeit', 'Geburtstag', 'Firmenfeier'], '#2563eb', mus.id, 'eventtypes')}</span>
+                                        <!-- 3. Verfügbarkeit + 'Mehr Details' Button -->
+                                        <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; line-height: 1.35;">
+                                            <div style="display: flex; align-items: flex-start; gap: 0.75rem; flex: 1; min-width: 0;">
+                                                <i class="fa-solid fa-calendar-days" style="color: #2563eb; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                                                <span style="word-break: break-word; line-height: 1.35; flex: 1;">${dateDisplay}</span>
                                             </div>
                                             <button id="toggle-details-btn-${mus.id}" onclick="event.stopPropagation(); window.toggleTileDetails('${mus.id}')" style="background: none; border: none; padding: 0.1rem 0.25rem; cursor: pointer; color: #2563eb; font-family: var(--font-heading); font-size: 0.82rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.35rem; border-radius: 6px; flex-shrink: 0; white-space: nowrap; margin-left: auto; transition: opacity 0.2s;" onmouseover="this.style.opacity='0.75';" onmouseout="this.style.opacity='1';">
                                                 <span id="toggle-text-${mus.id}">Mehr Details</span>
@@ -28548,6 +28540,11 @@ window.renderRecommendationPage = async function(container, mediationId) {
 
                                     <!-- Collapsible details wrapper -->
                                     <div id="collapsible-details-${mus.id}" style="display: none; flex-direction: column; gap: 0.5rem; border-top: 1px dashed var(--border-glass); padding-top: 0.5rem; margin-top: 0.2rem; margin-bottom: 0.6rem;">
+                                        <!-- 4. Event-Typen -->
+                                        <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
+                                            <i class="fa-solid fa-magnifying-glass" style="color: #2563eb; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem; flex-shrink: 0;"></i>
+                                            <span style="flex: 1;">${formatTruncatedValue(mus.eventTypes && mus.eventTypes.length > 0 ? mus.eventTypes : ['Hochzeit', 'Geburtstag', 'Firmenfeier'], '#2563eb', mus.id, 'eventtypes')}</span>
+                                        </div>
                                         <!-- 5. Genres -->
                                         <div style="display: flex; align-items: flex-start; gap: 0.75rem; line-height: 1.35; font-size: 0.88rem; color: var(--text-main);">
                                             <i class="fa-solid fa-music" style="color: #2563eb; width: 18px; text-align: center; font-size: 0.95rem; margin-top: 0.15rem;"></i>
