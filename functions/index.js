@@ -1470,51 +1470,86 @@ exports.sendChatMessage = functions
 
 function buildMusicianWelcomeEmailHtml(name, profileName) {
     return `
-        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #fafafa;">
-            <div style="text-align: center; margin-bottom: 18px;">
-                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 66px; height: 66px; object-fit: contain;">
-            </div>
-            <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.45rem; text-align: center;">Willkommen bei GigConnAct! 🎉</h2>
-            <p>Hallo ${name},</p>
-            <p>dein Musiker-Profil <strong>„${profileName}“</strong> ist ab sofort online auf GigConnAct!</p>
-            <p><strong>So nutzt du GigConnAct jetzt optimal:</strong></p>
-            <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
-                <li><strong>Selbst auf dem Gig-Markt:</strong> Stöbere kostenlos durch aktuelle Events, sende &amp; erhalte Anfragen. Erst bei einem gegenseitigen Match entscheidest du, ob du Kontaktdaten &amp; Chat für einmalig <strong>6,99 €</strong> freischaltest.</li>
-                <li><strong>Bequemer – unser Vermittlungsservice:</strong> Da dein Profil bereits fertig angelegt ist, kannst du mit einem Klick unseren automatischen Vermittlungsservice aktivieren (<strong>S: 3 Monate 17,99 €</strong> · <strong>M: 6 Monate 29,99 €</strong> · <strong>L: 12 Monate 49,99 €</strong>). Wir schlagen dein Profil laufend passenden Events vor – akzeptierte Kontakte werden direkt <strong>kostenlos</strong> freigeschaltet!</li>
-            </ul>
-            <div style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; font-size: 0.9rem; color: #065f46;">
-                <strong>100 % Geld-zurück-Garantie:</strong> Entstehen während der gesamten Laufzeit deines Pakets nicht mindestens 1 Vermittlung (Paket S), 2 Vermittlungen (Paket M) bzw. 3 Vermittlungen (Paket L), bekommst du dein Geld zurück.
-            </div>
-            <p style="margin-top: 22px; text-align: center;">
-                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background: #7c3aed; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum Vermittlungsservice (ab 17,99 €)</a><br>
-                <a href="https://www.gigconnact.de/#/events" style="background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; padding: 10px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 6px;">Zum Gig-Markt</a>
-            </p>
-            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 26px; margin-bottom: 14px;">
-            <p style="font-size: 0.8rem; color: #94a3b8; text-align: center;">GigConnAct — Deine Vermittlungsplattform für Live-Musik</p>
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                <tr>
+                    <td style="height: 5px; background-color: #7c3aed; background-image: linear-gradient(90deg, #7c3aed 0%, #2563eb 100%);"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 28px 28px 22px;">
+                        <div style="text-align: center; margin-bottom: 16px;">
+                            <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 54px; height: 54px; object-fit: contain;">
+                        </div>
+                        <h2 style="margin: 0 0 12px; font-size: 22px; color: #0f172a; text-align: center;">Willkommen bei GigConnAct! 🎸</h2>
+                        <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${name},</p>
+                        <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #334155;">
+                            schön, dass du dabei bist! Dein Musiker-Profil <strong>„${profileName}“</strong> ist ab sofort online.
+                        </p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 22px;">
+                            <tr>
+                                <td style="padding: 14px 16px; font-size: 14px; line-height: 1.6; color: #334155;">
+                                    <div style="margin-bottom: 6px;"><strong style="color: #6d28d9;">Gig-Markt:</strong> Events entdecken &amp; direkt Anfragen senden – ohne Abo.</div>
+                                    <div><strong style="color: #6d28d9;">Vermittlungsservice:</strong> Auf Wunsch vermitteln wir dich automatisch an passende Veranstalter.</div>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="text-align: center;">
+                            <a href="https://www.gigconnact.de/#/events" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Zum Gig-Markt</a>
+                            <div style="margin-top: 12px;">
+                                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="color: #6d28d9; font-size: 13px; font-weight: 600; text-decoration: none;">Oder Vermittlungsservice entdecken →</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+                        GigConnAct — Deine Vermittlungsplattform für Live-Musik
+                    </td>
+                </tr>
+            </table>
         </div>
     `;
 }
 
 function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
     return `
-        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #fafafa;">
-            <div style="text-align: center; margin-bottom: 18px;">
-                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 66px; height: 66px; object-fit: contain;">
-            </div>
-            <h2 style="color: #2563eb; margin-top: 0; font-size: 1.45rem; text-align: center;">Dein Event ist online! 🎉</h2>
-            <p>Hallo ${submitterName},</p>
-            <p>dein Event <strong>„${eventName}“</strong> ist ab sofort online auf GigConnAct – für dich als Veranstalter vollständig <strong>kostenlos</strong>!</p>
-            <p><strong>Du hast jetzt zwei einfache Möglichkeiten:</strong></p>
-            <ul style="line-height: 1.65; padding-left: 1.2rem; margin: 0.6rem 0 1rem;">
-                <li><strong>Kostenloser Vermittlungsservice:</strong> Lass dein Event automatisch an die besten passenden Top-Acts senden – wir suchen so lange für dich weiter, bis deine gewünschte Anzahl erreicht ist (komplett kostenlos).</li>
-                <li><strong>Selbst auf dem Act-Markt:</strong> Stöbere frei durch alle Musiker-Profile und sende direkt Anfragen an deine Favoriten.</li>
-            </ul>
-            <p style="margin-top: 22px; text-align: center;">
-                <a href="https://www.gigconnact.de/#/vermittlungen" style="background: #2563eb; color: #fff; padding: 13px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-bottom: 10px;">Zum kostenlosen Vermittlungsservice</a><br>
-                <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; padding: 10px 22px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; margin-top: 6px;">Zum Act-Markt</a>
-            </p>
-            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 26px; margin-bottom: 14px;">
-            <p style="font-size: 0.8rem; color: #94a3b8; text-align: center;">GigConnAct — Deine Vermittlungsplattform für Live-Musik</p>
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                <tr>
+                    <td style="height: 5px; background-color: #2563eb; background-image: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);"></td>
+                </tr>
+                <tr>
+                    <td style="padding: 28px 28px 22px;">
+                        <div style="text-align: center; margin-bottom: 16px;">
+                            <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 54px; height: 54px; object-fit: contain;">
+                        </div>
+                        <h2 style="margin: 0 0 12px; font-size: 22px; color: #0f172a; text-align: center;">Willkommen bei GigConnAct! 🎉</h2>
+                        <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${submitterName},</p>
+                        <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #334155;">
+                            dein Event <strong>„${eventName}“</strong> ist jetzt kostenlos auf GigConnAct online.
+                        </p>
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 22px;">
+                            <tr>
+                                <td style="padding: 14px 16px; font-size: 14px; line-height: 1.6; color: #334155;">
+                                    <div style="margin-bottom: 6px;"><strong style="color: #1d4ed8;">Act-Markt:</strong> Musiker-Profile entdecken &amp; direkt kostenlos anfragen.</div>
+                                    <div><strong style="color: #1d4ed8;">Vermittlungsservice:</strong> Auf Wunsch fragen wir automatisch passende Top-Acts für dich an – 100 % kostenlos.</div>
+                                </td>
+                            </tr>
+                        </table>
+                        <div style="text-align: center;">
+                            <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Zum Act-Markt</a>
+                            <div style="margin-top: 12px;">
+                                <a href="https://www.gigconnact.de/#/vermittlungen" style="color: #1d4ed8; font-size: 13px; font-weight: 600; text-decoration: none;">Oder kostenlosen Vermittlungsservice starten →</a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+                        GigConnAct — Deine Vermittlungsplattform für Live-Musik
+                    </td>
+                </tr>
+            </table>
         </div>
     `;
 }
@@ -1656,12 +1691,14 @@ exports.onMusicianProfileCreated = functions
         const phone = musician.phone || (userDetails ? userDetails.phone : null);
         const name = musician.contactName || musician.name || (userDetails ? userDetails.name : 'Nutzer');
 
-        if (email) {
+        const isCreatedViaAutopilot = Boolean(musician.createdViaAutopilot === true);
+
+        if (email && !isCreatedViaAutopilot) {
             const musicianSubject = `Willkommen bei GigConnAct! Dein Musiker-Profil ist online 🎸`;
             const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act');
             await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml });
 
-            // NRW-Musiker: Sofortige Countdown-Mail am 1. Tag der Registrierung (Ziel: 01. April)
+            // NRW-Musiker mit eigenem Account: Sofortige Countdown-Mail am 1. Tag der Registrierung (Ziel: 01. April)
             if (isNrwMusician(musician)) {
                 const now = new Date();
                 const nowIso = now.toISOString();
@@ -1738,8 +1775,14 @@ exports.onEventProfileCreated = functions
         }
         const userDetails = await getUserDetails(event.creatorId);
 
-        // Determine true submitter / contact info (especially for agency requests / mediation inquiries where public event fields are masked with GigConnAct placeholder contacts)
-        const isAgencyRequest = Boolean(event.isAgencyRequest || event.isMediation || event.contactType === 'mediation');
+        // Determine true submitter / contact info (especially for agency requests / mediation inquiries / Vermittlungsservice where no regular Welcome/Event-Online mail should be sent)
+        const isAgencyRequest = Boolean(
+            event.isAgencyRequest ||
+            event.isMediation ||
+            event.contactType === 'mediation' ||
+            event.source === 'auto_offer_request' ||
+            event.autoDispatchEnabled === true
+        );
 
         // Submitter Name
         let submitterName = event.clientName || null;
@@ -5228,36 +5271,46 @@ exports.createAutoMatchEventRequest = functions
                 updatedAt: new Date().toISOString()
             });
 
-            // 1-Klick Magic-Link an den Veranstalter senden (damit er jederzeit Status sehen & selbst stöbern kann)
+            // 1-Klick Magic-Link an den Veranstalter senden (Bestätigung Formular-Eingang + Status-Link)
             const actionCodeSettings = {
-                url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=organizer`,
+                url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=organizer#/vermittlungen`,
                 handleCodeInApp: true
             };
             const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
             const dispatchedLine = waveRes.dispatchedCount > 0
-                ? `wir haben dein Event <strong>„${eventTitle}“</strong> soeben automatisch an die <strong>${waveRes.dispatchedCount} besten passenden Top-Acts</strong> auf GigConnAct gesendet.`
-                : `dein Event <strong>„${eventTitle}“</strong> ist ab sofort aktiv im kostenlosen Vermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event automatisch an sie weiter.`;
-            const mailSubject = waveRes.dispatchedCount > 0
-                ? `Vermittlungsservice gestartet: ${waveRes.dispatchedCount} Top-Acts angefragt 🎵`
-                : `Vermittlungsservice für „${eventTitle}“ ist aktiv 🎵`;
+                ? `Wir haben bereits die <strong>${waveRes.dispatchedCount} bestpassendsten Musiker</strong> für dein Event <strong>„${eventTitle}“</strong> kontaktiert.`
+                : `Wir kontaktieren ab sofort automatisch die bestpassendsten Musiker für dein Event <strong>„${eventTitle}“</strong>, sobald passende Acts verfügbar sind.`;
+            const mailSubject = `Deine Anfrage zum Vermittlungsservice ist eingegangen 🎵`;
             await sendEmail({
                 to: emailRaw,
                 subject: mailSubject,
                 html: `
-                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                        <h2 style="color: #2563eb; margin-top: 0;">Dein Vermittlungsservice ist aktiv! 🚀</h2>
-                        <p>Hallo ${nameRaw},</p>
-                        <p>${dispatchedLine}</p>
-                        <p><strong>Wie geht es weiter?</strong></p>
-                        <ul style="line-height: 1.6; padding-left: 1.2rem;">
-                            <li>Interessierte Top-Acts nehmen deine Anfrage an und melden sich nach Freischaltung direkt bei dir.</li>
-                            <li>Wir suchen automatisch so lange weiter und fragen die nächstbesten passenden Top-Acts an, bis deine gewünschte Anzahl von <strong>${cleanTargetCount} Top-Acts</strong> erreicht ist.</li>
-                            <li>Du kannst dich über den Button unten jederzeit einloggen, den Status verfolgen und zusätzlich frei auf dem Act-Markt stöbern.</li>
-                        </ul>
-                        <p style="text-align: center; margin-top: 24px;">
-                            <a href="${magicLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Anfragen &amp; Act-Markt</a>
-                        </p>
-                        <p style="font-size: 0.82rem; color: #64748b; margin-top: 20px;">Deine Kontaktdaten bleiben geschützt und werden erst nach einem bestätigten Match und Freischaltung weitergegeben.</p>
+                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                            <tr>
+                                <td style="height: 5px; background-color: #2563eb;"></td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 28px 28px 22px;">
+                                    <div style="text-align: center; margin-bottom: 16px;">
+                                        <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                    </div>
+                                    <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Anfrage ist eingegangen</h2>
+                                    <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${nameRaw},</p>
+                                    <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren kostenlosen Vermittlungsservice ist bei uns eingegangen.</p>
+                                    <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">${dispatchedLine} Sobald interessierte Musiker zusagen, erhaltet ihr direkt eure Kontaktdaten (bis zu <strong>${cleanTargetCount} Top-Acts</strong>).</p>
+                                    <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Vermittlungsservices kannst du dir jederzeit hier anschauen:</p>
+                                    <div style="text-align: center;">
+                                        <a href="${magicLink}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Vermittlungsservices ansehen</a>
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+                                    GigConnAct — Vermittlungsservice für Live-Musik
+                                </td>
+                            </tr>
+                        </table>
                     </div>
                 `
             });
@@ -6321,6 +6374,7 @@ exports.createMusicianAutopilotWithProfile = functions
                 email: emailRaw,
                 phone: phoneRaw,
                 hidePhone: Boolean(musicianData.hidePhone),
+                createdViaAutopilot: !isFreeAccount,
                 inquiryCount: 0,
                 maxInquiries: DEFAULT_MUSICIAN_MAX_INQUIRIES,
                 isOnline: true,
@@ -6330,33 +6384,51 @@ exports.createMusicianAutopilotWithProfile = functions
 
             await db.collection('musicians').doc(musicianId).set(musRecord);
 
-            // 1-Klick Magic Link zusenden, damit sich der Musiker jederzeit wieder einloggen kann
-            try {
-                const actionCodeSettings = {
-                    url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=musician`,
-                    handleCodeInApp: true
-                };
-                const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
-                const welcomeIntro = isFreeAccount
-                    ? `dein Musiker-Profil <strong>"${bandName}"</strong> wurde soeben kostenlos angelegt. Du kannst jetzt direkt auf dem Gig-Markt passende Events entdecken und Veranstalter anfragen.`
-                    : `dein Musiker-Profil <strong>"${bandName}"</strong> wurde soeben angelegt. Nach Abschluss deiner Stripe-Zahlung startet dein Vermittlungsservice sofort automatisch.`;
-                await sendEmail({
-                    to: emailRaw,
-                    subject: `Dein Musiker-Profil auf GigConnAct ist angelegt 🎸`,
-                    html: `
-                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                            <h2 style="color: #7c3aed; margin-top: 0;">Willkommen bei GigConnAct! 🎸</h2>
-                            <p>Hallo ${contactName || bandName},</p>
-                            <p>${welcomeIntro}</p>
-                            <p>Über diesen 1-Klick-Link kannst du dich jederzeit in dein Konto einloggen und selbst auf dem Gig-Markt stöbern:</p>
-                            <p style="text-align: center; margin-top: 24px;">
-                                <a href="${magicLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinem Musiker-Konto</a>
-                            </p>
-                        </div>
-                    `
-                });
-            } catch (magicErr) {
-                console.warn('Could not send musician welcome magic link:', magicErr.message);
+            // Bei kostenlosem Account verschickt onMusicianProfileCreated automatisch die Willkommens- & ggf. Countdown-Mail.
+            // Beim Vermittlungsservice verschicken wir stattdessen eine klare Eingangsbestätigung mit Status-Link (ohne "Profil erstellt"-Gefühl).
+            if (!isFreeAccount) {
+                try {
+                    const actionCodeSettings = {
+                        url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=musician#/vermittlungen`,
+                        handleCodeInApp: true
+                    };
+                    const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
+                    await sendEmail({
+                        to: emailRaw,
+                        subject: `Deine Anfrage zum Vermittlungsservice ist eingegangen 🎸`,
+                        html: `
+                            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                    <tr>
+                                        <td style="height: 5px; background-color: #7c3aed;"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 28px 28px 22px;">
+                                            <div style="text-align: center; margin-bottom: 16px;">
+                                                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                            </div>
+                                            <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Anfrage ist eingegangen</h2>
+                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${contactName || bandName},</p>
+                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren Vermittlungsservice ist bei uns eingegangen.</p>
+                                            <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">Sobald deine Buchung abgeschlossen ist, kontaktieren wir automatisch die bestpassendsten Veranstalter für dich. Bei beidseitigem Interesse erhaltet ihr direkt eure Kontaktdaten.</p>
+                                            <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Vermittlungsservices kannst du dir jederzeit hier anschauen:</p>
+                                            <div style="text-align: center;">
+                                                <a href="${magicLink}" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Vermittlungsservices ansehen</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+                                            GigConnAct — Vermittlungsservice für Live-Musik
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+                        `
+                    });
+                } catch (magicErr) {
+                    console.warn('Could not send musician Vermittlungsservice confirmation mail:', magicErr.message);
+                }
             }
 
             if (isFreeAccount) {
@@ -6849,6 +6921,21 @@ exports.dailyNrwAprilCountdownCheck = functions
                     /^mus_(\d+|zero|five)$/.test(musicianId)
                 );
                 if (isDemoMusician) continue;
+
+                // Ausschließlich an Musiker mit eigenem Account/Profil (nicht für reine Vermittlungsservice-Buchungen)
+                if (musician.createdViaAutopilot === true) continue;
+
+                // Prüfen, ob der zugehörige Account noch existiert (nicht gekündigt/gelöscht)
+                const authUid = musician.creatorId || musician.id || musicianId;
+                if (authUid && !String(authUid).startsWith('mus_')) {
+                    try {
+                        await admin.auth().getUser(String(authUid));
+                    } catch (authErr) {
+                        if (authErr && authErr.code === 'auth/user-not-found') {
+                            continue;
+                        }
+                    }
+                }
 
                 const tracking = musician.nrwLaunchCountdown || {};
                 const inNrw = tracking.isNrw === true || isNrwMusician(musician);

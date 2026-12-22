@@ -27792,7 +27792,21 @@ function renderAgbPage(container) {
                     (2) Das Recht beider Parteien zur fristlosen außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt. Ein wichtiger Grund für GigConnAct liegt insbesondere vor bei schwerwiegenden oder wiederholten Verstößen gegen diese AGB oder vorsätzlich falschen Profilangaben.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 11 Schlussbestimmungen</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 11 Gewinnspiel (Teilnahmezeitraum bis 31.03.)</h2>
+                <p>
+                    (1) Veranstalter des Gewinnspiels ist GigConnAct. Im Rahmen der Aufbauphase verlost GigConnAct einen <strong>100 € Musicstore-Gutschein</strong> unter allen Musikerinnen und Musikern, die bis einschließlich <strong>31.03. (23:59 Uhr)</strong> ein eigenes, kostenloses Musiker-Profil auf GigConnAct registrieren.
+                </p>
+                <p>
+                    (2) Die Teilnahme erfolgt automatisch und kostenlos mit der erfolgreichen Erstellung eines Musiker-Profils innerhalb des Teilnahmezeitraums. Teilnahmeberechtigt sind natürliche Personen ab 18 Jahren mit Wohnsitz in Deutschland. Pro Person bzw. Act ist nur eine Teilnahme möglich; eine mehrfache Registrierung führt zum Ausschluss.
+                </p>
+                <p>
+                    (3) Der Gewinner bzw. die Gewinnerin wird nach Teilnahmeschluss (31.03.) per Zufallsprinzip ausgelost und per E-Mail an die im Profil hinterlegte Adresse benachrichtigt. Meldet sich der Gewinner nicht innerhalb von 14 Tagen nach Versand der Benachrichtigung zurück, behält sich GigConnAct vor, einen Ersatzgewinner auszulosen.
+                </p>
+                <p>
+                    (4) Eine Barauszahlung, ein Umtausch oder eine Übertragung des Gewinns ist ausgeschlossen. Der Rechtsweg ist ausgeschlossen. Das Gewinnspiel steht in keiner Verbindung zu Musicstore und wird nicht von Musicstore gesponsert, unterstützt oder organisiert.
+                </p>
+
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 12 Schlussbestimmungen</h2>
                 <p>
                     (1) Auf Verträge zwischen GigConnAct und den Nutzern findet das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts Anwendung. Bei Verbrauchern gilt diese Rechtswahl nur insoweit, als nicht der gewährte Schutz durch zwingende Bestimmungen des Rechts des Staates, in dem der Verbraucher seinen gewöhnlichen Aufenthalt hat, entzogen wird.
                 </p>
