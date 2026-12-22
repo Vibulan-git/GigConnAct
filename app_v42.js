@@ -8740,12 +8740,23 @@ function setupLocationAutocomplete(input, onSelect) {
     let debounceTimer;
     let suggestionsContainer = document.createElement('div');
     let extraClass = '';
-    const isMusicianTheme = (
-        input.name?.includes('mus') ||
-        input.id?.includes('mus') ||
+    const isExplicitOrganizerInput = Boolean(
+        input.name?.toLowerCase().includes('org') ||
+        input.id?.toLowerCase().includes('org') ||
+        input.id === 'filter-location-m' ||
+        input.closest('#event-editor-form') ||
+        input.closest('#organizer-fields-container') ||
+        input.closest('[data-step-role="organizer"]') ||
+        input.closest('.role-organizer-active') ||
+        input.closest('.theme-organizer')
+    );
+    const isMusicianTheme = !isExplicitOrganizerInput && Boolean(
+        input.name?.toLowerCase().includes('mus') ||
+        input.id?.toLowerCase().includes('mus') ||
         input.id === 'filter-location' ||
         input.closest('#musician-editor-form') ||
         input.closest('#mus-inquiry-form') ||
+        input.closest('[data-step-role="musician"]') ||
         input.closest('.role-musician-active') ||
         input.closest('.theme-musician') ||
         input.closest('.portal-layout.theme-musician') ||
