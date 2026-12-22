@@ -8597,7 +8597,7 @@ window.showMarketWelcomeOverlay = function(marketType) {
             <button type="button" class="market-welcome-close-btn" id="market-welcome-close-btn" aria-label="Schließen">
                 <i class="fa-solid fa-xmark"></i>
             </button>
-            <div class="market-welcome-body" style="padding-top: 2.6rem;">
+            <div class="market-welcome-body">
                 ${window.renderOnboardingCarouselHTML({
                     id: 'market-welcome-carousel',
                     theme: isGigMarket ? 'musician' : 'organizer',
@@ -9883,51 +9883,20 @@ function renderMarket(container, type, onNavigate) {
 
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
-                    ${(!showOnlyFavorites && isEvents) ? `
-                    <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer is-nrw-spacer"></div>
-                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar theme-musician is-nrw-unified ${isUserLoggedIn ? 'is-static-single' : ''}" role="region" aria-label="Aktionen und Schnellaktionen">
-                        ${!isUserLoggedIn ? `
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-1 nrw-face-highlight" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-gift"></i></span>
-                            <span class="market-bar-text">Meld dich jetzt an und gewinne einen <strong class="market-bar-gold">100&nbsp;&euro; Music Store Gutschein</strong>!</span>
-                            <span class="market-bar-cta-pill">Jetzt anmelden <i class="fa-solid fa-arrow-right"></i></span>
-                        </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-2 nrw-face-launch" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-rocket"></i></span>
-                            <span class="market-bar-text">Am <strong>01.04.</strong> öffnen wir den Markt für Veranstalter, sodass du ab dann direkt Kontakte knüpfen kannst.</span>
-                            <span class="market-bar-cta-pill">Profil erstellen <i class="fa-solid fa-plus"></i></span>
-                        </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketCreateListing(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-guitar"></i></span>
-                            <span class="market-bar-text"><strong>Kostenlos Anfragen senden und erhalten</strong> – starte direkt mit deinem Musiker-Profil.</span>
-                            <span class="market-bar-cta-pill">Profil erstellen <i class="fa-solid fa-plus"></i></span>
-                        </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(true)" role="button" tabindex="0">
-                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-handshake"></i></span>
-                            <span class="market-bar-text"><strong>Keine Zeit selbst zu suchen?</strong> Lass uns passende Gigs für dich finden.</span>
-                            <span class="market-bar-cta-pill">Zum Vermittlungsservice <i class="fa-solid fa-arrow-right"></i></span>
-                        </div>
-                        ` : `
-                        <div class="market-sticky-verm-face nrw-face-launch is-static-face" role="status">
-                            <span class="market-bar-badge is-icon-only" aria-hidden="true"><i class="fa-solid fa-rocket"></i></span>
-                            <span class="market-bar-text">Du bist dabei! Am <strong>01.04.</strong> öffnen wir den Markt für Veranstalter, sodass du ab dann direkt Kontakte knüpfen kannst.</span>
-                        </div>
-                        `}
-                    </div>
-                    ` : (!showOnlyFavorites && !isUserLoggedIn) ? `
+                    ${(!showOnlyFavorites && !isUserLoggedIn) ? `
                     <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer"></div>
-                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar theme-organizer" role="region" aria-label="Schnellaktionen">
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(false)" role="button" tabindex="0">
+                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(${isEvents})" role="button" tabindex="0">
                             <strong>Kostenlos Anfragen senden und erhalten</strong>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-2" onclick="window.openMarketCreateListing(false)" role="button" tabindex="0">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-2" onclick="window.openMarketCreateListing(${isEvents})" role="button" tabindex="0">
                             <i class="fa-solid fa-plus"></i>
-                            <span>Event hochladen</span>
+                            <span>${isEvents ? 'Profil erstellen' : 'Event hochladen'}</span>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketVermittlungsservice(false)" role="button" tabindex="0">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketVermittlungsservice(${isEvents})" role="button" tabindex="0">
                             <strong>Keine Zeit selbst zu suchen?</strong>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(false)" role="button" tabindex="0">
+                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(${isEvents})" role="button" tabindex="0">
                             <i class="fa-solid fa-handshake"></i>
                             <span>Hier geht es zum Vermittlungsservice</span>
                         </div>
