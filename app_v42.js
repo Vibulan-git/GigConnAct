@@ -23505,12 +23505,98 @@ function renderPostbox(container) {
                                     </div>
                                 ` : (activeChat.messages || []).map(m => {
                                     const isSysMsg = m.senderId === 'system';
-                                    const isCounterparty = !isSysMsg && counterpartyId && (m.senderId === counterpartyId);
-                                    const isMe = !isSysMsg && (myUserIds.includes(m.senderId) || m.senderId === currentUserId || (!isCounterparty && Boolean(counterpartyId)));
+                                    const isOfficialMsg = m.senderId === 'gigconnact-official';
+                                    const isCounterparty = !isSysMsg && !isOfficialMsg && counterpartyId && (m.senderId === counterpartyId);
+                                    const isMe = !isSysMsg && !isOfficialMsg && (myUserIds.includes(m.senderId) || m.senderId === currentUserId || (!isCounterparty && Boolean(counterpartyId)));
                                     const senderRole = isMe
                                         ? (state.currentUser ? state.currentUser.role : 'musician')
                                         : ((state.currentUser && state.currentUser.role === 'musician') ? 'organizer' : 'musician');
                                     
+                                    const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+
+                                    if (isOfficialMsg) {
+                                        const rawLines = String(m.text || '')
+                                            .replace(/\r\n/g, '\n')
+                                            .replace(/\r/g, '\n')
+                                            .split('\n')
+                                            .map(l => l.replace(/[ \t]+/g, ' ').trim());
+
+                                        // Filter out email boilerplate footer lines & collapse excessive blank lines
+                                        const cleanedLines = [];
+                                        let prevBlank = false;
+                                        for (const line of rawLines) {
+                                            const lower = line.toLowerCase();
+                                            if (!line) {
+                                                if (!prevBlank && cleanedLines.length > 0) {
+                                                    cleanedLines.push('');
+                                                    prevBlank = true;
+                                                }
+                                                continue;
+                                            }
+                                            if (
+                                                lower.startsWith('© 202') ||
+                                                lower.includes('alle rechte vorbehalten') ||
+                                                lower === 'gigconnact' ||
+                                                lower === 'impressum' ||
+                                                lower === 'datenschutz' ||
+                                                lower === 'agb' ||
+                                                /^impressum\s*[·•|]\s*datenschutz/i.test(line)
+                                            ) {
+                                                continue;
+                                            }
+                                            cleanedLines.push(line);
+                                            prevBlank = false;
+                                        }
+                                        while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1] === '') {
+                                            cleanedLines.pop();
+                                        }
+
+                                        let titleText = String(m.subject || '').trim();
+                                        let bodyLines = cleanedLines;
+                                        if (titleText && bodyLines.length > 0 && bodyLines[0].toLowerCase() === titleText.toLowerCase()) {
+                                            bodyLines = bodyLines.slice(1);
+                                            while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
+                                        } else if (!titleText && bodyLines.length > 1) {
+                                            titleText = bodyLines[0];
+                                            bodyLines = bodyLines.slice(1);
+                                            while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
+                                        }
+
+                                        const formatOfficialLine = (line) => {
+                                            const safe = escapeHtml(line);
+                                            // Format "Label (https://...)" as a clean clickable link
+                                            const withLabeledLinks = safe.replace(
+                                                /([^\n(]{2,60}?)\s*\((https?:\/\/[^\s)]+)\)/g,
+                                                (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #6d28d9; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
+                                            );
+                                            // Format remaining bare URLs
+                                            return withLabeledLinks.replace(
+                                                /(^|[\s>])(https?:\/\/[^\s<)]+)/g,
+                                                (match, prefix, url) => `${prefix}<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #6d28d9; font-weight: 600; text-decoration: underline; word-break: break-all;">${url}</a>`
+                                            );
+                                        };
+
+                                        const bodyHtml = bodyLines.map(line => {
+                                            if (!line) return '<div style="height: 0.45rem;"></div>';
+                                            if (line.startsWith('• ') || line.startsWith('- ')) {
+                                                return `<div style="display: flex; gap: 0.45rem; align-items: flex-start; margin: 0.15rem 0;"><span style="color: #7c3aed; font-weight: 900;">•</span><span>${formatOfficialLine(line.slice(2))}</span></div>`;
+                                            }
+                                            return `<div style="margin: 0.12rem 0;">${formatOfficialLine(line)}</div>`;
+                                        }).join('');
+
+                                        return `
+                                            <div style="display: flex; justify-content: flex-start;">
+                                                <div style="max-width: min(88%, 540px); padding: 0.9rem 1.05rem; border-radius: 14px; border-bottom-left-radius: 4px; background: #ffffff; color: #1e293b; border: 1px solid rgba(124, 58, 237, 0.22); border-left: 4px solid #7c3aed; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06); font-size: 0.86rem; line-height: 1.5; word-break: break-word;">
+                                                    ${titleText ? `<div style="font-family: var(--font-heading); font-weight: 800; font-size: 0.92rem; color: #0f172a; margin-bottom: 0.45rem; padding-bottom: 0.4rem; border-bottom: 1px solid rgba(15, 23, 42, 0.08);">${escapeHtml(titleText)}</div>` : ''}
+                                                    <div style="color: #334155;">${bodyHtml}</div>
+                                                    <div style="font-size: 0.68rem; color: #94a3b8; text-align: right; margin-top: 0.5rem;">
+                                                        ${timeStr}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        `;
+                                    }
+
                                     let bubbleStyle = '';
                                     if (isSysMsg) {
                                         bubbleStyle = 'background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-glass);';
@@ -23526,7 +23612,7 @@ function renderPostbox(container) {
                                             <div style="max-width: 75%; padding: 0.75rem 1rem; border-radius: 12px; font-size: 0.85rem; line-height: 1.4; ${bubbleStyle} ${radiusStyle}">
                                                 <div style="white-space: pre-wrap; word-break: break-word;">${escapeHtml(m.text)}</div>
                                                 <div style="font-size: 0.65rem; opacity: 0.7; text-align: right; margin-top: 0.3rem;">
-                                                    ${new Date(m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
+                                                    ${timeStr}
                                                 </div>
                                             </div>
                                         </div>

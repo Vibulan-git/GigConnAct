@@ -33,14 +33,18 @@ function isAdminEmail(email) {
 
 // Helper: HTML-E-Mail sauber in lesbaren Chat-Text umwandeln
 function htmlToReadableChatText(subject, html) {
-    const cleanHtml = String(html || '')
+    const raw = String(html || '')
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<head[\s\S]*?<\/head>/gi, '')
+        .replace(/<title[\s\S]*?<\/title>/gi, '')
         .replace(/<style[\s\S]*?<\/style>/gi, '')
         .replace(/<script[\s\S]*?<\/script>/gi, '')
         .replace(/<br\s*\/?>/gi, '\n')
         .replace(/<\/(p|div|h1|h2|h3|h4|li|tr)>/gi, '\n')
+        .replace(/<\/td>/gi, ' ')
         .replace(/<li[^>]*>/gi, '• ')
         .replace(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
-            const cleanLbl = String(label || '').replace(/<[^>]+>/g, '').trim();
+            const cleanLbl = String(label || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
             if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) return cleanLbl || href;
             return cleanLbl ? `${cleanLbl} (${href})` : href;
         })
@@ -51,7 +55,21 @@ function htmlToReadableChatText(subject, html) {
         .replace(/&gt;/gi, '>')
         .replace(/&quot;/gi, '"')
         .replace(/&#039;/gi, "'")
-        .replace(/[ \t]+\n/g, '\n')
+        .replace(/&euro;/gi, '€')
+        .replace(/&copy;/gi, '©')
+        .replace(/&bull;/gi, '•');
+
+    const lines = raw
+        .split('\n')
+        .map(line => line.replace(/[ \t]+/g, ' ').trim())
+        .filter(line => {
+            const lower = line.toLowerCase();
+            if (lower.startsWith('© 202') || lower.includes('alle rechte vorbehalten')) return false;
+            return true;
+        });
+
+    const cleanHtml = lines
+        .join('\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
 
