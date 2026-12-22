@@ -8443,40 +8443,40 @@ window.showMarketWelcomeOverlay = function(marketType) {
     const steps = isGigMarket ? [
         {
             icon: 'fa-solid fa-magnifying-glass',
-            title: 'Events kostenlos entdecken',
+            title: 'Events entdecken',
             desc: 'Schau dich unverbindlich um und filtere Events nach Region, Genre, Datum und Gage.'
         },
         {
             icon: 'fa-solid fa-user-plus',
-            title: 'Jetzt kostenlos anmelden',
-            desc: 'Erstelle in 2 Minuten dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events online gehen.'
+            title: 'Profil erstellen',
+            desc: 'Erstelle in 2 Minuten kostenlos dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events online gehen.'
         },
         {
             icon: 'fa-solid fa-paper-plane',
-            title: 'Direkt & kostenlos anfragen',
-            desc: 'Sende Veranstaltern direkt Anfragen und knüpfe ab dem 01.04. sofort neue Live-Kontakte.'
+            title: 'Anfragen senden und erhalten',
+            desc: 'Sende Veranstaltern direkt und kostenlos Anfragen und erhalte passende Auftritts-Anfragen direkt in dein Postfach.'
         }
     ] : [
         {
             icon: 'fa-solid fa-magnifying-glass',
-            title: 'Live-Acts kostenlos entdecken',
+            title: 'Live-Acts entdecken',
             desc: 'Stöbere unverbindlich durch Musiker, Bands und DJs nach Genre, Region und Budget.'
         },
         {
             icon: 'fa-solid fa-user-plus',
-            title: 'Jetzt kostenlos anmelden',
-            desc: 'Erstelle in 2 Minuten dein Event-Profil – wir befinden uns aktuell im Aufbau und ab dem 01.04. starten noch mehr Events & Acts.'
+            title: 'Profil erstellen',
+            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – wir befinden uns aktuell im Aufbau und ab dem 01.04. starten noch mehr Events & Acts.'
         },
         {
             icon: 'fa-solid fa-paper-plane',
-            title: 'Direkt & kostenlos anfragen',
-            desc: 'Kontaktiere passende Live-Acts direkt und unverbindlich ohne Vermittlungsgebühr.'
+            title: 'Anfragen senden und erhalten',
+            desc: 'Kontaktiere passende Live-Acts direkt und kostenlos oder erhalte passende Angebote direkt in dein Postfach.'
         }
     ];
 
     const launchText = isGigMarket
-        ? 'Wir befinden uns aktuell im Aufbau – ab dem <strong>01.04.</strong> kommen laufend viele neue Events dazu. Melde dich <strong>jetzt kostenlos an</strong> und gewinne einen <strong>100&nbsp;&euro; Music Store Gutschein</strong>!'
-        : 'Wir befinden uns aktuell im Aufbau – ab dem <strong>01.04.</strong> kommen laufend viele neue Events &amp; Acts dazu. Melde dich <strong>jetzt kostenlos an</strong> und gewinne einen <strong>100&nbsp;&euro; Music Store Gutschein</strong>!';
+        ? 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil. Das Gewinnspiel läuft nur bis zum <strong>31.03.</strong> (ab dem 01.04. öffnen wir den Markt voll für Veranstalter).'
+        : 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Event-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil. Das Gewinnspiel läuft nur bis zum <strong>31.03.</strong>';
 
     const overlay = document.createElement('div');
     overlay.id = 'market-welcome-overlay';
@@ -8509,10 +8509,10 @@ window.showMarketWelcomeOverlay = function(marketType) {
                         </div>
                     `).join('')}
 
-                    <div class="market-welcome-launch-box ${stepperThemeClass}">
+                    <div class="market-welcome-launch-box is-green">
                         <div class="market-welcome-launch-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></div>
                         <div class="market-welcome-launch-content">
-                            <div class="market-welcome-launch-title">Aufbau-Phase &amp; 100&nbsp;&euro; Gewinnspiel</div>
+                            <div class="market-welcome-launch-title">100&nbsp;&euro; Gewinnspiel</div>
                             <div class="market-welcome-launch-desc">${launchText}</div>
                         </div>
                     </div>
@@ -8523,12 +8523,6 @@ window.showMarketWelcomeOverlay = function(marketType) {
                         <span>${ctaText}</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </button>
-                    ${!isLoggedIn ? `
-                    <button type="button" class="market-welcome-secondary-btn" id="market-welcome-register-btn">
-                        <i class="fa-solid fa-user-plus"></i>
-                        <span>Jetzt kostenlos anmelden</span>
-                    </button>
-                    ` : ''}
                 </div>
             </div>
         </div>

@@ -9196,28 +9196,24 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     margin-top: 0.1rem;
     padding: 0.72rem 0.75rem;
     border-radius: 12px;
-    background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(37, 99, 235, 0.1) 100%);
-    border: 1.5px solid rgba(124, 58, 237, 0.32);
+    background: linear-gradient(135deg, rgba(236, 253, 245, 0.96) 0%, rgba(209, 250, 229, 0.78) 100%);
+    border: 1.5px solid rgba(16, 185, 129, 0.5);
     text-align: left;
     box-sizing: border-box;
-}
-
-.market-welcome-launch-box.is-organizer {
-    border-color: rgba(37, 99, 235, 0.34);
 }
 
 .market-welcome-launch-icon {
     width: 32px;
     height: 32px;
     border-radius: 9px;
-    background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
-    color: #fde047;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    color: #ffffff;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 0.92rem;
     flex-shrink: 0;
-    box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
+    box-shadow: 0 3px 10px rgba(5, 150, 105, 0.28);
 }
 
 .market-welcome-launch-content {
@@ -9227,20 +9223,16 @@ body.theme-organizer .tile-type-flag span[style*="color"],
 
 .market-welcome-launch-title {
     font-family: var(--font-heading);
-    font-size: clamp(0.8rem, 3vw, 0.9rem);
+    font-size: clamp(0.82rem, 3vw, 0.92rem);
     font-weight: 900;
-    color: #4c1d95;
+    color: #064e3b;
     line-height: 1.25;
-}
-
-.market-welcome-launch-box.is-organizer .market-welcome-launch-title {
-    color: #1e3a8a;
 }
 
 .market-welcome-launch-desc {
     font-family: var(--font-body);
     font-size: 0.79rem;
-    color: #334155;
+    color: #065f46;
     line-height: 1.42;
     margin-top: 0.25rem;
 }
