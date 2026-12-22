@@ -14444,8 +14444,8 @@ function renderProfilePage(container) {
                     </div>` : ''}
 
                     <div style="display: flex; justify-content: center;">
-                        <button type="submit" class="btn btn-primary" style="margin:0; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 800; background: ${themeBtnBg}; border-color: ${themeBtnBorder};">
-                            <i class="fa-solid fa-floppy-disk"></i> Änderungen speichern
+                        <button type="submit" class="btn btn-primary" style="margin:0; padding: 0.72rem 1.8rem; font-size: 0.95rem; font-weight: 800; background: ${themeBtnBg}; border-color: ${themeBtnBorder};">
+                            <i class="fa-solid fa-floppy-disk"></i> Speichern
                         </button>
                     </div>
                 </form>
@@ -16364,8 +16364,8 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     </div>
 
                     <div style="display: flex; justify-content: center; align-items: center; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
-                        <button type="submit" class="btn btn-primary" style="margin:0; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 800; background: var(--color-purple); border-color: var(--color-purple);">
-                            ${isEdit ? 'Änderungen speichern' : 'Profil erstellen'}
+                        <button type="submit" class="btn btn-primary" style="margin:0; font-weight: 800; background: var(--color-purple); border-color: var(--color-purple);">
+                            ${isEdit ? 'Speichern' : 'Profil erstellen'}
                         </button>
                     </div>
                 </form>
@@ -16987,7 +16987,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             const saveBtn = form.querySelector('button[type="submit"]');
             if (saveBtn) {
                 saveBtn.disabled = false;
-                saveBtn.innerHTML = isEdit ? 'Änderungen speichern' : 'Profil veröffentlichen';
+                saveBtn.innerHTML = isEdit ? 'Speichern' : 'Profil veröffentlichen';
             }
             return;
         }
@@ -17035,7 +17035,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     });
 
     if (typeof window.initEditorFormWizard === 'function') {
-        window.initEditorFormWizard(form, { role: 'musician' });
+        window.initEditorFormWizard(form, { role: 'musician', isEdit });
     }
 }
 
@@ -17319,8 +17319,8 @@ function showEventModal(eventObj = null, isDuplication = false) {
 
 
                     <div style="display: flex; justify-content: center; align-items: center; margin-top: 1.5rem; gap: 1rem; flex-wrap: wrap; width: 100%;">
-                        <button type="submit" id="btn-submit-event" class="btn btn-primary btn-event-submit" style="margin:0; padding: 0.85rem 2.5rem; font-size: 1.05rem; font-weight: 800; background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important; border-color: #1e40af !important; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important; color: #ffffff !important;">
-                            ${isEdit ? 'Änderungen speichern' : 'Event ausschreiben'}
+                        <button type="submit" id="btn-submit-event" class="btn btn-primary btn-event-submit" style="margin:0; font-weight: 800; background: linear-gradient(135deg, #1e40af 0%, #2563eb 100%) !important; border-color: #1e40af !important; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35) !important; color: #ffffff !important;">
+                            ${isEdit ? 'Speichern' : 'Event ausschreiben'}
                         </button>
                     </div>
                 </form>
@@ -17903,6 +17903,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
     if (typeof window.initEditorFormWizard === 'function') {
         window.initEditorFormWizard(form, {
             role: 'organizer',
+            isEdit,
             onStepChange: () => {
                 if (typeof renderModalOrganizerCalendar === 'function') {
                     renderModalOrganizerCalendar();
@@ -31843,7 +31844,48 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             submitBtn.style.setProperty('border-color', themeBorder, 'important');
             submitBtn.style.setProperty('color', '#ffffff', 'important');
             submitBtn.style.setProperty('margin', '0', 'important');
+            submitBtn.style.removeProperty('padding');
+            submitBtn.style.removeProperty('font-size');
             navDiv.appendChild(submitBtn);
+        }
+
+        const isEditMode = Boolean(opts.isEdit);
+        let hasEdits = false;
+        let readyForDirty = false;
+        setTimeout(() => { readyForDirty = true; }, 180);
+
+        function syncNextButtonLabel() {
+            if (isEditMode && hasEdits) {
+                btnNext.innerHTML = 'Speichern';
+            } else {
+                btnNext.innerHTML = 'Weiter';
+            }
+        }
+
+        function markFormDirty() {
+            if (!isEditMode || !readyForDirty || hasEdits) return;
+            hasEdits = true;
+            syncNextButtonLabel();
+        }
+
+        if (isEditMode) {
+            form.addEventListener('input', markFormDirty);
+            form.addEventListener('change', markFormDirty);
+            stepsHost.addEventListener('pointerup', (e) => {
+                if (!readyForDirty || hasEdits) return;
+                const t = e.target;
+                if (!t) return;
+                if (
+                    t.closest('[id*="slider"]') ||
+                    t.closest('#modal-org-calendar-widget') ||
+                    t.closest('.calendar-day') ||
+                    t.closest('.checkbox-tag-pill') ||
+                    t.closest('.autocomplete-suggestion') ||
+                    t.closest('button')
+                ) {
+                    markFormDirty();
+                }
+            });
         }
 
         let deleteRow = null;
@@ -31882,6 +31924,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const isLast = currentIdx === total - 1;
             btnNext.classList.toggle('hidden', isLast);
             if (submitBtn) submitBtn.classList.toggle('hidden', !isLast);
+            syncNextButtonLabel();
 
             if (typeof opts.onStepChange === 'function') {
                 opts.onStepChange(currentIdx, stepEls[currentIdx]);
@@ -31963,6 +32006,16 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         btnNext.addEventListener('click', () => {
             if (!validateCurrentStep()) return;
+            if (isEditMode && hasEdits) {
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else if (submitBtn) {
+                    submitBtn.click();
+                } else {
+                    form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+                }
+                return;
+            }
             if (currentIdx < stepEls.length - 1) {
                 currentIdx++;
                 renderStep();
