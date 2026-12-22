@@ -8946,6 +8946,17 @@ function setupLocationAutocomplete(input, onSelect) {
 
                 // Limit suggestions to exactly 5
                 const finalSuggestions = combined.slice(0, 5);
+                window.__validSuggestedLocations = window.__validSuggestedLocations || new Map();
+                finalSuggestions.forEach(item => {
+                    if (item && item.name) {
+                        const fullLower = String(item.name).trim().toLowerCase();
+                        const cityLower = fullLower.split(' (')[0].trim();
+                        window.__validSuggestedLocations.set(fullLower, item.name);
+                        if (cityLower && !window.__validSuggestedLocations.has(cityLower)) {
+                            window.__validSuggestedLocations.set(cityLower, item.name);
+                        }
+                    }
+                });
 
                 if (finalSuggestions.length === 0) {
                     suggestionsContainer.innerHTML = '';
@@ -8982,6 +8993,24 @@ function setupLocationAutocomplete(input, onSelect) {
         }, 250);
     });
 
+    function resolveKnownValidLocation(val) {
+        if (!val) return null;
+        const lower = val.trim().toLowerCase();
+        const cityOnly = lower.split(' (')[0].trim();
+        if (input.dataset.lastValidVal && input.dataset.lastValidVal.trim().toLowerCase() === lower) {
+            return input.dataset.lastValidVal.trim();
+        }
+        if (window.__validSuggestedLocations) {
+            if (window.__validSuggestedLocations.has(lower)) return window.__validSuggestedLocations.get(lower);
+            if (window.__validSuggestedLocations.has(cityOnly)) return window.__validSuggestedLocations.get(cityOnly);
+        }
+        const matchedCity = popularGermanCities.find(c => {
+            const cityName = c.split(' (')[0].toLowerCase();
+            return cityName === lower || c.toLowerCase() === lower;
+        });
+        return matchedCity || null;
+    }
+
     input.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -8992,10 +9021,7 @@ function setupLocationAutocomplete(input, onSelect) {
             } else {
                 const val = input.value.trim();
                 if (val) {
-                    const matchedCity = popularGermanCities.find(c => {
-                        const cityName = c.split(' (')[0].toLowerCase();
-                        return cityName === val.toLowerCase() || c.toLowerCase() === val.toLowerCase();
-                    });
+                    const matchedCity = resolveKnownValidLocation(val);
                     if (matchedCity) {
                         input.dataset.lastValidVal = matchedCity;
                         if (onSelect) {
@@ -9056,17 +9082,14 @@ function setupLocationAutocomplete(input, onSelect) {
                 }
                 return;
             }
-            
-            const matchedCity = popularGermanCities.find(c => {
-                const cityName = c.split(' (')[0].toLowerCase();
-                return cityName === val.toLowerCase() || c.toLowerCase() === val.toLowerCase();
-            });
+
+            const matchedCity = resolveKnownValidLocation(val);
             if (matchedCity) {
                 input.dataset.lastValidVal = matchedCity;
                 if (onSelect) {
                     onSelect(matchedCity);
                     input.value = '';
-                } else {
+                } else if (input.value !== matchedCity) {
                     input.value = matchedCity;
                     input.dispatchEvent(new Event('input', { bubbles: true }));
                     input.dispatchEvent(new Event('change', { bubbles: true }));
