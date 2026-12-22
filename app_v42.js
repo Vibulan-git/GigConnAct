@@ -9499,7 +9499,7 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 5. Gesuchte Musiker-Typen -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Gesuchte Musiker-Typen</label>
+                                    <label style="font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Musiker-Typen</label>
                                     <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
                                         <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
                                     </div>
@@ -17180,7 +17180,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <!-- 5. Gesuchte Musiker-Typen -->
                     <div class="form-group">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                            <label style="margin: 0;">Gesuchte Musiker-Typen</label>
+                            <label style="margin: 0;">Musiker-Typen</label>
                             <span onclick="window.toggleSelectAll('grid-org-musician-types', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-musician-types">
@@ -18569,7 +18569,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 5. Gesuchte Musiker-Typen -->
                         <div class="form-group">
                             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-                                <label style="margin: 0;">Gesuchte Musiker-Typen</label>
+                                <label style="margin: 0;">Musiker-Typen</label>
                                 <span onclick="window.toggleSelectAll('grid-org-musician-types', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-org-musician-types">
@@ -24298,7 +24298,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <!-- 5. Gesuchte Musiker-Typen -->
                     <div class="form-group">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.3rem;">
-                            <label style="margin: 0;">Gesuchte Musiker-Typen</label>
+                            <label style="margin: 0;">Musiker-Typen</label>
                             <span onclick="window.toggleSelectAll('grid-org-musician-types', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-musician-types">
