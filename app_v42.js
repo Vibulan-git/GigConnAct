@@ -7785,7 +7785,7 @@ function renderLandingPage(container, onNavigate) {
                 <!-- 3/3: 3-Spalten-Trust-Zeile direkt unter den Buttons (ohne Rahmen, Icon + Text) -->
                 <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                     <div class="hero-glass-pills-row is-active" data-pill-set="0">
-                        <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive Kontakte</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive<br>Kontakte</span></span>
                         <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Vermittlungs-<br>service</span></span>
                         <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte<br>Anfragen</span></span>
                     </div>
