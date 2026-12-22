@@ -29623,8 +29623,8 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                     {
                                         pill: 'Schritt 3 von 3',
                                         icon: 'fa-solid fa-handshake',
-                                        title: 'Schnelle Rückmeldung',
-                                        desc: 'Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.'
+                                        title: 'Kontaktdaten erhalten',
+                                        desc: 'Bei Interesse des Veranstalters erhalten beide direkt die entsprechenden Kontaktdaten zugeschickt.'
                                     },
                                     {
                                         pill: 'Garantie',
@@ -31493,10 +31493,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
                         <div class="verm-step-body">
                             <div class="verm-step-head">
-                                <div class="verm-step-title">Schnelle Rückmeldung</div>
+                                <div class="verm-step-title">Kontaktdaten erhalten</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
-                            <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
+                            <div class="verm-step-desc">Bei Interesse des Veranstalters erhalten beide direkt die entsprechenden Kontaktdaten zugeschickt.</div>
                         </div>
                     </div>
                     <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
