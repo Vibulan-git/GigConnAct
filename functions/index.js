@@ -3111,6 +3111,36 @@ async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId 
                     continue;
                 }
 
+                // Gelöschte, deaktivierte oder abgemeldete Nutzer niemals anschreiben
+                if (
+                    u.deleted === true ||
+                    u.isDeleted === true ||
+                    u.accountDeleted === true ||
+                    u.disabled === true ||
+                    u.unsubscribed === true ||
+                    String(u.status || '').toLowerCase() === 'deleted'
+                ) {
+                    results.skipped++;
+                    continue;
+                }
+
+                // Gegen Firebase Auth verifizieren: Nur wenn der Account noch aktiv existiert
+                let authUser = null;
+                try {
+                    authUser = await admin.auth().getUser(userId);
+                } catch (uidErr) {
+                    try {
+                        authUser = await admin.auth().getUserByEmail(String(u.email).trim().toLowerCase());
+                    } catch (emailErr) {
+                        authUser = null;
+                    }
+                }
+                if (!authUser || authUser.disabled === true) {
+                    console.log(`[platformFeedback] Überspringe gelöschten/deaktivierten Account: ${userId} (${u.email})`);
+                    results.skipped++;
+                    continue;
+                }
+
                 // Parse createdAt
                 let createdAtMs = null;
                 if (u.createdAt) {
