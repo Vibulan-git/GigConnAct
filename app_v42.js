@@ -8431,55 +8431,166 @@ window.navigateToMarketWithWelcome = function(marketType) {
     }, 1000);
 };
 
+window.renderOnboardingCarouselHTML = function({ id, theme = 'musician', slides = [], finalLabel = "Los geht's", showControls = true }) {
+    const themeCls = theme === 'organizer' ? 'theme-organizer' : 'theme-musician';
+    return `
+        <div class="onb-carousel ${themeCls}" id="${id}" data-final-label="${finalLabel}">
+            <div class="onb-stage">
+                ${slides.map((s, idx) => `
+                    <div class="onb-slide ${idx === 0 ? 'is-active' : ''} ${s.highlight ? 'is-highlight' : ''}" data-slide-idx="${idx}">
+                        <span class="onb-step-pill">${s.pill || `Schritt ${idx + 1} von ${slides.length}`}</span>
+                        <div class="onb-icon-orb" aria-hidden="true"><i class="${s.icon}"></i></div>
+                        <h3 class="onb-title">${s.title}</h3>
+                        <p class="onb-desc">${s.desc}</p>
+                    </div>
+                `).join('')}
+            </div>
+            <div class="onb-dots" role="tablist" aria-label="Schritte">
+                ${slides.map((s, idx) => `
+                    <button type="button" class="onb-dot ${idx === 0 ? 'is-active' : ''} ${s.highlight ? 'is-green' : ''}" data-dot-idx="${idx}" aria-label="Schritt ${idx + 1}"></button>
+                `).join('')}
+            </div>
+            ${showControls ? `
+            <div class="onb-actions">
+                <button type="button" class="onb-next-btn">
+                    <span class="onb-next-label">${slides.length > 1 ? 'Weiter' : finalLabel}</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+                ${slides.length > 1 ? `<button type="button" class="onb-skip-link">Überspringen</button>` : ''}
+            </div>
+            ` : ''}
+        </div>
+    `;
+};
+
+window.initOnboardingCarousel = function(rootEl, { onFinish, onSkip } = {}) {
+    if (!rootEl) return;
+    const stage = rootEl.querySelector('.onb-stage');
+    const slides = Array.from(rootEl.querySelectorAll('.onb-slide'));
+    const dots = Array.from(rootEl.querySelectorAll('.onb-dot'));
+    const nextBtn = rootEl.querySelector('.onb-next-btn');
+    const nextLabel = rootEl.querySelector('.onb-next-label');
+    const skipBtn = rootEl.querySelector('.onb-skip-link');
+    const finalLabel = rootEl.dataset.finalLabel || "Los geht's";
+    let current = 0;
+
+    function goTo(newIdx) {
+        if (newIdx < 0) newIdx = 0;
+        if (newIdx >= slides.length) newIdx = slides.length - 1;
+        current = newIdx;
+        slides.forEach((s, i) => {
+            s.classList.toggle('is-active', i === current);
+            s.classList.toggle('is-prev', i < current);
+        });
+        dots.forEach((d, i) => d.classList.toggle('is-active', i === current));
+        if (stage) {
+            stage.classList.toggle('is-green-slide', Boolean(slides[current] && slides[current].classList.contains('is-highlight')));
+        }
+        const isLast = current === slides.length - 1;
+        if (nextLabel) nextLabel.textContent = isLast ? finalLabel : 'Weiter';
+        if (skipBtn) skipBtn.classList.toggle('is-hidden', isLast);
+    }
+
+    dots.forEach((d, i) => d.addEventListener('click', () => goTo(i)));
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            if (current < slides.length - 1) {
+                goTo(current + 1);
+            } else if (typeof onFinish === 'function') {
+                onFinish();
+            }
+        });
+    }
+
+    if (skipBtn) {
+        skipBtn.addEventListener('click', () => {
+            if (typeof onSkip === 'function') onSkip();
+            else if (typeof onFinish === 'function') onFinish();
+        });
+    }
+
+    // Touch swipe support on mobile
+    if (stage) {
+        let touchStartX = null;
+        stage.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches.length === 1) touchStartX = e.touches[0].clientX;
+        }, { passive: true });
+        stage.addEventListener('touchend', (e) => {
+            if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) return;
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            touchStartX = null;
+            if (dx < -40 && current < slides.length - 1) goTo(current + 1);
+            else if (dx > 40 && current > 0) goTo(current - 1);
+        }, { passive: true });
+    }
+
+    goTo(0);
+};
+
 window.showMarketWelcomeOverlay = function(marketType) {
     const prev = document.getElementById('market-welcome-overlay');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
 
     const isGigMarket = marketType === 'events';
-    const isLoggedIn = Boolean(typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id);
     const title = isGigMarket ? 'Gig-Markt' : 'Act-Markt';
     const iconClass = isGigMarket ? 'fa-solid fa-guitar' : 'fa-solid fa-music';
     const ctaText = isGigMarket ? 'Events entdecken' : 'Acts entdecken';
     const themeClass = isGigMarket ? 'theme-gig' : 'theme-act';
-    const stepperThemeClass = isGigMarket ? '' : 'is-organizer';
 
-    const steps = isGigMarket ? [
+    const slides = isGigMarket ? [
         {
+            pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
             title: 'Events entdecken',
             desc: 'Schau dich unverbindlich um und filtere Events nach Region, Genre, Datum und Gage.'
         },
         {
+            pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
             desc: 'Erstelle in 2 Minuten kostenlos dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events online gehen.'
         },
         {
+            pill: 'Schritt 3 von 3',
             icon: 'fa-solid fa-paper-plane',
             title: 'Anfragen senden und erhalten',
             desc: 'Sende Veranstaltern direkt und kostenlos Anfragen und erhalte passende Auftritts-Anfragen direkt in dein Postfach.'
+        },
+        {
+            pill: 'Bis 31.03.',
+            icon: 'fa-solid fa-gift',
+            title: '100&nbsp;&euro; Gewinnspiel',
+            desc: 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.',
+            highlight: true
         }
     ] : [
         {
+            pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
             title: 'Live-Acts entdecken',
             desc: 'Stöbere unverbindlich durch Musiker, Bands und DJs nach Genre, Region und Budget.'
         },
         {
+            pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
-            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – wir befinden uns aktuell im Aufbau und ab dem 01.04. starten noch mehr Events & Acts.'
+            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – wir befinden uns aktuell im Aufbau und ab dem 01.04. starten noch mehr Events &amp; Acts.'
         },
         {
+            pill: 'Schritt 3 von 3',
             icon: 'fa-solid fa-paper-plane',
             title: 'Anfragen senden und erhalten',
             desc: 'Kontaktiere passende Live-Acts direkt und kostenlos oder erhalte passende Angebote direkt in dein Postfach.'
+        },
+        {
+            pill: 'Bis 31.03.',
+            icon: 'fa-solid fa-gift',
+            title: '100&nbsp;&euro; Gewinnspiel',
+            desc: 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Event-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.',
+            highlight: true
         }
     ];
-
-    const launchText = isGigMarket
-        ? 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil. Das Gewinnspiel läuft nur bis zum <strong>31.03.</strong> (ab dem 01.04. öffnen wir den Markt voll für Veranstalter).'
-        : 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Event-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil. Das Gewinnspiel läuft nur bis zum <strong>31.03.</strong>';
 
     const overlay = document.createElement('div');
     overlay.id = 'market-welcome-overlay';
@@ -8497,39 +8608,13 @@ window.showMarketWelcomeOverlay = function(marketType) {
                     <i class="${iconClass}"></i>
                 </div>
                 <h2 class="market-welcome-title" id="market-welcome-title">${title}</h2>
-
-                <div class="verm-stepper ${stepperThemeClass}" style="width: 100%; margin-top: 0.25rem;">
-                    ${steps.map((s, idx) => `
-                        <div class="verm-step ${idx === steps.length - 1 ? 'is-last' : ''}" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                            <div class="verm-step-badge"><i class="${s.icon}"></i><span class="verm-step-num">${idx + 1}</span></div>
-                            <div class="verm-step-body">
-                                <div class="verm-step-head">
-                                    <div class="verm-step-title">${s.title}</div>
-                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                                </div>
-                                <div class="verm-step-desc">${s.desc}</div>
-                            </div>
-                        </div>
-                    `).join('')}
-
-                    <div class="market-welcome-launch-box is-green" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                        <div class="market-welcome-launch-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></div>
-                        <div class="market-welcome-launch-content">
-                            <div class="market-welcome-launch-head">
-                                <div class="market-welcome-launch-title">100&nbsp;&euro; Gewinnspiel</div>
-                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                            </div>
-                            <div class="market-welcome-launch-desc">${launchText}</div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="market-welcome-actions">
-                    <button type="button" class="market-welcome-cta-btn" id="market-welcome-cta-btn">
-                        <span>${ctaText}</span>
-                        <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
+                ${window.renderOnboardingCarouselHTML({
+                    id: 'market-welcome-carousel',
+                    theme: isGigMarket ? 'musician' : 'organizer',
+                    slides,
+                    finalLabel: ctaText,
+                    showControls: true
+                })}
             </div>
         </div>
     `;
@@ -8541,27 +8626,18 @@ window.showMarketWelcomeOverlay = function(marketType) {
     document.body.appendChild(overlay);
 
     const closeBtn = document.getElementById('market-welcome-close-btn');
-    const ctaBtn = document.getElementById('market-welcome-cta-btn');
-    const regBtn = document.getElementById('market-welcome-register-btn');
     if (closeBtn) closeBtn.addEventListener('click', window.closeMarketWelcomeOverlay);
-    if (ctaBtn) {
-        ctaBtn.addEventListener('click', () => {
-            window.closeMarketWelcomeOverlay();
-            if (!document.getElementById('market-items-grid') && typeof window.appNavigate === 'function') {
-                window.appNavigate(isGigMarket ? 'events' : 'musicians');
-            }
-        });
-    }
-    if (regBtn) {
-        regBtn.addEventListener('click', () => {
-            window.closeMarketWelcomeOverlay();
-            if (typeof window.openMarketCreateListing === 'function') {
-                window.openMarketCreateListing(isGigMarket);
-            } else if (typeof window.appNavigate === 'function') {
-                window.appNavigate(isGigMarket ? 'events' : 'musicians');
-            }
-        });
-    }
+
+    const finishAction = () => {
+        window.closeMarketWelcomeOverlay();
+        if (!document.getElementById('market-items-grid') && typeof window.appNavigate === 'function') {
+            window.appNavigate(isGigMarket ? 'events' : 'musicians');
+        }
+    };
+    window.initOnboardingCarousel(document.getElementById('market-welcome-carousel'), {
+        onFinish: finishAction,
+        onSkip: finishAction
+    });
 
     if (window._marketWelcomeEscHandler) {
         document.removeEventListener('keydown', window._marketWelcomeEscHandler);
@@ -24819,52 +24895,45 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
         if (!musicianId) {
             const introBox = document.createElement('div');
-            introBox.style.cssText = 'display: flex; flex-direction: column; gap: 0.75rem; padding: 0.15rem 0 0.45rem;';
-            introBox.innerHTML = `
-                <div class="verm-stepper is-organizer">
-                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                        <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
-                        <div class="verm-step-body">
-                            <div class="verm-step-head">
-                                <div class="verm-step-title">Infos übermitteln</div>
-                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                            </div>
-                            <div class="verm-step-desc">Kurz dein Event, Datum &amp; Musikwünsche angeben – dauert nur 2 Minuten.</div>
-                        </div>
-                    </div>
-                    <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                        <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
-                        <div class="verm-step-body">
-                            <div class="verm-step-head">
-                                <div class="verm-step-title">Sofortige Anfragen</div>
-                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                            </div>
-                            <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.</div>
-                        </div>
-                    </div>
-                    <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                        <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
-                        <div class="verm-step-body">
-                            <div class="verm-step-head">
-                                <div class="verm-step-title">Schnelle Rückmeldung</div>
-                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                            </div>
-                            <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.</div>
-                        </div>
-                    </div>
-                    <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                        <div class="verm-guarantee-inline-icon"><i class="fa-solid fa-circle-check"></i></div>
-                        <div class="verm-guarantee-inline-content">
-                            <div class="verm-guarantee-head">
-                                <div class="verm-guarantee-title">100 % kostenlos</div>
-                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                            </div>
-                            <div class="verm-guarantee-desc">Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.</div>
-                        </div>
-                    </div>
-                </div>
-            `;
+            introBox.style.cssText = 'display: flex; flex-direction: column; gap: 0.5rem; padding: 0.1rem 0 0.25rem;';
+            introBox.innerHTML = window.renderOnboardingCarouselHTML({
+                id: 'agency-intro-carousel',
+                theme: 'organizer',
+                finalLabel: "Los geht's",
+                showControls: true,
+                slides: [
+                    {
+                        pill: 'Schritt 1 von 3',
+                        icon: 'fa-solid fa-pen-to-square',
+                        title: 'Infos übermitteln',
+                        desc: 'Kurz dein Event, Datum &amp; Musikwünsche angeben – dauert nur 2 Minuten.'
+                    },
+                    {
+                        pill: 'Schritt 2 von 3',
+                        icon: 'fa-solid fa-paper-plane',
+                        title: 'Sofortige Anfragen',
+                        desc: 'GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.'
+                    },
+                    {
+                        pill: 'Schritt 3 von 3',
+                        icon: 'fa-solid fa-handshake',
+                        title: 'Schnelle Rückmeldung',
+                        desc: 'Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.'
+                    },
+                    {
+                        pill: 'Garantiert',
+                        icon: 'fa-solid fa-circle-check',
+                        title: '100 % kostenlos',
+                        desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
+                        highlight: true
+                    }
+                ]
+            });
             makeStep('agency-intro', [introBox], '');
+            window.initOnboardingCarousel(introBox.querySelector('#agency-intro-carousel'), {
+                onFinish: () => { if (btnNext) btnNext.click(); },
+                onSkip: () => { if (btnNext) btnNext.click(); }
+            });
         }
 
         makeStep('agency-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
@@ -24922,7 +24991,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             agencyBrowseBtn.type = 'button';
             agencyBrowseBtn.id = 'btn-agency-browse-market';
             agencyBrowseBtn.style.cssText = 'width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;';
-            agencyBrowseBtn.innerHTML = '<i class="fa-solid fa-guitar"></i> Erstmal auf dem Act-Markt umschauen';
+            agencyBrowseBtn.innerHTML = '<i class="fa-solid fa-guitar"></i> Selbst nach Acts schauen';
             agencyBrowseBtn.addEventListener('click', () => {
                 if (typeof closeModal === 'function') closeModal();
                 window.appNavigate('musicians');
@@ -24957,6 +25026,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             const agencyBarWrap = form.querySelector('#agency-wizard-bar-wrap');
             if (agencyBarWrap) {
                 agencyBarWrap.style.display = curKey === 'agency-intro' ? 'none' : '';
+            }
+            if (navEl) {
+                navEl.style.display = curKey === 'agency-intro' ? 'none' : '';
             }
             if (barFill) {
                 barFill.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
@@ -29552,51 +29624,42 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Step 0: Moderne 3-Schritte-Erklärung (einklappbar) + Geld-zurück-Garantie -->
+                    <!-- Step 0: Modernes Onboarding-Slide-Karussell (3 Schritte + Geld-zurück-Garantie) -->
                     <div class="reg-wizard-step" data-step-key="intro">
-                        <div style="display: flex; flex-direction: column; gap: 0.75rem; padding: 0.15rem 0 0.45rem;">
-                            <div class="verm-stepper">
-                                <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                                    <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
-                                    <div class="verm-step-body">
-                                        <div class="verm-step-head">
-                                            <div class="verm-step-title">Infos übermitteln</div>
-                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                                        </div>
-                                        <div class="verm-step-desc">Musiker-Informationen, Genres &amp; Region kurz angeben – dauert nur 2 Minuten.</div>
-                                    </div>
-                                </div>
-                                <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                                    <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
-                                    <div class="verm-step-body">
-                                        <div class="verm-step-head">
-                                            <div class="verm-step-title">Sofortige Anfragen</div>
-                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                                        </div>
-                                        <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
-                                    </div>
-                                </div>
-                                <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                                    <div class="verm-step-badge"><i class="fa-solid fa-handshake"></i><span class="verm-step-num">3</span></div>
-                                    <div class="verm-step-body">
-                                        <div class="verm-step-head">
-                                            <div class="verm-step-title">Schnelle Rückmeldung</div>
-                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                                        </div>
-                                        <div class="verm-step-desc">Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.</div>
-                                    </div>
-                                </div>
-                                <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                                    <div class="verm-guarantee-inline-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                                    <div class="verm-guarantee-inline-content">
-                                        <div class="verm-guarantee-head">
-                                            <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
-                                            <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                                        </div>
-                                        <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
-                                    </div>
-                                </div>
-                            </div>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem; padding: 0.1rem 0 0.25rem;">
+                            ${window.renderOnboardingCarouselHTML({
+                                id: 'mus-intro-carousel',
+                                theme: 'musician',
+                                finalLabel: "Los geht's",
+                                showControls: true,
+                                slides: [
+                                    {
+                                        pill: 'Schritt 1 von 3',
+                                        icon: 'fa-solid fa-pen-to-square',
+                                        title: 'Infos übermitteln',
+                                        desc: 'Musiker-Informationen, Genres &amp; Region kurz angeben – dauert nur 2 Minuten.'
+                                    },
+                                    {
+                                        pill: 'Schritt 2 von 3',
+                                        icon: 'fa-solid fa-paper-plane',
+                                        title: 'Sofortige Anfragen',
+                                        desc: 'GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.'
+                                    },
+                                    {
+                                        pill: 'Schritt 3 von 3',
+                                        icon: 'fa-solid fa-handshake',
+                                        title: 'Schnelle Rückmeldung',
+                                        desc: 'Bei beidseitigem Interesse melden sich passende Veranstalter zeitnah bei dir.'
+                                    },
+                                    {
+                                        pill: 'Garantie',
+                                        icon: 'fa-solid fa-shield-halved',
+                                        title: 'Geld-zurück-Garantie',
+                                        desc: 'Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.',
+                                        highlight: true
+                                    }
+                                ]
+                            })}
                         </div>
                     </div>
                     ` : ''}
@@ -29856,6 +29919,10 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (musBarWrap) {
             musBarWrap.style.display = curKey === 'intro' ? 'none' : '';
         }
+        const musNavEl = form.querySelector('.reg-wizard-nav');
+        if (musNavEl) {
+            musNavEl.style.display = curKey === 'intro' ? 'none' : '';
+        }
         if (barFill) barFill.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
         btnPrev.classList.toggle('hidden', idx === 0);
         const isLast = idx === steps.length - 1;
@@ -29886,6 +29953,13 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     });
 
     if (isAutopilotMode) {
+        const musIntroCarousel = form.querySelector('#mus-intro-carousel');
+        if (musIntroCarousel && typeof window.initOnboardingCarousel === 'function') {
+            window.initOnboardingCarousel(musIntroCarousel, {
+                onFinish: () => { if (btnNext) btnNext.click(); },
+                onSkip: () => { if (btnNext) btnNext.click(); }
+            });
+        }
         form.querySelectorAll('.wiz-ap-plan-card').forEach(card => {
             card.addEventListener('click', () => {
                 selectedAutopilotPlanId = card.dataset.planId;

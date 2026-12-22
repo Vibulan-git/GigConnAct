@@ -10851,3 +10851,250 @@ html, body {
         font-size: 1.08rem;
     }
 }
+
+/* ============================================================================
+   Modern App-Style Onboarding Slide Carousel (Gig/Act-Markt & Vermittlungsservice)
+   ============================================================================ */
+.onb-carousel {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.onb-stage {
+    position: relative;
+    width: 100%;
+    min-height: 220px;
+    border-radius: 18px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1.5px solid rgba(124, 58, 237, 0.16);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    padding: 1.55rem 1.25rem 1.4rem;
+    box-sizing: border-box;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    justify-items: center;
+    transition: background 0.25s ease, border-color 0.25s ease;
+}
+
+.onb-carousel.theme-organizer .onb-stage {
+    border-color: rgba(37, 99, 235, 0.18);
+}
+
+.onb-stage.is-green-slide {
+    background: linear-gradient(145deg, #ecfdf5 0%, #d1fae5 100%);
+    border-color: rgba(16, 185, 129, 0.45);
+}
+
+.onb-slide {
+    grid-area: 1 / 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    opacity: 0;
+    transform: translateX(26px);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity 0.28s ease, transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0.28s ease;
+}
+
+.onb-slide.is-prev {
+    transform: translateX(-26px);
+}
+
+.onb-slide.is-active {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+    visibility: visible;
+}
+
+.onb-step-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.22rem 0.72rem;
+    border-radius: 999px;
+    font-family: var(--font-heading);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+    background: rgba(124, 58, 237, 0.1);
+    color: #6d28d9;
+    margin-bottom: 0.95rem;
+}
+
+.onb-carousel.theme-organizer .onb-step-pill {
+    background: rgba(37, 99, 235, 0.1);
+    color: #1d4ed8;
+}
+
+.onb-slide.is-highlight .onb-step-pill {
+    background: rgba(16, 185, 129, 0.18);
+    color: #047857;
+}
+
+.onb-icon-orb {
+    width: 62px;
+    height: 62px;
+    border-radius: 19px;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    margin-bottom: 0.95rem;
+    box-shadow: 0 10px 24px rgba(124, 58, 237, 0.32);
+}
+
+.onb-carousel.theme-organizer .onb-icon-orb {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+}
+
+.onb-slide.is-highlight .onb-icon-orb {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    box-shadow: 0 10px 24px rgba(5, 150, 105, 0.32);
+}
+
+.onb-title {
+    margin: 0 0 0.45rem;
+    font-family: var(--font-heading);
+    font-size: clamp(1.08rem, 3.6vw, 1.28rem);
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1.24;
+    letter-spacing: -0.25px;
+}
+
+.onb-slide.is-highlight .onb-title {
+    color: #064e3b;
+}
+
+.onb-desc {
+    margin: 0;
+    max-width: 390px;
+    font-family: var(--font-body);
+    font-size: 0.87rem;
+    color: #475569;
+    line-height: 1.5;
+}
+
+.onb-slide.is-highlight .onb-desc {
+    color: #065f46;
+}
+
+.onb-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    margin: 0.95rem 0 0.85rem;
+}
+
+.onb-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background: #cbd5e1;
+    cursor: pointer;
+    transition: width 0.24s ease, background-color 0.24s ease;
+}
+
+.onb-dot.is-active {
+    width: 24px;
+    background: #7c3aed;
+}
+
+.onb-carousel.theme-organizer .onb-dot.is-active {
+    background: #2563eb;
+}
+
+.onb-dot.is-active.is-green {
+    background: #10b981;
+}
+
+.onb-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.onb-next-btn {
+    width: 100%;
+    padding: 0.86rem 1.25rem;
+    border-radius: 12px;
+    border: none;
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    color: #ffffff;
+    font-family: var(--font-heading);
+    font-size: 0.96rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+    transition: filter 0.18s ease, transform 0.15s ease;
+}
+
+.onb-carousel.theme-organizer .onb-next-btn {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+}
+
+.onb-next-btn:hover {
+    filter: brightness(1.06);
+}
+
+.onb-skip-link {
+    background: none;
+    border: none;
+    padding: 0.3rem 0.6rem;
+    font-family: var(--font-heading);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #64748b;
+    cursor: pointer;
+    transition: color 0.15s ease;
+}
+
+.onb-skip-link:hover {
+    color: #0f172a;
+}
+
+.onb-skip-link.is-hidden {
+    visibility: hidden;
+    pointer-events: none;
+}
+
+@media (max-width: 480px) {
+    .onb-stage {
+        min-height: 205px;
+        padding: 1.3rem 1rem 1.2rem;
+    }
+    .onb-icon-orb {
+        width: 54px;
+        height: 54px;
+        font-size: 1.35rem;
+        border-radius: 16px;
+    }
+    .onb-desc {
+        font-size: 0.83rem;
+    }
+}
