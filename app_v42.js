@@ -20286,6 +20286,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
             stepEl.dataset.stepRole = role;
+            if (questionTitle) {
+                const h4 = document.createElement('h4');
+                h4.className = 'reg-wizard-question-title';
+                h4.textContent = questionTitle;
+                stepEl.appendChild(h4);
+            }
             if (opts && opts.optional) {
                 const optWrap = document.createElement('div');
                 optWrap.style.marginBottom = '0.5rem';
@@ -20315,27 +20321,27 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('role', 'common', [rolePickerEl]);
         }
 
-        // Musician steps (each with a clear question/prompt; Medien & Social Media are optional)
+        // Musician steps (each with a short single-line question; Medien & Social Media are optional)
         const musFieldsRoot = document.getElementById('reg-fields-musician');
         if (musFieldsRoot) {
-            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')], 'Wie lautet dein Künstler- oder Bandname?');
-            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause & wie weit fährst du?');
-            makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du grundsätzlich verfügbar?');
-            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ passt zu dir?');
-            makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events möchtest du spielen?');
+            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')], 'Wie heißt dein Act?');
+            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause?');
+            makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
+            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
+            makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
             makeStep('mus-genres', 'musician', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
-            makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')], 'Welche Instrumente bringst du mit?');
-            makeStep('mus-duration', 'musician', [fgOf('#slider-spieldauer-container')], 'Wie lange spielst du üblicherweise?');
-            makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste möchtest du auftreten?');
-            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Wie sieht es mit deiner Technik aus?');
-            makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wie hoch ist deine Gagenvorstellung?');
-            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Erzähle kurz etwas über dich');
+            makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
+            makeStep('mus-duration', 'musician', [fgOf('#slider-spieldauer-container')], 'Wie lange spielst du?');
+            makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste spielst du?');
+            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Bringst du Technik mit?');
+            makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wo liegt deine Gage?');
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Erzähl kurz über dich');
 
             makeStep('mus-media', 'musician', [
                 fgOf('#reg-musician-photos-preview'),
                 fgOf('#reg-musician-videos-preview'),
                 fgOf('#reg-musician-audios-preview')
-            ], 'Möchtest du Fotos, Videos oder Hörproben hinzufügen?', {
+            ], 'Fotos, Videos oder Hörproben?', {
                 optional: true,
                 hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
             });
@@ -20345,7 +20351,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 fgOf('input[name="musYoutube"]'),
                 fgOf('input[name="musSpotify"]'),
                 fgOf('input[name="musSoundcloud"]')
-            ], 'Möchtest du deine Webseite oder Social Media Links hinterlegen?', {
+            ], 'Deine Social-Media-Links?', {
                 optional: true,
                 hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
             });
@@ -20353,7 +20359,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             musFieldsRoot.style.display = 'none';
         }
 
-        // Organizer steps (each with a clear question/prompt; Veranstalter-Typ zuerst vor Eventname; Event-Fotos optional)
+        // Organizer steps (each with a short single-line question; Veranstalter-Typ zuerst vor Eventname; Event-Fotos optional)
         const orgFieldsRoot = document.getElementById('reg-fields-organizer');
         if (orgFieldsRoot) {
             const orgTypeEl = document.getElementById('reg-organizer-type-container');
@@ -20364,20 +20370,20 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')], 'Wo findet dein Event statt?');
             makeStep('org-dates', 'organizer', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
-            makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')], 'Um welche Uhrzeit findet dein Event statt?');
+            makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')], 'Wann geht es los?');
             makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
-            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welche Art von Act suchst du?');
-            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
-            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente sollen dabei sein?');
-            makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
+            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
+            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
+            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
+            makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
-            makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
+            makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
             makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
-            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Erzähle kurz etwas über dein Event');
+            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Worum geht es beim Event?');
 
             makeStep('org-media', 'organizer', [
                 fgOf('#reg-organizer-photos-preview')
-            ], 'Möchtest du Fotos zu deinem Event hinzufügen?', {
+            ], 'Möchtest du Fotos hochladen?', {
                 optional: true,
                 hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
             });
@@ -20389,7 +20395,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         const fullNameFg = fgOf('#input-reg-fullname');
         const emailPhoneRow = registerForm.querySelector('.form-row');
         const privacyContainer = document.getElementById('reg-privacy-consent-container');
-        const contactStepEl = makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Welche Kontaktdaten dürfen Musiker mit einem Profil sehen?');
+        const contactStepEl = makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Wie bist du erreichbar?');
 
         // Hide leftover static dividers/headers directly inside registerForm
         Array.from(registerForm.children).forEach(ch => {
@@ -20488,13 +20494,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (contactStepEl) {
                 const contactTitleEl = contactStepEl.querySelector('.reg-wizard-question-title');
                 if (contactTitleEl) {
-                    if (isPasswordlessInquiry) {
-                        contactTitleEl.textContent = 'Wie erreichen wir dich bei einem Match? (Kontaktdaten bleiben bis zur Vermittlung geschützt)';
-                    } else {
-                        contactTitleEl.textContent = isOrg
-                            ? 'Welche Kontaktdaten dürfen nach einem Match & Freischaltung geteilt werden?'
-                            : 'Welche Kontaktdaten dürfen nach einem Match & Freischaltung geteilt werden?';
-                    }
+                    contactTitleEl.textContent = 'Wie bist du erreichbar?';
                 }
             }
 
@@ -24765,6 +24765,12 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             const stepEl = document.createElement('div');
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
+            if (questionTitle) {
+                const h4 = document.createElement('h4');
+                h4.className = 'reg-wizard-question-title';
+                h4.textContent = questionTitle;
+                stepEl.appendChild(h4);
+            }
             if (opts && opts.optional) {
                 const optWrap = document.createElement('div');
                 optWrap.style.marginBottom = '0.5rem';
@@ -31754,6 +31760,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
             stepEl.dataset.stepRole = roleKey;
+            if (questionTitle) {
+                const h4 = document.createElement('h4');
+                h4.className = 'reg-wizard-question-title';
+                h4.textContent = questionTitle;
+                stepEl.appendChild(h4);
+            }
             if (stepOpts && stepOpts.optional) {
                 const optWrap = document.createElement('div');
                 optWrap.style.marginBottom = '0.5rem';
@@ -31774,24 +31786,24 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
 
         if (!isOrg) {
-            // Exakte Reihenfolge & Fragen wie in der Musiker-Registrierung
-            makeStep('mus-name', [fgOf('input[name="bandName"]')], 'Wie lautet dein Künstler- oder Bandname?');
-            makeStep('mus-location', [fgOf('input[name="location"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause & wie weit fährst du?');
-            makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du grundsätzlich verfügbar?');
-            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ passt zu dir?');
-            makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events möchtest du spielen?');
+            // Exakte Reihenfolge & einzeilige Fragen wie in der Musiker-Registrierung
+            makeStep('mus-name', [fgOf('input[name="bandName"]')], 'Wie heißt dein Act?');
+            makeStep('mus-location', [fgOf('input[name="location"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause?');
+            makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
+            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
+            makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
             makeStep('mus-genres', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
-            makeStep('mus-instruments', [fgOf('#grid-instruments')], 'Welche Instrumente bringst du mit?');
-            makeStep('mus-duration', [fgOf('#edit-slider-spieldauer-container')], 'Wie lange spielst du üblicherweise?');
-            makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste möchtest du auftreten?');
-            makeStep('mus-technik', [fgOf('#grid-technik')], 'Wie sieht es mit deiner Technik aus?');
-            makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wie hoch ist deine Gagenvorstellung?');
-            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Erzähle kurz etwas über dich');
+            makeStep('mus-instruments', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
+            makeStep('mus-duration', [fgOf('#edit-slider-spieldauer-container')], 'Wie lange spielst du?');
+            makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste spielst du?');
+            makeStep('mus-technik', [fgOf('#grid-technik')], 'Bringst du Technik mit?');
+            makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wo liegt deine Gage?');
+            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Erzähl kurz über dich');
             makeStep('mus-media', [
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
                 fgOf('#modal-audios-preview')
-            ], 'Möchtest du Fotos, Videos oder Hörproben hinzufügen?', {
+            ], 'Fotos, Videos oder Hörproben?', {
                 optional: true,
                 hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
             });
@@ -31800,28 +31812,28 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 fgOf('input[name="youtube"]'),
                 fgOf('input[name="spotify"]'),
                 fgOf('input[name="soundcloud"]')
-            ], 'Möchtest du deine Webseite oder Social Media Links hinterlegen?', {
+            ], 'Deine Social-Media-Links?', {
                 optional: true,
                 hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
             });
         } else {
-            // Exakte Reihenfolge & Fragen wie in der Veranstalter-Registrierung (Veranstalter-Typ zuerst vor Eventname)
+            // Exakte Reihenfolge & einzeilige Fragen wie in der Veranstalter-Registrierung
             const timeRowEl = form.querySelector('input[name="eventStartTime"]')?.closest('.form-group')?.parentElement || null;
             makeStep('org-type', [fgOf('select[name="organizerType"]')], 'Was für ein Veranstalter bist du?');
             makeStep('org-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', [fgOf('#modal-input-org-location-search')], 'Wo findet dein Event statt?');
             makeStep('org-dates', [fgOf('#modal-org-calendar-widget')], 'Wann findet dein Event statt?');
-            makeStep('org-time', [timeRowEl], 'Um welche Uhrzeit findet dein Event statt?');
+            makeStep('org-time', [timeRowEl], 'Wann geht es los?');
             makeStep('org-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
-            makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Art von Act suchst du?');
-            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
-            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente sollen dabei sein?');
-            makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll die Live-Musik spielen?');
+            makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
+            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
+            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
+            makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
-            makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vor Ort vorhanden?');
+            makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
             makeStep('org-budget', [fgOf('#edit-slider-org-gage-container')], 'Wo liegt dein Budget?');
-            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Erzähle kurz etwas über dein Event');
-            makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos zu deinem Event hinzufügen?', {
+            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Worum geht es beim Event?');
+            makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos hochladen?', {
                 optional: true,
                 hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
             });
