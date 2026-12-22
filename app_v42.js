@@ -9884,21 +9884,25 @@ function renderMarket(container, type, onNavigate) {
                 <!-- Center Main Section -->
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
                     ${(!showOnlyFavorites && !isUserLoggedIn) ? `
-                    <div id="market-vermittlungsservice-spacer" class="market-sticky-verm-spacer"></div>
-                    <div id="market-vermittlungsservice-bar" class="market-sticky-verm-bar ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-1" onclick="window.openMarketCreateListing(${isEvents})" role="button" tabindex="0">
-                            <strong>Kostenlos Anfragen senden und erhalten</strong>
+                    <div id="market-vermittlungsservice-bar" class="market-action-banner ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
+                        <div class="market-action-banner-info">
+                            <div class="market-action-banner-icon" aria-hidden="true">
+                                <i class="${isEvents ? 'fa-solid fa-guitar' : 'fa-solid fa-music'}"></i>
+                            </div>
+                            <div class="market-action-banner-copy">
+                                <div class="market-action-banner-title">${isEvents ? 'Bereit für Live-Auftritte?' : 'Passenden Act anfragen?'}</div>
+                                <div class="market-action-banner-sub">${isEvents ? 'Erstelle kostenlos dein Profil oder lass dich vermitteln.' : 'Lade kostenlos dein Event hoch oder nutze unseren Vermittlungsservice.'}</div>
+                            </div>
                         </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-2" onclick="window.openMarketCreateListing(${isEvents})" role="button" tabindex="0">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>${isEvents ? 'Profil erstellen' : 'Event hochladen'}</span>
-                        </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-3" onclick="window.openMarketVermittlungsservice(${isEvents})" role="button" tabindex="0">
-                            <strong>Keine Zeit selbst zu suchen?</strong>
-                        </div>
-                        <div class="market-sticky-verm-face market-sticky-verm-phase-4" onclick="window.openMarketVermittlungsservice(${isEvents})" role="button" tabindex="0">
-                            <i class="fa-solid fa-handshake"></i>
-                            <span>Hier geht es zum Vermittlungsservice</span>
+                        <div class="market-action-banner-btns">
+                            <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEvents})">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>${isEvents ? 'Profil erstellen' : 'Event hochladen'}</span>
+                            </button>
+                            <button type="button" class="market-action-btn-secondary" onclick="window.openMarketVermittlungsservice(${isEvents})">
+                                <i class="fa-regular fa-handshake"></i>
+                                <span>Vermittlungsservice</span>
+                            </button>
                         </div>
                     </div>
                     ` : ''}
