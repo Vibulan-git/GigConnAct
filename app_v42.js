@@ -7621,7 +7621,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">an Veranstalter vermittelt werden</span>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                <button class="btn hero-cta-card-btn" onclick="window.showMarketWelcomeOverlay('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
                         <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
                         <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
@@ -7643,7 +7643,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">passende Musiker vermittelt bekommen</span>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn" onclick="window.appNavigate('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
+                <button class="btn hero-cta-card-btn" onclick="window.showMarketWelcomeOverlay('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
                     <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
                         <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
                         <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
@@ -8434,27 +8434,49 @@ window.showMarketWelcomeOverlay = function(marketType) {
 
     const isGigMarket = marketType === 'events';
     const isLoggedIn = Boolean(typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id);
-    const title = isLoggedIn
-        ? (isGigMarket ? 'Willkommen auf dem geschützten Gig-Markt' : 'Willkommen auf dem geschützten Act-Markt')
-        : (isGigMarket ? 'Willkommen auf dem öffentlichen Gig-Markt' : 'Willkommen auf dem öffentlichen Act-Markt');
-    const subtitle = isLoggedIn
-        ? (isGigMarket
-            ? 'Entdecke passende Events und kontaktiere Veranstalter direkt und kostenlos.'
-            : 'Entdecke passende Live-Musiker, Bands und DJs und kontaktiere Acts direkt und kostenlos.')
-        : (isGigMarket
-            ? 'Hier kannst du dich ganz einfach und unverbindlich umschauen. Sobald du Interesse hast, einen Veranstalter zu kontaktieren, erstelle einfach deinen kostenlosen Account und stelle dein Musiker-Profil online – damit erhältst du Zugang zum geschützten Gig-Markt.'
-            : 'Hier kannst du dich ganz einfach und unverbindlich umschauen. Sobald du Interesse hast, einen Musiker zu kontaktieren, erstelle einfach deinen kostenlosen Account und stelle dein Event-Profil online – damit erhältst du Zugang zum geschützten Act-Markt.');
+    const title = isGigMarket ? 'Gig-Markt' : 'Act-Markt';
     const iconClass = isGigMarket ? 'fa-solid fa-guitar' : 'fa-solid fa-music';
-    const ctaText = isGigMarket ? 'Gigs entdecken' : 'Acts entdecken';
+    const ctaText = isGigMarket ? 'Zum Gig-Markt' : 'Zum Act-Markt';
     const themeClass = isGigMarket ? 'theme-gig' : 'theme-act';
-    const sponsor = window.MARKET_WELCOME_SPONSOR || { name: 'MIAMI PINK', logo: 'miami_pink_logo.jpg' };
+    const stepperThemeClass = isGigMarket ? '' : 'is-organizer';
 
-    const sponsorContent = `
-        <div class="market-welcome-sponsor-logo-wrap">
-            <img src="${sponsor.logo}" alt="${sponsor.name}" class="market-welcome-sponsor-logo">
-        </div>
-        <div class="market-welcome-sponsor-name">${sponsor.name}</div>
-    `;
+    const steps = isGigMarket ? [
+        {
+            icon: 'fa-solid fa-magnifying-glass',
+            title: 'Events kostenlos entdecken',
+            desc: 'Schau dich unverbindlich um und filtere Events nach Region, Genre, Datum und Gage.'
+        },
+        {
+            icon: 'fa-solid fa-user-plus',
+            title: 'Jetzt kostenlos anmelden',
+            desc: 'Erstelle in 2 Minuten dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events online gehen.'
+        },
+        {
+            icon: 'fa-solid fa-paper-plane',
+            title: 'Direkt & kostenlos anfragen',
+            desc: 'Sende Veranstaltern direkt Anfragen und knüpfe ab dem 01.04. sofort neue Live-Kontakte.'
+        }
+    ] : [
+        {
+            icon: 'fa-solid fa-magnifying-glass',
+            title: 'Live-Acts kostenlos entdecken',
+            desc: 'Stöbere unverbindlich durch Musiker, Bands und DJs nach Genre, Region und Budget.'
+        },
+        {
+            icon: 'fa-solid fa-user-plus',
+            title: 'Jetzt kostenlos anmelden',
+            desc: 'Erstelle in 2 Minuten dein Event-Profil – wir befinden uns aktuell im Aufbau und ab dem 01.04. starten noch mehr Events & Acts.'
+        },
+        {
+            icon: 'fa-solid fa-paper-plane',
+            title: 'Direkt & kostenlos anfragen',
+            desc: 'Kontaktiere passende Live-Acts direkt und unverbindlich ohne Vermittlungsgebühr.'
+        }
+    ];
+
+    const launchText = isGigMarket
+        ? 'Wir befinden uns aktuell im Aufbau – ab dem <strong>01.04.</strong> kommen laufend viele neue Events dazu. Melde dich <strong>jetzt kostenlos an</strong> und gewinne einen <strong>100&nbsp;&euro; Music Store Gutschein</strong>!'
+        : 'Wir befinden uns aktuell im Aufbau – ab dem <strong>01.04.</strong> kommen laufend viele neue Events &amp; Acts dazu. Melde dich <strong>jetzt kostenlos an</strong> und gewinne einen <strong>100&nbsp;&euro; Music Store Gutschein</strong>!';
 
     const overlay = document.createElement('div');
     overlay.id = 'market-welcome-overlay';
@@ -8472,18 +8494,42 @@ window.showMarketWelcomeOverlay = function(marketType) {
                     <i class="${iconClass}"></i>
                 </div>
                 <h2 class="market-welcome-title" id="market-welcome-title">${title}</h2>
-                <p class="market-welcome-subtitle">${subtitle}</p>
-                <button type="button" class="market-welcome-cta-btn" id="market-welcome-cta-btn">
-                    <span>${ctaText}</span>
-                    <i class="fa-solid fa-arrow-right"></i>
-                </button>
-            </div>
-            <div class="market-welcome-sponsor-footer">
-                <span class="market-welcome-powered-label">powered by</span>
-                ${sponsor.url
-                    ? `<a href="${sponsor.url}" target="_blank" rel="noopener noreferrer" class="market-welcome-sponsor-link">${sponsorContent}</a>`
-                    : `<div class="market-welcome-sponsor-link">${sponsorContent}</div>`
-                }
+
+                <div class="verm-stepper ${stepperThemeClass}" style="width: 100%; margin-top: 0.25rem;">
+                    ${steps.map((s, idx) => `
+                        <div class="verm-step ${idx === steps.length - 1 ? 'is-last' : ''}" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                            <div class="verm-step-badge"><i class="${s.icon}"></i><span class="verm-step-num">${idx + 1}</span></div>
+                            <div class="verm-step-body">
+                                <div class="verm-step-head">
+                                    <div class="verm-step-title">${s.title}</div>
+                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                </div>
+                                <div class="verm-step-desc">${s.desc}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+
+                    <div class="market-welcome-launch-box ${stepperThemeClass}">
+                        <div class="market-welcome-launch-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></div>
+                        <div class="market-welcome-launch-content">
+                            <div class="market-welcome-launch-title">Aufbau-Phase &amp; 100&nbsp;&euro; Gewinnspiel</div>
+                            <div class="market-welcome-launch-desc">${launchText}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="market-welcome-actions">
+                    <button type="button" class="market-welcome-cta-btn" id="market-welcome-cta-btn">
+                        <span>${ctaText}</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                    ${!isLoggedIn ? `
+                    <button type="button" class="market-welcome-secondary-btn" id="market-welcome-register-btn">
+                        <i class="fa-solid fa-user-plus"></i>
+                        <span>Jetzt kostenlos anmelden</span>
+                    </button>
+                    ` : ''}
+                </div>
             </div>
         </div>
     `;
@@ -8496,8 +8542,26 @@ window.showMarketWelcomeOverlay = function(marketType) {
 
     const closeBtn = document.getElementById('market-welcome-close-btn');
     const ctaBtn = document.getElementById('market-welcome-cta-btn');
+    const regBtn = document.getElementById('market-welcome-register-btn');
     if (closeBtn) closeBtn.addEventListener('click', window.closeMarketWelcomeOverlay);
-    if (ctaBtn) ctaBtn.addEventListener('click', window.closeMarketWelcomeOverlay);
+    if (ctaBtn) {
+        ctaBtn.addEventListener('click', () => {
+            window.closeMarketWelcomeOverlay();
+            if (typeof window.appNavigate === 'function') {
+                window.appNavigate(isGigMarket ? 'events' : 'musicians');
+            }
+        });
+    }
+    if (regBtn) {
+        regBtn.addEventListener('click', () => {
+            window.closeMarketWelcomeOverlay();
+            if (typeof window.openMarketCreateListing === 'function') {
+                window.openMarketCreateListing(isGigMarket);
+            } else if (typeof window.appNavigate === 'function') {
+                window.appNavigate(isGigMarket ? 'events' : 'musicians');
+            }
+        });
+    }
 
     if (window._marketWelcomeEscHandler) {
         document.removeEventListener('keydown', window._marketWelcomeEscHandler);
