@@ -7611,14 +7611,14 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                 <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.startMusicianAutopilotFlow()">
                     <div class="hero-cta-card-inner">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Veranstalter vermittelt bekommen</span>
+                        <span class="hero-cta-title is-sub">Veranstalter <strong>vermittelt</strong> bekommen</span>
                         <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
                 <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.navigateToMarketWithWelcome('events')">
                     <div class="hero-cta-card-inner">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Selbst Veranstalter suchen</span>
+                        <span class="hero-cta-title is-sub">Veranstalter <strong>selbst</strong> suchen</span>
                         <span class="hero-cta-card-footnote">Gig-Markt</span>
                     </div>
                 </button>
@@ -7632,14 +7632,14 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                 <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showAgencyBookingForm()">
                     <div class="hero-cta-card-inner">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Musiker vermittelt bekommen</span>
+                        <span class="hero-cta-title is-sub">Musiker <strong>vermittelt</strong> bekommen</span>
                         <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
                 <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.navigateToMarketWithWelcome('musicians')">
                     <div class="hero-cta-card-inner">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Selbst Musiker suchen</span>
+                        <span class="hero-cta-title is-sub">Musiker <strong>selbst</strong> suchen</span>
                         <span class="hero-cta-card-footnote">Act-Markt</span>
                     </div>
                 </button>
@@ -9885,14 +9885,6 @@ function renderMarket(container, type, onNavigate) {
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
                     ${(!showOnlyFavorites && !isUserLoggedIn) ? `
                     <div id="market-vermittlungsservice-bar" class="market-action-banner ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
-                        <div class="market-action-banner-info">
-                            <div class="market-action-banner-icon" aria-hidden="true">
-                                <i class="${isEvents ? 'fa-solid fa-guitar' : 'fa-solid fa-music'}"></i>
-                            </div>
-                            <div class="market-action-banner-copy">
-                                <div class="market-action-banner-title">${isEvents ? 'Bereit für Live-Auftritte?' : 'Passenden Act anfragen?'}</div>
-                            </div>
-                        </div>
                         <div class="market-action-banner-btns">
                             <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEvents})">
                                 <i class="fa-solid fa-plus"></i>
