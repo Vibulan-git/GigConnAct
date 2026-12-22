@@ -7615,7 +7615,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.showMarketWelcomeOverlay('events')">
+                <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.navigateToMarketWithWelcome('events')">
                     <div class="hero-cta-card-inner">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
                         <span class="hero-cta-title is-sub">Selbst Veranstalter suchen</span>
@@ -7636,7 +7636,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showMarketWelcomeOverlay('musicians')">
+                <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.navigateToMarketWithWelcome('musicians')">
                     <div class="hero-cta-card-inner">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
                         <span class="hero-cta-title is-sub">Selbst Musiker suchen</span>
@@ -7786,8 +7786,8 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                     <div class="hero-glass-pills-row is-active" data-pill-set="0">
                         <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive Kontakte</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Vermittlungsservice</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte Anfragen</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Vermittlungs-<br>service</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte<br>Anfragen</span></span>
                     </div>
                     <div class="hero-glass-pills-row" data-pill-set="1">
                         <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
@@ -8415,6 +8415,22 @@ window.closeMarketWelcomeOverlay = function() {
     }
 };
 
+window.navigateToMarketWithWelcome = function(marketType) {
+    if (window._marketWelcomeDelayTimer) {
+        clearTimeout(window._marketWelcomeDelayTimer);
+        window._marketWelcomeDelayTimer = null;
+    }
+    if (typeof window.appNavigate === 'function') {
+        window.appNavigate(marketType);
+    }
+    window._marketWelcomeDelayTimer = setTimeout(() => {
+        window._marketWelcomeDelayTimer = null;
+        if (document.getElementById('market-items-grid')) {
+            window.showMarketWelcomeOverlay(marketType);
+        }
+    }, 1000);
+};
+
 window.showMarketWelcomeOverlay = function(marketType) {
     const prev = document.getElementById('market-welcome-overlay');
     if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
@@ -8423,7 +8439,7 @@ window.showMarketWelcomeOverlay = function(marketType) {
     const isLoggedIn = Boolean(typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id);
     const title = isGigMarket ? 'Gig-Markt' : 'Act-Markt';
     const iconClass = isGigMarket ? 'fa-solid fa-guitar' : 'fa-solid fa-music';
-    const ctaText = isGigMarket ? 'Zum Gig-Markt' : 'Zum Act-Markt';
+    const ctaText = isGigMarket ? 'Events entdecken' : 'Acts entdecken';
     const themeClass = isGigMarket ? 'theme-gig' : 'theme-act';
     const stepperThemeClass = isGigMarket ? '' : 'is-organizer';
 
@@ -8531,7 +8547,7 @@ window.showMarketWelcomeOverlay = function(marketType) {
     if (ctaBtn) {
         ctaBtn.addEventListener('click', () => {
             window.closeMarketWelcomeOverlay();
-            if (typeof window.appNavigate === 'function') {
+            if (!document.getElementById('market-items-grid') && typeof window.appNavigate === 'function') {
                 window.appNavigate(isGigMarket ? 'events' : 'musicians');
             }
         });
