@@ -11216,6 +11216,11 @@ html, body {
     }
 }
 
+/* Hide magnifying-glass info row on all tiles until "Mehr Details" is clicked */
+.tile-details-toggle-row:not(.expanded) > div:first-child {
+    display: none !important;
+}
+
 .onb-next-btn {
     width: 100%;
     padding: 0.86rem 1.25rem;
