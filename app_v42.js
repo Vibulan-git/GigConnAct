@@ -7611,7 +7611,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                 <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.startMusicianAutopilotFlow()">
                     <div class="hero-cta-card-inner">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">An Veranstalter vermittelt werden</span>
+                        <span class="hero-cta-title is-sub">Veranstalter vermittelt bekommen</span>
                         <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
