@@ -8570,7 +8570,7 @@ window.showMarketWelcomeOverlay = function(marketType) {
             pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
-            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – wir befinden uns aktuell im Aufbau und ab dem 01.04. starten noch mehr Events &amp; Acts.'
+            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – damit du direkt passende Live-Musiker, Bands und DJs kontaktieren kannst.'
         },
         {
             pill: 'Schritt 3 von 3',
@@ -8599,9 +8599,6 @@ window.showMarketWelcomeOverlay = function(marketType) {
                 <i class="fa-solid fa-xmark"></i>
             </button>
             <div class="market-welcome-body">
-                <div class="market-welcome-icon-badge" aria-hidden="true">
-                    <i class="${iconClass}"></i>
-                </div>
                 <h2 class="market-welcome-title" id="market-welcome-title">${title}</h2>
                 ${window.renderOnboardingCarouselHTML({
                     id: 'market-welcome-carousel',
