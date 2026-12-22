@@ -7613,20 +7613,20 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
 window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'musician') {
         return `
-            <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                <button class="btn hero-cta-card-btn" onclick="window.startMusicianAutopilotFlow()" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                        <i class="fa-solid fa-handshake" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">an Veranstalter vermittelt werden</span>
+            <div class="${animClass} hero-cta-row">
+                <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.startMusicianAutopilotFlow()">
+                    <div class="hero-cta-card-inner">
+                        <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
+                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte</span>
+                        <span class="hero-cta-title is-sub">an Veranstalter vermittelt werden</span>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn" onclick="window.showMarketWelcomeOverlay('events')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                        <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">Anfragen senden</span>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.72rem, 1.5vw, 0.88rem); font-weight: 600; color: rgba(255, 255, 255, 0.85); margin-top: 0.16rem;">auf dem Gig-Markt</span>
+                <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.showMarketWelcomeOverlay('events')">
+                    <div class="hero-cta-card-inner">
+                        <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
+                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte selbst</span>
+                        <span class="hero-cta-title is-sub">Anfragen senden</span>
+                        <span class="hero-cta-card-footnote">auf dem Gig-Markt</span>
                     </div>
                 </button>
             </div>
@@ -7635,20 +7635,20 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     
     if (mode === 'organizer') {
         return `
-            <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-                <button class="btn hero-cta-card-btn" onclick="window.showAgencyBookingForm()" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                        <i class="fa-solid fa-handshake" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">passende Musiker vermittelt bekommen</span>
+            <div class="${animClass} hero-cta-row">
+                <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showAgencyBookingForm()">
+                    <div class="hero-cta-card-inner">
+                        <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
+                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte</span>
+                        <span class="hero-cta-title is-sub">passende Musiker vermittelt bekommen</span>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn" onclick="window.showMarketWelcomeOverlay('musicians')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.15rem 0.75rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                    <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; flex: 1; text-align: center; line-height: 1.24; white-space: normal;">
-                        <i class="fa-solid fa-guitar" style="font-size: clamp(1.6rem, 3.6vw, 2.15rem); margin-bottom: 0.45rem; color: #ffffff;"></i>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.78rem, 1.8vw, 0.98rem); font-weight: 600; color: rgba(255, 255, 255, 0.92);">Ich möchte selbst</span>
-                        <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(0.88rem, 2.2vw, 1.38rem) !important; font-weight: 900 !important; color: #ffffff; letter-spacing: -0.25px; margin-top: 0.14rem; line-height: 1.2;">Anfragen senden</span>
-                        <span style="font-family: var(--font-heading); font-size: clamp(0.72rem, 1.5vw, 0.88rem); font-weight: 600; color: rgba(255, 255, 255, 0.85); margin-top: 0.16rem;">auf dem Act-Markt</span>
+                <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showMarketWelcomeOverlay('musicians')">
+                    <div class="hero-cta-card-inner">
+                        <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
+                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte selbst</span>
+                        <span class="hero-cta-title is-sub">Anfragen senden</span>
+                        <span class="hero-cta-card-footnote">auf dem Act-Markt</span>
                     </div>
                 </button>
             </div>
@@ -7657,22 +7657,22 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
 
     // Default 'initial'
     return `
-        <div class="${animClass}" style="position: relative; display: flex; gap: 0.9rem; width: 100%; justify-content: center; flex-wrap: nowrap; box-sizing: border-box;">
-            <!-- Button 1: Musiker (lila) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')" style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.92) 0%, rgba(109, 40, 217, 0.96) 100%); border: 2px solid rgba(192, 132, 252, 0.55); color: #ffffff; padding: 1.3rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(124, 58, 237, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
-                    <i class="fa-solid fa-guitar" style="font-size: clamp(2.1rem, 5vw, 2.9rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(1rem, 2.5vw, 1.3rem); font-weight: 600; color: rgba(255, 255, 255, 0.95);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.32rem, 4.3vw, 2.55rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Musiker</span>
+        <div class="${animClass} hero-cta-row">
+            <!-- Button 1: Musiker (glasig-lila) -->
+            <button class="btn hero-cta-card-btn hero-cta-glass-purple" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')">
+                <div class="hero-cta-card-inner">
+                    <i class="fa-solid fa-guitar hero-cta-card-icon"></i>
+                    <span class="hero-cta-card-eyebrow">Ich bin</span>
+                    <span class="hero-cta-title">Musiker</span>
                 </div>
             </button>
 
-            <!-- Button 2: Veranstalter (blau) -->
-            <button class="btn hero-cta-card-btn" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')" style="background: linear-gradient(135deg, rgba(30, 64, 175, 0.92) 0%, rgba(37, 99, 235, 0.96) 100%); border: 2px solid rgba(147, 197, 253, 0.55); color: #ffffff; padding: 1.3rem 0.65rem; font-weight: 900; border-radius: 22px; box-shadow: 0 10px 30px rgba(37, 99, 235, 0.5); display: flex; align-items: center; justify-content: center; flex: 1 1 0px; width: 0; min-width: 0; min-height: 170px; box-sizing: border-box; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-2px) scale(1.02)';" onmouseout="this.style.transform='translateY(0) scale(1)';">
-                <div style="display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; text-align: center; line-height: 1.2;">
-                    <i class="fa-solid fa-calendar-check" style="font-size: clamp(2.1rem, 5vw, 2.9rem); margin-bottom: 0.5rem; color: #ffffff;"></i>
-                    <span style="font-size: clamp(1rem, 2.5vw, 1.3rem); font-weight: 600; color: rgba(255, 255, 255, 0.95);">Ich bin</span>
-                    <span class="hero-cta-title" style="font-family: var(--font-heading); font-size: clamp(1.32rem, 4.3vw, 2.55rem) !important; font-weight: 900 !important; letter-spacing: -0.4px; line-height: 1.15; margin-top: 0.15rem; color: #ffffff; white-space: nowrap;">Veranstalter</span>
+            <!-- Button 2: Veranstalter (glasig-blau) -->
+            <button class="btn hero-cta-card-btn hero-cta-glass-blue" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')">
+                <div class="hero-cta-card-inner">
+                    <i class="fa-regular fa-calendar-check hero-cta-card-icon"></i>
+                    <span class="hero-cta-card-eyebrow">Ich bin</span>
+                    <span class="hero-cta-title">Veranstalter</span>
                 </div>
             </button>
         </div>
@@ -7772,13 +7772,13 @@ function renderLandingPage(container, onNavigate) {
                 <!-- 1/2: Headline (wechselt nach 10s sanft) -->
                 <div class="hero-headline-block">
                     <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
-                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.68);">
-                            <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">VERMITTLUNGSPLATTFORM</span></span>
-                            <span style="display: block; margin-top: 0.12rem;">für <span style="color: #a855f7; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Veranstalter</span></span>
+                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.62);">
+                            <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(139, 92, 246, 0.32));">VERMITTLUNGSPLATTFORM</span></span>
+                            <span style="display: block; margin-top: 0.12rem;">für <span style="color: #a855f7; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Veranstalter</span></span>
                         </h1>
-                        <h1 class="hero-main-headline hero-headline-slide" data-headline-idx="1" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.68);">
-                            <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 3px 14px rgba(139, 92, 246, 0.55));">KONTAKTE</span> für</span>
-                            <span style="display: block; margin-top: 0.12rem;"><span style="color: #a855f7; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(168, 85, 247, 0.75), 0 0 34px rgba(139, 92, 246, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.1em; font-weight: 900; text-shadow: 0 0 18px rgba(59, 130, 246, 0.75), 0 0 34px rgba(37, 99, 235, 0.45), 0 4px 14px rgba(0,0,0,0.6);">Events</span></span>
+                        <h1 class="hero-main-headline hero-headline-slide" data-headline-idx="1" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.62);">
+                            <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(139, 92, 246, 0.32));">KONTAKTE</span> für</span>
+                            <span style="display: block; margin-top: 0.12rem;"><span style="color: #a855f7; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Events</span></span>
                         </h1>
                     </div>
                 </div>
