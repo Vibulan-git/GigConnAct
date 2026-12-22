@@ -8449,7 +8449,6 @@ window.renderOnboardingCarouselHTML = function({ id, theme = 'musician', slides 
             <div class="onb-actions">
                 <button type="button" class="onb-next-btn">
                     <span class="onb-next-label">${slides.length > 1 ? 'Weiter' : finalLabel}</span>
-                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
                 ${slides.length > 1 ? `<button type="button" class="onb-skip-link">Überspringen</button>` : ''}
             </div>
