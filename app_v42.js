@@ -14438,7 +14438,7 @@ function renderProfilePage(container) {
     const activeProfileName = currentActiveProfile ? (currentActiveProfile.name || currentActiveProfile.title || currentActiveProfile.contactName || (isMusician ? 'Mein Profil' : 'Mein Event')) : fallbackProfileTitle;
 
     container.innerHTML = `
-        <div class="profile-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; margin: 0; padding: 0 0 5rem; box-sizing: border-box;">
+        <div class="profile-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; margin: 0; padding: 0 0 1.15rem; box-sizing: border-box;">
             <div class="profile-content-wrapper" style="width: 100%; max-width: 1520px; margin: 1.0rem auto 0; padding: 0 1.2rem; box-sizing: border-box;">
                 <div class="portal-layout" style="display:flex; flex-direction:column; gap: 0.85rem; max-width: 800px; margin: 0 auto; padding: 0;">
 

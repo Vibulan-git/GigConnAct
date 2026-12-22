@@ -10664,28 +10664,37 @@ html, body {
 }
 
 .hero-cta-glass-purple {
-    background: linear-gradient(145deg, rgba(109, 40, 217, 0.42) 0%, rgba(76, 29, 149, 0.54) 100%) !important;
-    border: 1.5px solid rgba(192, 132, 252, 0.52) !important;
-    box-shadow: 0 14px 36px rgba(10, 6, 28, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    background: linear-gradient(145deg, rgba(124, 58, 237, 0.66) 0%, rgba(91, 33, 182, 0.76) 100%) !important;
+    border: 1.5px solid rgba(216, 180, 254, 0.62) !important;
+    box-shadow: 0 14px 36px rgba(18, 8, 42, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
 .hero-cta-glass-blue {
-    background: linear-gradient(145deg, rgba(37, 99, 235, 0.42) 0%, rgba(29, 78, 216, 0.54) 100%) !important;
-    border: 1.5px solid rgba(147, 197, 253, 0.52) !important;
-    box-shadow: 0 14px 36px rgba(8, 16, 40, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+    background: linear-gradient(145deg, rgba(37, 99, 235, 0.66) 0%, rgba(29, 78, 216, 0.76) 100%) !important;
+    border: 1.5px solid rgba(191, 219, 254, 0.62) !important;
+    box-shadow: 0 14px 36px rgba(10, 20, 48, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
 }
 
 @media (hover: hover) and (pointer: fine) {
     .hero-cta-glass-purple:hover {
-        background: linear-gradient(145deg, rgba(124, 58, 237, 0.54) 0%, rgba(91, 33, 182, 0.64) 100%) !important;
-        border-color: rgba(216, 180, 254, 0.72) !important;
-        box-shadow: 0 18px 42px rgba(76, 29, 149, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+        background: linear-gradient(145deg, rgba(139, 92, 246, 0.76) 0%, rgba(109, 40, 217, 0.86) 100%) !important;
+        border-color: rgba(233, 213, 255, 0.78) !important;
+        box-shadow: 0 18px 42px rgba(76, 29, 149, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
     }
     .hero-cta-glass-blue:hover {
-        background: linear-gradient(145deg, rgba(59, 130, 246, 0.54) 0%, rgba(30, 64, 175, 0.64) 100%) !important;
-        border-color: rgba(191, 219, 254, 0.72) !important;
-        box-shadow: 0 18px 42px rgba(29, 78, 216, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+        background: linear-gradient(145deg, rgba(59, 130, 246, 0.76) 0%, rgba(37, 99, 235, 0.86) 100%) !important;
+        border-color: rgba(219, 234, 254, 0.78) !important;
+        box-shadow: 0 18px 42px rgba(29, 78, 216, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
     }
+}
+
+/* Compact bottom spacing in Profile (app-main already compensates for bottom bar) */
+.profile-page {
+    padding-bottom: 1.15rem !important;
+}
+
+.profile-section-card.privacy-manage {
+    margin-bottom: 0 !important;
 }
 
 .hero-cta-card-inner {
