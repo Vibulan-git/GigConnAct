@@ -29801,9 +29801,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const musInstruments = ['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'];
     const musTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
     const autopilotPlans = [
-        { id: '3m', badge: 'Einstieg', title: 'S · 3 Mon.', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
-        { id: '6m', badge: 'Beliebt', title: 'M · 6 Mon.', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
-        { id: '12m', badge: 'Bester Preis', title: 'L · 12 Mon.', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
+        { id: '3m', badge: 'Einstieg', title: 'S · 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
+        { id: '6m', badge: 'Beliebt', title: 'M · 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
+        { id: '12m', badge: 'Bester Preis', title: 'L · 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
     ];
     let selectedAutopilotPlanId = '6m';
     let selectedAutopilotWaveCount = 10;
@@ -30011,28 +30011,35 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Letzter Schritt im Vermittlungsservice: Vorschlag 1 (3 Preiskarten + Garantie + Free-Option) -->
+                    <!-- Letzter Schritt im Vermittlungsservice: Breite Preiskarten + eingeklappte Garantie + Free-Option -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
                         <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
                         <div class="wiz-ap-grid">
                             ${autopilotPlans.map(p => `
                                 <div class="wiz-ap-plan-card ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
-                                    <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
-                                    <div class="wiz-ap-plan-title">${p.title}</div>
+                                    <div class="wiz-ap-plan-left">
+                                        <span class="wiz-ap-plan-radio" aria-hidden="true"></span>
+                                        <div class="wiz-ap-plan-info">
+                                            <div class="wiz-ap-plan-top-row">
+                                                <span class="wiz-ap-plan-title">${p.title}</span>
+                                                <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                            </div>
+                                            <div class="wiz-ap-plan-sub">${p.sub}</div>
+                                        </div>
+                                    </div>
                                     <div class="wiz-ap-plan-price">${p.price}</div>
-                                    <div class="wiz-ap-plan-sub">${p.sub}</div>
                                 </div>
                             `).join('')}
                         </div>
-                        <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                            <div class="verm-guarantee-inline-head">
-                                <span class="verm-guarantee-inline-left">
+                        <div class="wiz-ap-guarantee" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                            <div class="wiz-ap-guarantee-head">
+                                <span class="wiz-ap-guarantee-left">
                                     <i class="fa-solid fa-shield-halved"></i>
                                     <span>Geld-zurück-Garantie</span>
                                 </span>
-                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                                <i class="fa-solid fa-chevron-down wiz-ap-guarantee-chevron"></i>
                             </div>
-                            <div class="verm-guarantee-inline-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.</div>
+                            <div class="wiz-ap-guarantee-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.</div>
                         </div>
                     </div>
                     ` : ''}
@@ -30054,7 +30061,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <button type="button" id="btn-mus-inq-free-account" class="wiz-ap-free-card">
                             <div class="wiz-ap-free-text">
                                 <div class="wiz-ap-free-title">Kostenlosen Account erstellen</div>
-                                <div class="wiz-ap-free-sub">Selbst auf dem Gig-Markt suchen (0 €)</div>
+                                <div class="wiz-ap-free-sub">Selbst auf dem Gig-Markt suchen</div>
                             </div>
                             <i class="fa-solid fa-arrow-right wiz-ap-free-arrow"></i>
                         </button>

@@ -11217,86 +11217,200 @@ html, body {
 }
 
 /* ============================================================================
-   Musician Vermittlungsservice Package Step (Option 1: 3 Cards + Free Account)
+   Musician Vermittlungsservice Package Step (Wide Cards + Collapsed Guarantee + Free Account)
    ============================================================================ */
 .wiz-ap-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-direction: column;
     gap: 0.55rem;
-    margin-bottom: 0.85rem;
+    margin-bottom: 0.7rem;
 }
 
 .wiz-ap-plan-card {
     position: relative;
-    border: 2px solid var(--border-glass);
+    border: 1.5px solid #e2e8f0;
     background: #ffffff;
-    border-radius: 14px;
-    padding: 0.85rem 0.45rem 0.75rem;
-    text-align: center;
+    border-radius: 13px;
+    padding: 0.78rem 0.95rem;
+    text-align: left;
     cursor: pointer;
     transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
     box-sizing: border-box;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.wiz-ap-plan-card:hover {
+    border-color: #cbd5e1;
+    background: #f8fafc;
 }
 
 .wiz-ap-plan-card.is-selected {
+    border: 2px solid #7c3aed;
+    background: #faf5ff;
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.1);
+}
+
+.wiz-ap-plan-left {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-width: 0;
+    flex: 1;
+}
+
+.wiz-ap-plan-radio {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    background: #ffffff;
+    flex-shrink: 0;
+    position: relative;
+    transition: border-color 0.15s ease;
+}
+
+.wiz-ap-plan-card.is-selected .wiz-ap-plan-radio {
     border-color: #7c3aed;
-    background: rgba(124, 58, 237, 0.06);
-    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.14);
 }
 
-.wiz-ap-plan-badge {
-    display: inline-block;
-    font-size: 0.62rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
-    padding: 0.16rem 0.48rem;
-    border-radius: 999px;
-    background: rgba(124, 58, 237, 0.12);
-    color: #6d28d9;
-    margin-bottom: 0.35rem;
-    white-space: nowrap;
-}
-
-.wiz-ap-plan-badge.is-highlight {
+.wiz-ap-plan-card.is-selected .wiz-ap-plan-radio::after {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
     background: #7c3aed;
-    color: #ffffff;
+}
+
+.wiz-ap-plan-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.wiz-ap-plan-top-row {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    flex-wrap: wrap;
 }
 
 .wiz-ap-plan-title {
     font-family: var(--font-heading);
     font-weight: 800;
-    font-size: clamp(0.76rem, 2.7vw, 0.88rem);
+    font-size: 0.92rem;
     color: #0f172a;
     line-height: 1.2;
 }
 
-.wiz-ap-plan-price {
-    font-family: var(--font-heading);
-    font-size: clamp(1.08rem, 3.8vw, 1.32rem);
-    font-weight: 900;
-    color: #7c3aed;
-    margin: 0.28rem 0 0.22rem;
-    line-height: 1.1;
+.wiz-ap-plan-badge {
+    display: inline-block;
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+    padding: 0.14rem 0.46rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #475569;
+    white-space: nowrap;
+}
+
+.wiz-ap-plan-badge.is-highlight {
+    background: rgba(124, 58, 237, 0.14);
+    color: #6d28d9;
 }
 
 .wiz-ap-plan-sub {
-    font-size: clamp(0.64rem, 2.2vw, 0.72rem);
+    font-size: 0.76rem;
     color: #64748b;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.25;
+    margin-top: 0.15rem;
+}
+
+.wiz-ap-plan-price {
+    font-family: var(--font-heading);
+    font-size: 1.12rem;
+    font-weight: 900;
+    color: #0f172a;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.wiz-ap-plan-card.is-selected .wiz-ap-plan-price {
+    color: #6d28d9;
+}
+
+.wiz-ap-guarantee {
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+    border-radius: 11px;
+    padding: 0.56rem 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    margin-bottom: 0.25rem;
+}
+
+.wiz-ap-guarantee:hover {
+    background: #dcfce7;
+}
+
+.wiz-ap-guarantee-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.wiz-ap-guarantee-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: #166534;
+}
+
+.wiz-ap-guarantee-left i {
+    color: #16a34a;
+    font-size: 0.88rem;
+}
+
+.wiz-ap-guarantee-chevron {
+    color: #166534;
+    font-size: 0.72rem;
+    transition: transform 0.2s ease;
+}
+
+.wiz-ap-guarantee.is-open .wiz-ap-guarantee-chevron {
+    transform: rotate(180deg);
+}
+
+.wiz-ap-guarantee-desc {
+    display: none;
+    font-size: 0.76rem;
+    line-height: 1.45;
+    color: #166534;
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+    border-top: 1px solid rgba(22, 163, 74, 0.18);
+}
+
+.wiz-ap-guarantee.is-open .wiz-ap-guarantee-desc {
+    display: block;
 }
 
 .wiz-ap-free-wrap {
     width: 100%;
-    margin-top: 0.75rem;
+    margin-top: 0.65rem;
     display: flex;
     flex-direction: column;
-    gap: 0.65rem;
+    gap: 0.55rem;
 }
 
 .wiz-ap-or-divider {
@@ -11304,7 +11418,7 @@ html, body {
     align-items: center;
     gap: 0.65rem;
     color: #94a3b8;
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 700;
     text-transform: lowercase;
 }
@@ -11319,10 +11433,10 @@ html, body {
 
 .wiz-ap-free-card {
     width: 100%;
-    padding: 0.78rem 0.95rem;
-    border-radius: 13px;
+    padding: 0.72rem 0.95rem;
+    border-radius: 12px;
     background: #ffffff;
-    border: 1.5px solid rgba(15, 23, 42, 0.14);
+    border: 1.5px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -11334,13 +11448,13 @@ html, body {
 }
 
 .wiz-ap-free-card:hover {
-    border-color: rgba(124, 58, 237, 0.45);
-    background: rgba(124, 58, 237, 0.03);
+    border-color: #cbd5e1;
+    background: #f8fafc;
 }
 
 .wiz-ap-free-title {
     font-family: var(--font-heading);
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     font-weight: 800;
     color: #0f172a;
     line-height: 1.25;
@@ -11348,15 +11462,15 @@ html, body {
 
 .wiz-ap-free-sub {
     font-family: var(--font-body);
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     color: #64748b;
     line-height: 1.3;
-    margin-top: 0.12rem;
+    margin-top: 0.1rem;
 }
 
 .wiz-ap-free-arrow {
-    color: #7c3aed;
-    font-size: 0.92rem;
+    color: #64748b;
+    font-size: 0.88rem;
     flex-shrink: 0;
 }
 
