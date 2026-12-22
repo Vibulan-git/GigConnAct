@@ -31396,8 +31396,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         };
 
         container.innerHTML = `
-            <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem;">
-                <div style="display: flex; gap: 0.65rem; max-width: 680px; margin: 0 auto 1.25rem;">
+            <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem; box-sizing: border-box;">
+                <div style="display: flex; gap: 0.65rem; width: 100%; max-width: 680px; margin: 0 auto 1.25rem; box-sizing: border-box;">
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests'" style="${tabBtnStyle('requests')}">
                         <span>Anfragen</span>
                     </button>
@@ -31409,7 +31409,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 </div>
 
-                <div>${tabContentHtml}</div>
+                <div style="width: 100%; box-sizing: border-box;">${tabContentHtml}</div>
             </div>
         `;
 
