@@ -7597,12 +7597,6 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
         const animClass = direction === 'forward' ? 'hero-cta-fly-in-right' : 'hero-cta-fly-in-left';
         container.innerHTML = window.getHeroCtaHTML(mode, animClass);
     }
-    const backSlot = document.getElementById('hero-back-slot');
-    if (backSlot) {
-        const showBack = (mode === 'musician' || mode === 'organizer');
-        backSlot.classList.toggle('is-visible', showBack);
-        backSlot.setAttribute('aria-hidden', showBack ? 'false' : 'true');
-    }
     const searchWrapper = document.getElementById('hero-search-wrapper');
     if (searchWrapper) {
         searchWrapper.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
@@ -7617,16 +7611,15 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                 <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.startMusicianAutopilotFlow()">
                     <div class="hero-cta-card-inner">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte</span>
-                        <span class="hero-cta-title is-sub">an Veranstalter vermittelt werden</span>
+                        <span class="hero-cta-title is-sub">An Veranstalter vermittelt werden</span>
+                        <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
                 <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.showMarketWelcomeOverlay('events')">
                     <div class="hero-cta-card-inner">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte selbst</span>
-                        <span class="hero-cta-title is-sub">Anfragen senden</span>
-                        <span class="hero-cta-card-footnote">auf dem Gig-Markt</span>
+                        <span class="hero-cta-title is-sub">Selbst Veranstalter suchen</span>
+                        <span class="hero-cta-card-footnote">Gig-Markt</span>
                     </div>
                 </button>
             </div>
@@ -7639,16 +7632,15 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                 <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showAgencyBookingForm()">
                     <div class="hero-cta-card-inner">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte</span>
-                        <span class="hero-cta-title is-sub">passende Musiker vermittelt bekommen</span>
+                        <span class="hero-cta-title is-sub">Musiker vermittelt bekommen</span>
+                        <span class="hero-cta-card-footnote">Vermittlungsservice</span>
                     </div>
                 </button>
                 <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showMarketWelcomeOverlay('musicians')">
                     <div class="hero-cta-card-inner">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-card-eyebrow is-sub">Ich möchte selbst</span>
-                        <span class="hero-cta-title is-sub">Anfragen senden</span>
-                        <span class="hero-cta-card-footnote">auf dem Act-Markt</span>
+                        <span class="hero-cta-title is-sub">Selbst Musiker suchen</span>
+                        <span class="hero-cta-card-footnote">Act-Markt</span>
                     </div>
                 </button>
             </div>
@@ -7810,13 +7802,8 @@ function renderLandingPage(container, onNavigate) {
                 </div>
                 </div>
 
-                <!-- Bottom Dock: Zurück-Button (im Musiker-/Veranstalter-Modus) + Legal-Leiste am unteren Bildschirmrand -->
+                <!-- Bottom Dock: Legal-Leiste am unteren Bildschirmrand -->
                 <div class="hero-bottom-dock">
-                    <div class="hero-back-slot" id="hero-back-slot" aria-hidden="true">
-                        <a href="javascript:void(0)" class="hero-back-btn" onclick="window.setHeroCtaMode('initial', 'back')">
-                            <i class="fa-solid fa-arrow-left"></i> Zurück
-                        </a>
-                    </div>
 
                 <!-- 5. Sleek Discreet Hero Footer / Legal Bar (Perfect Optical & Geometrical Centering) -->
                 <div class="hero-footer-bar" style="position: relative; z-index: 3; margin-top: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; margin-bottom: clamp(0.1rem, 0.4vh, 0.3rem); width: 100%; text-align: center;">
@@ -8509,10 +8496,13 @@ window.showMarketWelcomeOverlay = function(marketType) {
                         </div>
                     `).join('')}
 
-                    <div class="market-welcome-launch-box is-green">
+                    <div class="market-welcome-launch-box is-green" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="market-welcome-launch-icon" aria-hidden="true"><i class="fa-solid fa-gift"></i></div>
                         <div class="market-welcome-launch-content">
-                            <div class="market-welcome-launch-title">100&nbsp;&euro; Gewinnspiel</div>
+                            <div class="market-welcome-launch-head">
+                                <div class="market-welcome-launch-title">100&nbsp;&euro; Gewinnspiel</div>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
+                            </div>
                             <div class="market-welcome-launch-desc">${launchText}</div>
                         </div>
                     </div>
