@@ -8445,11 +8445,6 @@ window.renderOnboardingCarouselHTML = function({ id, theme = 'musician', slides 
                     </div>
                 `).join('')}
             </div>
-            <div class="onb-dots" role="tablist" aria-label="Schritte">
-                ${slides.map((s, idx) => `
-                    <button type="button" class="onb-dot ${idx === 0 ? 'is-active' : ''} ${s.highlight ? 'is-green' : ''}" data-dot-idx="${idx}" aria-label="Schritt ${idx + 1}"></button>
-                `).join('')}
-            </div>
             ${showControls ? `
             <div class="onb-actions">
                 <button type="button" class="onb-next-btn">
@@ -24874,23 +24869,23 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
         const agencyStepTitles = {
             'agency-intro': 'Veranstalter-Vermittlungsservice',
-            'agency-name': 'Eventname',
-            'agency-location': 'Veranstaltungsort',
-            'agency-dates': 'Veranstaltungsdatum',
-            'agency-time': 'Uhrzeit',
-            'agency-event-types': 'Event-Typ',
-            'agency-musician-types': 'Gesuchter Act',
-            'agency-genres': 'Genres',
-            'agency-instruments': 'Instrumente',
-            'agency-duration': 'Spieldauer',
-            'agency-audience': 'Publikumsgröße',
-            'agency-technik': 'Technik',
-            'agency-budget': 'Budget',
-            'agency-desc': 'Beschreibung',
-            'agency-media': 'Fotos',
-            'agency-type': 'Veranstalter-Typ',
-            'agency-target-offers': 'Anzahl Top-Acts',
-            'agency-contact': 'Kontaktdaten'
+            'agency-name': 'Wie heißt dein Event?',
+            'agency-location': 'Wo findet dein Event statt?',
+            'agency-dates': 'Wann findet dein Event statt?',
+            'agency-time': 'Wann geht es los?',
+            'agency-event-types': 'Was für ein Event planst du?',
+            'agency-musician-types': 'Welchen Act suchst du?',
+            'agency-genres': 'Welche Genres wünschst du?',
+            'agency-instruments': 'Welche Instrumente?',
+            'agency-duration': 'Wie lange soll Musik laufen?',
+            'agency-audience': 'Wie viele Gäste erwartest du?',
+            'agency-technik': 'Ist Technik vorhanden?',
+            'agency-budget': 'Wo liegt dein Budget?',
+            'agency-desc': 'Worum geht es beim Event?',
+            'agency-media': 'Möchtest du Fotos hochladen?',
+            'agency-type': 'Welcher Veranstalter bist du?',
+            'agency-target-offers': 'Wie viele Acts anfragen?',
+            'agency-contact': 'Wie bist du erreichbar?'
         };
 
         if (!musicianId) {
@@ -24985,26 +24980,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         ], 'Wie bist du erreichbar?');
 
         // Hide leftover static headers/dividers directly in form
-        let agencyBrowseBtn = form.querySelector('#btn-agency-browse-market');
-        if (!musicianId && !agencyBrowseBtn) {
-            agencyBrowseBtn = document.createElement('button');
-            agencyBrowseBtn.type = 'button';
-            agencyBrowseBtn.id = 'btn-agency-browse-market';
-            agencyBrowseBtn.style.cssText = 'width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;';
-            agencyBrowseBtn.innerHTML = '<i class="fa-solid fa-guitar"></i> Selbst nach Acts schauen';
-            agencyBrowseBtn.addEventListener('click', () => {
-                if (typeof closeModal === 'function') closeModal();
-                window.appNavigate('musicians');
-            });
-            const agencyNavEl = form.querySelector('#agency-wizard-nav');
-            if (agencyNavEl && agencyNavEl.parentNode) {
-                agencyNavEl.parentNode.insertBefore(agencyBrowseBtn, agencyNavEl.nextSibling);
-            } else {
-                form.appendChild(agencyBrowseBtn);
-            }
-        }
+        const agencyBrowseBtn = null;
         Array.from(form.children).forEach(ch => {
-            if (ch !== host && ch.id !== 'agency-wizard-bar-wrap' && ch.id !== 'agency-wizard-nav' && ch.id !== 'btn-agency-browse-market') {
+            if (ch !== host && ch.id !== 'agency-wizard-bar-wrap' && ch.id !== 'agency-wizard-nav') {
                 ch.style.display = 'none';
             }
         });
@@ -29613,7 +29591,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="mus-inq-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${isAutopilotMode ? 'Musiker-Vermittlungsservice' : 'Musikername'}
+                    ${isAutopilotMode ? 'Musiker-Vermittlungsservice' : 'Wie ist dein Musikername?'}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -29655,7 +29633,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         pill: 'Garantie',
                                         icon: 'fa-solid fa-shield-halved',
                                         title: 'Geld-zurück-Garantie',
-                                        desc: 'Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.',
+                                        desc: 'Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.',
                                         highlight: true
                                     }
                                 ]
@@ -29813,7 +29791,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                     <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
                                     <i class="fa-solid fa-chevron-down verm-chevron"></i>
                                 </div>
-                                <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück.</div>
+                                <div class="verm-guarantee-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.</div>
                             </div>
                         </div>
                         <div style="margin-bottom: 0.25rem;">
@@ -29840,11 +29818,6 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             ${isAutopilotMode ? 'Weiter zur Bezahlung (29,99 €)' : 'Anfrage senden'}
                         </button>
                     </div>
-                    ${isAutopilotMode ? `
-                    <button type="button" id="btn-mus-inq-browse-market" onclick="if(typeof closeModal === 'function') closeModal(); window.appNavigate('events');" style="width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                        <i class="fa-solid fa-guitar"></i> Selbst nach Gigs schauen
-                    </button>
-                    ` : ''}
                 </form>
             </div>
         </div>
@@ -29895,17 +29868,17 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
     const musStepTitles = {
         'intro': 'Musiker-Vermittlungsservice',
-        'name': 'Musikername',
-        'location': 'Wohnsitz',
-        'type': 'Musiker-Typ',
-        'genres': 'Genres',
-        'instruments': 'Instrumente',
-        'technik': 'Technik',
-        'budget': 'Gage',
-        'desc': 'Beschreibung',
-        'social': 'Social Media & Links',
-        'contact': 'Kontaktdaten',
-        'autopilot-plan': 'Vermittlungsservice-Paket'
+        'name': 'Wie ist dein Musikername?',
+        'location': 'Wo bist du zuhause?',
+        'type': 'Welcher Musiker-Typ bist du?',
+        'genres': 'Welche Genres spielst du?',
+        'instruments': 'Welche Instrumente spielst du?',
+        'technik': 'Bringst du Technik mit?',
+        'budget': 'Wo liegt deine Gage?',
+        'desc': 'Erzähl kurz über dich',
+        'social': 'Deine Social-Media-Links?',
+        'contact': 'Wie bist du erreichbar?',
+        'autopilot-plan': 'Welches Paket passt zu dir?'
     };
 
     function renderStep() {
@@ -31536,7 +31509,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                 <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
-                            <div class="verm-guarantee-desc">Entstehen während der Laufzeit nicht mindestens <strong>1 Vermittlung (Paket S)</strong>, <strong>2 Vermittlungen (Paket M)</strong> bzw. <strong>3 Vermittlungen (Paket L)</strong>, bekommst du dein Geld automatisch zurück. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.</div>
+                            <div class="verm-guarantee-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.</div>
                         </div>
                     </div>
                 </div>
@@ -31580,9 +31553,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 29,99 € (6 Monate)</span>
                     </button>
                 `))}
-                <button type="button" id="btn-autopilot-browse-market" style="width: 100%; margin-top: 0.65rem; padding: 0.72rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.4); font-family: var(--font-heading); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                    <i class="fa-solid fa-guitar"></i> Selbst nach Gigs schauen
-                </button>
             </div>
         `;
 
