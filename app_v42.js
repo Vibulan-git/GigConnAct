@@ -7794,8 +7794,8 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                     <div class="hero-glass-pills-row is-active" data-pill-set="0">
                         <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive Kontakte</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte Anfragen</span></span>
                         <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Vermittlungsservice</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte Anfragen</span></span>
                     </div>
                     <div class="hero-glass-pills-row" data-pill-set="1">
                         <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
