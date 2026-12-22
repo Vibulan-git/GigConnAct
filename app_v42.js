@@ -10381,6 +10381,74 @@ function renderMarket(container, type, onNavigate) {
         isFilterActiveCurrently = isFilterActive;
         updateFilterIconGlow(isFilterActiveCurrently);
 
+        // Snapshot aktiver Markt-Filter für automatische Übernahme in die Registrierung
+        try {
+            window.__marketFilterTransfer = window.__marketFilterTransfer || {};
+            const readRestrictedGrid = (gridId) => {
+                if (!isGridRestricting(gridId)) return null;
+                const g = container.querySelector(`#${gridId}`);
+                if (!g) return null;
+                return Array.from(g.querySelectorAll('input[type="checkbox"]:not([data-select-all="true"]):checked')).map(cb => cb.value);
+            };
+            if (isFilterActive) {
+                if (isEvents) {
+                    const loc = (container.querySelector('#filter-location')?.value || '').trim();
+                    const radius = parseInt(container.querySelector('#input-filter-radius')?.value || 500, 10);
+                    const minD = parseFloat(container.querySelector('#input-filter-duration-min')?.value || 0.5);
+                    const maxD = parseFloat(container.querySelector('#input-filter-duration-max')?.value || 10);
+                    const minB = parseFloat(container.querySelector('#input-filter-budget-min')?.value || 0);
+                    const maxB = parseFloat(container.querySelector('#input-filter-budget-max')?.value || 5000);
+                    const minP = parseInt(container.querySelector('#input-filter-publikum-min')?.value || 0, 10);
+                    const maxP = parseInt(container.querySelector('#input-filter-publikum-max')?.value || 500, 10);
+                    window.__marketFilterTransfer.events = {
+                        location: loc,
+                        radius: radius < 500 ? radius : null,
+                        eventTypes: readRestrictedGrid('filter-event-type-grid'),
+                        musicianTypes: readRestrictedGrid('filter-musician-types-grid'),
+                        genres: readRestrictedGrid('filter-genres-grid'),
+                        instruments: readRestrictedGrid('filter-instruments-grid'),
+                        technik: readRestrictedGrid('filter-technik-grid'),
+                        minDuration: (minD > 0.5 || maxD < 10) ? minD : null,
+                        maxDuration: (minD > 0.5 || maxD < 10) ? maxD : null,
+                        minBudget: (minB > 0 || maxB < 5000) ? minB : null,
+                        maxBudget: (minB > 0 || maxB < 5000) ? maxB : null,
+                        minPublikum: (minP > 0 || maxP < 500) ? minP : null,
+                        maxPublikum: (minP > 0 || maxP < 500) ? maxP : null,
+                        dates: Array.isArray(selectedFilterDates) && selectedFilterDates.length > 0 ? [...selectedFilterDates] : []
+                    };
+                } else {
+                    const loc = (container.querySelector('#filter-location-m')?.value || '').trim();
+                    const radius = parseInt(container.querySelector('#input-filter-radius-m')?.value || 500, 10);
+                    const minD = parseFloat(container.querySelector('#input-filter-duration-m-min')?.value || 0.5);
+                    const maxD = parseFloat(container.querySelector('#input-filter-duration-m-max')?.value || 10);
+                    const minB = parseFloat(container.querySelector('#input-filter-gage-m-min')?.value || 0);
+                    const maxB = parseFloat(container.querySelector('#input-filter-gage-m-max')?.value || 5000);
+                    const minP = parseInt(container.querySelector('#input-filter-publikum-m-min')?.value || 0, 10);
+                    const maxP = parseInt(container.querySelector('#input-filter-publikum-m-max')?.value || 500, 10);
+                    window.__marketFilterTransfer.musicians = {
+                        location: loc,
+                        radius: radius < 500 ? radius : null,
+                        eventTypes: readRestrictedGrid('filter-event-types-grid-m'),
+                        musicianTypes: readRestrictedGrid('filter-musician-type-grid'),
+                        genres: readRestrictedGrid('filter-genres-grid-m'),
+                        instruments: readRestrictedGrid('filter-instruments-grid-m'),
+                        technik: readRestrictedGrid('filter-technik-grid-m'),
+                        minDuration: (minD > 0.5 || maxD < 10) ? minD : null,
+                        maxDuration: (minD > 0.5 || maxD < 10) ? maxD : null,
+                        minBudget: (minB > 0 || maxB < 5000) ? minB : null,
+                        maxBudget: (minB > 0 || maxB < 5000) ? maxB : null,
+                        minPublikum: (minP > 0 || maxP < 500) ? minP : null,
+                        maxPublikum: (minP > 0 || maxP < 500) ? maxP : null,
+                        dates: Array.isArray(selectedFilterDates) && selectedFilterDates.length > 0 ? [...selectedFilterDates] : []
+                    };
+                }
+            } else {
+                delete window.__marketFilterTransfer[isEvents ? 'events' : 'musicians'];
+            }
+        } catch (snapErr) {
+            console.warn('Market filter snapshot error:', snapErr);
+        }
+
         const unfilteredList = [...list];
 
         if (!showOnlyFavorites && isFilterActive) {
@@ -10888,6 +10956,74 @@ function renderMarket(container, type, onNavigate) {
 
         isFilterActiveCurrently = isFilterActive;
         updateFilterIconGlow(isFilterActiveCurrently);
+
+        // Snapshot aktiver Markt-Filter für automatische Übernahme in die Registrierung
+        try {
+            window.__marketFilterTransfer = window.__marketFilterTransfer || {};
+            const readRestrictedGrid = (gridId) => {
+                if (!isGridRestricting(gridId)) return null;
+                const g = container.querySelector(`#${gridId}`);
+                if (!g) return null;
+                return Array.from(g.querySelectorAll('input[type="checkbox"]:not([data-select-all="true"]):checked')).map(cb => cb.value);
+            };
+            if (isFilterActive) {
+                if (isEvents) {
+                    const loc = (container.querySelector('#filter-location')?.value || '').trim();
+                    const radius = parseInt(container.querySelector('#input-filter-radius')?.value || 500, 10);
+                    const minD = parseFloat(container.querySelector('#input-filter-duration-min')?.value || 0.5);
+                    const maxD = parseFloat(container.querySelector('#input-filter-duration-max')?.value || 10);
+                    const minB = parseFloat(container.querySelector('#input-filter-budget-min')?.value || 0);
+                    const maxB = parseFloat(container.querySelector('#input-filter-budget-max')?.value || 5000);
+                    const minP = parseInt(container.querySelector('#input-filter-publikum-min')?.value || 0, 10);
+                    const maxP = parseInt(container.querySelector('#input-filter-publikum-max')?.value || 500, 10);
+                    window.__marketFilterTransfer.events = {
+                        location: loc,
+                        radius: radius < 500 ? radius : null,
+                        eventTypes: readRestrictedGrid('filter-event-type-grid'),
+                        musicianTypes: readRestrictedGrid('filter-musician-types-grid'),
+                        genres: readRestrictedGrid('filter-genres-grid'),
+                        instruments: readRestrictedGrid('filter-instruments-grid'),
+                        technik: readRestrictedGrid('filter-technik-grid'),
+                        minDuration: (minD > 0.5 || maxD < 10) ? minD : null,
+                        maxDuration: (minD > 0.5 || maxD < 10) ? maxD : null,
+                        minBudget: (minB > 0 || maxB < 5000) ? minB : null,
+                        maxBudget: (minB > 0 || maxB < 5000) ? maxB : null,
+                        minPublikum: (minP > 0 || maxP < 500) ? minP : null,
+                        maxPublikum: (minP > 0 || maxP < 500) ? maxP : null,
+                        dates: Array.isArray(selectedFilterDates) && selectedFilterDates.length > 0 ? [...selectedFilterDates] : []
+                    };
+                } else {
+                    const loc = (container.querySelector('#filter-location-m')?.value || '').trim();
+                    const radius = parseInt(container.querySelector('#input-filter-radius-m')?.value || 500, 10);
+                    const minD = parseFloat(container.querySelector('#input-filter-duration-m-min')?.value || 0.5);
+                    const maxD = parseFloat(container.querySelector('#input-filter-duration-m-max')?.value || 10);
+                    const minB = parseFloat(container.querySelector('#input-filter-gage-m-min')?.value || 0);
+                    const maxB = parseFloat(container.querySelector('#input-filter-gage-m-max')?.value || 5000);
+                    const minP = parseInt(container.querySelector('#input-filter-publikum-m-min')?.value || 0, 10);
+                    const maxP = parseInt(container.querySelector('#input-filter-publikum-m-max')?.value || 500, 10);
+                    window.__marketFilterTransfer.musicians = {
+                        location: loc,
+                        radius: radius < 500 ? radius : null,
+                        eventTypes: readRestrictedGrid('filter-event-types-grid-m'),
+                        musicianTypes: readRestrictedGrid('filter-musician-type-grid'),
+                        genres: readRestrictedGrid('filter-genres-grid-m'),
+                        instruments: readRestrictedGrid('filter-instruments-grid-m'),
+                        technik: readRestrictedGrid('filter-technik-grid-m'),
+                        minDuration: (minD > 0.5 || maxD < 10) ? minD : null,
+                        maxDuration: (minD > 0.5 || maxD < 10) ? maxD : null,
+                        minBudget: (minB > 0 || maxB < 5000) ? minB : null,
+                        maxBudget: (minB > 0 || maxB < 5000) ? maxB : null,
+                        minPublikum: (minP > 0 || maxP < 500) ? minP : null,
+                        maxPublikum: (minP > 0 || maxP < 500) ? maxP : null,
+                        dates: Array.isArray(selectedFilterDates) && selectedFilterDates.length > 0 ? [...selectedFilterDates] : []
+                    };
+                }
+            } else {
+                delete window.__marketFilterTransfer[isEvents ? 'events' : 'musicians'];
+            }
+        } catch (snapErr) {
+            console.warn('Market filter snapshot error:', snapErr);
+        }
 
         console.log("applyAllFiltersAndSort finished. Output items count:", list.length, "IDs:", list.map(item => item.id).join(', '));
         if (typeof window.updateFloatingFilterPillPosition === 'function') {
@@ -19310,6 +19446,95 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     initDualSlider('slider-org-spieldauer-container', 'input-org-spieldauer-min', 'input-org-spieldauer-max', 'track-org-spieldauer', 'val-org-spieldauer', '', false);
     initDualSlider('slider-org-publikum-container', 'input-org-publikum-min', 'input-org-publikum-max', 'track-org-publikum', 'val-org-publikum', 'Personen', false);
     initDualSlider('slider-org-gage-container', 'input-org-gage-min', 'input-org-gage-max', 'track-org-gage', 'val-org-gage', '€', true);
+
+    // Vorherige Markt-Filter (Gig-Markt / Act-Markt) automatisch in die Registrierung übernehmen
+    try {
+        const transfer = window.__marketFilterTransfer || {};
+        const applyCheckboxes = (inputName, values) => {
+            if (!Array.isArray(values) || values.length === 0) return;
+            const normSet = new Set(values.map(v => String(v).trim()));
+            const inputs = registerForm.querySelectorAll(`input[name="${inputName}"]`);
+            if (!inputs.length) return;
+            inputs.forEach(cb => {
+                const match = normSet.has(cb.value) ||
+                    (cb.value === 'Sonstiges' && normSet.has('Sonstige')) ||
+                    (cb.value === 'Sonstige' && normSet.has('Sonstiges'));
+                if (match) {
+                    cb.checked = true;
+                    cb.parentElement?.classList.add('active');
+                }
+            });
+            const grid = inputs[0].closest('.checkbox-tag-grid');
+            if (grid && typeof window.syncSelectAllPill === 'function') {
+                window.syncSelectAllPill(grid);
+            }
+        };
+        const applyDualRange = (minId, maxId, minVal, maxVal) => {
+            const minEl = document.getElementById(minId);
+            const maxEl = document.getElementById(maxId);
+            if (!minEl || !maxEl) return;
+            if (minVal !== null && minVal !== undefined) minEl.value = minVal;
+            if (maxVal !== null && maxVal !== undefined) maxEl.value = maxVal;
+            minEl.dispatchEvent(new Event('input', { bubbles: true }));
+            maxEl.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+
+        // 1. Gig-Markt Filter -> Musiker-Registrierung
+        const evSnap = transfer.events;
+        if (evSnap) {
+            if (evSnap.location && registerForm.elements.musLocation && !registerForm.elements.musLocation.value) {
+                registerForm.elements.musLocation.value = evSnap.location;
+            }
+            if (evSnap.radius !== null && evSnap.radius !== undefined && radiusInput) {
+                const snappedRad = Math.max(0, Math.min(500, Math.round(evSnap.radius / 50) * 50));
+                radiusInput.value = snappedRad;
+                radiusInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            applyCheckboxes('musicianTypes', evSnap.musicianTypes);
+            applyCheckboxes('eventTypes', evSnap.eventTypes);
+            applyCheckboxes('genres', evSnap.genres);
+            applyCheckboxes('instruments', evSnap.instruments);
+            applyCheckboxes('musTechnik', evSnap.technik);
+            if (evSnap.minDuration !== null || evSnap.maxDuration !== null) {
+                applyDualRange('input-spieldauer-min', 'input-spieldauer-max', evSnap.minDuration, evSnap.maxDuration);
+            }
+            if (evSnap.minPublikum !== null || evSnap.maxPublikum !== null) {
+                applyDualRange('input-publikum-min', 'input-publikum-max', evSnap.minPublikum, evSnap.maxPublikum);
+            }
+            if (evSnap.minBudget !== null || evSnap.maxBudget !== null) {
+                applyDualRange('input-gage-min', 'input-gage-max', evSnap.minBudget, evSnap.maxBudget);
+            }
+        }
+
+        // 2. Act-Markt Filter -> Veranstalter-Registrierung
+        const musSnap = transfer.musicians;
+        if (musSnap) {
+            if (musSnap.location && registerForm.elements.orgLocation && !registerForm.elements.orgLocation.value) {
+                registerForm.elements.orgLocation.value = musSnap.location;
+            }
+            applyCheckboxes('orgEventTypes', musSnap.eventTypes);
+            applyCheckboxes('orgMusicianTypes', musSnap.musicianTypes);
+            applyCheckboxes('orgGenres', musSnap.genres);
+            applyCheckboxes('orgInstruments', musSnap.instruments);
+            applyCheckboxes('orgTechnik', musSnap.technik);
+            if (musSnap.minDuration !== null || musSnap.maxDuration !== null) {
+                applyDualRange('input-org-spieldauer-min', 'input-org-spieldauer-max', musSnap.minDuration, musSnap.maxDuration);
+            }
+            if (musSnap.minPublikum !== null || musSnap.maxPublikum !== null) {
+                applyDualRange('input-org-publikum-min', 'input-org-publikum-max', musSnap.minPublikum, musSnap.maxPublikum);
+            }
+            if (musSnap.minBudget !== null || musSnap.maxBudget !== null) {
+                applyDualRange('input-org-gage-min', 'input-org-gage-max', musSnap.minBudget, musSnap.maxBudget);
+            }
+            if (Array.isArray(musSnap.dates) && musSnap.dates.length > 0) {
+                selectedEventDates.splice(0, selectedEventDates.length, ...musSnap.dates);
+                const datesHidden = document.getElementById('input-event-dates');
+                if (datesHidden) datesHidden.value = JSON.stringify(selectedEventDates);
+            }
+        }
+    } catch (prefillErr) {
+        console.warn('Market filter transfer prefill error:', prefillErr);
+    }
 
     // Organizer description char-counter logic
     const orgDescTextarea = document.getElementById('textarea-org-desc');
@@ -30872,8 +31097,19 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     window.renderVermittlungenPage = function(container, isSilentRefresh) {
         const u = getCurrentUser();
-        const wantsAutopilotModal = (window.location.hash || '').includes('openAutopilot=1');
+        const curHash = window.location.hash || '';
+        const wantsAutopilotModal = curHash.includes('openAutopilot=1');
+        const hasAutopilotReturn = curHash.includes('autopilot=success') || curHash.includes('autopilot=cancelled');
         if (!u) {
+            if (hasAutopilotReturn && !isSilentRefresh) {
+                handleStripeReturnIfPresent().finally(() => {
+                    if (!getCurrentUser()) {
+                        window.loginRedirectHash = '#/vermittlungen?tab=requests&dir=sent';
+                        if (typeof showModal === 'function') showModal('auth');
+                    }
+                });
+                return;
+            }
             if (wantsAutopilotModal) {
                 window.loginRedirectHash = '#/vermittlungen?openAutopilot=1';
                 setTimeout(() => {

@@ -5739,10 +5739,6 @@ exports.verifyMusicianAutopilotCheckoutSession = functions
     .region('europe-west3')
     .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
     .https.onCall(async (data, context) => {
-        if (!context.auth) {
-            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
-        }
-
         const { sessionId, baseUrl } = data || {};
         if (!sessionId) {
             throw new functions.https.HttpsError('invalid-argument', 'Fehlende sessionId.');
@@ -6431,6 +6427,11 @@ exports.createMusicianAutopilotWithProfile = functions
                 }
             }
 
+            let customToken = null;
+            if (isNewAccount) {
+                customToken = await admin.auth().createCustomToken(uid);
+            }
+
             if (isFreeAccount) {
                 return {
                     success: true,
@@ -6471,11 +6472,6 @@ exports.createMusicianAutopilotWithProfile = functions
                 success_url: `${cleanBaseUrl}/#/vermittlungen?autopilot=success&musicianId=${encodeURIComponent(musicianId)}&planId=${encodeURIComponent(plan.id)}&session_id={CHECKOUT_SESSION_ID}`,
                 cancel_url: `${cleanBaseUrl}/#/vermittlungen?autopilot=cancelled`
             });
-
-            let customToken = null;
-            if (isNewAccount) {
-                customToken = await admin.auth().createCustomToken(uid);
-            }
 
             return {
                 url: session.url,
