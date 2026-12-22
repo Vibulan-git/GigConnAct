@@ -16037,14 +16037,9 @@ function renderMyMusiciansContent(container) {
                             <i class="fa-solid fa-guitar"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
-                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">${allMyMusicians.length > 1 ? `Meine Profile (${allMyMusicians.length})` : sectionTitle}</h3>
+                            <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">${sectionTitle}</h3>
                         </div>
                     </div>
-                    ${allMyMusicians.length > 1 ? `
-                    <select id="my-musicians-profile-switcher" aria-label="Profil wechseln" style="max-width: 195px; padding: 0.42rem 0.65rem; border-radius: 10px; border: 1.5px solid rgba(124, 58, 237, 0.35); background: rgba(124, 58, 237, 0.08); color: #6d28d9; font-weight: 800; font-size: 0.8rem; cursor: pointer; flex-shrink: 0;">
-                        ${allMyMusicians.map(m => `<option value="${m.id}" ${primaryMusician && m.id === primaryMusician.id ? 'selected' : ''} style="background: #ffffff; color: #0f172a;">${(m.name || m.title || 'Mein Profil').replace(/</g, '&lt;')}</option>`).join('')}
-                    </select>
-                    ` : ''}
                 </div>
                 ${primaryMusician ? `
                 <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-bottom: 1rem;">
@@ -16075,19 +16070,6 @@ function renderMyMusiciansContent(container) {
             </div>
         </div>
     `;
-
-    const profileSwitcher = container.querySelector('#my-musicians-profile-switcher');
-    if (profileSwitcher) {
-        profileSwitcher.addEventListener('change', (e) => {
-            const newId = e.target.value;
-            if (newId) {
-                state.activeMusicianId = newId;
-                if (typeof state.save === 'function') state.save();
-                renderMyMusiciansContent(container);
-                window.dispatchEvent(new CustomEvent('user-state-changed'));
-            }
-        });
-    }
 
     const createBtn = document.getElementById('btn-create-musician-modal');
     if (createBtn) {
