@@ -29626,6 +29626,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <div class="reg-wizard-step" data-step-key="type">
                         <h4 class="reg-wizard-question-title">Welcher Musiker-Typ bist du?</h4>
                         <div class="form-group">
+                            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
+                                <span onclick="window.toggleSelectAll('grid-mus-inq-types', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
+                            </div>
                             <div class="checkbox-tag-grid" id="grid-mus-inq-types">
                                 ${musTypes.map(t => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqTypes" value="${t}"><span>${t}</span></label>`).join('')}
                             </div>
@@ -29636,6 +29639,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <div class="reg-wizard-step" data-step-key="genres">
                         <h4 class="reg-wizard-question-title">Welche Genres spielst du?</h4>
                         <div class="form-group">
+                            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
+                                <span onclick="window.toggleSelectAll('grid-mus-inq-genres', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
+                            </div>
                             <div class="checkbox-tag-grid" id="grid-mus-inq-genres">
                                 ${musGenres.map(g => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqGenres" value="${g}"><span>${g}</span></label>`).join('')}
                             </div>
@@ -29646,6 +29652,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <div class="reg-wizard-step" data-step-key="instruments">
                         <h4 class="reg-wizard-question-title">Welche Instrumente spielst du?</h4>
                         <div class="form-group">
+                            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
+                                <span onclick="window.toggleSelectAll('grid-mus-inq-instruments', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
+                            </div>
                             <div class="checkbox-tag-grid" id="grid-mus-inq-instruments">
                                 ${musInstruments.map(ins => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqInstruments" value="${ins}"><span>${ins}</span></label>`).join('')}
                             </div>
@@ -29656,6 +29665,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <div class="reg-wizard-step" data-step-key="technik">
                         <h4 class="reg-wizard-question-title">Hast du eigene Technik?</h4>
                         <div class="form-group">
+                            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
+                                <span onclick="window.toggleSelectAll('grid-mus-inq-technik', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
+                            </div>
                             <div class="checkbox-tag-grid" id="grid-mus-inq-technik">
                                 ${musTechnik.map(t => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqTechnik" value="${t}"><span>${t}</span></label>`).join('')}
                             </div>
@@ -29670,7 +29682,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 <label>Gage (€)</label>
                                 <span id="val-mus-inq-gage">200 - 1.500 €</span>
                             </div>
-                            <div class="dual-range-slider" id="slider-mus-inq-gage-container">
+                            <div class="dual-range-slider" id="slider-mus-inq-gage-container" style="--market-primary: #7c3aed; --market-primary-rgb: 124, 58, 237;">
                                 <div class="dual-range-track"></div>
                                 <div class="dual-range-active-track" id="track-mus-inq-gage"></div>
                                 <input type="range" id="input-mus-inq-gage-min" name="minBudget" min="0" max="5000" step="100" value="200">
@@ -29688,10 +29700,14 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         </div>
                     </div>
 
-                    <!-- Step 9: Social Media (Optional) -->
+                    <!-- Step 9: Social Media & Webseite (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
                         <h4 class="reg-wizard-question-title">Deine Social-Media-Links?</h4>
                         <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
+                        <div class="form-group">
+                            <label><i class="fa-solid fa-globe" style="color: #7c3aed;"></i> Webseite</label>
+                            <input type="text" inputmode="url" name="musWebsite" class="input-field" placeholder="z. B. https://www.deineband.de">
+                        </div>
                         <div class="form-group">
                             <label><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube-Link</label>
                             <input type="text" inputmode="url" name="musYoutube" class="input-field" placeholder="z. B. https://www.youtube.com/@deineband">
@@ -29722,6 +29738,12 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 <label>Telefonnummer</label>
                                 <input type="text" name="phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 0.55rem; margin-top: 0.35rem;">
+                            <input type="checkbox" id="chk-mus-inq-hide-phone" name="hidePhone" style="width: 17px; height: 17px; cursor: pointer; accent-color: #7c3aed;">
+                            <label for="chk-mus-inq-hide-phone" style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer; margin: 0;">
+                                Telefonnummer ausblenden (nur per E-Mail &amp; Chat erreichbar)
+                            </label>
                         </div>
                         <div style="display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem;">
                             <input type="checkbox" id="chk-mus-inq-consent" style="width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: #7c3aed;">
@@ -29873,7 +29895,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             if (curKey === 'intro') {
                 btnNext.innerHTML = 'Los geht\'s';
             } else if (curKey === 'social') {
-                const any = (form.elements.musYoutube.value.trim() || form.elements.musSpotify.value.trim() || form.elements.musSoundcloud.value.trim());
+                const any = (form.elements.musWebsite?.value.trim() || form.elements.musYoutube.value.trim() || form.elements.musSpotify.value.trim() || form.elements.musSoundcloud.value.trim());
                 btnNext.innerHTML = any ? 'Weiter' : 'Überspringen';
             } else {
                 btnNext.innerHTML = 'Weiter';
@@ -29883,11 +29905,23 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (mb) mb.scrollTop = 0;
     }
 
-    ['musYoutube', 'musSpotify', 'musSoundcloud'].forEach(n => {
+    ['musWebsite', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(n => {
         form.elements[n]?.addEventListener('input', () => {
             if (steps[idx]?.dataset?.stepKey === 'social') renderStep();
         });
     });
+
+    const hidePhoneChk = form.querySelector('#chk-mus-inq-hide-phone');
+    if (hidePhoneChk && form.elements.phone) {
+        hidePhoneChk.addEventListener('change', () => {
+            form.elements.phone.disabled = hidePhoneChk.checked;
+            if (hidePhoneChk.checked) {
+                form.elements.phone.style.opacity = '0.5';
+            } else {
+                form.elements.phone.style.opacity = '1';
+            }
+        });
+    }
 
     if (isAutopilotMode) {
         const musIntroCarousel = form.querySelector('#mus-intro-carousel');
@@ -29967,13 +30001,14 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (key === 'contact' && isAutopilotMode) {
             const fullName = form.elements.fullName.value.trim();
             const email = form.elements.email.value.trim();
-            const phone = form.elements.phone.value.trim();
+            const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
+            const phone = hidePhone ? '' : form.elements.phone.value.trim();
             const cleanPhone = phone.replace(/\D/g, '');
             const consent = form.querySelector('#chk-mus-inq-consent')?.checked;
             if (!fullName) { showValidationError(form.elements.fullName, null, 'Bitte gib deinen Vor- und Nachnamen an.'); return false; }
             const emailCheck = typeof validateEmailAddress === 'function' ? validateEmailAddress(email) : { isValid: email.includes('@'), message: 'Bitte gib eine gültige E-Mail-Adresse an.' };
             if (!emailCheck.isValid) { showValidationError(form.elements.email, null, emailCheck.message); return false; }
-            if (cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return false; }
+            if (!hidePhone && cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return false; }
             if (!consent) { showValidationError(form.querySelector('#chk-mus-inq-consent'), null, 'Bitte stimme den AGB und der Datenschutzerklärung zu.'); return false; }
         }
         return true;
@@ -29999,14 +30034,15 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
         const fullName = form.elements.fullName.value.trim();
         const email = form.elements.email.value.trim();
-        const phone = form.elements.phone.value.trim();
+        const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
+        const phone = hidePhone ? '' : form.elements.phone.value.trim();
         const cleanPhone = phone.replace(/\D/g, '');
         const consent = form.querySelector('#chk-mus-inq-consent')?.checked;
 
         if (!fullName) { showValidationError(form.elements.fullName, null, 'Bitte gib deinen Vor- und Nachnamen an.'); return; }
         const emailCheck = typeof validateEmailAddress === 'function' ? validateEmailAddress(email) : { isValid: email.includes('@'), message: 'Bitte gib eine gültige E-Mail-Adresse an.' };
         if (!emailCheck.isValid) { showValidationError(form.elements.email, null, emailCheck.message); return; }
-        if (cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return; }
+        if (!hidePhone && cleanPhone.length > 0 && (cleanPhone.length < 5 || cleanPhone.length > 16)) { showValidationError(form.elements.phone, null, 'Bitte gib eine gültige Telefonnummer an.'); return; }
         if (!consent) { showValidationError(form.querySelector('#chk-mus-inq-consent'), null, 'Bitte stimme den AGB und der Datenschutzerklärung zu.'); return; }
 
         btnSubmit.disabled = true;
@@ -30026,12 +30062,14 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                 minBudget: minB,
                 maxBudget: maxB,
                 description: form.elements.musDescription.value.trim(),
+                website: (form.elements.musWebsite?.value || '').trim(),
                 youtube: form.elements.musYoutube.value.trim(),
                 spotify: form.elements.musSpotify.value.trim(),
                 soundcloud: form.elements.musSoundcloud.value.trim(),
                 contactName: fullName,
                 email: email,
-                phone: phone
+                phone: phone,
+                hidePhone: hidePhone
             };
 
             if (isAutopilotMode) {

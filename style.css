@@ -3728,7 +3728,7 @@ body.page-recommendation.landing-page-active #app-main {
 .dual-range-active-track {
     position: absolute;
     height: 6px;
-    background: var(--market-primary);
+    background: var(--market-primary, #7c3aed);
     border-radius: 3px;
     top: 50%;
     transform: translateY(-50%);
@@ -3755,9 +3755,9 @@ body.page-recommendation.landing-page-active #app-main {
     height: 18px;
     border-radius: 50%;
     background: #ffffff;
-    border: 2px solid var(--market-primary);
+    border: 2px solid var(--market-primary, #7c3aed);
     cursor: pointer;
-    box-shadow: 0 0 8px rgba(var(--market-primary-rgb), 0.5);
+    box-shadow: 0 0 8px rgba(var(--market-primary-rgb, 124, 58, 237), 0.5);
     transition: transform 0.1s ease;
 }
 
@@ -3771,7 +3771,7 @@ body.page-recommendation.landing-page-active #app-main {
     height: 18px;
     border-radius: 50%;
     background: #ffffff;
-    border: 2px solid var(--market-primary);
+    border: 2px solid var(--market-primary, #7c3aed);
     cursor: pointer;
     box-shadow: 0 0 8px rgba(var(--market-primary-rgb), 0.5);
     transition: transform 0.1s ease;
