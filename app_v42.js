@@ -29544,9 +29544,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const musInstruments = ['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'];
     const musTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
     const autopilotPlans = [
-        { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
-        { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
-        { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
+        { id: '3m', badge: 'Einstieg', title: 'S · 3 Mon.', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false },
+        { id: '6m', badge: 'Beliebt', title: 'M · 6 Mon.', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true },
+        { id: '12m', badge: 'Bester Preis', title: 'L · 12 Mon.', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false }
     ];
     let selectedAutopilotPlanId = '6m';
     let selectedAutopilotWaveCount = 10;
@@ -29754,41 +29754,28 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Letzter Schritt im Vermittlungsservice: Erklärung + Auswahl eines der 3 Pakete -->
+                    <!-- Letzter Schritt im Vermittlungsservice: Vorschlag 1 (3 Preiskarten + Garantie + Free-Option) -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
                         <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
-                        <p style="font-size: 0.84rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
-                            Wir senden dein Profil automatisch an passende Veranstalter. Akzeptiert ein Veranstalter, werden eure Kontaktdaten direkt <strong>kostenlos freigeschaltet</strong>. Du kannst gleichzeitig jederzeit frei auf dem Gig-Markt stöbern.
-                        </p>
-                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; margin-bottom: 0.95rem;">
+                        <div class="wiz-ap-grid">
                             ${autopilotPlans.map(p => `
-                                <div class="wiz-ap-plan-card" data-plan-id="${p.id}" style="border: 2px solid ${p.id === selectedAutopilotPlanId ? '#7c3aed' : 'var(--border-glass)'}; background: ${p.id === selectedAutopilotPlanId ? 'rgba(124, 58, 237, 0.07)' : '#ffffff'}; border-radius: 12px; padding: 0.8rem 0.5rem; text-align: center; cursor: pointer; transition: all 0.15s;">
-                                    <span style="display: inline-block; font-size: 0.64rem; font-weight: 800; text-transform: uppercase; padding: 0.16rem 0.45rem; border-radius: 999px; background: ${p.highlight ? '#7c3aed' : 'rgba(124, 58, 237, 0.12)'}; color: ${p.highlight ? '#ffffff' : '#6d28d9'}; margin-bottom: 0.35rem;">${p.badge}</span>
-                                    <div style="font-weight: 800; font-size: 0.86rem; color: #0f172a;">${p.title}</div>
-                                    <div style="font-size: 1.25rem; font-weight: 900; color: #7c3aed; margin: 0.25rem 0;">${p.price}</div>
-                                    <div style="font-size: 0.7rem; color: var(--text-muted); font-weight: 600;">${p.sub}</div>
+                                <div class="wiz-ap-plan-card ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
+                                    <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                    <div class="wiz-ap-plan-title">${p.title}</div>
+                                    <div class="wiz-ap-plan-price">${p.price}</div>
+                                    <div class="wiz-ap-plan-sub">${p.sub}</div>
                                 </div>
                             `).join('')}
                         </div>
-                        <div class="verm-guarantee-card" onclick="this.classList.toggle('is-open')" role="button" tabindex="0" style="margin-bottom: 0.95rem;">
-                            <div class="verm-guarantee-icon"><i class="fa-solid fa-shield-halved"></i></div>
-                            <div class="verm-guarantee-content">
-                                <div class="verm-guarantee-head">
-                                    <div class="verm-guarantee-title">Geld-zurück-Garantie</div>
-                                    <i class="fa-solid fa-chevron-down verm-chevron"></i>
-                                </div>
-                                <div class="verm-guarantee-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.</div>
+                        <div class="verm-guarantee-inline" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
+                            <div class="verm-guarantee-inline-head">
+                                <span class="verm-guarantee-inline-left">
+                                    <i class="fa-solid fa-shield-halved"></i>
+                                    <span>Geld-zurück-Garantie</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
-                        </div>
-                        <div style="margin-bottom: 0.25rem;">
-                            <div style="font-size: 0.78rem; font-weight: 700; color: #0f172a; margin-bottom: 0.4rem;">An wie viele passende Events sollen wir dein Profil zum Start senden?</div>
-                            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem;">
-                                ${[6, 8, 10].map(cnt => `
-                                    <button type="button" class="wiz-ap-wave-btn" data-count="${cnt}" style="padding: 0.5rem; border-radius: 9px; border: 2px solid ${cnt === selectedAutopilotWaveCount ? '#7c3aed' : 'var(--border-glass)'}; background: ${cnt === selectedAutopilotWaveCount ? 'rgba(124, 58, 237, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.82rem;">
-                                        ${cnt} Top-Events
-                                    </button>
-                                `).join('')}
-                            </div>
+                            <div class="verm-guarantee-inline-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Vermittlungen, bekommst du dein Geld zurück.</div>
                         </div>
                     </div>
                     ` : ''}
@@ -29801,9 +29788,21 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             Weiter
                         </button>
                         <button type="submit" class="btn btn-primary btn-wizard-submit hidden" id="btn-mus-inq-submit" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; color: #ffffff !important;">
-                            ${isAutopilotMode ? 'Weiter zur Bezahlung (29,99 €)' : 'Anfrage senden'}
+                            ${isAutopilotMode ? 'Weiter zur Bezahlung' : 'Anfrage senden'}
                         </button>
                     </div>
+                    ${isAutopilotMode ? `
+                    <div class="wiz-ap-free-wrap hidden" id="wiz-ap-free-wrap">
+                        <div class="wiz-ap-or-divider"><span>oder</span></div>
+                        <button type="button" id="btn-mus-inq-free-account" class="wiz-ap-free-card">
+                            <div class="wiz-ap-free-text">
+                                <div class="wiz-ap-free-title">Kostenlosen Account erstellen</div>
+                                <div class="wiz-ap-free-sub">Selbst auf dem Gig-Markt suchen (0 €)</div>
+                            </div>
+                            <i class="fa-solid fa-arrow-right wiz-ap-free-arrow"></i>
+                        </button>
+                    </div>
+                    ` : ''}
                 </form>
             </div>
         </div>
@@ -29891,6 +29890,10 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (musBrowseBtn) {
             musBrowseBtn.style.display = curKey === 'intro' ? 'inline-flex' : 'none';
         }
+        const freeWrap = form.querySelector('#wiz-ap-free-wrap');
+        if (freeWrap) {
+            freeWrap.classList.toggle('hidden', curKey !== 'autopilot-plan');
+        }
         if (!isLast) {
             if (curKey === 'intro') {
                 btnNext.innerHTML = 'Los geht\'s';
@@ -29923,6 +29926,34 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         });
     }
 
+    function collectMusicianData() {
+        const fullName = form.elements.fullName.value.trim();
+        const email = form.elements.email.value.trim();
+        const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
+        const phone = hidePhone ? '' : form.elements.phone.value.trim();
+        const minB = Math.min(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
+        const maxB = Math.max(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
+        return {
+            bandName: form.elements.bandName.value.trim(),
+            location: form.elements.musLocation.value.trim(),
+            musicianTypes: Array.from(form.querySelectorAll('input[name="musInqTypes"]:checked')).map(el => el.value),
+            genres: Array.from(form.querySelectorAll('input[name="musInqGenres"]:checked')).map(el => el.value),
+            instruments: Array.from(form.querySelectorAll('input[name="musInqInstruments"]:checked')).map(el => el.value),
+            technik: Array.from(form.querySelectorAll('input[name="musInqTechnik"]:checked')).map(el => el.value),
+            minBudget: minB,
+            maxBudget: maxB,
+            description: form.elements.musDescription.value.trim(),
+            website: (form.elements.musWebsite?.value || '').trim(),
+            youtube: form.elements.musYoutube.value.trim(),
+            spotify: form.elements.musSpotify.value.trim(),
+            soundcloud: form.elements.musSoundcloud.value.trim(),
+            contactName: fullName,
+            email: email,
+            phone: phone,
+            hidePhone: hidePhone
+        };
+    }
+
     if (isAutopilotMode) {
         const musIntroCarousel = form.querySelector('#mus-intro-carousel');
         if (musIntroCarousel && typeof window.initOnboardingCarousel === 'function') {
@@ -29935,26 +29966,57 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             card.addEventListener('click', () => {
                 selectedAutopilotPlanId = card.dataset.planId;
                 form.querySelectorAll('.wiz-ap-plan-card').forEach(c => {
-                    const active = c.dataset.planId === selectedAutopilotPlanId;
-                    c.style.borderColor = active ? '#7c3aed' : 'var(--border-glass)';
-                    c.style.background = active ? 'rgba(124, 58, 237, 0.07)' : '#ffffff';
+                    c.classList.toggle('is-selected', c.dataset.planId === selectedAutopilotPlanId);
                 });
-                const p = autopilotPlans.find(x => x.id === selectedAutopilotPlanId);
-                if (btnSubmit && p) {
-                    btnSubmit.textContent = `Weiter zur Bezahlung (${p.price})`;
+            });
+        });
+
+        const btnFreeAcc = form.querySelector('#btn-mus-inq-free-account');
+        if (btnFreeAcc) {
+            btnFreeAcc.addEventListener('click', async () => {
+                clearAllValidationErrors(form);
+                const origHTML = btnFreeAcc.innerHTML;
+                btnFreeAcc.disabled = true;
+                if (btnSubmit) btnSubmit.disabled = true;
+                btnFreeAcc.innerHTML = '<div class="wiz-ap-free-text"><div class="wiz-ap-free-title"><i class="fa-solid fa-spinner fa-spin"></i> Account wird erstellt...</div><div class="wiz-ap-free-sub">Einen Moment bitte</div></div>';
+
+                try {
+                    const musicianData = collectMusicianData();
+                    const createApFn = firebase.app().functions('europe-west3').httpsCallable('createMusicianAutopilotWithProfile');
+                    const apRes = await createApFn({
+                        musicianData: musicianData,
+                        planId: 'free',
+                        baseUrl: window.location.origin
+                    });
+                    const apData = apRes.data || {};
+                    if (apData.customToken && typeof auth !== 'undefined') {
+                        try {
+                            await auth.signInWithCustomToken(apData.customToken);
+                        } catch (loginErr) {
+                            console.warn('Auto sign-in after free musician signup failed:', loginErr);
+                        }
+                    }
+                    closeModal();
+                    showToast({
+                        title: 'Kostenloser Account erstellt! 🎸',
+                        message: 'Dein Musiker-Profil ist jetzt online. Du kannst sofort auf dem Gig-Markt nach Events suchen.'
+                    });
+                    if (typeof window.appNavigate === 'function') {
+                        window.appNavigate('events');
+                    }
+                } catch (err) {
+                    console.error('Free musician account creation failed:', err);
+                    btnFreeAcc.disabled = false;
+                    if (btnSubmit) btnSubmit.disabled = false;
+                    btnFreeAcc.innerHTML = origHTML;
+                    showToast({
+                        title: 'Fehler beim Erstellen ⚠️',
+                        message: err.message || 'Dein Account konnte leider nicht erstellt werden.',
+                        type: 'error'
+                    });
                 }
             });
-        });
-        form.querySelectorAll('.wiz-ap-wave-btn').forEach(b => {
-            b.addEventListener('click', () => {
-                selectedAutopilotWaveCount = parseInt(b.dataset.count, 10) || 10;
-                form.querySelectorAll('.wiz-ap-wave-btn').forEach(x => {
-                    const active = parseInt(x.dataset.count, 10) === selectedAutopilotWaveCount;
-                    x.style.borderColor = active ? '#7c3aed' : 'var(--border-glass)';
-                    x.style.background = active ? 'rgba(124, 58, 237, 0.08)' : '#ffffff';
-                });
-            });
-        });
+        }
     }
 
     function validateStep() {
@@ -30112,7 +30174,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         } catch (err) {
             console.error('Musician inquiry failed:', err);
             btnSubmit.disabled = false;
-            btnSubmit.textContent = 'Anfrage senden';
+            btnSubmit.textContent = isAutopilotMode ? 'Weiter zur Bezahlung' : 'Anfrage senden';
             showToast({
                 title: 'Fehler beim Senden ⚠️',
                 message: err.message || 'Deine Anfrage konnte leider nicht gesendet werden.',

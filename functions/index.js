@@ -6214,8 +6214,9 @@ exports.createMusicianAutopilotWithProfile = functions
     .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
     .https.onCall(async (data, context) => {
         const { musicianData, planId, targetInquiriesPerWave, baseUrl } = data || {};
-        const plan = MUSICIAN_AUTOPILOT_PLANS[planId];
-        if (!plan) {
+        const isFreeAccount = planId === 'free';
+        const plan = isFreeAccount ? null : MUSICIAN_AUTOPILOT_PLANS[planId];
+        if (!isFreeAccount && !plan) {
             throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Vermittlungsservice-Paket.');
         }
 
@@ -6233,7 +6234,7 @@ exports.createMusicianAutopilotWithProfile = functions
         }
 
         const stripeKey = process.env.STRIPE_SECRET_KEY;
-        if (!stripeKey) {
+        if (!isFreeAccount && !stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
         }
 
@@ -6336,6 +6337,9 @@ exports.createMusicianAutopilotWithProfile = functions
                     handleCodeInApp: true
                 };
                 const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
+                const welcomeIntro = isFreeAccount
+                    ? `dein Musiker-Profil <strong>"${bandName}"</strong> wurde soeben kostenlos angelegt. Du kannst jetzt direkt auf dem Gig-Markt passende Events entdecken und Veranstalter anfragen.`
+                    : `dein Musiker-Profil <strong>"${bandName}"</strong> wurde soeben angelegt. Nach Abschluss deiner Stripe-Zahlung startet dein Vermittlungsservice sofort automatisch.`;
                 await sendEmail({
                     to: emailRaw,
                     subject: `Dein Musiker-Profil auf GigConnAct ist angelegt 🎸`,
@@ -6343,8 +6347,8 @@ exports.createMusicianAutopilotWithProfile = functions
                         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                             <h2 style="color: #7c3aed; margin-top: 0;">Willkommen bei GigConnAct! 🎸</h2>
                             <p>Hallo ${contactName || bandName},</p>
-                            <p>dein Musiker-Profil <strong>"${bandName}"</strong> wurde soeben angelegt. Nach Abschluss deiner Stripe-Zahlung startet dein Vermittlungsservice sofort automatisch.</p>
-                            <p>Über diesen 1-Klick-Link kannst du dich jederzeit in dein Konto einloggen, deine Vermittlungen verfolgen und selbst auf dem Gig-Markt stöbern:</p>
+                            <p>${welcomeIntro}</p>
+                            <p>Über diesen 1-Klick-Link kannst du dich jederzeit in dein Konto einloggen und selbst auf dem Gig-Markt stöbern:</p>
                             <p style="text-align: center; margin-top: 24px;">
                                 <a href="${magicLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinem Musiker-Konto</a>
                             </p>
@@ -6353,6 +6357,15 @@ exports.createMusicianAutopilotWithProfile = functions
                 });
             } catch (magicErr) {
                 console.warn('Could not send musician welcome magic link:', magicErr.message);
+            }
+
+            if (isFreeAccount) {
+                return {
+                    success: true,
+                    isFreeAccount: true,
+                    customToken: customToken,
+                    musicianId: musicianId
+                };
             }
 
             const Stripe = require('stripe');
