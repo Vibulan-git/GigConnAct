@@ -7763,31 +7763,24 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Warmes, natürliches Editorial-Overlay für optimale Lesbarkeit ohne KI-Farbstich -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(12, 11, 10, 0.44) 0%, rgba(12, 11, 10, 0.2) 34%, rgba(14, 13, 12, 0.72) 68%, rgba(12, 11, 10, 0.94) 100%); z-index: 2;"></div>
 
-                <!-- Center Stage: Vertikal exakt zentriert auf jedem Bildschirm (Smartphone bis Ultrawide) -->
+                <!-- Center Stage: Headline + bündige Bullet-Points oben, gestapelte Buttons weiter unten -->
                 <div class="hero-main-stage">
-                <!-- 1/2: Headline (ruhig, einfarbig weiß, kein KI-Gradient) -->
+                <!-- 1/3: Größere Headline (ruhig, einfarbig weiß) -->
                 <div class="hero-headline-block">
                     <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
-                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.65rem, 3.8vw, 3.75rem); font-weight: 800; letter-spacing: -0.025em; color: #ffffff; line-height: 1.14; width: 100%; text-align: center; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);">
+                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(2.1rem, 5.1vw, 4.6rem); font-weight: 800; letter-spacing: -0.025em; color: #ffffff; line-height: 1.12; width: 100%; text-align: center; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);">
                             <span style="display: block;">Deine Kontakte für</span>
                             <span style="display: block; margin-top: 0.08rem;">Live-Musik und Events</span>
                         </h1>
                     </div>
                 </div>
 
-                <!-- 2/3: Hero CTA Buttons (Lila Musiker & Blau Veranstalter -> 2 Folge-Buttons) -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(1.45rem, 3.8vh, 2.9rem) auto 0; box-sizing: border-box;">
-                    <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
-                        ${window.getHeroCtaHTML('initial')}
-                    </div>
-                </div>
-
-                <!-- 3/3: 3-Spalten-Trust-Zeile direkt unter den Buttons (ohne Rahmen, Icon + Text) -->
+                <!-- 2/3: Bündige 3-Spalten-Bullet-Points direkt unter der Überschrift -->
                 <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                     <div class="hero-glass-pills-row is-active" data-pill-set="0">
-                        <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive<br>Kontakte</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Kontakt-<br>Vermittlung</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte<br>Anfragen</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive Kontakte</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Kontaktvermittlung</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte Anfragen</span></span>
                     </div>
                     <div class="hero-glass-pills-row" data-pill-set="1">
                         <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
@@ -7798,6 +7791,13 @@ function renderLandingPage(container, onNavigate) {
                         <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Anfragen</span></span>
                         <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Matches</span></span>
                         <span class="hero-glass-pill"><i class="fa-solid fa-unlock-keyhole"></i><span>Kontaktvermittlungen</span></span>
+                    </div>
+                </div>
+
+                <!-- 3/3: Hero CTA Buttons (untereinander, weiter unten am Bildschirm) -->
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(3rem, 11vh, 7.2rem) auto 0; box-sizing: border-box;">
+                    <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
+                        ${window.getHeroCtaHTML('initial')}
                     </div>
                 </div>
                 </div>
