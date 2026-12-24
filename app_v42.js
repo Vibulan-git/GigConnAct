@@ -14954,6 +14954,58 @@ function renderAdminDashboardPage(container, options = {}) {
             }).sort((a, b) => _adminParseDateMs(b.createdAt) - _adminParseDateMs(a.createdAt));
         }
 
+        const userByIdMap = new Map(data.users.map(u => [u.id, u]));
+        const userByEmailMap = new Map();
+        data.users.forEach(u => {
+            const em = String(u.email || '').trim().toLowerCase();
+            if (em && !userByEmailMap.has(em)) userByEmailMap.set(em, u);
+        });
+        const musByCreatorMap = new Map();
+        data.musicians.forEach(m => {
+            if (m.creatorId && !musByCreatorMap.has(m.creatorId)) musByCreatorMap.set(m.creatorId, m);
+        });
+        const evtByCreatorMap = new Map();
+        data.events.forEach(e => {
+            if (e.creatorId && !evtByCreatorMap.has(e.creatorId)) evtByCreatorMap.set(e.creatorId, e);
+        });
+
+        const resolveOriginBadge = (item, kind) => {
+            if (kind === 'musicians') {
+                const owner = (item.creatorId && userByIdMap.get(item.creatorId)) || userByEmailMap.get(String(item.email || '').trim().toLowerCase()) || null;
+                if (item.createdViaAutopilot === true || item.autopilotActive === true || item.autopilotPlan) {
+                    return '<span class="admin-pill is-purple">Vermittlungsservice</span>';
+                }
+                if (item.createdViaAutopilot === false || (owner && owner.passwordlessMusician === true)) {
+                    return '<span class="admin-pill is-blue">Vermittlungsservice (Kostenlos)</span>';
+                }
+                return '<span class="admin-pill is-muted">Selbst erstellt</span>';
+            }
+            if (kind === 'events') {
+                const owner = (item.creatorId && userByIdMap.get(item.creatorId)) || userByEmailMap.get(String(item.email || item.clientEmail || '').trim().toLowerCase()) || null;
+                if (item.autoDispatchActive === true || item.isAgencyRequest === true || item.isMediation === true || item.contactType === 'mediation') {
+                    return '<span class="admin-pill is-purple">Vermittlungsservice</span>';
+                }
+                if (owner && owner.passwordlessOrganizer === true) {
+                    return '<span class="admin-pill is-blue">Schnell-Anfrage</span>';
+                }
+                return '<span class="admin-pill is-muted">Selbst erstellt</span>';
+            }
+            // users
+            const linkedMus = musByCreatorMap.get(item.id) || null;
+            const linkedEvt = evtByCreatorMap.get(item.id) || null;
+            if ((linkedMus && (linkedMus.createdViaAutopilot === true || linkedMus.autopilotActive === true || linkedMus.autopilotPlan)) ||
+                (linkedEvt && (linkedEvt.autoDispatchActive === true || linkedEvt.isAgencyRequest === true || linkedEvt.isMediation === true))) {
+                return '<span class="admin-pill is-purple">Vermittlungsservice</span>';
+            }
+            if (item.passwordlessMusician === true) {
+                return '<span class="admin-pill is-blue">Vermittlungsservice (Kostenlos)</span>';
+            }
+            if (item.passwordlessOrganizer === true) {
+                return '<span class="admin-pill is-blue">Schnell-Anfrage</span>';
+            }
+            return '<span class="admin-pill is-muted">Selbst registriert</span>';
+        };
+
         const tableRowsHtml = rows.slice(0, 120).map(item => {
             const email = String(item.email || item.clientEmail || '').trim().toLowerCase();
             const unsub = email ? data.unsubByEmail.get(email) : null;
@@ -14966,6 +15018,7 @@ function renderAdminDashboardPage(container, options = {}) {
             const meta = sub === 'users'
                 ? (item.role === 'musician' ? 'Musiker' : 'Veranstalter')
                 : (item.location || '–');
+            const originBadgeHtml = resolveOriginBadge(item, sub);
 
             return `
                 <tr>
@@ -14977,6 +15030,7 @@ function renderAdminDashboardPage(container, options = {}) {
                         <div style="font-size:0.82rem;color:#334155;">${_adminEsc(email || '–')}</div>
                         ${isOptedOut ? '<span class="admin-pill is-muted" style="margin-top:3px;">Abgemeldet</span>' : ''}
                     </td>
+                    <td>${originBadgeHtml}</td>
                     <td>
                         ${isDemo ? '<span class="admin-pill is-muted">Demo</span>' : (isActive ? '<span class="admin-pill is-ok">Aktiv</span>' : '<span class="admin-pill is-warn">Inaktiv</span>')}
                         ${item.autopilotActive ? '<span class="admin-pill is-purple" style="margin-left:4px;">Paket ' + _adminEsc(item.autopilotPlan || '') + '</span>' : ''}
@@ -14988,7 +15042,7 @@ function renderAdminDashboardPage(container, options = {}) {
                     </td>
                 </tr>
             `;
-        }).join('') || '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#64748b;">Keine Einträge gefunden.</td></tr>';
+        }).join('') || '<tr><td colspan="6" style="text-align:center;padding:2rem;color:#64748b;">Keine Einträge gefunden.</td></tr>';
 
         bodyHtml = `
             <div class="admin-card">
@@ -15009,7 +15063,7 @@ function renderAdminDashboardPage(container, options = {}) {
                 </div>
                 <div class="admin-table-wrap">
                     <table class="admin-table">
-                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
+                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Herkunft</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
                         <tbody>${tableRowsHtml}</tbody>
                     </table>
                 </div>
