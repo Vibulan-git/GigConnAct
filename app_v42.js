@@ -7773,14 +7773,10 @@ function renderLandingPage(container, onNavigate) {
 
                 <!-- Center Stage: Vertikal exakt zentriert auf jedem Bildschirm (Smartphone bis Ultrawide) -->
                 <div class="hero-main-stage">
-                <!-- 1/2: Headline (wechselt nach 10s sanft) -->
+                <!-- 1/2: Headline -->
                 <div class="hero-headline-block">
                     <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
-                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.12rem, 3.05vw, 3.35rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.62);">
-                            <span style="display: block;">Die <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(139, 92, 246, 0.32));">KONTAKTVERMITTLUNGSPLATTFORM</span></span>
-                            <span style="display: block; margin-top: 0.12rem;">für <span style="color: #a855f7; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Musiker</span> und <span style="color: #3b82f6; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Veranstalter</span></span>
-                        </h1>
-                        <h1 class="hero-main-headline hero-headline-slide" data-headline-idx="1" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.62);">
+                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.62);">
                             <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(139, 92, 246, 0.32));">KONTAKTE</span> für</span>
                             <span style="display: block; margin-top: 0.12rem;"><span style="color: #a855f7; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Events</span></span>
                         </h1>
