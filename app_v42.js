@@ -7775,9 +7775,10 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 2/3: Ruhiger grauer Untertitel direkt unter der Überschrift -->
-                <p class="hero-editorial-subtitle" style="margin: clamp(0.75rem, 1.6vh, 1.15rem) auto 0; max-width: 640px; padding: 0 0.75rem; font-family: var(--font-body); font-size: clamp(0.9rem, 1.45vw, 1.15rem); font-weight: 400; line-height: 1.5; color: #cbd5e1; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);">
-                    Hochzeiten, Geburtstage, Firmenfeiern &amp; Co – Wir bringen Musiker und Veranstalter zusammen.
+                <!-- 2/3: Ruhiger grauer 2-Zeilen-Untertitel direkt unter der Überschrift -->
+                <p class="hero-editorial-subtitle" style="margin: clamp(0.75rem, 1.6vh, 1.15rem) auto 0; max-width: 680px; padding: 0 0.75rem; font-family: var(--font-body); font-size: clamp(0.88rem, 1.4vw, 1.12rem); font-weight: 400; line-height: 1.48; color: #cbd5e1; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);">
+                    <span style="display: block;">Hochzeiten, Geburtstage, Firmenfeiern &amp; Co.</span>
+                    <span style="display: block; margin-top: 0.12rem;">Wir bringen Musiker und Veranstalter zusammen.</span>
                 </p>
 
                 <!-- 3/3: Hero CTA Buttons (untereinander, kompakt unter den Bullet-Points) -->

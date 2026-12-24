@@ -9846,7 +9846,7 @@ html, body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding: clamp(1rem, 4vh, 2.5rem) 0 clamp(4.8rem, 14vh, 9.5rem);
+    padding: 0.5rem 0 clamp(5.5rem, 20vh, 13.5rem);
     box-sizing: border-box;
 }
 
