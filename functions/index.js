@@ -4499,10 +4499,15 @@ exports.createPlatformInquiry = functions
                 }, { merge: true });
             }
 
-            // E-Mail-Benachrichtigung an die Empfängerseite (ohne Kontaktdaten)
+            // E-Mail-Benachrichtigung an die Empfängerseite + Bestätigungsmail an den Absender (ohne Kontaktdaten)
             const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
+            const sentLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests&dir=sent`;
+            const [orgContact, musContact] = await Promise.all([
+                resolveOrganizerContactInfo(db, evt, evt.creatorId),
+                resolveMusicianContactInfo(db, mus, mus.creatorId)
+            ]);
+
             if (initiatedBy === 'musician') {
-                const orgContact = await resolveOrganizerContactInfo(db, evt, evt.creatorId);
                 if (orgContact.email) {
                     await sendEmail({
                         to: orgContact.email,
@@ -4520,8 +4525,24 @@ exports.createPlatformInquiry = functions
                         `
                     });
                 }
+                if (musContact.email) {
+                    await sendEmail({
+                        to: musContact.email,
+                        subject: `Deine Anfrage für "${eventName}" wurde gesendet 🎵`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Anfrage erfolgreich gesendet 🎵</h2>
+                                <p>Hallo ${musContact.name},</p>
+                                <p>deine Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} wurde erfolgreich an den Veranstalter übermittelt.</p>
+                                <p>Sobald der Veranstalter deine Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${sentLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Gesendete Anfragen ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
             } else {
-                const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
                 if (musContact.email) {
                     await sendEmail({
                         to: musContact.email,
@@ -4534,6 +4555,23 @@ exports.createPlatformInquiry = functions
                                 <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    });
+                }
+                if (orgContact.email) {
+                    await sendEmail({
+                        to: orgContact.email,
+                        subject: `Deine Anfrage an ${musicianName} wurde gesendet 🎸`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #2563eb; margin-top: 0;">Anfrage erfolgreich gesendet 🎸</h2>
+                                <p>Hallo ${orgContact.name},</p>
+                                <p>deine Anfrage an <strong>${musicianName}</strong> für dein Event <strong>"${eventName}"</strong> wurde erfolgreich übermittelt.</p>
+                                <p>Sobald der Musiker deine Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${sentLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Gesendete Anfragen ansehen</a>
                                 </p>
                             </div>
                         `
