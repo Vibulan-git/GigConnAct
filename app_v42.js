@@ -7659,25 +7659,17 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         `;
     }
 
-    // Default 'initial'
+    // Default 'initial' (Version 1: Solide matte Marken-Buttons ohne KI-Glassmorphism)
     return `
-        <div class="${animClass} hero-cta-row">
-            <!-- Button 1: Musiker (glasig-lila) -->
-            <button class="btn hero-cta-card-btn hero-cta-glass-purple" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')">
-                <div class="hero-cta-card-inner">
-                    <i class="fa-solid fa-guitar hero-cta-card-icon"></i>
-                    <span class="hero-cta-card-eyebrow">Ich bin</span>
-                    <span class="hero-cta-title">Musiker</span>
-                </div>
+        <div class="${animClass} hero-cta-row is-initial-editorial">
+            <button class="btn hero-cta-editorial-btn is-purple" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')">
+                <i class="fa-solid fa-guitar hero-cta-editorial-icon" aria-hidden="true"></i>
+                <span>Ich bin Musiker</span>
             </button>
 
-            <!-- Button 2: Veranstalter (glasig-blau) -->
-            <button class="btn hero-cta-card-btn hero-cta-glass-blue" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')">
-                <div class="hero-cta-card-inner">
-                    <i class="fa-regular fa-calendar-check hero-cta-card-icon"></i>
-                    <span class="hero-cta-card-eyebrow">Ich bin</span>
-                    <span class="hero-cta-title">Veranstalter</span>
-                </div>
+            <button class="btn hero-cta-editorial-btn is-blue" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')">
+                <i class="fa-regular fa-calendar-check hero-cta-editorial-icon" aria-hidden="true"></i>
+                <span>Ich bin Veranstalter</span>
             </button>
         </div>
     `;
@@ -7768,17 +7760,17 @@ function renderLandingPage(container, onNavigate) {
                     <source src="hero_bg.mp4?v=miamipink_image_v3" type="video/mp4">
                 </video>
                 
-                <!-- Atmospheric dark overlay gradient with stage lighting transparency -->
-                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(ellipse at 50% 40%, rgba(13, 16, 32, 0.45) 0%, rgba(10, 11, 22, 0.75) 100%), linear-gradient(180deg, rgba(7, 8, 16, 0.55) 0%, rgba(12, 10, 26, 0.25) 35%, rgba(10, 11, 24, 0.65) 70%, rgba(6, 7, 14, 0.92) 100%); z-index: 2;"></div>
+                <!-- Warmes, natürliches Editorial-Overlay für optimale Lesbarkeit ohne KI-Farbstich -->
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(12, 11, 10, 0.44) 0%, rgba(12, 11, 10, 0.2) 34%, rgba(14, 13, 12, 0.72) 68%, rgba(12, 11, 10, 0.94) 100%); z-index: 2;"></div>
 
                 <!-- Center Stage: Vertikal exakt zentriert auf jedem Bildschirm (Smartphone bis Ultrawide) -->
                 <div class="hero-main-stage">
-                <!-- 1/2: Headline -->
+                <!-- 1/2: Headline (ruhig, einfarbig weiß, kein KI-Gradient) -->
                 <div class="hero-headline-block">
                     <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
-                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.5rem, 3.6vw, 3.75rem); font-weight: 900; letter-spacing: -0.4px; color: #ffffff; line-height: 1.18; width: 100%; text-align: center; text-shadow: 0 4px 18px rgba(0,0,0,0.62);">
-                            <span style="display: block;">Deine <span style="background: linear-gradient(135deg, #a855f7 0%, #3b82f6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 900; text-shadow: none; filter: drop-shadow(0 2px 10px rgba(139, 92, 246, 0.32));">KONTAKTE</span> für</span>
-                            <span style="display: block; margin-top: 0.12rem;"><span style="color: #a855f7; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Live-Musik</span> und <span style="color: #3b82f6; font-size: 1.06em; font-weight: 900; text-shadow: 0 4px 14px rgba(0,0,0,0.55);">Events</span></span>
+                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(1.65rem, 3.8vw, 3.75rem); font-weight: 800; letter-spacing: -0.025em; color: #ffffff; line-height: 1.14; width: 100%; text-align: center; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);">
+                            <span style="display: block;">Deine Kontakte für</span>
+                            <span style="display: block; margin-top: 0.08rem;">Live-Musik und Events</span>
                         </h1>
                     </div>
                 </div>
