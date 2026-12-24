@@ -7760,8 +7760,8 @@ function renderLandingPage(container, onNavigate) {
                     <source src="hero_bg.mp4?v=miamipink_image_v3" type="video/mp4">
                 </video>
                 
-                <!-- Warmes, natürliches Editorial-Overlay für optimale Lesbarkeit ohne KI-Farbstich -->
-                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(12, 11, 10, 0.44) 0%, rgba(12, 11, 10, 0.2) 34%, rgba(14, 13, 12, 0.72) 68%, rgba(12, 11, 10, 0.94) 100%); z-index: 2;"></div>
+                <!-- Kräftiger, natürlicher Dunkel-Verlauf oben (Header) und unten (Text & Buttons) -->
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(6, 6, 8, 0.82) 0%, rgba(8, 8, 10, 0.45) 16%, rgba(10, 10, 12, 0.08) 32%, rgba(10, 10, 12, 0.14) 44%, rgba(9, 9, 11, 0.84) 64%, rgba(7, 7, 9, 0.97) 80%, #070709 100%); z-index: 2;"></div>
 
                 <!-- Center Stage: Headline + bündige Bullet-Points oben, gestapelte Buttons weiter unten -->
                 <div class="hero-main-stage">
@@ -7794,8 +7794,8 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 3/3: Hero CTA Buttons (untereinander, weiter unten am Bildschirm) -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(3rem, 11vh, 7.2rem) auto 0; box-sizing: border-box;">
+                <!-- 3/3: Hero CTA Buttons (untereinander, kompakt unter den Bullet-Points) -->
+                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(1.35rem, 3.2vh, 2.25rem) auto 0; box-sizing: border-box;">
                     <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
                         ${window.getHeroCtaHTML('initial')}
                     </div>
@@ -23533,8 +23533,8 @@ function updateNavbar(forceLanding, activePage) {
     if (isLanding) {
         if (!u) {
             authArea.innerHTML = `
-                <button class="btn btn-secondary btn-sm header-login-btn" id="btn-login-trigger" title="Einloggen / Registrieren">
-                    <i class="fa-solid fa-right-to-bracket header-login-icon"></i>
+                <button class="btn header-login-btn hero-top-login-btn" id="btn-login-trigger" title="Anmelden / Registrieren" style="background: #ffffff; color: #111827; border: none; border-radius: 10px; padding: 0.48rem 1.05rem; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); white-space: nowrap; width: auto; height: auto;">
+                    Anmelden
                 </button>
             `;
             document.getElementById('btn-login-trigger')?.addEventListener('click', () => {
@@ -23543,13 +23543,14 @@ function updateNavbar(forceLanding, activePage) {
                 });
             });
         } else {
+            const isAdm = typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin();
             authArea.innerHTML = `
-                <button class="btn btn-secondary btn-sm header-dashboard-btn" id="btn-hero-dashboard" title="Zum Profil">
-                    <i class="fa-solid fa-user header-login-icon"></i>
+                <button class="btn header-dashboard-btn hero-top-login-btn" id="btn-hero-dashboard" title="${isAdm ? 'Zur Admin-Übersicht' : 'Zum Profil'}" style="background: #ffffff; color: #111827; border: none; border-radius: 10px; padding: 0.48rem 1.05rem; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); white-space: nowrap; width: auto; height: auto;">
+                    ${isAdm ? 'Admin' : 'Mein Profil'}
                 </button>
             `;
             document.getElementById('btn-hero-dashboard')?.addEventListener('click', () => {
-                navigate('profile');
+                navigate(isAdm ? 'admin' : 'profile');
             });
         }
     } else {
