@@ -5014,10 +5014,25 @@ async function createPendingOnboardingConfirmation({ flowType, email, displayNam
     });
 
     const isMusicianFlow = flowType === 'musician_autopilot';
+    const isPaidMusicianPackage = isMusicianFlow && payload && payload.planId && payload.planId !== 'free';
+    const isOrganizerService = flowType === 'organizer_automatch';
     const accentColor = isMusicianFlow ? '#7c3aed' : '#2563eb';
-    const actionDescription = isMusicianFlow
-        ? `dein Musiker-Profil <strong>„${summaryTitle || 'Dein Profil'}“</strong> auf GigConnAct zu veröffentlichen`
-        : `dein Event <strong>„${summaryTitle || 'Dein Event'}“</strong> auf GigConnAct zu veröffentlichen`;
+
+    let actionDescription = `dein Event <strong>„${summaryTitle || 'Dein Event'}“</strong> auf GigConnAct zu veröffentlichen und deine Anfrage zu senden`;
+    let ctaLabel = 'E-Mail bestätigen &amp; Anfrage senden';
+    let footerNote = 'Vor deiner Bestätigung wird <strong>kein Benutzerkonto und kein Profil/Event</strong> erstellt oder veröffentlicht.';
+
+    if (isPaidMusicianPackage) {
+        actionDescription = `deine Buchung für den <strong>Musiker-Kontaktvermittlungsservice</strong> (<strong>„${summaryTitle || 'Dein Profil'}“</strong>) fortzusetzen`;
+        ctaLabel = 'E-Mail bestätigen &amp; weiter zur Buchung';
+        footerNote = 'Vor deiner Bestätigung wird <strong>kein Benutzerkonto und kein Profil</strong> erstellt oder veröffentlicht. Nach dem Klick wirst du direkt zur sicheren Stripe-Buchung weitergeleitet.';
+    } else if (isMusicianFlow) {
+        actionDescription = `dein kostenloses Musiker-Profil <strong>„${summaryTitle || 'Dein Profil'}“</strong> auf GigConnAct zu veröffentlichen`;
+        ctaLabel = 'E-Mail jetzt bestätigen &amp; veröffentlichen';
+    } else if (isOrganizerService) {
+        actionDescription = `den kostenlosen <strong>Kontaktvermittlungsservice</strong> für dein Event <strong>„${summaryTitle || 'Dein Event'}“</strong> zu starten`;
+        ctaLabel = 'E-Mail bestätigen &amp; Service starten';
+    }
 
     await sendEmail({
         to: email,
@@ -5033,10 +5048,10 @@ async function createPendingOnboardingConfirmation({ flowType, email, displayNam
                 <p>Hallo ${displayName || 'Nutzer'},</p>
                 <p>vielen Dank für deine Angaben bei <strong>GigConnAct</strong>! Um ${actionDescription}, bestätige bitte kurz mit einem Klick deine E-Mail-Adresse:</p>
                 <p style="text-align: center; margin: 26px 0;">
-                    <a href="${confirmUrl}" style="background: ${accentColor}; color: #ffffff; padding: 14px 26px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block; font-size: 15px;">E-Mail jetzt bestätigen &amp; veröffentlichen</a>
+                    <a href="${confirmUrl}" style="background: ${accentColor}; color: #ffffff; padding: 14px 26px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block; font-size: 15px;">${ctaLabel}</a>
                 </p>
                 <p style="font-size: 0.84rem; color: #64748b; line-height: 1.55;">
-                    Vor deiner Bestätigung wird <strong>kein Benutzerkonto und kein Profil/Event</strong> erstellt oder veröffentlicht.<br>
+                    ${footerNote}<br>
                     Falls du diese Anfrage nicht selbst gestellt hast, kannst du diese E-Mail einfach ignorieren – der Link verfällt automatisch nach 48 Stunden.
                 </p>
             </div>
@@ -5986,6 +6001,10 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
     const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
     const validUntilFormatted = validUntilDate.toLocaleDateString('de-DE');
 
+    const dispatchSummaryText = dispatchRes.dispatchedCount > 0
+        ? `Wir haben dein Profil soeben automatisch an <strong>${dispatchRes.dispatchedCount} passende Events</strong> gesendet und suchen ab sofort täglich nach neuen passenden Veranstaltungen für dich!`
+        : `Wir suchen ab sofort täglich nach passenden Events für dich und senden dein Profil automatisch an die besten Treffer!`;
+
     if (musContact.email) {
         await sendEmail({
             to: musContact.email,
@@ -5998,11 +6017,11 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
                     <ul style="line-height: 1.65; padding-left: 1.2rem;">
                         <li><strong>Laufzeit:</strong> bis zum ${validUntilFormatted}</li>
                         <li><strong>Inklusive Kontaktvermittlungen:</strong> bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen</li>
-                        <li><strong>Sofort-Start:</strong> Wir haben dein Profil soeben automatisch an <strong>${dispatchRes.dispatchedCount} passende Events</strong> gesendet und suchen ab sofort täglich nach neuen Gigs für dich!</li>
+                        <li><strong>Sofort-Start:</strong> ${dispatchSummaryText}</li>
                         <li><strong>Geld-zurück-Garantie:</strong> Sollten während der gesamten Laufzeit nicht mindestens ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'} entstehen, erhältst du dein Geld zurück.</li>
                     </ul>
                     <p style="text-align: center; margin-top: 24px;">
-                        <a href="${cleanBaseUrl}/#/vermittlungen" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Vermittlungen</a>
+                        <a href="${cleanBaseUrl}/#/vermittlungen" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Kontaktvermittlungen</a>
                     </p>
                 </div>
             `
@@ -6796,51 +6815,8 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
             await db.collection('musicians').doc(musicianId).set(musRecord);
 
             // Bei kostenlosem Account verschickt onMusicianProfileCreated automatisch die Willkommens- & ggf. Countdown-Mail.
-            // Beim Kontaktvermittlungsservice verschicken wir stattdessen eine klare Eingangsbestätigung mit Status-Link (ohne "Profil erstellt"-Gefühl).
-            if (!isFreeAccount) {
-                try {
-                    const actionCodeSettings = {
-                        url: `${cleanBaseUrl}/?email=${encodeURIComponent(emailRaw)}&role=musician#/vermittlungen`,
-                        handleCodeInApp: true
-                    };
-                    const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
-                    await sendEmail({
-                        to: emailRaw,
-                        subject: `Deine Anfrage zum Kontaktvermittlungsservice ist eingegangen 🎸`,
-                        html: `
-                            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
-                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
-                                    <tr>
-                                        <td style="height: 5px; background-color: #7c3aed;"></td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding: 28px 28px 22px;">
-                                            <div style="text-align: center; margin-bottom: 16px;">
-                                                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
-                                            </div>
-                                            <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Anfrage ist eingegangen</h2>
-                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${contactName || bandName},</p>
-                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren Kontaktvermittlungsservice ist bei uns eingegangen.</p>
-                                            <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">Sobald deine Buchung abgeschlossen ist, kontaktieren wir automatisch die bestpassendsten Veranstalter für dich. Bei beidseitigem Interesse erhaltet ihr direkt eure Kontaktdaten.</p>
-                                            <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Kontaktvermittlungsservices kannst du dir jederzeit hier anschauen:</p>
-                                            <div style="text-align: center;">
-                                                <a href="${magicLink}" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Kontaktvermittlungsservices ansehen</a>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                                            GigConnAct — Kontaktvermittlungsservice für Live-Musik
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-                        `
-                    });
-                } catch (magicErr) {
-                    console.warn('Could not send musician Kontaktvermittlungsservice confirmation mail:', magicErr.message);
-                }
-            }
+            // Bei gebuchtem Paket (S/M/L) wird bewusst KEINE Zwischen-Mail vor der Stripe-Zahlung geschickt –
+            // der Musiker erhält direkt nach abgeschlossener Zahlung die Aktivierungs-Mail aus activateMusicianAutopilot.
 
             let customToken = null;
             if (isNewAccount) {
