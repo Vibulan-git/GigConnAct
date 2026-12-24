@@ -44,7 +44,7 @@ module.exports = function getMediationFeedbackEmailHtml({
                 </p>
 
                 <p style="font-size: 1rem; color: #334155; line-height: 1.6;">
-                    Vor einer Woche wurde die Vermittlung für <strong>"${eventName || 'Dein Event'}"</strong> erfolgreich abgeschlossen und die Kontaktdaten wurden freigegeben.
+                    Vor einer Woche wurde die Kontaktvermittlung für <strong>"${eventName || 'Dein Event'}"</strong> erfolgreich abgeschlossen und die Kontaktdaten wurden freigegeben.
                 </p>
 
                 <p style="font-size: 0.98rem; color: #475569; line-height: 1.6;">
@@ -66,7 +66,7 @@ module.exports = function getMediationFeedbackEmailHtml({
                 </div>
 
                 <p style="font-size: 0.88rem; color: #64748b; text-align: center; margin: 16px 0 0;">
-                    Dein Feedback dauert nur wenige Sekunden und hilft uns, die Vermittlungsqualität auf GigConnAct dauerhaft erstklassig zu halten.
+                    Dein Feedback dauert nur wenige Sekunden und hilft uns, die Kontaktvermittlung auf GigConnAct dauerhaft erstklassig zu halten.
                 </p>
             </div>
 

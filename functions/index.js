@@ -1671,7 +1671,7 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
                 </tr>
                 <tr>
                     <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                        GigConnAct — Deine Vermittlungsplattform für Live-Musik
+                        GigConnAct — Deine Kontaktvermittlungsplattform für Live-Musik
                     </td>
                 </tr>
             </table>
@@ -1714,7 +1714,7 @@ function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
                 </tr>
                 <tr>
                     <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                        GigConnAct — Deine Vermittlungsplattform für Live-Musik
+                        GigConnAct — Deine Kontaktvermittlungsplattform für Live-Musik
                     </td>
                 </tr>
             </table>
@@ -2540,7 +2540,7 @@ async function releaseMediationContactsInternal(mediationId, musicianId = null) 
     // 3. Send email to Admin
     const adminSubject = `[VERMITTLUNG ERFOLGREICH] ${med.eventName}`;
     const adminHtml = `
-        <h3>Erfolgreiche Vermittlung!</h3>
+        <h3>Erfolgreiche Kontaktvermittlung!</h3>
         <p><strong>Event:</strong> ${med.eventName}</p>
         <p><strong>Veranstalter:</strong> ${med.organizerEmail}</p>
         <p><strong>Musiker:</strong> ${musName} (${musEmail})</p>
@@ -4286,7 +4286,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 </div>
                 <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.4rem; text-align: center;">Vermittlung freigeschaltet! 🎉</h2>
                 <p>Hallo ${musContact.name},</p>
-                <p>vielen Dank für deine Vermittlungsgebühr (${MEDIATION_FEE_DISPLAY}). Die Kontaktdaten für das Event <strong>"${eventName}"</strong> und der Chat sind ab sofort freigeschaltet:</p>
+                <p>vielen Dank für deine Kontaktvermittlungsgebühr (${MEDIATION_FEE_DISPLAY}). Die Kontaktdaten für das Event <strong>"${eventName}"</strong> und der Chat sind ab sofort freigeschaltet:</p>
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
                     <div><strong>Event:</strong> ${eventName}</div>
                     <div><strong>Veranstalter:</strong> ${orgContact.name}</div>
@@ -4297,7 +4297,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                     <a href="${chatUrl}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkt zum Chat</a>
                 </p>
                 <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 28px; margin-bottom: 14px;">
-                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Vermittlungsplattform für Live-Musik</p>
+                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Kontaktvermittlungsplattform für Live-Musik</p>
             </div>
         `;
         await sendEmail({
@@ -4327,7 +4327,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                     <a href="${chatUrl}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkt zum Chat</a>
                 </p>
                 <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 28px; margin-bottom: 14px;">
-                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Vermittlungsplattform für Live-Musik</p>
+                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Kontaktvermittlungsplattform für Live-Musik</p>
             </div>
         `;
         await sendEmail({
@@ -4828,7 +4828,7 @@ exports.createMediationCheckoutSession = functions
             const isMusicianOwner = med.musicianCreatorId === uid || mus.creatorId === uid || (userEmail && mus.email === userEmail);
 
             if (!isMusicianOwner && !isAdmin) {
-                throw new functions.https.HttpsError('permission-denied', 'Nur der beteiligte Musiker kann die Vermittlungsgebühr bezahlen.');
+                throw new functions.https.HttpsError('permission-denied', 'Nur der beteiligte Musiker kann die Kontaktvermittlungsgebühr bezahlen.');
             }
 
             // Falls der Musiker ein aktives Vermittlungsservice-Paket mit freiem Kontingent hat -> sofort ohne Stripe freischalten!
@@ -4858,7 +4858,7 @@ exports.createMediationCheckoutSession = functions
                             currency: 'eur',
                             unit_amount: MEDIATION_FEE_CENTS,
                             product_data: {
-                                name: `Vermittlungsgebühr – ${med.eventName || 'Event'}`,
+                                name: `Kontaktvermittlungsgebühr – ${med.eventName || 'Event'}`,
                                 description: 'Einmalige Gebühr zur Freischaltung der Kontaktdaten beider Parteien & Chatfunktion auf GigConnAct.'
                             }
                         },
@@ -5997,9 +5997,9 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
                     <p>vielen Dank für deine Buchung des Pakets <strong>${plan.name} (${plan.priceDisplay})</strong>.</p>
                     <ul style="line-height: 1.65; padding-left: 1.2rem;">
                         <li><strong>Laufzeit:</strong> bis zum ${validUntilFormatted}</li>
-                        <li><strong>Inklusive Vermittlungen:</strong> bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen</li>
+                        <li><strong>Inklusive Kontaktvermittlungen:</strong> bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen</li>
                         <li><strong>Sofort-Start:</strong> Wir haben dein Profil soeben automatisch an <strong>${dispatchRes.dispatchedCount} passende Events</strong> gesendet und suchen ab sofort täglich nach neuen Gigs für dich!</li>
-                        <li><strong>Geld-zurück-Garantie:</strong> Sollten während der gesamten Laufzeit nicht mindestens ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Vermittlung' : 'Vermittlungen'} entstehen, erhältst du dein Geld zurück.</li>
+                        <li><strong>Geld-zurück-Garantie:</strong> Sollten während der gesamten Laufzeit nicht mindestens ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'} entstehen, erhältst du dein Geld zurück.</li>
                     </ul>
                     <p style="text-align: center; margin-top: 24px;">
                         <a href="${cleanBaseUrl}/#/vermittlungen" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Vermittlungen</a>
@@ -6079,7 +6079,7 @@ exports.createMusicianAutopilotCheckoutSession = functions
                             unit_amount: plan.priceCents,
                             product_data: {
                                 name: `GigConnAct ${plan.name}`,
-                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Vermittlung' : 'Vermittlungen'}).`
+                                description: `Automatische Kontaktvermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}).`
                             }
                         },
                         quantity: 1
@@ -6238,12 +6238,12 @@ exports.dailyMusicianAutopilotCheck = functions
                     updatePayload.autopilotEndNoticeSentAt = nowIso;
 
                     const endReasonText = isQuotaFull
-                        ? `alle <strong>${unlocksUsed} von ${maxUnlocks}</strong> enthaltenen Vermittlungen deines Pakets <strong>${planName}</strong> erfolgreich bereitgestellt wurden`
+                        ? `alle <strong>${unlocksUsed} von ${maxUnlocks}</strong> enthaltenen Kontaktvermittlungen deines Pakets <strong>${planName}</strong> erfolgreich bereitgestellt wurden`
                         : `die Laufzeit deines Pakets <strong>${planName}</strong> heute abgelaufen ist`;
 
                     const vermittlungsSummaryHtml = guaranteeEligible
-                        ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #991b1b; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> bereitgestellt – damit wurde das Garantie-Ziel von mindestens <strong>${minGuaranteeUnlocks} ${minGuaranteeUnlocks === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> leider nicht erreicht.</div>`
-                        : `<div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #166534; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden insgesamt <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'}</strong> (von ${maxUnlocks} möglichen) für dich bereitgestellt.</div>`;
+                        ? `<div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #991b1b; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}</strong> bereitgestellt – damit wurde das Garantie-Ziel von mindestens <strong>${minGuaranteeUnlocks} ${minGuaranteeUnlocks === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}</strong> leider nicht erreicht.</div>`
+                        : `<div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 10px; padding: 12px 14px; margin: 14px 0; color: #166534; font-size: 0.92rem;"><strong>Ergebnis:</strong> Es wurden insgesamt <strong>${unlocksUsed} ${unlocksUsed === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}</strong> (von ${maxUnlocks} möglichen) für dich bereitgestellt.</div>`;
 
                     const buttonsHtml = guaranteeEligible ? `
                         <p>Deine <strong>100 % Geld-zurück-Garantie</strong> greift – wähle einfach mit einem Klick, wie es weitergehen soll:</p>
@@ -6274,7 +6274,7 @@ exports.dailyMusicianAutopilotCheck = functions
                             to: musContact.email,
                             subject: guaranteeEligible
                                 ? `Dein Vermittlungsservice ist beendet – jetzt Option wählen`
-                                : `Dein Vermittlungsservice ist beendet (${unlocksUsed} ${unlocksUsed === 1 ? 'Vermittlung' : 'Vermittlungen'})`,
+                                : `Dein Vermittlungsservice ist beendet (${unlocksUsed} ${unlocksUsed === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'})`,
                             html: `
                                 <div style="font-family: Arial, sans-serif; padding: 22px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
                                     <h2 style="color: #7c3aed; margin-top: 0;">Dein Vermittlungsservice ist beendet</h2>
@@ -6291,14 +6291,14 @@ exports.dailyMusicianAutopilotCheck = functions
                     await sendEmail({
                         to: 'info@gigconnact.de',
                         skipMirror: true,
-                        subject: `[VERMITTLUNGSSERVICE BEENDET – ${unlocksUsed}/${maxUnlocks} VERMITTLUNGEN] ${musContact.actName}`,
+                        subject: `[VERMITTLUNGSSERVICE BEENDET – ${unlocksUsed}/${maxUnlocks} KONTAKTVERMITTLUNGEN] ${musContact.actName}`,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 18px; color: #1e293b;">
                                 <h3 style="color: #7c3aed; margin-top: 0;">Musiker-Vermittlungsservice beendet</h3>
                                 <p><strong>Musiker / Act:</strong> ${musContact.actName} (${musContact.email || 'keine E-Mail'})</p>
                                 <p><strong>Paket:</strong> ${planName}</p>
                                 <p><strong>Grund:</strong> ${isQuotaFull ? 'Kontingent vollständig ausgeschöpft' : 'Laufzeit abgelaufen'}</p>
-                                <p><strong>Bereitgestellte Vermittlungen:</strong> ${unlocksUsed} von ${maxUnlocks}</p>
+                                <p><strong>Bereitgestellte Kontaktvermittlungen:</strong> ${unlocksUsed} von ${maxUnlocks}</p>
                                 <p><strong>Musiker-ID:</strong> ${mus.id}</p>
                                 <p><strong>PaymentIntent:</strong> ${mus.autopilotPaymentIntentId || '—'}</p>
                                 <p><strong>Versendete Kunden-Mail:</strong> ${guaranteeEligible ? 'Auswahl-Mail mit 3 Optionen (Gleiches Paket kostenlos verlängern / Geld zurück / Neues Paket buchen)' : 'Abschluss-Mail mit Vermittlungsanzahl & Button „Neues Paket buchen“'}. Sobald der Kunde einen Button klickt, erhältst du sofort eine weitere E-Mail.</p>
@@ -6391,7 +6391,7 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
                             <h3 style="color: #7c3aed; margin-top: 0;">Kunde hat „Neues Paket buchen“ geklickt</h3>
                             <p><strong>Musiker / Act:</strong> ${musContact.actName} (${musContact.email || '—'})</p>
                             <p><strong>Bisheriges Paket:</strong> ${planName}</p>
-                            <p><strong>Bereitgestellte Vermittlungen:</strong> ${unlocksUsed} von ${maxUnlocks}</p>
+                            <p><strong>Bereitgestellte Kontaktvermittlungen:</strong> ${unlocksUsed} von ${maxUnlocks}</p>
                             <p><strong>Musiker-ID:</strong> ${mus.id}</p>
                             <p>Der Kunde wurde automatisch in sein Profil zur Buchung eines neuen Pakets weitergeleitet.</p>
                         </div>
@@ -6870,7 +6870,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                             unit_amount: plan.priceCents,
                             product_data: {
                                 name: `GigConnAct ${plan.name}`,
-                                description: `Automatische Gig-Vermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Vermittlung' : 'Vermittlungen'}).`
+                                description: `Automatische Kontaktvermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}).`
                             }
                         },
                         quantity: 1
@@ -7682,7 +7682,7 @@ exports.unsubscribeEmailHttp = functions
       }
     </p>
     <p style="font-size:12.5px;color:#94a3b8;line-height:1.55;margin:0 0 24px;">
-      Hinweis: Wichtige System-, Login-, Buchungs- und Zahlungsmails bleiben weiterhin aktiv, damit dein Konto und laufende Vermittlungen zuverlässig funktionieren.
+      Hinweis: Wichtige System-, Login-, Buchungs- und Zahlungsmails bleiben weiterhin aktiv, damit dein Konto und laufende Kontaktvermittlungen zuverlässig funktionieren.
     </p>
     <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
       <a href="https://gigconnact.de/#/settings" style="display:inline-block;width:100%;max-width:300px;box-sizing:border-box;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;">Alle E-Mail-Einstellungen verwalten</a>
