@@ -10909,9 +10909,9 @@ html, body {
     }
 }
 
-/* Lift Legal Footer (AGB, Datenschutz, Impressum) cleanly above bottom edge */
+/* Keep Legal Footer (AGB, Datenschutz, Impressum) sleekly near bottom edge */
 .hero-bottom-dock .hero-footer-bar {
-    margin-bottom: clamp(1.1rem, 3.2vh, 2.35rem) !important;
+    margin-bottom: 0.15rem !important;
 }
 
 .hero-glass-pills-stage {
