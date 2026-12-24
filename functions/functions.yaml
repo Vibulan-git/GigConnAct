@@ -1198,6 +1198,29 @@
       ],
       "httpsTrigger": {},
       "entryPoint": "unsubscribeEmailHttp"
+    },
+    "confirmOnboardingHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "STRIPE_SECRET_KEY"
+        },
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "confirmOnboardingHttp"
     }
   },
   "specVersion": "v1alpha1",

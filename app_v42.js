@@ -7775,24 +7775,10 @@ function renderLandingPage(container, onNavigate) {
                     </div>
                 </div>
 
-                <!-- 2/3: Bündige 3-Spalten-Bullet-Points direkt unter der Überschrift -->
-                <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
-                    <div class="hero-glass-pills-row is-active" data-pill-set="0">
-                        <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive Kontakte</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Kontaktvermittlung</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte Anfragen</span></span>
-                    </div>
-                    <div class="hero-glass-pills-row" data-pill-set="1">
-                        <span class="hero-glass-pill"><i class="fa-solid fa-ring"></i><span>Hochzeiten</span></span>
-                        <span class="hero-glass-pill"><i class="fa-solid fa-cake-candles"></i><span>Geburtstage</span></span>
-                        <span class="hero-glass-pill"><i class="fa-solid fa-champagne-glasses"></i><span>Firmenfeiern</span></span>
-                    </div>
-                    <div class="hero-glass-pills-row" data-pill-set="2">
-                        <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Anfragen</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Matches</span></span>
-                        <span class="hero-glass-pill"><i class="fa-solid fa-unlock-keyhole"></i><span>Kontaktvermittlungen</span></span>
-                    </div>
-                </div>
+                <!-- 2/3: Ruhiger grauer Untertitel direkt unter der Überschrift -->
+                <p class="hero-editorial-subtitle" style="margin: clamp(0.75rem, 1.6vh, 1.15rem) auto 0; max-width: 640px; padding: 0 0.75rem; font-family: var(--font-body); font-size: clamp(0.9rem, 1.45vw, 1.15rem); font-weight: 400; line-height: 1.5; color: #cbd5e1; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);">
+                    Hochzeiten, Geburtstage, Firmenfeiern &amp; Co – Wir bringen Musiker und Veranstalter zusammen.
+                </p>
 
                 <!-- 3/3: Hero CTA Buttons (untereinander, kompakt unter den Bullet-Points) -->
                 <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(1.35rem, 3.2vh, 2.25rem) auto 0; box-sizing: border-box;">

@@ -9846,7 +9846,7 @@ html, body {
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
-    padding: clamp(2rem, 8vh, 5rem) 0 clamp(1.1rem, 3vh, 2.3rem);
+    padding: clamp(1rem, 4vh, 2.5rem) 0 clamp(4.8rem, 14vh, 9.5rem);
     box-sizing: border-box;
 }
 
@@ -10907,6 +10907,41 @@ html, body {
         gap: 0.24rem;
         padding: 0.48rem 0.28rem;
     }
+}
+
+/* Weißer "Anmelden"-Button oben rechts auf der Startseite (wie Mockup) */
+.app-header .hero-top-login-btn,
+.transparent-header .hero-top-login-btn,
+#btn-login-trigger.hero-top-login-btn,
+#btn-hero-dashboard.hero-top-login-btn {
+    background: #ffffff !important;
+    color: #111827 !important;
+    border: none !important;
+    border-radius: 10px !important;
+    padding: 0.5rem 1.1rem !important;
+    width: auto !important;
+    min-width: auto !important;
+    height: auto !important;
+    min-height: 36px !important;
+    font-family: var(--font-heading) !important;
+    font-size: 0.9rem !important;
+    font-weight: 700 !important;
+    line-height: 1.2 !important;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.28) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    cursor: pointer !important;
+    transition: background 0.16s ease, transform 0.14s ease !important;
+}
+
+.app-header .hero-top-login-btn:hover,
+.transparent-header .hero-top-login-btn:hover {
+    background: #f1f5f9 !important;
+    color: #0f172a !important;
 }
 
 /* Keep Legal Footer (AGB, Datenschutz, Impressum) sleekly near bottom edge */
