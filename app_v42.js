@@ -7608,18 +7608,24 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'musician') {
         return `
             <div class="${animClass} hero-cta-row">
-                <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.startMusicianAutopilotFlow()">
-                    <div class="hero-cta-card-inner">
+                <button class="btn hero-cta-card-btn hero-cta-glass-purple has-footer" onclick="window.startMusicianAutopilotFlow()">
+                    <div class="hero-cta-card-body">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
                         <span class="hero-cta-title is-sub">Veranstalter <strong>vermittelt</strong> bekommen</span>
-                        <span class="hero-cta-card-footnote">Vermittlungsservice</span>
+                    </div>
+                    <div class="hero-cta-card-footer">
+                        <span class="hero-cta-card-footer-label">Vermittlungsservice</span>
+                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn hero-cta-glass-purple" onclick="window.navigateToMarketWithWelcome('events')">
-                    <div class="hero-cta-card-inner">
+                <button class="btn hero-cta-card-btn hero-cta-glass-purple has-footer" onclick="window.navigateToMarketWithWelcome('events')">
+                    <div class="hero-cta-card-body">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
                         <span class="hero-cta-title is-sub">Veranstalter <strong>selbst</strong> suchen</span>
-                        <span class="hero-cta-card-footnote">Gig-Markt</span>
+                    </div>
+                    <div class="hero-cta-card-footer">
+                        <span class="hero-cta-card-footer-label">Gig-Markt</span>
+                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
                     </div>
                 </button>
             </div>
@@ -7629,18 +7635,24 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'organizer') {
         return `
             <div class="${animClass} hero-cta-row">
-                <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.showAgencyBookingForm()">
-                    <div class="hero-cta-card-inner">
+                <button class="btn hero-cta-card-btn hero-cta-glass-blue has-footer" onclick="window.showAgencyBookingForm()">
+                    <div class="hero-cta-card-body">
                         <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
                         <span class="hero-cta-title is-sub">Musiker <strong>vermittelt</strong> bekommen</span>
-                        <span class="hero-cta-card-footnote">Vermittlungsservice</span>
+                    </div>
+                    <div class="hero-cta-card-footer">
+                        <span class="hero-cta-card-footer-label">Vermittlungsservice</span>
+                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
                     </div>
                 </button>
-                <button class="btn hero-cta-card-btn hero-cta-glass-blue" onclick="window.navigateToMarketWithWelcome('musicians')">
-                    <div class="hero-cta-card-inner">
+                <button class="btn hero-cta-card-btn hero-cta-glass-blue has-footer" onclick="window.navigateToMarketWithWelcome('musicians')">
+                    <div class="hero-cta-card-body">
                         <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
                         <span class="hero-cta-title is-sub">Musiker <strong>selbst</strong> suchen</span>
-                        <span class="hero-cta-card-footnote">Act-Markt</span>
+                    </div>
+                    <div class="hero-cta-card-footer">
+                        <span class="hero-cta-card-footer-label">Act-Markt</span>
+                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
                     </div>
                 </button>
             </div>
@@ -14482,6 +14494,745 @@ async function initAdminKpiDashboard(container) {
     loadData();
 }
 
+window.isCurrentUserAdmin = function() {
+    const u = state && state.currentUser;
+    if (!u || !u.email) return false;
+    const clean = String(u.email).trim().toLowerCase();
+    return clean === 'info@gigconnact.de' || clean === 'gigconnact@gmail.com';
+};
+
+window.__adminDashboardState = window.__adminDashboardState || {
+    activeSection: 'overview',
+    peopleSubTab: 'musicians',
+    peopleFilter: 'real',
+    peopleSearch: '',
+    medFilter: 'all',
+    data: null,
+    loadedAt: 0
+};
+
+function _adminEsc(v) {
+    return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
+
+function _adminParseDateMs(val) {
+    if (!val) return 0;
+    if (typeof val.toDate === 'function') return val.toDate().getTime();
+    if (typeof val === 'number') return val;
+    const t = new Date(val).getTime();
+    return Number.isNaN(t) ? 0 : t;
+}
+
+function _adminFormatDate(val) {
+    const ms = _adminParseDateMs(val);
+    if (!ms) return '–';
+    try {
+        return new Date(ms).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    } catch (e) {
+        return '–';
+    }
+}
+
+function _adminIsDemoMusician(m) {
+    if (!m) return true;
+    const id = String(m.id || '');
+    if (m.isDemo === true || id.startsWith('mus_gen_') || id.startsWith('demo_') || id === 'mus_1_dup') return true;
+    if (typeof initialMusicians !== 'undefined' && initialMusicians.some(init => init && init.id === id)) return true;
+    if (/^mus_(\d+|zero|five)$/.test(id)) return true;
+    return false;
+}
+
+function _adminIsDemoEvent(e) {
+    if (!e) return true;
+    const id = String(e.id || '');
+    const title = String(e.name || e.title || '').toLowerCase();
+    if (e.isDemo === true || id.startsWith('evt_gen_') || id.startsWith('demo_') || title.includes('(demo)')) return true;
+    if (typeof initialEvents !== 'undefined' && initialEvents.some(init => init && init.id === id)) return true;
+    if (/^evt_(\d+|zero|five)$/.test(id)) return true;
+    return false;
+}
+
+function _adminIsDemoOrAdminUser(u) {
+    if (!u) return true;
+    const id = String(u.id || '');
+    const email = String(u.email || '').trim().toLowerCase();
+    if (id.startsWith('demo_') || id === 'admin_info_gigconnact' || id === 'info-gigconnact-admin') return true;
+    if (email === 'info@gigconnact.de' || email === 'gigconnact@gmail.com' || email.endsWith('@example.com')) return true;
+    return false;
+}
+
+window.switchAdminSection = function(section) {
+    window.__adminDashboardState.activeSection = section || 'overview';
+    const mainEl = document.getElementById('app-main');
+    if (mainEl) renderAdminDashboardPage(mainEl, { skipReload: true });
+};
+
+window.refreshAdminDashboardData = function() {
+    window.__adminDashboardState.data = null;
+    window.__adminDashboardState.loadedAt = 0;
+    const mainEl = document.getElementById('app-main');
+    if (mainEl) renderAdminDashboardPage(mainEl, { skipReload: false });
+};
+
+window.setAdminPeopleState = function(patch) {
+    Object.assign(window.__adminDashboardState, patch || {});
+    const mainEl = document.getElementById('app-main');
+    if (mainEl) renderAdminDashboardPage(mainEl, { skipReload: true });
+};
+
+window.toggleAdminItemActive = async function(collectionName, docId, currentActive) {
+    if (typeof db === 'undefined' || !collectionName || !docId) return;
+    const nextActive = !currentActive;
+    try {
+        await db.collection(collectionName).doc(docId).set({
+            isActive: nextActive,
+            status: nextActive ? 'active' : 'inactive',
+            updatedAt: new Date().toISOString()
+        }, { merge: true });
+        if (typeof showToast === 'function') {
+            showToast({
+                title: nextActive ? 'Profil aktiviert' : 'Profil deaktiviert',
+                message: `Status für ${docId} wurde aktualisiert.`
+            });
+        }
+        window.refreshAdminDashboardData();
+    } catch (err) {
+        console.error('toggleAdminItemActive failed:', err);
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Fehler', message: err.message || 'Status konnte nicht geändert werden.', type: 'error' });
+        }
+    }
+};
+
+window.triggerAdminCallableTool = async function(fnName, label, btnEl) {
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.dataset.origHtml = btnEl.innerHTML;
+        btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Läuft...';
+    }
+    try {
+        const fn = firebase.app().functions('europe-west3').httpsCallable(fnName);
+        const res = await fn({});
+        const data = (res && res.data) || {};
+        if (typeof showToast === 'function') {
+            showToast({
+                title: `${label} abgeschlossen`,
+                message: data.sent !== undefined
+                    ? `Versendet: ${data.sent}, Übersprungen: ${data.skipped || 0}`
+                    : 'Aktion wurde erfolgreich ausgeführt.'
+            });
+        }
+    } catch (err) {
+        console.error(`${fnName} error:`, err);
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Fehler', message: err.message || `${label} fehlgeschlagen.`, type: 'error' });
+        }
+    } finally {
+        if (btnEl) {
+            btnEl.disabled = false;
+            if (btnEl.dataset.origHtml) btnEl.innerHTML = btnEl.dataset.origHtml;
+        }
+    }
+};
+
+async function loadAdminDashboardData() {
+    const [usersSnap, musSnap, evtSnap, medSnap, pendingSnap, chatsSnap, fbSnap, unsubSnap] = await Promise.all([
+        db.collection('users').get().catch(() => ({ docs: [] })),
+        db.collection('musicians').get().catch(() => ({ docs: [] })),
+        db.collection('events').get().catch(() => ({ docs: [] })),
+        db.collection('mediations').get().catch(() => ({ docs: [] })),
+        db.collection('pendingRegistrations').get().catch(() => ({ docs: [] })),
+        db.collection('chats').get().catch(() => ({ docs: [] })),
+        db.collection('feedbacks').get().catch(() => ({ docs: [] })),
+        db.collection('emailUnsubscribes').get().catch(() => ({ docs: [] }))
+    ]);
+
+    const users = (usersSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+    const musicians = (musSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+    const events = (evtSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+    const mediations = (medSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+    const pending = (pendingSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+    const chats = (chatsSnap.docs || []).map(d => ({ id: d.id, ...d.data() }));
+    const feedbacks = (fbSnap.docs || []).map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => _adminParseDateMs(b.createdAt) - _adminParseDateMs(a.createdAt));
+    const unsubscribes = (unsubSnap.docs || []).map(d => ({ id: d.id, ...d.data() }))
+        .sort((a, b) => _adminParseDateMs(b.updatedAt) - _adminParseDateMs(a.updatedAt));
+
+    const unsubByEmail = new Map();
+    unsubscribes.forEach(u => {
+        const key = String(u.email || u.id || '').trim().toLowerCase();
+        if (key) unsubByEmail.set(key, u);
+    });
+
+    const data = { users, musicians, events, mediations, pending, chats, feedbacks, unsubscribes, unsubByEmail };
+    window.__adminDashboardState.data = data;
+    window.__adminDashboardState.loadedAt = Date.now();
+    return data;
+}
+
+function renderAdminDashboardPage(container, options = {}) {
+    if (!state.currentUser || !window.isCurrentUserAdmin()) {
+        if (!state.currentUser) {
+            window.loginRedirectHash = '#/admin';
+            navigate('');
+            showModal('auth');
+        } else {
+            navigate(state.currentUser.role === 'musician' ? 'events' : 'musicians');
+        }
+        return;
+    }
+
+    const st = window.__adminDashboardState;
+    const activeSection = st.activeSection || 'overview';
+    const userEmail = (state.currentUser && state.currentUser.email) || 'info@gigconnact.de';
+
+    const shouldLoad = !options.skipReload && (!st.data || (Date.now() - (st.loadedAt || 0) > 60000));
+    if (shouldLoad) {
+        container.innerHTML = `
+            <div class="admin-shell">
+                <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:65vh;padding:2rem;">
+                    <div style="text-align:center;color:#475569;">
+                        <i class="fa-solid fa-spinner fa-spin" style="font-size:2.3rem;color:#7c3aed;margin-bottom:0.85rem;"></i>
+                        <div style="font-size:1.05rem;font-weight:700;color:#0f172a;">Lade Admin-Übersicht...</div>
+                        <div style="font-size:0.84rem;margin-top:0.25rem;">Live-Daten aus Firestore werden geladen</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        loadAdminDashboardData().then(() => {
+            renderAdminDashboardPage(container, { skipReload: true });
+        });
+        return;
+    }
+
+    const data = st.data || { users: [], musicians: [], events: [], mediations: [], pending: [], chats: [], feedbacks: [], unsubscribes: [], unsubByEmail: new Map() };
+    const nowMs = Date.now();
+    const DAY_MS = 24 * 60 * 60 * 1000;
+    const thirtyDaysAgo = nowMs - 30 * DAY_MS;
+
+    const realMusicians = data.musicians.filter(m => !_adminIsDemoMusician(m));
+    const activeRealMusicians = realMusicians.filter(m => m.isActive !== false && m.isActive !== 'false' && !m.isDeleted && !m.deleted);
+    const newMusicians30d = realMusicians.filter(m => _adminParseDateMs(m.createdAt) >= thirtyDaysAgo).length;
+
+    const realEvents = data.events.filter(e => !_adminIsDemoEvent(e));
+    const activeRealEvents = realEvents.filter(e => {
+        if (e.isActive === false || e.isActive === 'false' || e.isDeleted || e.deleted || e.isCanceled) return false;
+        if (e.date) {
+            const dMs = _adminParseDateMs(e.date);
+            if (dMs && dMs + DAY_MS < nowMs) return false;
+        }
+        return true;
+    });
+    const newEvents30d = realEvents.filter(e => _adminParseDateMs(e.createdAt) >= thirtyDaysAgo).length;
+
+    const completedMediations = data.mediations.filter(m => m.status === 'completed' || m.contactsReleased === true || m.paymentStatus === 'paid');
+    const openRequests3d = data.mediations.filter(m => {
+        if (m.status !== 'requested') return false;
+        const cMs = _adminParseDateMs(m.createdAt || m.requestedAt);
+        return cMs > 0 && (nowMs - cMs) >= 3 * DAY_MS;
+    }).sort((a, b) => _adminParseDateMs(a.createdAt || a.requestedAt) - _adminParseDateMs(b.createdAt || b.requestedAt));
+
+    // Active Autopilot musician packages + Garantie-Ampel
+    const autopilotMusicians = realMusicians.filter(m => m.autopilotActive === true || m.autopilotPlan);
+    const activeAutopilotCount = autopilotMusicians.filter(m => m.autopilotActive === true).length;
+
+    // Revenue calculation (30d & total) from paid single unlocks (6.99 €) + Autopilot plans (S/M/L)
+    let revenueTotalEur = 0;
+    let revenue30dEur = 0;
+    completedMediations.forEach(m => {
+        const isPaidSingle = m.paymentStatus === 'paid' && !m.unlockedViaAutopilot;
+        if (isPaidSingle) {
+            const eur = (Number(m.amountCents) ? Number(m.amountCents) / 100 : 6.99);
+            revenueTotalEur += eur;
+            const ts = _adminParseDateMs(m.paidAt || m.completedAt || m.updatedAt || m.createdAt);
+            if (ts >= thirtyDaysAgo) revenue30dEur += eur;
+        }
+    });
+    const planPrices = { S: 17.99, M: 29.99, L: 49.99 };
+    autopilotMusicians.forEach(m => {
+        const eur = Number(m.autopilotPriceCents) ? (Number(m.autopilotPriceCents) / 100) : (planPrices[m.autopilotPlan] || 0);
+        if (eur > 0) {
+            revenueTotalEur += eur;
+            const ts = _adminParseDateMs(m.autopilotStartedAt || m.updatedAt || m.createdAt);
+            if (ts >= thirtyDaysAgo) revenue30dEur += eur;
+        }
+    });
+
+    const officialChatsWithReplies = data.chats.filter(c => {
+        const isOff = c.isGigConnActOfficial === true || String(c.id || '').startsWith('chat_gigconnact_');
+        if (!isOff) return false;
+        const msgs = Array.isArray(c.messages) ? c.messages : [];
+        return msgs.some(msg => msg && msg.senderId && msg.senderId !== 'gigconnact-official' && msg.senderId !== 'system');
+    }).sort((a, b) => _adminParseDateMs(b.updatedAt) - _adminParseDateMs(a.updatedAt));
+
+    const navItems = [
+        { key: 'overview', label: 'Übersicht', icon: 'fa-house' },
+        { key: 'vermittlungsservice', label: 'Vermittlungsservice', icon: 'fa-bolt', badge: activeAutopilotCount || null },
+        { key: 'people', label: 'Nutzer & Profile', icon: 'fa-users' },
+        { key: 'mediations', label: 'Vermittlungen', icon: 'fa-handshake', badge: openRequests3d.length || null },
+        { key: 'feedbacks', label: 'Feedbacks & Chat', icon: 'fa-comments', badge: data.feedbacks.length || null },
+        { key: 'tools', label: 'Tools & Exporte', icon: 'fa-sliders' }
+    ];
+
+    const sectionTitles = {
+        overview: 'Admin-Übersicht',
+        vermittlungsservice: 'Vermittlungsservice-Monitor',
+        people: 'Nutzer, Musiker & Events',
+        mediations: 'Vermittlungen & Anfragen',
+        feedbacks: 'Feedbacks & Offizieller Chat',
+        tools: 'Tools, Exporte & Abmeldungen'
+    };
+
+    const renderStars = (n) => {
+        const rating = Math.max(0, Math.min(5, Math.round(Number(n) || 0)));
+        return Array.from({ length: 5 }, (_, i) => `<i class="fa-solid fa-star" style="color:${i < rating ? '#f59e0b' : '#cbd5e1'};font-size:0.8rem;"></i>`).join('');
+    };
+
+    let bodyHtml = '';
+
+    if (activeSection === 'overview') {
+        const autopilotPreviewRows = autopilotMusicians.slice(0, 5).map(m => {
+            const plan = m.autopilotPlan || 'S';
+            const used = Number(m.autopilotUnlocksUsed) || 0;
+            const max = Number(m.autopilotMaxUnlocks) || (plan === 'L' ? 12 : plan === 'M' ? 6 : 3);
+            const minGuarantee = plan === 'L' ? 3 : plan === 'M' ? 2 : 1;
+            const validUntilMs = _adminParseDateMs(m.autopilotValidUntil);
+            const daysLeft = validUntilMs ? Math.ceil((validUntilMs - nowMs) / DAY_MS) : null;
+            const needsCheck = m.autopilotActive === true && used < minGuarantee && (daysLeft !== null && daysLeft <= 21);
+            const badgeClass = m.autopilotActive !== true ? 'is-muted' : (needsCheck ? 'is-warn' : 'is-ok');
+            const badgeLabel = m.autopilotActive !== true ? 'Beendet' : (needsCheck ? 'Garantie prüfen' : 'Aktiv');
+            return `
+                <div class="admin-list-row">
+                    <div style="min-width:0;">
+                        <div class="admin-list-title">${_adminEsc(m.name || m.title || 'Musiker')}</div>
+                        <div class="admin-list-sub">Paket ${_adminEsc(plan)} · ${used}/${max} frei${daysLeft !== null ? ` · noch ${Math.max(0, daysLeft)} Tage` : ''}</div>
+                    </div>
+                    <span class="admin-pill ${badgeClass}">${badgeLabel}</span>
+                </div>
+            `;
+        }).join('') || '<div class="admin-empty">Aktuell keine aktiven Musiker-Vermittlungspakete.</div>';
+
+        const openReqRows = openRequests3d.slice(0, 4).map(m => {
+            const daysOpen = Math.floor((nowMs - _adminParseDateMs(m.createdAt || m.requestedAt)) / DAY_MS);
+            return `
+                <div class="admin-list-row">
+                    <div style="min-width:0;">
+                        <div class="admin-list-title">${_adminEsc(m.eventName || 'Event')}</div>
+                        <div class="admin-list-sub">${_adminEsc(m.musicianName || 'Musiker')} · wartet seit ${daysOpen} Tagen</div>
+                    </div>
+                    <span class="admin-pill is-warn">Offen</span>
+                </div>
+            `;
+        }).join('') || '<div class="admin-empty">Keine offenen Anfragen älter als 3 Tage.</div>';
+
+        const fbPreviewRows = data.feedbacks.slice(0, 4).map(fb => {
+            const comment = fb.comment || fb.feedback || fb.text || fb.message || 'Ohne Kommentar';
+            const author = fb.name || fb.userName || fb.recipientName || (fb.role === 'organizer' ? 'Veranstalter' : 'Musiker');
+            return `
+                <div class="admin-list-row">
+                    <div style="min-width:0;">
+                        <div style="display:flex;align-items:center;gap:0.25rem;margin-bottom:0.2rem;">${renderStars(fb.rating || fb.stars || 5)}</div>
+                        <div class="admin-list-title" style="font-weight:500;">„${_adminEsc(String(comment).slice(0, 95))}${String(comment).length > 95 ? '…' : ''}“</div>
+                    </div>
+                    <div class="admin-list-sub" style="white-space:nowrap;flex-shrink:0;">${_adminEsc(author)}</div>
+                </div>
+            `;
+        }).join('') || '<div class="admin-empty">Noch keine Feedbacks eingegangen.</div>';
+
+        bodyHtml = `
+            <div class="admin-kpi-grid">
+                <div class="admin-kpi-card-sm">
+                    <div class="admin-kpi-head"><span>Aktive Musiker</span><i class="fa-solid fa-guitar" style="color:#7c3aed;"></i></div>
+                    <div class="admin-kpi-val-row">
+                        <span class="admin-kpi-val">${activeRealMusicians.length}</span>
+                        <span class="admin-kpi-delta is-ok">+${newMusicians30d} (30 T.)</span>
+                    </div>
+                </div>
+                <div class="admin-kpi-card-sm">
+                    <div class="admin-kpi-head"><span>Aktive Events</span><i class="fa-regular fa-calendar" style="color:#2563eb;"></i></div>
+                    <div class="admin-kpi-val-row">
+                        <span class="admin-kpi-val">${activeRealEvents.length}</span>
+                        <span class="admin-kpi-delta is-ok">+${newEvents30d} (30 T.)</span>
+                    </div>
+                </div>
+                <div class="admin-kpi-card-sm">
+                    <div class="admin-kpi-head"><span>Erfolgreiche Matches</span><i class="fa-solid fa-circle-check" style="color:#10b981;"></i></div>
+                    <div class="admin-kpi-val-row">
+                        <span class="admin-kpi-val">${completedMediations.length}</span>
+                        <span class="admin-kpi-delta is-blue">${data.mediations.length} gesamt</span>
+                    </div>
+                </div>
+                <div class="admin-kpi-card-sm">
+                    <div class="admin-kpi-head"><span>Umsatz (30 Tage)</span><i class="fa-solid fa-euro-sign" style="color:#7c3aed;"></i></div>
+                    <div class="admin-kpi-val-row">
+                        <span class="admin-kpi-val">${revenue30dEur.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 2 })} €</span>
+                        <span class="admin-kpi-delta is-purple">${revenueTotalEur.toLocaleString('de-DE', { minimumFractionDigits: 0, maximumFractionDigits: 0 })} € ges.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-grid-main">
+                <div class="admin-card" id="admin-kpi-card">
+                    <div class="admin-card-header">
+                        <h3>Wachstum &amp; Reporting</h3>
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsvForActiveTab()"><i class="fa-solid fa-file-excel"></i> Export</button>
+                    </div>
+                    <div id="admin-kpi-loading" style="text-align:center;padding:2rem;color:#64748b;">
+                        <i class="fa-solid fa-spinner fa-spin" style="color:#7c3aed;"></i> Lade Charts...
+                    </div>
+                    <div id="admin-kpi-content" style="display:none;flex-direction:column;gap:1.2rem;"></div>
+                </div>
+
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Vermittlungsservice-Monitor</h3>
+                        <button type="button" class="admin-link-btn" onclick="window.switchAdminSection('vermittlungsservice')">Alle anzeigen →</button>
+                    </div>
+                    <div class="admin-list">${autopilotPreviewRows}</div>
+                </div>
+            </div>
+
+            <div class="admin-grid-two">
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Offene Anfragen (&gt; 3 Tage)</h3>
+                        <button type="button" class="admin-link-btn" onclick="window.setAdminPeopleState({ activeSection: 'mediations', medFilter: 'stale' })">Alle ansehen →</button>
+                    </div>
+                    <div class="admin-list">${openReqRows}</div>
+                </div>
+                <div class="admin-card">
+                    <div class="admin-card-header">
+                        <h3>Neueste Feedbacks</h3>
+                        <button type="button" class="admin-link-btn" onclick="window.switchAdminSection('feedbacks')">Alle Feedbacks →</button>
+                    </div>
+                    <div class="admin-list">${fbPreviewRows}</div>
+                </div>
+            </div>
+        `;
+    } else if (activeSection === 'vermittlungsservice') {
+        bodyHtml = `
+            <div class="admin-card" id="admin-kpi-card">
+                <div id="admin-kpi-loading" style="text-align:center;padding:2rem;color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="color:#7c3aed;"></i> Lade Vermittlungsservice-Monitor...
+                </div>
+                <div id="admin-kpi-content" style="display:none;flex-direction:column;gap:1.2rem;"></div>
+            </div>
+        `;
+    } else if (activeSection === 'people') {
+        const sub = st.peopleSubTab || 'musicians';
+        const flt = st.peopleFilter || 'real';
+        const q = String(st.peopleSearch || '').trim().toLowerCase();
+
+        let rows = [];
+        if (sub === 'musicians') {
+            rows = data.musicians.filter(m => {
+                const isDemo = _adminIsDemoMusician(m);
+                if (flt === 'real' && isDemo) return false;
+                if (flt === 'demo' && !isDemo) return false;
+                if (!q) return true;
+                return `${m.name || ''} ${m.location || ''} ${m.email || ''} ${m.contactName || ''}`.toLowerCase().includes(q);
+            }).sort((a, b) => _adminParseDateMs(b.createdAt) - _adminParseDateMs(a.createdAt));
+        } else if (sub === 'events') {
+            rows = data.events.filter(e => {
+                const isDemo = _adminIsDemoEvent(e);
+                if (flt === 'real' && isDemo) return false;
+                if (flt === 'demo' && !isDemo) return false;
+                if (!q) return true;
+                return `${e.name || ''} ${e.location || ''} ${e.email || ''} ${e.clientEmail || ''} ${e.clientName || ''}`.toLowerCase().includes(q);
+            }).sort((a, b) => _adminParseDateMs(b.createdAt) - _adminParseDateMs(a.createdAt));
+        } else {
+            rows = data.users.filter(u => {
+                const isDemo = _adminIsDemoOrAdminUser(u);
+                if (flt === 'real' && isDemo) return false;
+                if (flt === 'demo' && !isDemo) return false;
+                if (!q) return true;
+                return `${u.firstName || ''} ${u.lastName || ''} ${u.email || ''} ${u.role || ''} ${u.bandName || ''}`.toLowerCase().includes(q);
+            }).sort((a, b) => _adminParseDateMs(b.createdAt) - _adminParseDateMs(a.createdAt));
+        }
+
+        const tableRowsHtml = rows.slice(0, 120).map(item => {
+            const email = String(item.email || item.clientEmail || '').trim().toLowerCase();
+            const unsub = email ? data.unsubByEmail.get(email) : null;
+            const isOptedOut = Boolean((unsub && unsub.unsubscribedAll) || item.unsubscribed === true);
+            const isActive = item.isActive !== false && item.isActive !== 'false' && !item.isDeleted && !item.deleted;
+            const isDemo = sub === 'musicians' ? _adminIsDemoMusician(item) : (sub === 'events' ? _adminIsDemoEvent(item) : _adminIsDemoOrAdminUser(item));
+            const title = sub === 'users'
+                ? (`${item.firstName || ''} ${item.lastName || ''}`.trim() || item.bandName || item.email || item.id)
+                : (item.name || item.title || item.id);
+            const meta = sub === 'users'
+                ? (item.role === 'musician' ? 'Musiker' : 'Veranstalter')
+                : (item.location || '–');
+
+            return `
+                <tr>
+                    <td>
+                        <div style="font-weight:700;color:#0f172a;">${_adminEsc(title)}</div>
+                        <div style="font-size:0.75rem;color:#64748b;">${_adminEsc(meta)}</div>
+                    </td>
+                    <td>
+                        <div style="font-size:0.82rem;color:#334155;">${_adminEsc(email || '–')}</div>
+                        ${isOptedOut ? '<span class="admin-pill is-muted" style="margin-top:3px;">Abgemeldet</span>' : ''}
+                    </td>
+                    <td>
+                        ${isDemo ? '<span class="admin-pill is-muted">Demo</span>' : (isActive ? '<span class="admin-pill is-ok">Aktiv</span>' : '<span class="admin-pill is-warn">Inaktiv</span>')}
+                        ${item.autopilotActive ? '<span class="admin-pill is-purple" style="margin-left:4px;">Paket ' + _adminEsc(item.autopilotPlan || '') + '</span>' : ''}
+                    </td>
+                    <td style="font-size:0.8rem;color:#64748b;white-space:nowrap;">${_adminFormatDate(item.createdAt)}</td>
+                    <td style="text-align:right;white-space:nowrap;">
+                        ${email ? `<a href="mailto:${_adminEsc(email)}" class="admin-icon-btn" title="E-Mail senden"><i class="fa-regular fa-envelope"></i></a>` : ''}
+                        ${sub !== 'users' ? `<button type="button" class="admin-icon-btn" title="${isActive ? 'Deaktivieren' : 'Aktivieren'}" onclick="window.toggleAdminItemActive('${sub}', '${_adminEsc(item.id)}', ${isActive})"><i class="fa-solid ${isActive ? 'fa-eye-slash' : 'fa-eye'}"></i></button>` : ''}
+                    </td>
+                </tr>
+            `;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#64748b;">Keine Einträge gefunden.</td></tr>';
+
+        bodyHtml = `
+            <div class="admin-card">
+                <div class="admin-toolbar">
+                    <div class="admin-seg">
+                        <button type="button" class="${sub === 'musicians' ? 'active' : ''}" onclick="window.setAdminPeopleState({ peopleSubTab: 'musicians' })">Musiker (${realMusicians.length})</button>
+                        <button type="button" class="${sub === 'events' ? 'active' : ''}" onclick="window.setAdminPeopleState({ peopleSubTab: 'events' })">Events (${realEvents.length})</button>
+                        <button type="button" class="${sub === 'users' ? 'active' : ''}" onclick="window.setAdminPeopleState({ peopleSubTab: 'users' })">Konten (${data.users.filter(u => !_adminIsDemoOrAdminUser(u)).length})</button>
+                    </div>
+                    <div class="admin-toolbar-right">
+                        <div class="admin-seg">
+                            <button type="button" class="${flt === 'real' ? 'active' : ''}" onclick="window.setAdminPeopleState({ peopleFilter: 'real' })">Nur echte</button>
+                            <button type="button" class="${flt === 'all' ? 'active' : ''}" onclick="window.setAdminPeopleState({ peopleFilter: 'all' })">Alle</button>
+                            <button type="button" class="${flt === 'demo' ? 'active' : ''}" onclick="window.setAdminPeopleState({ peopleFilter: 'demo' })">Demos</button>
+                        </div>
+                        <input type="search" id="admin-people-search" class="admin-search" placeholder="Name, Ort oder E-Mail..." value="${_adminEsc(st.peopleSearch || '')}">
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
+                        <tbody>${tableRowsHtml}</tbody>
+                    </table>
+                </div>
+                <div style="font-size:0.75rem;color:#64748b;margin-top:0.75rem;">Zeige ${Math.min(rows.length, 120)} von ${rows.length} Einträgen</div>
+            </div>
+        `;
+    } else if (activeSection === 'mediations') {
+        const mf = st.medFilter || 'all';
+        const filteredMeds = data.mediations.filter(m => {
+            if (mf === 'stale') {
+                const cMs = _adminParseDateMs(m.createdAt || m.requestedAt);
+                return m.status === 'requested' && cMs > 0 && (nowMs - cMs) >= 3 * DAY_MS;
+            }
+            if (mf === 'requested') return m.status === 'requested';
+            if (mf === 'completed') return m.status === 'completed' || m.contactsReleased === true || m.paymentStatus === 'paid';
+            if (mf === 'declined') return m.status === 'declined';
+            return true;
+        }).sort((a, b) => _adminParseDateMs(b.createdAt || b.requestedAt) - _adminParseDateMs(a.createdAt || a.requestedAt));
+
+        const medRowsHtml = filteredMeds.slice(0, 120).map(m => {
+            const isPaid = m.status === 'completed' || m.contactsReleased === true || m.paymentStatus === 'paid';
+            const badgeCls = isPaid ? 'is-ok' : (m.status === 'declined' ? 'is-muted' : (m.status === 'requested' ? 'is-warn' : 'is-blue'));
+            const badgeTxt = isPaid ? 'Freigeschaltet' : (m.status === 'declined' ? 'Abgelehnt' : (m.status === 'requested' ? 'Angefragt' : (m.status || 'Offen')));
+            const flowTag = m.autoDispatchedByMusician ? 'Autopilot' : (m.platformFlow ? 'Plattform' : 'Agentur');
+            return `
+                <tr>
+                    <td><div style="font-weight:700;color:#0f172a;">${_adminEsc(m.eventName || m.name || '–')}</div><div style="font-size:0.75rem;color:#64748b;">${_adminEsc(m.eventLocation || '')}</div></td>
+                    <td><div style="font-weight:600;color:#334155;">${_adminEsc(m.musicianName || m.selectedMusicianName || '–')}</div><div style="font-size:0.75rem;color:#64748b;">${m.matchScore ? `Score: ${m.matchScore}%` : ''}</div></td>
+                    <td><span class="admin-pill is-purple">${flowTag}</span></td>
+                    <td><span class="admin-pill ${badgeCls}">${_adminEsc(badgeTxt)}</span></td>
+                    <td style="font-size:0.8rem;color:#64748b;white-space:nowrap;">${_adminFormatDate(m.createdAt || m.requestedAt)}</td>
+                </tr>
+            `;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;padding:2rem;color:#64748b;">Keine Vermittlungen in dieser Ansicht.</td></tr>';
+
+        bodyHtml = `
+            <div class="admin-card">
+                <div class="admin-toolbar">
+                    <div class="admin-seg">
+                        <button type="button" class="${mf === 'all' ? 'active' : ''}" onclick="window.setAdminPeopleState({ medFilter: 'all' })">Alle (${data.mediations.length})</button>
+                        <button type="button" class="${mf === 'stale' ? 'active' : ''}" onclick="window.setAdminPeopleState({ medFilter: 'stale' })">Offen &gt; 3 Tage (${openRequests3d.length})</button>
+                        <button type="button" class="${mf === 'requested' ? 'active' : ''}" onclick="window.setAdminPeopleState({ medFilter: 'requested' })">Angefragt</button>
+                        <button type="button" class="${mf === 'completed' ? 'active' : ''}" onclick="window.setAdminPeopleState({ medFilter: 'completed' })">Freigeschaltet (${completedMediations.length})</button>
+                        <button type="button" class="${mf === 'declined' ? 'active' : ''}" onclick="window.setAdminPeopleState({ medFilter: 'declined' })">Abgelehnt</button>
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>Event</th><th>Musiker</th><th>Kanal</th><th>Status</th><th>Datum</th></tr></thead>
+                        <tbody>${medRowsHtml}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    } else if (activeSection === 'feedbacks') {
+        const fbCards = data.feedbacks.map(fb => {
+            const comment = fb.comment || fb.feedback || fb.text || fb.message || 'Kein Freitext-Kommentar';
+            const author = fb.name || fb.userName || fb.recipientName || (fb.role === 'organizer' ? 'Veranstalter' : 'Musiker');
+            return `
+                <div class="admin-list-row" style="align-items:flex-start;">
+                    <div style="min-width:0;">
+                        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.25rem;">
+                            <span>${renderStars(fb.rating || fb.stars || 5)}</span>
+                            <strong style="font-size:0.85rem;color:#0f172a;">${_adminEsc(author)}</strong>
+                            <span class="admin-pill is-muted">${_adminEsc(fb.type || fb.role || 'Plattform')}</span>
+                        </div>
+                        <div style="font-size:0.85rem;color:#334155;line-height:1.5;">${_adminEsc(comment)}</div>
+                    </div>
+                    <div style="font-size:0.75rem;color:#64748b;white-space:nowrap;">${_adminFormatDate(fb.createdAt)}</div>
+                </div>
+            `;
+        }).join('') || '<div class="admin-empty">Noch keine Feedbacks vorhanden.</div>';
+
+        const chatCards = officialChatsWithReplies.slice(0, 25).map(c => {
+            const msgs = (c.messages || []).filter(m => m && m.senderId !== 'gigconnact-official' && m.senderId !== 'system');
+            const last = msgs[msgs.length - 1] || {};
+            return `
+                <div class="admin-list-row" style="align-items:flex-start;">
+                    <div style="min-width:0;">
+                        <div class="admin-list-title">${_adminEsc(c.partnerName || c.id)}</div>
+                        <div style="font-size:0.83rem;color:#334155;margin-top:0.2rem;line-height:1.45;">${_adminEsc(String(last.text || '').slice(0, 180))}</div>
+                    </div>
+                    <div style="font-size:0.75rem;color:#64748b;white-space:nowrap;">${_adminFormatDate(last.timestamp || c.updatedAt)}</div>
+                </div>
+            `;
+        }).join('') || '<div class="admin-empty">Noch keine Nutzer-Antworten im offiziellen GigConnAct-Chat.</div>';
+
+        bodyHtml = `
+            <div class="admin-grid-two">
+                <div class="admin-card">
+                    <div class="admin-card-header"><h3>Eingegangene Feedbacks (${data.feedbacks.length})</h3></div>
+                    <div class="admin-list">${fbCards}</div>
+                </div>
+                <div class="admin-card">
+                    <div class="admin-card-header"><h3>Antworten im GigConnAct-Chat (${officialChatsWithReplies.length})</h3></div>
+                    <div class="admin-list">${chatCards}</div>
+                </div>
+            </div>
+        `;
+    } else if (activeSection === 'tools') {
+        const unsubRows = data.unsubscribes.slice(0, 50).map(u => {
+            const email = u.email || u.id;
+            return `
+                <tr>
+                    <td style="font-weight:600;color:#0f172a;">${_adminEsc(email)}</td>
+                    <td><span class="admin-pill ${u.matches === false || u.unsubscribedAll ? 'is-warn' : 'is-ok'}">${u.matches === false || u.unsubscribedAll ? 'Aus' : 'An'}</span></td>
+                    <td><span class="admin-pill ${u.marketing === false || u.unsubscribedAll ? 'is-warn' : 'is-ok'}">${u.marketing === false || u.unsubscribedAll ? 'Aus' : 'An'}</span></td>
+                    <td><span class="admin-pill ${u.reminders === false || u.unsubscribedAll ? 'is-warn' : 'is-ok'}">${u.reminders === false || u.unsubscribedAll ? 'Aus' : 'An'}</span></td>
+                    <td style="font-size:0.78rem;color:#64748b;">${_adminFormatDate(u.updatedAt)}</td>
+                </tr>
+            `;
+        }).join('') || '<tr><td colspan="5" style="text-align:center;padding:1.5rem;color:#64748b;">Noch keine E-Mail-Abmeldungen erfasst.</td></tr>';
+
+        bodyHtml = `
+            <div class="admin-grid-two">
+                <div class="admin-card">
+                    <div class="admin-card-header"><h3>CSV- &amp; Excel-Exporte</h3></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsv('musician')"><i class="fa-solid fa-file-excel"></i> Musiker-Konten</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsv('organizer')"><i class="fa-solid fa-file-excel"></i> Veranstalter-Konten</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsv('prof_musician')"><i class="fa-solid fa-file-excel"></i> Musiker-Profile</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsv('prof_event')"><i class="fa-solid fa-file-excel"></i> Event-Profile</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsv('med_submitted')"><i class="fa-solid fa-file-excel"></i> Vermittlungen</button>
+                    </div>
+                </div>
+                <div class="admin-card">
+                    <div class="admin-card-header"><h3>Manuelle Admin-Trigger</h3></div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.6rem;">
+                        <button type="button" class="admin-btn-primary" onclick="window.triggerAdminMediationMonitorEmailUI(this)"><i class="fa-solid fa-paper-plane"></i> Wochenreport senden</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.triggerAdminCallableTool('triggerMediationOrganizerReminders', 'Veranstalter-Reminder', this)"><i class="fa-regular fa-bell"></i> Organizer-Reminder prüfen</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.triggerAdminCallableTool('triggerPlatformFeedback', 'Plattform-Feedback', this)"><i class="fa-regular fa-star"></i> Plattform-Feedback prüfen</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.triggerAdminCallableTool('triggerMediationFeedback', 'Vermittlungs-Feedback', this)"><i class="fa-regular fa-comment-dots"></i> Vermittlungs-Feedback prüfen</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="admin-card" style="margin-top:1.15rem;">
+                <div class="admin-card-header"><h3>E-Mail-Abmeldungen &amp; Präferenzen (${data.unsubscribes.length})</h3></div>
+                <div class="admin-table-wrap">
+                    <table class="admin-table">
+                        <thead><tr><th>E-Mail</th><th>Matches</th><th>Marketing</th><th>Chat/Reminder</th><th>Aktualisiert</th></tr></thead>
+                        <tbody>${unsubRows}</tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+    }
+
+    container.innerHTML = `
+        <div class="admin-shell">
+            <aside class="admin-sidebar">
+                <div class="admin-brand">
+                    <img src="discoball.png" alt="GigConnAct" style="width:30px;height:30px;object-fit:contain;">
+                    <span class="admin-brand-name">GigConnAct</span>
+                    <span class="admin-brand-badge">ADMIN</span>
+                </div>
+
+                <nav class="admin-nav">
+                    ${navItems.map(item => `
+                        <button type="button" class="admin-nav-item ${activeSection === item.key ? 'active' : ''}" onclick="window.switchAdminSection('${item.key}')">
+                            <span class="admin-nav-left">
+                                <i class="fa-solid ${item.icon}"></i>
+                                <span>${item.label}</span>
+                            </span>
+                            ${item.badge ? `<span class="admin-nav-badge">${item.badge}</span>` : ''}
+                        </button>
+                    `).join('')}
+                </nav>
+
+                <div class="admin-sidebar-footer">
+                    <a href="#/events" class="admin-preview-link"><span><i class="fa-solid fa-guitar"></i> Gig-Markt ansehen</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    <a href="#/musicians" class="admin-preview-link"><span><i class="fa-solid fa-users-viewfinder"></i> Act-Markt ansehen</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    <div class="admin-user-bar">
+                        <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_adminEsc(userEmail)}</span>
+                        <button type="button" onclick="window.handleLogout ? window.handleLogout() : (typeof auth !== 'undefined' && auth.signOut())" title="Abmelden" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;"><i class="fa-solid fa-right-from-bracket"></i></button>
+                    </div>
+                </div>
+            </aside>
+
+            <section class="admin-main">
+                <div class="admin-header">
+                    <h1>${sectionTitles[activeSection] || 'Admin-Übersicht'}</h1>
+                    <div class="admin-header-actions">
+                        <button type="button" class="admin-btn-ghost" onclick="window.refreshAdminDashboardData()"><i class="fa-solid fa-rotate"></i> Aktualisieren</button>
+                        <button type="button" class="admin-btn-ghost" onclick="window.downloadAdminCsvForActiveTab()"><i class="fa-solid fa-download"></i> CSV-Export</button>
+                        <button type="button" class="admin-btn-primary" onclick="window.triggerAdminMediationMonitorEmailUI(this)"><i class="fa-solid fa-paper-plane"></i> Wochenreport senden</button>
+                    </div>
+                </div>
+                <div class="admin-content">
+                    ${bodyHtml}
+                </div>
+            </section>
+        </div>
+    `;
+
+    // Wire search input for people tab
+    const searchInput = document.getElementById('admin-people-search');
+    if (searchInput) {
+        let searchTimer = null;
+        searchInput.addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            const val = e.target.value;
+            searchTimer = setTimeout(() => {
+                window.__adminDashboardState.peopleSearch = val;
+                renderAdminDashboardPage(container, { skipReload: true });
+                const el = document.getElementById('admin-people-search');
+                if (el) { el.focus(); el.setSelectionRange(val.length, val.length); }
+            }, 180);
+        });
+    }
+
+    // Hydrate existing interactive charts / Vermittlungsservice-Monitor on overview & vermittlungsservice tabs
+    if (activeSection === 'overview' || activeSection === 'vermittlungsservice') {
+        if (activeSection === 'vermittlungsservice') {
+            window.__analyticsFilterState.activeTab = 'vermittlungsservice';
+        } else if (window.__analyticsFilterState.activeTab === 'vermittlungsservice') {
+            window.__analyticsFilterState.activeTab = 'users';
+        }
+        initAdminKpiDashboard(container);
+    }
+}
+window.renderAdminDashboardPage = renderAdminDashboardPage;
+
 function renderProfilePage(container) {
     if (!state.currentUser) {
         navigate('');
@@ -14654,6 +15405,50 @@ function renderProfilePage(container) {
 
 
             ${!isAdmin ? `
+            <!-- E-Mail-Benachrichtigungen Sektion -->
+            <div class="profile-section-card" id="profile-email-settings-card" style="margin-bottom: 1.5rem;">
+                <div class="profile-section-header">
+                    <div style="display: flex; align-items: center; gap: 0.85rem;">
+                        <div class="profile-section-badge-icon" style="background: ${isMusician ? 'rgba(124, 58, 237, 0.1)' : 'rgba(37, 99, 235, 0.1)'}; color: ${themeColor};">
+                            <i class="fa-solid fa-envelope-open-text"></i>
+                        </div>
+                        <div class="profile-section-title-group">
+                            <h3>E-Mail-Benachrichtigungen</h3>
+                        </div>
+                    </div>
+                </div>
+                <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; margin-bottom: 1.1rem;">
+                    Bestimme selbst, welche optionalen E-Mails du von GigConnAct erhalten möchtest. Änderungen werden sofort gespeichert.
+                </p>
+                <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                    <label style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.02); cursor: pointer;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main);">Matching- &amp; Umkreis-Updates</div>
+                            <div style="font-size: 0.77rem; color: var(--text-muted); margin-top: 0.15rem;">Tägliche Top-Ergebnisse und neue passende Events in deinem Umkreis.</div>
+                        </div>
+                        <input type="checkbox" id="email-pref-matches" ${(u.unsubscribed !== true && (!u.emailPreferences || u.emailPreferences.matches !== false)) ? 'checked' : ''} style="width: 19px; height: 19px; margin-top: 2px; accent-color: ${themeColor}; cursor: pointer; flex-shrink: 0;">
+                    </label>
+                    <label style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.02); cursor: pointer;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main);">Aktionen, Neuigkeiten &amp; Feedback</div>
+                            <div style="font-size: 0.77rem; color: var(--text-muted); margin-top: 0.15rem;">Plattform-Updates, Aktionen (z. B. Launch-Countdowns) und Feedback-Bitten.</div>
+                        </div>
+                        <input type="checkbox" id="email-pref-marketing" ${(u.unsubscribed !== true && (!u.emailPreferences || u.emailPreferences.marketing !== false)) ? 'checked' : ''} style="width: 19px; height: 19px; margin-top: 2px; accent-color: ${themeColor}; cursor: pointer; flex-shrink: 0;">
+                    </label>
+                    <label style="display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; padding: 0.75rem 0.9rem; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(15, 23, 42, 0.02); cursor: pointer;">
+                        <div>
+                            <div style="font-weight: 700; font-size: 0.88rem; color: var(--text-main);">Chat- &amp; Erinnerungs-Mails</div>
+                            <div style="font-size: 0.77rem; color: var(--text-muted); margin-top: 0.15rem;">E-Mail-Hinweis bei neuen Chat-Nachrichten und Erinnerungen zu offenen Anfragen.</div>
+                        </div>
+                        <input type="checkbox" id="email-pref-reminders" ${(u.unsubscribed !== true && (!u.emailPreferences || u.emailPreferences.reminders !== false)) ? 'checked' : ''} style="width: 19px; height: 19px; margin-top: 2px; accent-color: ${themeColor}; cursor: pointer; flex-shrink: 0;">
+                    </label>
+                </div>
+                <p style="font-size: 0.74rem; color: var(--text-muted); margin-top: 0.9rem; margin-bottom: 0; line-height: 1.45;">
+                    <i class="fa-solid fa-circle-info" style="margin-right: 0.3rem; color: ${themeColor};"></i>
+                    Wichtige System-, Login-, Buchungs- und Zahlungsmails bleiben immer aktiv, damit dein Konto und laufende Vermittlungen zuverlässig funktionieren.
+                </p>
+            </div>
+
             <!-- DSGVO Datenschutz & Kontoverwaltung Sektion -->
             <div class="profile-section-card privacy-manage">
                 <div class="profile-section-header">
@@ -14876,6 +15671,92 @@ function renderProfilePage(container) {
             updateNavbar();
             renderProfilePage(container);
         });
+    }
+
+    // E-Mail-Benachrichtigungen: Live-Sync mit Firestore (users & emailUnsubscribes)
+    const prefMatchesEl = document.getElementById('email-pref-matches');
+    const prefMarketingEl = document.getElementById('email-pref-marketing');
+    const prefRemindersEl = document.getElementById('email-pref-reminders');
+    if (prefMatchesEl && prefMarketingEl && prefRemindersEl && u && u.id) {
+        const cleanEmailKey = String(u.email || '').trim().toLowerCase();
+
+        // Falls der Nutzer per 1-Klick-Link in einer E-Mail abgemeldet hat, aktuellen Stand aus emailUnsubscribes laden
+        if (typeof db !== 'undefined' && cleanEmailKey && cleanEmailKey.includes('@')) {
+            db.collection('emailUnsubscribes').doc(cleanEmailKey).get()
+                .then((snap) => {
+                    if (snap.exists) {
+                        const d = snap.data() || {};
+                        const nextPrefs = {
+                            matches: d.unsubscribedAll === true ? false : (d.matches !== false),
+                            marketing: d.unsubscribedAll === true ? false : (d.marketing !== false),
+                            reminders: d.unsubscribedAll === true ? false : (d.reminders !== false)
+                        };
+                        prefMatchesEl.checked = nextPrefs.matches;
+                        prefMarketingEl.checked = nextPrefs.marketing;
+                        prefRemindersEl.checked = nextPrefs.reminders;
+                        u.emailPreferences = nextPrefs;
+                        u.unsubscribed = !nextPrefs.matches && !nextPrefs.marketing && !nextPrefs.reminders;
+                    }
+                })
+                .catch(() => {});
+        }
+
+        const saveEmailPrefs = async () => {
+            const nextPrefs = {
+                matches: Boolean(prefMatchesEl.checked),
+                marketing: Boolean(prefMarketingEl.checked),
+                reminders: Boolean(prefRemindersEl.checked)
+            };
+            const unsubscribedAll = !nextPrefs.matches && !nextPrefs.marketing && !nextPrefs.reminders;
+            const nowIso = new Date().toISOString();
+
+            u.emailPreferences = nextPrefs;
+            u.unsubscribed = unsubscribedAll;
+            state.currentUser = u;
+            state.saveState();
+
+            if (typeof db !== 'undefined') {
+                try {
+                    const writes = [
+                        db.collection('users').doc(u.id).set({
+                            emailPreferences: nextPrefs,
+                            unsubscribed: unsubscribedAll,
+                            emailPreferencesUpdatedAt: nowIso
+                        }, { merge: true })
+                    ];
+                    if (cleanEmailKey && cleanEmailKey.includes('@')) {
+                        writes.push(
+                            db.collection('emailUnsubscribes').doc(cleanEmailKey).set({
+                                email: cleanEmailKey,
+                                matches: nextPrefs.matches,
+                                marketing: nextPrefs.marketing,
+                                reminders: nextPrefs.reminders,
+                                unsubscribedAll,
+                                updatedAt: nowIso
+                            }, { merge: true })
+                        );
+                    }
+                    await Promise.all(writes);
+                    showToast({
+                        title: "E-Mail-Einstellungen gespeichert",
+                        message: unsubscribedAll
+                            ? "Alle optionalen E-Mails wurden deaktiviert."
+                            : "Deine Benachrichtigungs-Einstellungen wurden aktualisiert."
+                    });
+                } catch (prefErr) {
+                    console.error("Failed to save email preferences:", prefErr);
+                    showToast({
+                        title: "Fehler beim Speichern ⚠️",
+                        message: "Die E-Mail-Einstellungen konnten nicht gespeichert werden.",
+                        type: "error"
+                    });
+                }
+            }
+        };
+
+        prefMatchesEl.addEventListener('change', saveEmailPrefs);
+        prefMarketingEl.addEventListener('change', saveEmailPrefs);
+        prefRemindersEl.addEventListener('change', saveEmailPrefs);
     }
 
     // DSGVO Konto-Löschung Helper is now globally defined above renderProfilePage
@@ -21209,12 +22090,16 @@ function renderPremiumModal(wrapper, onSuccessCallback) {
 
 function navigateAfterLogin() {
     if (state.currentUser) {
+        const isAdmin = typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin();
         const role = state.currentUser.role;
         let target = window.loginRedirectHash;
         window.loginRedirectHash = null;
 
-        // If organizer was trying to go to events or unauthenticated default was events, enforce musicians
-        if (role === 'organizer') {
+        if (isAdmin) {
+            if (!target || target === '#/' || target === '#' || target === '#/musicians' || target === '#/events') {
+                target = '#/admin';
+            }
+        } else if (role === 'organizer') {
             if (!target || target === '#/events' || target === '#events' || target.startsWith('#/events?') || target.startsWith('#events?')) {
                 target = '#/musicians';
             }
@@ -21225,7 +22110,7 @@ function navigateAfterLogin() {
         }
 
         if (!target) {
-            target = (role === 'musician') ? '#/events' : '#/musicians';
+            target = isAdmin ? '#/admin' : ((role === 'musician') ? '#/events' : '#/musicians');
         }
 
         const cleanPage = target.replace(/^#\/?/, '').split('?')[0];
@@ -21836,6 +22721,40 @@ function navigate(page) {
         case 'agb':
             renderAgbPage(mainContainer);
             break;
+        case 'admin':
+            if (!state.currentUser) {
+                window.loginRedirectHash = '#/admin';
+                navigate('');
+                showModal('auth');
+            } else if (!window.isCurrentUserAdmin()) {
+                navigate(state.currentUser.role === 'musician' ? 'events' : 'musicians');
+            } else {
+                renderAdminDashboardPage(mainContainer);
+                if (!window.location.hash.startsWith('#/admin')) {
+                    window.location.hash = '#/admin';
+                }
+            }
+            break;
+        case 'settings':
+            if (!state.currentUser) {
+                window.loginRedirectHash = '#/settings';
+                navigate('');
+                showModal('auth');
+            } else {
+                renderProfilePage(mainContainer);
+                setTimeout(() => {
+                    const emailCard = document.getElementById('profile-email-settings-card');
+                    if (emailCard) {
+                        emailCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        emailCard.style.transition = 'box-shadow 0.35s ease, border-color 0.35s ease';
+                        emailCard.style.boxShadow = '0 0 0 3px rgba(124, 58, 237, 0.35)';
+                        setTimeout(() => {
+                            emailCard.style.boxShadow = '';
+                        }, 2400);
+                    }
+                }, 150);
+            }
+            break;
         case 'profile':
             if (!state.currentUser) {
                 navigate('');
@@ -21882,7 +22801,7 @@ window.updateBottomBar = function() {
     }
 
     const isLanding = !page || page === '' || page === '/';
-        const isExternalPage = page.startsWith('recommendation/') || page.startsWith('mediation-response/') || page === 'feedback';
+        const isExternalPage = page.startsWith('recommendation/') || page.startsWith('mediation-response/') || page === 'feedback' || page === 'admin';
         const isMarketPage = page === 'events' || page === 'musicians';
         const u = (state && state.currentUser && state.currentUser.id) ? state.currentUser : null;
         const isLoggedIn = !!u;
@@ -21922,7 +22841,7 @@ window.updateBottomBar = function() {
         const isMarketActive = isMarketPage && !isFavActive;
         const isAnfragenActive = page === 'vermittlungen' || page === 'matches';
         const isPostboxActive = page === 'postbox';
-        const isProfileActive = page === 'profile' || page === 'dashboard';
+        const isProfileActive = page === 'profile' || page === 'dashboard' || page === 'settings';
 
         // Combined badge count for Anfragen (received requests + unpaid matches for musicians)
         let anfragenBadgeCount = 0;
@@ -21986,12 +22905,12 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Nachrichten</span>
                     </button>
 
-                    <!-- 5. Profil / Anmelden -->
-                    <button class="bottom-bar-item tab-profile ${isProfileActive ? 'active' : ''}" id="bottom-bar-tab-profile" aria-label="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}" title="${isLoggedIn ? (isMusician ? 'Profil' : 'Meine Events') : 'Anmelden'}">
+                    <!-- 5. Profil / Admin / Anmelden -->
+                    <button class="bottom-bar-item tab-profile ${isProfileActive ? 'active' : ''}" id="bottom-bar-tab-profile" aria-label="${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'Admin-Übersicht' : (isMusician ? 'Profil' : 'Meine Events')) : 'Anmelden'}" title="${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'Zur Admin-Übersicht' : (isMusician ? 'Profil' : 'Meine Events')) : 'Anmelden'}">
                         <div class="bottom-bar-icon-wrapper">
-                            <i class="${isLoggedIn ? 'fa-regular fa-circle-user' : 'fa-solid fa-right-to-bracket'}"></i>
+                            <i class="${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'fa-solid fa-shield-halved' : 'fa-regular fa-circle-user') : 'fa-solid fa-right-to-bracket'}"></i>
                         </div>
-                        <span class="bottom-bar-label">${isLoggedIn ? (isMusician ? 'Profil' : 'Events') : 'Anmelden'}</span>
+                        <span class="bottom-bar-label">${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'Admin' : (isMusician ? 'Profil' : 'Events')) : 'Anmelden'}</span>
                     </button>
                 </div>
             </div>
@@ -22098,13 +23017,14 @@ window.updateBottomBar = function() {
                         }
                         return;
                     }
-                    if (window.location.hash !== '#/profile') {
-                        window.location.hash = '#/profile';
+                    const targetHash = (typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? '#/admin' : '#/profile';
+                    if (window.location.hash !== targetHash) {
+                        window.location.hash = targetHash;
                     } else if (typeof handleRouting === 'function') {
                         handleRouting();
                     }
                 } catch (e) {
-                    window.location.hash = '#/profile';
+                    window.location.hash = (typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? '#/admin' : '#/profile';
                 }
             });
         }
@@ -22892,8 +23812,8 @@ function handleRouting() {
         document.querySelectorAll('.market-floating-filter-pill').forEach(el => el.remove());
     }
 
-    // Redirect logged-in users away from the opposite market pages
-    if (state && state.currentUser && state.currentUser.id) {
+    // Redirect logged-in users away from the opposite market pages (Admins dürfen beide Märkte ansehen!)
+    if (state && state.currentUser && state.currentUser.id && !(typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin())) {
         if (state.currentUser.role === 'organizer' && page === 'events') {
             if (window.location.hash !== '#/musicians') {
                 window.location.hash = '#/musicians';

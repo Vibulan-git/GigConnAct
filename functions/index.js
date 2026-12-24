@@ -1,5 +1,6 @@
 const functions = require('firebase-functions');
 const admin = require('firebase-admin');
+const crypto = require('crypto');
 const { Resend } = require('resend');
 
 // Import HTML Email Templates
@@ -162,8 +163,146 @@ async function mirrorEmailToUserChat({ to, subject, html }) {
     }
 }
 
+// ============================================================================
+// E-MAIL-PRÄFERENZEN & 1-KLICK-ABMELDUNG (RFC 8058 / DSGVO / UWG)
+// Kategorien:
+//   - 'transactional' (Standard): Auth, Zahlungen, Buchungen, Kontolöschung -> immer erlaubt
+//   - 'matches': Tägliche Top-Ergebnisse & Umkreis-Alerts
+//   - 'marketing': Aktionen, NRW-Countdown, Feedback-Bitten, Newsletter
+//   - 'reminders': Chat-Benachrichtigungen & Erinnerungen zu offenen Anfragen
+// ============================================================================
+const OPTIONAL_EMAIL_CATEGORIES = ['matches', 'marketing', 'reminders'];
+const UNSUBSCRIBE_ENDPOINT_BASE = 'https://europe-west3-gigconnact.cloudfunctions.net/unsubscribeEmailHttp';
+
+function getUnsubscribeHmacSecret() {
+    return process.env.UNSUBSCRIBE_SECRET || process.env.RESEND_API_KEY || 'gigconnact-unsub-hmac-v1';
+}
+
+function normalizeEmailAddress(email) {
+    return String(email || '').trim().toLowerCase();
+}
+
+function createUnsubscribeToken(email, category = 'all') {
+    const cleanEmail = normalizeEmailAddress(email);
+    const cleanCat = String(category || 'all').trim().toLowerCase();
+    return crypto
+        .createHmac('sha256', getUnsubscribeHmacSecret())
+        .update(`${cleanEmail}|${cleanCat}`)
+        .digest('hex')
+        .slice(0, 32);
+}
+
+function verifyUnsubscribeToken(email, category, token) {
+    if (!email || !token) return false;
+    const expected = createUnsubscribeToken(email, category);
+    const provided = String(token).trim().toLowerCase();
+    if (expected.length !== provided.length) return false;
+    try {
+        return crypto.timingSafeEqual(Buffer.from(expected, 'utf8'), Buffer.from(provided, 'utf8'));
+    } catch (e) {
+        return false;
+    }
+}
+
+function buildUnsubscribeUrl(email, category = 'all') {
+    const cleanEmail = normalizeEmailAddress(email);
+    const cleanCat = String(category || 'all').trim().toLowerCase();
+    const sig = createUnsubscribeToken(cleanEmail, cleanCat);
+    return `${UNSUBSCRIBE_ENDPOINT_BASE}?email=${encodeURIComponent(cleanEmail)}&cat=${encodeURIComponent(cleanCat)}&sig=${encodeURIComponent(sig)}`;
+}
+
+async function getEmailPreferencesForAddress(email) {
+    const defaults = { matches: true, marketing: true, reminders: true, unsubscribedAll: false };
+    const cleanEmail = normalizeEmailAddress(email);
+    if (!cleanEmail || !cleanEmail.includes('@')) return defaults;
+
+    try {
+        const db = admin.firestore();
+        const unsubDoc = await db.collection('emailUnsubscribes').doc(cleanEmail).get();
+        if (unsubDoc.exists) {
+            const d = unsubDoc.data() || {};
+            if (d.unsubscribedAll === true) {
+                return { matches: false, marketing: false, reminders: false, unsubscribedAll: true };
+            }
+            return {
+                matches: d.matches !== false,
+                marketing: d.marketing !== false,
+                reminders: d.reminders !== false,
+                unsubscribedAll: d.matches === false && d.marketing === false && d.reminders === false
+            };
+        }
+
+        const userSnap = await db.collection('users').where('email', '==', cleanEmail).limit(1).get();
+        if (!userSnap.empty) {
+            const u = userSnap.docs[0].data() || {};
+            if (u.unsubscribed === true) {
+                return { matches: false, marketing: false, reminders: false, unsubscribedAll: true };
+            }
+            if (u.emailPreferences && typeof u.emailPreferences === 'object') {
+                const p = u.emailPreferences;
+                return {
+                    matches: p.matches !== false,
+                    marketing: p.marketing !== false,
+                    reminders: p.reminders !== false,
+                    unsubscribedAll: p.matches === false && p.marketing === false && p.reminders === false
+                };
+            }
+        }
+    } catch (prefErr) {
+        console.warn('[emailPreferences] Lookup warning for', cleanEmail, prefErr.message);
+    }
+    return defaults;
+}
+
+async function isEmailAllowedForCategory(email, category) {
+    if (!category || category === 'transactional') return true;
+    if (isAdminEmail(email)) return true;
+    if (!OPTIONAL_EMAIL_CATEGORIES.includes(category)) return true;
+    const prefs = await getEmailPreferencesForAddress(email);
+    if (prefs.unsubscribedAll) return false;
+    return prefs[category] !== false;
+}
+
+function getCategoryLabelGerman(category) {
+    if (category === 'matches') return 'Matching- & Umkreis-Updates';
+    if (category === 'marketing') return 'Aktionen, Neuigkeiten & Feedback-Mails';
+    if (category === 'reminders') return 'Chat- & Erinnerungs-Mails';
+    return 'optionale E-Mails';
+}
+
+function appendUnsubscribeFooter(html, email, category) {
+    if (!html || !category || category === 'transactional') return html;
+    if (String(html).includes('data-gigconnact-unsub="true"') || String(html).includes('unsubscribeEmailHttp')) {
+        return html;
+    }
+
+    const catUrl = buildUnsubscribeUrl(email, category);
+    const allUrl = buildUnsubscribeUrl(email, 'all');
+    const settingsUrl = 'https://gigconnact.de/#/settings';
+    const catLabel = getCategoryLabelGerman(category);
+
+    const footerBlock = `
+        <div data-gigconnact-unsub="true" style="max-width: 600px; margin: 14px auto 0; padding: 12px 16px; text-align: center; font-family: Arial, sans-serif; font-size: 11.5px; line-height: 1.6; color: #94a3b8; border-top: 1px solid #e2e8f0;">
+            <div>
+                Du möchtest keine <strong>${catLabel}</strong> mehr erhalten?
+                <a href="${catUrl}" style="color: #7c3aed; text-decoration: underline;">Mit 1 Klick abbestellen</a>
+                &nbsp;·&nbsp;
+                <a href="${allUrl}" style="color: #64748b; text-decoration: underline;">Alle optionalen Mails abbestellen</a>
+                &nbsp;·&nbsp;
+                <a href="${settingsUrl}" style="color: #64748b; text-decoration: underline;">E-Mail-Einstellungen</a>
+            </div>
+        </div>
+    `;
+
+    const strHtml = String(html);
+    if (/<\/body>/i.test(strHtml)) {
+        return strHtml.replace(/<\/body>/i, `${footerBlock}</body>`);
+    }
+    return `${strHtml}${footerBlock}`;
+}
+
 // Helper to send email via Resend (+ automatische Spiegelung in den Nachrichten-Tab des Nutzers)
-async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }) {
+async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, category = 'transactional' }) {
     try {
         if (!to) {
             console.warn("sendEmail: No recipient specified.");
@@ -171,8 +310,8 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }
         }
 
         // Hard Guardrail: Never send automated match, digest, or radius emails to admin addresses
-        const recipients = Array.isArray(to) ? to : [to];
-        const hasAdminRecipient = recipients.some(r => isAdminEmail(r));
+        const rawRecipients = Array.isArray(to) ? to : [to];
+        const hasAdminRecipient = rawRecipients.some(r => isAdminEmail(r));
 
         if (hasAdminRecipient) {
             const sub = String(subject || '').toLowerCase();
@@ -189,7 +328,23 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }
                 sub.includes('ergebnisse auf gigconnact');
 
             if (isAutomatedDigestOrMatch) {
-                console.log(`[GUARD] Blocked automated match/digest email to admin recipient (${recipients.join(', ')}): "${subject}"`);
+                console.log(`[GUARD] Blocked automated match/digest email to admin recipient (${rawRecipients.join(', ')}): "${subject}"`);
+                return;
+            }
+        }
+
+        // Opt-out Check für alle nicht-transaktionalen Kategorien (matches, marketing, reminders)
+        let allowedRecipients = rawRecipients;
+        if (category && category !== 'transactional') {
+            const checks = await Promise.all(
+                rawRecipients.map(async (r) => ({
+                    recipient: r,
+                    allowed: await isEmailAllowedForCategory(r, category)
+                }))
+            );
+            allowedRecipients = checks.filter(c => c.allowed).map(c => c.recipient);
+            if (allowedRecipients.length === 0) {
+                console.log(`[OPT-OUT] Skipped "${category}" email to (${rawRecipients.join(', ')}): "${subject}"`);
                 return;
             }
         }
@@ -199,18 +354,31 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false }
             console.error("Resend API Key is not set in process.env.RESEND_API_KEY");
             return;
         }
+
+        const primaryRecipient = allowedRecipients[0];
+        let finalHtml = html;
+        const finalHeaders = { ...(headers || {}) };
+
+        if (category && category !== 'transactional' && primaryRecipient) {
+            const unsubUrl = buildUnsubscribeUrl(primaryRecipient, category);
+            finalHeaders['List-Unsubscribe'] = `<${unsubUrl}>`;
+            finalHeaders['List-Unsubscribe-Post'] = 'List-Unsubscribe=One-Click';
+            finalHtml = appendUnsubscribeFooter(html, primaryRecipient, category);
+        }
+
+        const finalTo = Array.isArray(to) ? allowedRecipients : allowedRecipients[0];
         const resend = new Resend(apiKey);
         const data = await resend.emails.send({
             from: 'GigConnAct <noreply@gigconnact.de>',
-            to: to,
+            to: finalTo,
             subject: subject,
-            html: html,
-            headers: headers
+            html: finalHtml,
+            headers: finalHeaders
         });
-        console.log("Email sent successfully to", to, data);
+        console.log("Email sent successfully to", finalTo, data);
 
         if (!skipMirror) {
-            await mirrorEmailToUserChat({ to, subject, html });
+            await mirrorEmailToUserChat({ to: finalTo, subject, html: finalHtml });
         }
     } catch (error) {
         console.error("Failed to send email to", to, error);
@@ -682,7 +850,7 @@ exports.onNewChatMessage = functions
             chatId: context.params.chatId || (after && after.id) || null
         });
 
-        await sendEmail({ to: recipient.email, subject, html, skipMirror: true });
+        await sendEmail({ to: recipient.email, subject, html, skipMirror: true, category: 'reminders' });
         return null;
     });
 
@@ -761,7 +929,7 @@ exports.dailyRadiusAlertsCheck = functions
                         userName: userDetails.name,
                         matches: matchedEvents
                     });
-                    return sendEmail({ to: userDetails.email, subject, html });
+                    return sendEmail({ to: userDetails.email, subject, html, category: 'matches' });
                 }
             }
             return null;
@@ -844,15 +1012,15 @@ exports.dailyTopMatchesCheck = functions
                         role: 'musician',
                         profileName: musician.name || musician.title || '',
                         matches: topMatches,
-                        profileId: musician.id
+                        profileId: musician.id,
+                        unsubscribeUrl: buildUnsubscribeUrl(userDetails.email, 'matches'),
+                        unsubscribeAllUrl: buildUnsubscribeUrl(userDetails.email, 'all')
                     });
                     await sendEmail({ 
                         to: userDetails.email, 
                         subject, 
                         html,
-                        headers: {
-                            'List-Unsubscribe': '<https://gigconnact.de/#/settings>'
-                        }
+                        category: 'matches'
                     });
                 }
             }
@@ -899,15 +1067,15 @@ exports.dailyTopMatchesCheck = functions
                             role: 'organizer',
                             profileName: event.name || event.title || '',
                             matches: topMatches,
-                            profileId: event.id
+                            profileId: event.id,
+                            unsubscribeUrl: buildUnsubscribeUrl(userDetails.email, 'matches'),
+                            unsubscribeAllUrl: buildUnsubscribeUrl(userDetails.email, 'all')
                         });
                         await sendEmail({ 
                             to: userDetails.email, 
                             subject, 
                             html,
-                            headers: {
-                                'List-Unsubscribe': '<https://gigconnact.de/#/settings>'
-                            }
+                            category: 'matches'
                         });
                     }
                 }
@@ -1714,7 +1882,7 @@ exports.onMusicianProfileCreated = functions
                         stage: 'day0',
                         targetDateLabel: '01. April'
                     });
-                    await sendEmail({ to: email, subject: countdownSubject, html: countdownHtml });
+                    await sendEmail({ to: email, subject: countdownSubject, html: countdownHtml, category: 'marketing' });
                     try {
                         await snapshot.ref.set({
                             nrwLaunchCountdown: {
@@ -2929,7 +3097,8 @@ async function sendMediationOrganizerRemindersInternal(options = {}) {
                     to: organizerEmail,
                     subject: subject,
                     html: html,
-                    headers: { 'Reply-To': 'info@gigconnact.de' }
+                    headers: { 'Reply-To': 'info@gigconnact.de' },
+                    category: 'reminders'
                 });
 
                 // 6. Vermittlungs-Dokument aktualisieren
@@ -3075,7 +3244,8 @@ async function sendMediationFeedbackEmailsInternal({ force = false, targetMediat
                         to: orgEmail,
                         subject: `Wie war der Kontakt mit ${musName}? Dein Feedback zu GigConnAct ⭐`,
                         html: orgHtml,
-                        headers: { 'Reply-To': 'info@gigconnact.de' }
+                        headers: { 'Reply-To': 'info@gigconnact.de' },
+                        category: 'marketing'
                     });
 
                     updatedDocFields.organizerFeedbackSentAt = now.toISOString();
@@ -3098,7 +3268,8 @@ async function sendMediationFeedbackEmailsInternal({ force = false, targetMediat
                         to: musEmail,
                         subject: `Wie war der Kontakt mit ${orgName}? Dein Feedback zu GigConnAct ⭐`,
                         html: musHtml,
-                        headers: { 'Reply-To': 'info@gigconnact.de' }
+                        headers: { 'Reply-To': 'info@gigconnact.de' },
+                        category: 'marketing'
                     });
 
                     updatedDocFields.musicianFeedbackSentAt = now.toISOString();
@@ -3248,7 +3419,8 @@ async function sendPlatformFeedbackEmailsInternal({ force = false, targetUserId 
                     to: u.email,
                     subject: targetStageObj.subject,
                     html: html,
-                    headers: { 'Reply-To': 'info@gigconnact.de' }
+                    headers: { 'Reply-To': 'info@gigconnact.de' },
+                    category: 'marketing'
                 });
 
                 const isoNow = now.toISOString();
@@ -6209,6 +6381,7 @@ exports.dailyInquiryReminderCheck = functions
                     await sendEmail({
                         to: musContact.email,
                         subject: `Erinnerung: Offene Anfrage für "${eventTitle}" wartet auf deine Antwort 🎵`,
+                        category: 'reminders',
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
                                 <h2 style="color: #7c3aed; margin-top: 0;">Erinnerung an deine offene Anfrage 🎵</h2>
@@ -6229,6 +6402,7 @@ exports.dailyInquiryReminderCheck = functions
                     await sendEmail({
                         to: orgContact.email,
                         subject: `Erinnerung: Anfrage von ${musContact.actName} für "${eventTitle}" wartet auf Antwort 🎵`,
+                        category: 'reminders',
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
                                 <h2 style="color: #2563eb; margin-top: 0;">Erinnerung an deine offene Anfrage 🎵</h2>
@@ -6983,7 +7157,7 @@ exports.dailyNrwAprilCountdownCheck = functions
                     targetDateLabel: '01. April'
                 });
 
-                await sendEmail({ to: email, subject, html });
+                await sendEmail({ to: email, subject, html, category: 'marketing' });
 
                 const sentField = `${stageToSend}SentAt`;
                 await doc.ref.set({
@@ -7156,6 +7330,130 @@ exports.triggerAdminMediationMonitor = functions
             throw new functions.https.HttpsError('permission-denied', 'Nur für Administratoren erlaubt.');
         }
         return await sendAdminMediationMonitorReportInternal();
+    });
+
+// ============================================================================
+// 1-KLICK-ABMELDUNG FÜR OPTIONALE E-MAILS (RFC 8058 POST + Browser GET)
+// ============================================================================
+exports.unsubscribeEmailHttp = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onRequest(async (req, res) => {
+        const escapeHtml = (str) => String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        try {
+            const rawEmail = req.query.email || (req.body && req.body.email) || '';
+            const rawCat = req.query.cat || (req.body && req.body.cat) || 'all';
+            const rawSig = req.query.sig || (req.body && req.body.sig) || '';
+            const action = String(req.query.action || 'unsubscribe').trim().toLowerCase();
+
+            const email = normalizeEmailAddress(rawEmail);
+            const category = ['matches', 'marketing', 'reminders', 'all'].includes(String(rawCat).trim().toLowerCase())
+                ? String(rawCat).trim().toLowerCase()
+                : 'all';
+
+            if (!email || !email.includes('@') || !verifyUnsubscribeToken(email, category, rawSig)) {
+                return res.status(400).send(`<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ungültiger Abmeldelink – GigConnAct</title></head>
+<body style="font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;">
+  <div style="max-width:480px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:32px;text-align:center;">
+    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width:56px;height:56px;margin-bottom:14px;">
+    <h1 style="font-size:20px;margin:0 0 12px;">Ungültiger Abmeldelink</h1>
+    <p style="font-size:14px;color:#cbd5e1;line-height:1.6;margin:0 0 22px;">Dieser Abmeldelink ist ungültig oder unvollständig. Du kannst deine E-Mail-Einstellungen jederzeit direkt in deinem Profil anpassen.</p>
+    <a href="https://gigconnact.de/#/settings" style="display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">Zu den E-Mail-Einstellungen</a>
+  </div>
+</body></html>`);
+            }
+
+            const db = admin.firestore();
+            const nowIso = new Date().toISOString();
+            const currentPrefs = await getEmailPreferencesForAddress(email);
+            const nextPrefs = {
+                matches: currentPrefs.matches !== false,
+                marketing: currentPrefs.marketing !== false,
+                reminders: currentPrefs.reminders !== false
+            };
+
+            const isResubscribe = action === 'resubscribe';
+            if (category === 'all') {
+                nextPrefs.matches = isResubscribe;
+                nextPrefs.marketing = isResubscribe;
+                nextPrefs.reminders = isResubscribe;
+            } else {
+                nextPrefs[category] = isResubscribe;
+            }
+
+            const unsubscribedAll = !nextPrefs.matches && !nextPrefs.marketing && !nextPrefs.reminders;
+
+            // 1. Zentrales Opt-out-Dokument nach E-Mail-Adresse aktualisieren
+            await db.collection('emailUnsubscribes').doc(email).set({
+                email,
+                matches: nextPrefs.matches,
+                marketing: nextPrefs.marketing,
+                reminders: nextPrefs.reminders,
+                unsubscribedAll,
+                updatedAt: nowIso
+            }, { merge: true });
+
+            // 2. Falls ein Benutzerkonto existiert, auch dort synchronisieren
+            try {
+                const userSnap = await db.collection('users').where('email', '==', email).get();
+                const batch = db.batch();
+                userSnap.forEach((uDoc) => {
+                    batch.set(uDoc.ref, {
+                        emailPreferences: nextPrefs,
+                        unsubscribed: unsubscribedAll,
+                        emailPreferencesUpdatedAt: nowIso
+                    }, { merge: true });
+                });
+                if (!userSnap.empty) {
+                    await batch.commit();
+                }
+            } catch (syncErr) {
+                console.warn('[unsubscribeEmailHttp] User doc sync warning:', syncErr.message);
+            }
+
+            console.log(`[unsubscribeEmailHttp] ${isResubscribe ? 'Resubscribed' : 'Unsubscribed'} ${email} (cat=${category}) ->`, JSON.stringify(nextPrefs));
+
+            // RFC 8058 One-Click POST-Anfrage von E-Mail-Clients (Gmail, Apple Mail, Yahoo)
+            if (req.method === 'POST') {
+                return res.status(200).send('OK');
+            }
+
+            const catLabel = getCategoryLabelGerman(category);
+            const allUnsubUrl = buildUnsubscribeUrl(email, 'all');
+            const undoUrl = `${buildUnsubscribeUrl(email, category)}&action=${isResubscribe ? 'unsubscribe' : 'resubscribe'}`;
+
+            return res.status(200).send(`<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>E-Mail-Einstellungen aktualisiert – GigConnAct</title></head>
+<body style="font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;">
+  <div style="max-width:500px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width:60px;height:60px;margin-bottom:14px;">
+    <h1 style="font-size:22px;margin:0 0 12px;color:#ffffff;">${isResubscribe ? 'E-Mails wieder aktiviert' : 'Erfolgreich abgemeldet'}</h1>
+    <p style="font-size:14.5px;color:#cbd5e1;line-height:1.65;margin:0 0 16px;">
+      ${isResubscribe
+        ? `Du erhältst ab sofort wieder <strong>${escapeHtml(catLabel)}</strong> an <strong>${escapeHtml(email)}</strong>.`
+        : `Die E-Mail-Adresse <strong>${escapeHtml(email)}</strong> wurde erfolgreich von <strong>${escapeHtml(catLabel)}</strong> abgemeldet.`
+      }
+    </p>
+    <p style="font-size:12.5px;color:#94a3b8;line-height:1.55;margin:0 0 24px;">
+      Hinweis: Wichtige System-, Login-, Buchungs- und Zahlungsmails bleiben weiterhin aktiv, damit dein Konto und laufende Vermittlungen zuverlässig funktionieren.
+    </p>
+    <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
+      <a href="https://gigconnact.de/#/settings" style="display:inline-block;width:100%;max-width:300px;box-sizing:border-box;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;">Alle E-Mail-Einstellungen verwalten</a>
+      ${!isResubscribe && category !== 'all' ? `<a href="${allUnsubUrl}" style="display:inline-block;width:100%;max-width:300px;box-sizing:border-box;background:transparent;color:#cbd5e1;border:1px solid #475569;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:600;font-size:13px;">Alle optionalen E-Mails abbestellen</a>` : ''}
+      <a href="${undoUrl}" style="font-size:12.5px;color:#a78bfa;text-decoration:underline;margin-top:6px;">${isResubscribe ? 'Doch wieder abmelden' : 'Versehentlich geklickt? Rückgängig machen'}</a>
+    </div>
+  </div>
+</body></html>`);
+        } catch (err) {
+            console.error('[unsubscribeEmailHttp] Error:', err);
+            return res.status(500).send('Interner Fehler bei der Abmeldung. Bitte schreibe an info@gigconnact.de.');
+        }
     });
 
 

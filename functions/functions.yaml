@@ -27,85 +27,6 @@
       "labels": {},
       "entryPoint": "onNewChatMessage"
     },
-    "onFeedbackCreated": {
-      "platform": "gcfv1",
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "RESEND_API_KEY"
-        }
-      ],
-      "eventTrigger": {
-        "eventType": "providers/cloud.firestore/eventTypes/document.create",
-        "eventFilters": {
-          "resource": "projects/gigconnact/databases/(default)/documents/feedbacks/{feedbackId}"
-        },
-        "retry": false
-      },
-      "labels": {},
-      "entryPoint": "onFeedbackCreated"
-    },
-    "weeklyAdminMediationMonitorCheck": {
-      "platform": "gcfv1",
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "RESEND_API_KEY"
-        }
-      ],
-      "scheduleTrigger": {
-        "schedule": "0 9 * * 1",
-        "retryConfig": {
-          "retryCount": null,
-          "maxDoublings": null,
-          "maxRetryDuration": null,
-          "maxBackoffDuration": null,
-          "minBackoffDuration": null
-        },
-        "timeZone": "Europe/Berlin"
-      },
-      "labels": {},
-      "entryPoint": "weeklyAdminMediationMonitorCheck"
-    },
-    "triggerAdminMediationMonitor": {
-      "platform": "gcfv1",
-      "availableMemoryMb": null,
-      "timeoutSeconds": null,
-      "minInstances": null,
-      "maxInstances": null,
-      "ingressSettings": null,
-      "serviceAccountEmail": null,
-      "vpc": null,
-      "region": [
-        "europe-west3"
-      ],
-      "secretEnvironmentVariables": [
-        {
-          "key": "RESEND_API_KEY"
-        }
-      ],
-      "callableTrigger": {},
-      "labels": {},
-      "entryPoint": "triggerAdminMediationMonitor"
-    },
     "dailyRadiusAlertsCheck": {
       "platform": "gcfv1",
       "availableMemoryMb": null,
@@ -629,6 +550,33 @@
       ],
       "callableTrigger": {},
       "entryPoint": "triggerPlatformFeedback"
+    },
+    "onFeedbackCreated": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "eventTrigger": {
+        "eventType": "providers/cloud.firestore/eventTypes/document.create",
+        "eventFilters": {
+          "resource": "projects/gigconnact/databases/(default)/documents/feedbacks/{feedbackId}"
+        },
+        "retry": false
+      },
+      "labels": {},
+      "entryPoint": "onFeedbackCreated"
     },
     "deleteMarketItemPermanently": {
       "platform": "gcfv1",
@@ -1178,6 +1126,78 @@
       },
       "labels": {},
       "entryPoint": "dailyNrwAprilCountdownCheck"
+    },
+    "weeklyAdminMediationMonitorCheck": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "scheduleTrigger": {
+        "schedule": "0 9 * * 1",
+        "retryConfig": {
+          "retryCount": null,
+          "maxDoublings": null,
+          "maxRetryDuration": null,
+          "maxBackoffDuration": null,
+          "minBackoffDuration": null
+        },
+        "timeZone": "Europe/Berlin"
+      },
+      "labels": {},
+      "entryPoint": "weeklyAdminMediationMonitorCheck"
+    },
+    "triggerAdminMediationMonitor": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "callableTrigger": {},
+      "entryPoint": "triggerAdminMediationMonitor"
+    },
+    "unsubscribeEmailHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "unsubscribeEmailHttp"
     }
   },
   "specVersion": "v1alpha1",

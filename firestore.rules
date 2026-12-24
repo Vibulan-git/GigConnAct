@@ -96,5 +96,13 @@ service cloud.firestore {
       allow create: if true;
       allow read: if request.auth != null && request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'];
     }
+
+    // 8. Email Unsubscribes / Notification Preferences
+    match /emailUnsubscribes/{emailKey} {
+      allow read, write: if request.auth != null && (
+        request.auth.token.email.lower() == emailKey ||
+        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com']
+      );
+    }
   }
 }

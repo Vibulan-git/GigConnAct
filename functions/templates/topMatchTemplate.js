@@ -1,7 +1,7 @@
 /**
  * Template für die täglichen Top-Matches
  */
-module.exports = function getTopMatchEmailHtml({ userName, role, profileName, matches, profileId }) {
+module.exports = function getTopMatchEmailHtml({ userName, role, profileName, matches, profileId, unsubscribeUrl, unsubscribeAllUrl }) {
     const isOrganizer = role === 'organizer';
     const brandColor = isOrganizer ? '#0ea5e9' : '#7c3aed';
     const themeColor = isOrganizer ? '#2563eb' : '#7c3aed';
@@ -243,9 +243,12 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
             </div>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
             <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">GigConnAct — Dein Live-Musik Marktplatz</p>
-            <p style="font-size: 0.72rem; color: #cbd5e1; text-align: center; margin-top: 10px; font-family: Arial, sans-serif;">
-                Du möchtest diese täglichen Updates nicht mehr erhalten? 
-                <a href="https://gigconnact.de/#/settings" style="color: ${themeColor}; text-decoration: underline;">Hier abbestellen</a>.
+            <p data-gigconnact-unsub="true" style="font-size: 0.72rem; color: #94a3b8; text-align: center; margin-top: 10px; font-family: Arial, sans-serif; line-height: 1.6;">
+                Du möchtest diese täglichen Updates nicht mehr erhalten?
+                <a href="${unsubscribeUrl || 'https://gigconnact.de/#/settings'}" style="color: ${themeColor}; text-decoration: underline;">Mit 1 Klick abbestellen</a>
+                ${unsubscribeAllUrl ? `&nbsp;·&nbsp;<a href="${unsubscribeAllUrl}" style="color: #64748b; text-decoration: underline;">Alle optionalen Mails abbestellen</a>` : ''}
+                &nbsp;·&nbsp;
+                <a href="https://gigconnact.de/#/settings" style="color: #64748b; text-decoration: underline;">E-Mail-Einstellungen</a>
             </p>
         </div>
     `;
