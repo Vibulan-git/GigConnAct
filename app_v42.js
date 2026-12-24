@@ -7614,7 +7614,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         <span class="hero-cta-title is-sub">Veranstalter <strong>vermittelt</strong> bekommen</span>
                     </div>
                     <div class="hero-cta-card-footer">
-                        <span class="hero-cta-card-footer-label">Vermittlungsservice</span>
+                        <span class="hero-cta-card-footer-label">Kontaktvermittlungsservice</span>
                         <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
                     </div>
                 </button>
@@ -7641,7 +7641,7 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
                         <span class="hero-cta-title is-sub">Musiker <strong>vermittelt</strong> bekommen</span>
                     </div>
                     <div class="hero-cta-card-footer">
-                        <span class="hero-cta-card-footer-label">Vermittlungsservice</span>
+                        <span class="hero-cta-card-footer-label">Kontaktvermittlungsservice</span>
                         <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
                     </div>
                 </button>
@@ -7798,7 +7798,7 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-glass-pills-stage" id="hero-glass-pills-stage" aria-live="polite">
                     <div class="hero-glass-pills-row is-active" data-pill-set="0">
                         <span class="hero-glass-pill"><i class="fa-regular fa-star"></i><span>Exklusive<br>Kontakte</span></span>
-                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Vermittlungs-<br>Service</span></span>
+                        <span class="hero-glass-pill"><i class="fa-regular fa-handshake"></i><span>Kontakt-<br>Vermittlung</span></span>
                         <span class="hero-glass-pill"><i class="fa-regular fa-paper-plane"></i><span>Direkte<br>Anfragen</span></span>
                     </div>
                     <div class="hero-glass-pills-row" data-pill-set="1">
@@ -9927,7 +9927,7 @@ function renderMarket(container, type, onNavigate) {
                             </button>
                             <button type="button" class="market-action-btn-secondary" onclick="window.openMarketVermittlungsservice(${isEvents})">
                                 <i class="fa-regular fa-handshake"></i>
-                                <span>Vermittlungsservice</span>
+                                <span>Kontaktvermittlungsservice</span>
                             </button>
                         </div>
                     </div>
@@ -13620,10 +13620,10 @@ window.triggerAdminMediationMonitorEmailUI = async function(btnEl) {
         if (typeof showToast === 'function') {
             showToast({
                 title: 'Report versendet',
-                message: `Vermittlungsservice-Report wurde an info@gigconnact.de gesendet (${data.musicianActive || 0} Musiker, ${data.organizerActive || 0} Veranstalter).`
+                message: `Kontaktvermittlungsservice-Report wurde an info@gigconnact.de gesendet (${data.musicianActive || 0} Musiker, ${data.organizerActive || 0} Veranstalter).`
             });
         } else {
-            alert('Vermittlungsservice-Report wurde an info@gigconnact.de gesendet!');
+            alert('Kontaktvermittlungsservice-Report wurde an info@gigconnact.de gesendet!');
         }
     } catch (err) {
         console.error('triggerAdminMediationMonitor error:', err);
@@ -13658,7 +13658,7 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
 
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    // 1. Musiker-Vermittlungsservice (Autopilot)
+    // 1. Musiker-Kontaktvermittlungsservice (Autopilot)
     const musicianItems = (data.realMusicians || [])
         .filter(m => m && (m.autopilotActive === true || m.autopilotPlan || m.autopilotValidUntil || m.autopilotStatus))
         .map(m => {
@@ -13736,7 +13736,7 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
             };
         });
 
-    // 2. Veranstalter-Vermittlungsservice (Auto-Dispatch / Vermittlungs-Events)
+    // 2. Veranstalter-Kontaktvermittlungsservice (Auto-Dispatch / Vermittlungs-Events)
     const organizerItems = (data.events || [])
         .filter(e => e && !e.isDeleted && !e.deleted && (e.autoDispatchEnabled === true || e.autoDispatchStatus || e.isAgencyRequest === true || e.isMediation === true))
         .map(e => {
@@ -13868,7 +13868,7 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
                             <i class="fa-solid fa-magnifying-glass"></i> Passende suchen
                         </button>
                         ${item.email ? `
-                        <a href="mailto:${esc(item.email)}?subject=${encodeURIComponent('Dein GigConnAct Vermittlungsservice')}" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: none; background: ${accent}; color: #ffffff; font-size: 0.76rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
+                        <a href="mailto:${esc(item.email)}?subject=${encodeURIComponent('Dein GigConnAct Kontaktvermittlungsservice')}" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: none; background: ${accent}; color: #ffffff; font-size: 0.76rem; font-weight: 800; text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem;">
                             <i class="fa-solid fa-envelope"></i> Kontakt
                         </a>
                         ` : ''}
@@ -13954,7 +13954,7 @@ function renderAdminKpiCards(contentEl, statsInput) {
         { key: 'users', label: 'User' },
         { key: 'profiles', label: 'Profile' },
         { key: 'mediations', label: 'Kontaktvermittlungen' },
-        { key: 'vermittlungsservice', label: 'Vermittlungsservice-Monitor' },
+        { key: 'vermittlungsservice', label: 'Kontaktvermittlungsservice-Monitor' },
         { key: 'subscriptions', label: 'Abonnements' },
         { key: 'messages', label: 'Nachrichten' }
     ];
@@ -14799,7 +14799,7 @@ function renderAdminDashboardPage(container, options = {}) {
 
     const navItems = [
         { key: 'overview', label: 'Übersicht', icon: 'fa-house' },
-        { key: 'vermittlungsservice', label: 'Vermittlungsservice', icon: 'fa-bolt', badge: activeAutopilotCount || null },
+        { key: 'vermittlungsservice', label: 'Kontaktvermittlungsservice', icon: 'fa-bolt', badge: activeAutopilotCount || null },
         { key: 'people', label: 'Nutzer & Profile', icon: 'fa-users' },
         { key: 'mediations', label: 'Kontaktvermittlungen', icon: 'fa-handshake', badge: openRequests3d.length || null },
         { key: 'feedbacks', label: 'Feedbacks & Chat', icon: 'fa-comments', badge: data.feedbacks.length || null },
@@ -14808,7 +14808,7 @@ function renderAdminDashboardPage(container, options = {}) {
 
     const sectionTitles = {
         overview: 'Admin-Übersicht',
-        vermittlungsservice: 'Vermittlungsservice-Monitor',
+        vermittlungsservice: 'Kontaktvermittlungsservice-Monitor',
         people: 'Nutzer, Musiker & Events',
         mediations: 'Kontaktvermittlungen & Anfragen',
         feedbacks: 'Feedbacks & Offizieller Chat',
@@ -14917,7 +14917,7 @@ function renderAdminDashboardPage(container, options = {}) {
 
                 <div class="admin-card">
                     <div class="admin-card-header">
-                        <h3>Vermittlungsservice-Monitor</h3>
+                        <h3>Kontaktvermittlungsservice-Monitor</h3>
                         <button type="button" class="admin-link-btn" onclick="window.switchAdminSection('vermittlungsservice')">Alle anzeigen →</button>
                     </div>
                     <div class="admin-list">${autopilotPreviewRows}</div>
@@ -14945,7 +14945,7 @@ function renderAdminDashboardPage(container, options = {}) {
         bodyHtml = `
             <div class="admin-card" id="admin-kpi-card">
                 <div id="admin-kpi-loading" style="text-align:center;padding:2rem;color:#64748b;">
-                    <i class="fa-solid fa-spinner fa-spin" style="color:#7c3aed;"></i> Lade Vermittlungsservice-Monitor...
+                    <i class="fa-solid fa-spinner fa-spin" style="color:#7c3aed;"></i> Lade Kontaktvermittlungsservice-Monitor...
                 </div>
                 <div id="admin-kpi-content" style="display:none;flex-direction:column;gap:1.2rem;"></div>
             </div>
@@ -15067,7 +15067,7 @@ function renderAdminDashboardPage(container, options = {}) {
                 </div>
                 <div class="admin-table-wrap">
                     <table class="admin-table">
-                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Vermittlungsservice</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
+                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Kontaktvermittlungsservice</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
                         <tbody>${tableRowsHtml}</tbody>
                     </table>
                 </div>
@@ -15279,7 +15279,7 @@ function renderAdminDashboardPage(container, options = {}) {
         });
     }
 
-    // Hydrate existing interactive charts / Vermittlungsservice-Monitor on overview & vermittlungsservice tabs
+    // Hydrate existing interactive charts / Kontaktvermittlungsservice-Monitor on overview & vermittlungsservice tabs
     if (activeSection === 'overview' || activeSection === 'vermittlungsservice') {
         if (activeSection === 'vermittlungsservice') {
             window.__analyticsFilterState.activeTab = 'vermittlungsservice';
@@ -16345,7 +16345,7 @@ function renderOrganizerEventItem(e, isActive) {
             <!-- Actions Footer at the Bottom -->
             <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${e.id}');" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); cursor: pointer;">
-                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Zum Vermittlungsservice
+                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Zum Kontaktvermittlungsservice
                 </button>
             </div>
         </div>
@@ -16951,7 +16951,7 @@ function renderMyMusicianItem(m, isActive) {
             <!-- Actions Footer at the Bottom -->
             <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${m.id}');" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28); cursor: pointer;">
-                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Zum Vermittlungsservice
+                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Zum Kontaktvermittlungsservice
                 </button>
             </div>
         </div>
@@ -25478,7 +25478,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="agency-wizard-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${musicianId ? 'Eventname' : 'Veranstalter-Vermittlungsservice'}
+                    ${musicianId ? 'Eventname' : 'Veranstalter-Kontaktvermittlungsservice'}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -26059,7 +26059,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         if (orgDescInp) orgDescInp.placeholder = 'z. B. Wir feiern unsere Hochzeit im Sommer mit ca. 100 Gästen und suchen eine Live-Band für den Abend...';
 
         const agencyStepTitles = {
-            'agency-intro': 'Veranstalter-Vermittlungsservice',
+            'agency-intro': 'Veranstalter-Kontaktvermittlungsservice',
             'agency-name': 'Wie heißt dein Event?',
             'agency-location': 'Wo findet dein Event statt?',
             'agency-dates': 'Wann findet dein Event statt?',
@@ -26425,7 +26425,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 radius: 500
             };
 
-            // NEU: Vollautomatischer Veranstalter-Vermittlungsservice (Top-N Auto-Dispatch + 4 Wochen Laufzeit + 7-Tage-Nachrücker)
+            // NEU: Vollautomatischer Veranstalter-Kontaktvermittlungsservice (Top-N Auto-Dispatch + 4 Wochen Laufzeit + 7-Tage-Nachrücker)
             if (!musicianId) {
                 const selectedTargetCount = parseInt(form.querySelector('input[name="targetOfferCount"]:checked')?.value, 10) || 10;
                 const autoFn = firebase.app().functions('europe-west3').httpsCallable('createAutoMatchEventRequest');
@@ -26468,7 +26468,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 const autoData = autoRes.data || {};
                 if (autoData.requiresEmailConfirmation) {
                     closeModal();
-                    window.showEmailConfirmationRequiredModal(autoData.email || emailVal, 'Event im Vermittlungsservice');
+                    window.showEmailConfirmationRequiredModal(autoData.email || emailVal, 'Event im Kontaktvermittlungsservice');
                     return;
                 }
                 if (autoData.customToken && typeof auth !== 'undefined') {
@@ -26660,11 +26660,11 @@ function showAutoDispatchSuccessModal(email, dispatchedCount, targetOfferCount) 
             <div style="font-size:3.4rem; color:#10b981; margin-bottom:0.75rem;">
                 <i class="fa-solid fa-circle-check"></i>
             </div>
-            <h3 style="font-size:1.38rem; color:#0f172a; margin-bottom:0.65rem; font-weight:800;">Vermittlungsservice gestartet! 🚀</h3>
+            <h3 style="font-size:1.38rem; color:#0f172a; margin-bottom:0.65rem; font-weight:800;">Kontaktvermittlungsservice gestartet! 🚀</h3>
             <p style="font-size:0.92rem; color:#475569; line-height:1.55; margin-bottom:1.1rem; font-family:var(--font-body);">
                 ${dispatchedCount > 0
                     ? `Dein Event wurde soeben automatisch an die <strong>${dispatchedCount} besten passenden Top-Acts</strong> gesendet. Wir suchen automatisch so lange weiter, bis deine gewünschten <strong>${targetOfferCount} Top-Acts</strong> erreicht sind.`
-                    : `Dein Event ist ab sofort aktiv im kostenlosen Vermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event automatisch an bis zu <strong>${targetOfferCount} Top-Acts</strong> weiter.`
+                    : `Dein Event ist ab sofort aktiv im kostenlosen Kontaktvermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event automatisch an bis zu <strong>${targetOfferCount} Top-Acts</strong> weiter.`
                 }
             </p>
             <p style="font-size:0.82rem; color:#64748b; line-height:1.45; margin-bottom:1.5rem; font-family:var(--font-body);">
@@ -28796,15 +28796,15 @@ function renderDatenschutzPage(container) {
                     Um den Datenschutz unserer Nutzer zu maximieren, gilt folgendes Sichtbarkeits- und Freigabekonzept:
                     <ul style="padding-left: 1.5rem; margin-top: 0.5rem; line-height: 1.6;">
                         <li><strong>Marktplätze (Gig-Markt &amp; Act-Markt):</strong> Auf den Marktplätzen werden ausschließlich die zur Vermittlung erforderlichen Profil- bzw. Eventinformationen (z. B. Künstlername, Fotos, Videos, Hörproben, Beschreibung, Standort/Umkreis, Genres, Gagen-/Budgetrahmen) angezeigt. Private Kontaktdaten (Klarnamen, E-Mail-Adresse, Telefonnummer) werden <strong>nicht</strong> öffentlich angezeigt.</li>
-                        <li><strong>Weitergabe von Kontaktdaten erst nach Freischaltung / Vermittlung:</strong> Die vollständigen Kontaktdaten (Name, E-Mail-Adresse und – sofern vom Nutzer freigegeben – Telefonnummer) werden erst nach beidseitigem Interesse (Match) und erfolgreicher Kontaktfreischaltung durch den Musiker bzw. im Rahmen eines aktiven Musiker-Vermittlungsservice-Pakets gegenseitig freigegeben und per E-Mail sowie in der Plattform übermittelt.</li>
+                        <li><strong>Weitergabe von Kontaktdaten erst nach Freischaltung / Vermittlung:</strong> Die vollständigen Kontaktdaten (Name, E-Mail-Adresse und – sofern vom Nutzer freigegeben – Telefonnummer) werden erst nach beidseitigem Interesse (Match) und erfolgreicher Kontaktfreischaltung durch den Musiker bzw. im Rahmen eines aktiven Musiker-Kontaktvermittlungsservice-Pakets gegenseitig freigegeben und per E-Mail sowie in der Plattform übermittelt.</li>
                         <li><strong>Kommunikation (Nachrichten):</strong> Die über den Bereich „Nachrichten“ geführten Chatverläufe sind vertraulich und nur für die jeweiligen beiden Kommunikationspartner einsehbar (bei direkten Antworten an den offiziellen GigConnAct-Support-Chat werden diese zur Bearbeitung an den Plattformbetreiber weitergeleitet).</li>
                     </ul>
                 </p>
 
-                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Datenverarbeitung im Rahmen des Vermittlungsservices</h3>
+                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Datenverarbeitung im Rahmen des Kontaktvermittlungsservices</h3>
                 <p>
-                    Wenn Sie als Veranstalter oder Musiker unseren automatisierten Vermittlungsservice nutzen, verarbeiten wir Ihre Profil-, Event- und Kontaktdaten (Name, E-Mail-Adresse und ggf. Telefonnummer), um automatisiert passende Gegenstücke (Matches) zu ermitteln und Vermittlungsanfragen zu versenden.
-                    Ihre Kontaktdaten bleiben geschützt und sind nicht öffentlich einsehbar. Erst bei beidseitigem Interesse und erfolgter Kontaktfreischaltung (Einzelzahlung oder aktives Vermittlungsservice-Paket) werden die Kontaktdaten gegenseitig übermittelt, damit eine direkte Kontaktaufnahme zur Buchungsabsprache erfolgen kann. Diese Speicherung und Weitergabe basiert auf Art. 6 Abs. 1 lit. b DSGVO zur Durchführung der Vermittlungsdienstleistung.
+                    Wenn Sie als Veranstalter oder Musiker unseren automatisierten Kontaktvermittlungsservice nutzen, verarbeiten wir Ihre Profil-, Event- und Kontaktdaten (Name, E-Mail-Adresse und ggf. Telefonnummer), um automatisiert passende Gegenstücke (Matches) zu ermitteln und Vermittlungsanfragen zu versenden.
+                    Ihre Kontaktdaten bleiben geschützt und sind nicht öffentlich einsehbar. Erst bei beidseitigem Interesse und erfolgter Kontaktfreischaltung (Einzelzahlung oder aktives Kontaktvermittlungsservice-Paket) werden die Kontaktdaten gegenseitig übermittelt, damit eine direkte Kontaktaufnahme zur Buchungsabsprache erfolgen kann. Diese Speicherung und Weitergabe basiert auf Art. 6 Abs. 1 lit. b DSGVO zur Durchführung der Vermittlungsdienstleistung.
                 </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem;">4. Datenerfassung auf dieser Website (Technische Dienstleister)</h2>
@@ -28829,7 +28829,7 @@ function renderDatenschutzPage(container) {
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Zahlungsabwicklung (Stripe)</h3>
                 <p>
-                    Für die Abwicklung kostenpflichtiger Leistungen (z. B. einzelne Kontaktfreischaltungen und Musiker-Vermittlungsservice-Pakete) sowie etwaiger Rückerstattungen nutzen wir den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland; Muttergesellschaft: Stripe, Inc., USA).
+                    Für die Abwicklung kostenpflichtiger Leistungen (z. B. einzelne Kontaktfreischaltungen und Musiker-Kontaktvermittlungsservice-Pakete) sowie etwaiger Rückerstattungen nutzen wir den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland; Muttergesellschaft: Stripe, Inc., USA).
                     Im Rahmen des Bezahlvorgangs werden die von Ihnen angegebenen Zahlungs- und Rechnungsdaten (z. B. Name, E-Mail-Adresse, gewählte Zahlungsmethode, Transaktionsbetrag) direkt an Stripe übermittelt. GigConnAct selbst speichert keine vollständigen Kreditkarten- oder Bankdaten. Die Verarbeitung erfolgt zur Vertragserfüllung gemäß Art. 6 Abs. 1 lit. b DSGVO. Soweit Daten in die USA übertragen werden, ist dies über EU-Standardvertragsklauseln sowie die Zertifizierung nach dem EU-US Data Privacy Framework abgesichert. Weitere Informationen finden Sie in der Datenschutzerklärung von Stripe unter <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--color-purple); text-decoration: underline;">https://stripe.com/de/privacy</a>.
                 </p>
 
@@ -28915,9 +28915,9 @@ function renderAgbPage(container) {
                     (3) Der Nutzer ist verpflichtet, seine Zugangsdaten (Passwort) vertraulich zu behandeln und vor dem unbefugten Zugriff Dritter zu schützen. Bei Verdacht auf Missbrauch ist GigConnAct unverzüglich zu unterrichten.
                 </p>
 
-                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Nutzung, Kontaktvermittlungsgebühren &amp; Vermittlungsservice-Pakete</h2>
+                <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Nutzung, Kontaktvermittlungsgebühren &amp; Kontaktvermittlungsservice-Pakete</h2>
                 <p>
-                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des automatischen Veranstalter-Vermittlungsservices sind für <strong>Veranstalter vollständig kostenlos</strong>.
+                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des automatischen Veranstalter-Kontaktvermittlungsservices sind für <strong>Veranstalter vollständig kostenlos</strong>.
                 </p>
                 <p>
                     (2) <strong>Kostenlose Grundfunktionen für Musiker:</strong> Für Musiker sind die Registrierung, das Erstellen eines Musiker-Profils, das Stöbern auf dem Gig-Markt sowie das Senden und Empfangen von Anfragen bis zum Zustandekommen eines gegenseitigen Matches kostenlos.
@@ -28926,7 +28926,7 @@ function renderAgbPage(container) {
                     (3) <strong>Einzelne Kontaktfreischaltung nach Match (6,99 €):</strong> Entsteht durch beidseitiges Interesse ein Match, kann der Musiker entscheiden, ob er die vollständigen Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) sowie die direkte Chatfunktion gegen eine einmalige Kontaktvermittlungsgebühr von <strong>6,99 €</strong> (inkl. etwaiger gesetzlicher Abgaben, sofern anwendbar) freischalten möchte. Erst mit erfolgreicher Zahlung werden die Kontaktdaten beider Parteien gegenseitig freigegeben.
                 </p>
                 <p>
-                    (4) <strong>Optionaler Musiker-Vermittlungsservice (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Vermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
+                    (4) <strong>Optionaler Musiker-Kontaktvermittlungsservice (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Kontaktvermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
                 </p>
                 <ul style="padding-left: 1.25rem; margin: 0.5rem 0 1rem; line-height: 1.75;">
                     <li><strong>Paket S (3 Monate):</strong> <strong>17,99 €</strong> – inklusive bis zu <strong>3</strong> kostenlosen Kontaktvermittlungen.</li>
@@ -28943,21 +28943,21 @@ function renderAgbPage(container) {
                     (6) Eventuelle Gagen oder Auslagen für einen Auftritt vereinbaren Veranstalter und Musiker direkt und eigenverantwortlich miteinander. GigConnAct erhebt keine prozentuale Provision auf die Auftrittsgage.
                 </p>
                 <p>
-                    (7) <strong>Preisänderungen:</strong> GigConnAct ist berechtigt, die Preise für zukünftige einzelne Kontaktfreischaltungen sowie für die Vermittlungsservice-Pakete jederzeit anzupassen. Maßgeblich für eine kostenpflichtige Buchung ist stets der zum Zeitpunkt des Vertragsschlusses auf der Plattform angezeigte Preis. Bereits gebuchte und bezahlte Vermittlungsservice-Pakete oder Kontaktfreischaltungen bleiben von nachträglichen Preisänderungen unberührt.
+                    (7) <strong>Preisänderungen:</strong> GigConnAct ist berechtigt, die Preise für zukünftige einzelne Kontaktfreischaltungen sowie für die Kontaktvermittlungsservice-Pakete jederzeit anzupassen. Maßgeblich für eine kostenpflichtige Buchung ist stets der zum Zeitpunkt des Vertragsschlusses auf der Plattform angezeigte Preis. Bereits gebuchte und bezahlte Kontaktvermittlungsservice-Pakete oder Kontaktfreischaltungen bleiben von nachträglichen Preisänderungen unberührt.
                 </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Ablauf der Vermittlung, Anfragen-Limits &amp; Geld-zurück-Garantie</h2>
                 <p>
-                    (1) <strong>Veranstalter-Vermittlungsservice:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage automatisch an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Vermittlungsservice in seinem Profil stoppt.
+                    (1) <strong>Veranstalter-Kontaktvermittlungsservice:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage automatisch an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Kontaktvermittlungsservice in seinem Profil stoppt.
                 </p>
                 <p>
                     (2) <strong>Anfragen-Limits:</strong> Zum Schutz vor Überflutung und zur Sicherung der Qualität gelten auf der Plattform Obergrenzen für erhaltene Anfragen (Standard: maximal <strong>100 Anfragen</strong> pro Musiker-Profil und maximal <strong>10 Anfragen</strong> pro Event, sofern vom Veranstalter keine andere Anzahl gewählt wurde).
                 </p>
                 <p>
-                    (3) <strong>Gleichzeitige Marktplatz-Nutzung:</strong> Nutzer des Vermittlungsservices (sowohl Musiker als auch Veranstalter) können sich jederzeit einloggen, den Status ihrer Anfragen verfolgen und zusätzlich frei auf dem Gig- bzw. Act-Markt stöbern.
+                    (3) <strong>Gleichzeitige Marktplatz-Nutzung:</strong> Nutzer des Kontaktvermittlungsservices (sowohl Musiker als auch Veranstalter) können sich jederzeit einloggen, den Status ihrer Anfragen verfolgen und zusätzlich frei auf dem Gig- bzw. Act-Markt stöbern.
                 </p>
                 <p>
-                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entstehen während der gesamten Laufzeit eines gebuchten Musiker-Vermittlungsservice-Pakets <strong>nicht mindestens eine (1) erfolgreiche Kontaktvermittlung im Paket S, zwei (2) erfolgreiche Kontaktvermittlungen im Paket M bzw. drei (3) erfolgreiche Kontaktvermittlungen im Paket L</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
+                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entstehen während der gesamten Laufzeit eines gebuchten Musiker-Kontaktvermittlungsservice-Pakets <strong>nicht mindestens eine (1) erfolgreiche Kontaktvermittlung im Paket S, zwei (2) erfolgreiche Kontaktvermittlungen im Paket M bzw. drei (3) erfolgreiche Kontaktvermittlungen im Paket L</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
                 </p>
                 <p>
                     (5) <strong>Keine Auftrittsgarantie:</strong> Die Kontaktvermittlungsgebühr bzw. der Paketpreis vergütet die technische Vermittlungs- und Kontaktfreischaltungsleistung von GigConnAct. Ein Anspruch auf das Zustandekommen eines konkreten Auftrittsvertrags zwischen Musiker und Veranstalter besteht nicht.
@@ -28979,7 +28979,7 @@ function renderAgbPage(container) {
                     (2) <strong>Rechtegarantie:</strong> Der Nutzer garantiert ausdrücklich, dass er Inhaber aller erforderlichen Urheber-, Leistungsschutz-, Marken- und Persönlichkeitsrechte an den von ihm eingestellten Medien ist und keine Rechte Dritter (einschließlich Fotografen, abgebildeter Personen, GEMA oder sonstiger Verwertungsgesellschaften) verletzt werden.
                 </p>
                 <p>
-                    (3) <strong>Nutzungsrechtseinräumung (Fotos, Videos, Audio &amp; Texte):</strong> Mit dem Hochladen von Medien (insbesondere Fotos, Videos, Hörproben/Audiodateien) sowie Profil- und Eventtexten räumt der Nutzer GigConnAct für die Dauer der Veröffentlichung ein einfaches, unentgeltliches, weltweites und auf den Plattformzweck beschränktes Nutzungsrecht ein. Dies umfasst das Recht zur Speicherung, technischen Verarbeitung und Anpassung (z. B. Komprimierung, Format- und Darstellungsanpassung), zur öffentlichen Zugänglichmachung auf der Plattform sowie zur Übermittlung im Rahmen des Matchings und Vermittlungsservices (einschließlich E-Mail-Vorschlägen an passende Nutzer). Mit Löschung der Inhalte bzw. des Benutzerkontos endet dieses Nutzungsrecht für die Zukunft.
+                    (3) <strong>Nutzungsrechtseinräumung (Fotos, Videos, Audio &amp; Texte):</strong> Mit dem Hochladen von Medien (insbesondere Fotos, Videos, Hörproben/Audiodateien) sowie Profil- und Eventtexten räumt der Nutzer GigConnAct für die Dauer der Veröffentlichung ein einfaches, unentgeltliches, weltweites und auf den Plattformzweck beschränktes Nutzungsrecht ein. Dies umfasst das Recht zur Speicherung, technischen Verarbeitung und Anpassung (z. B. Komprimierung, Format- und Darstellungsanpassung), zur öffentlichen Zugänglichmachung auf der Plattform sowie zur Übermittlung im Rahmen des Matchings und Kontaktvermittlungsservices (einschließlich E-Mail-Vorschlägen an passende Nutzer). Mit Löschung der Inhalte bzw. des Benutzerkontos endet dieses Nutzungsrecht für die Zukunft.
                 </p>
                 <p>
                     (4) <strong>Rechtswidrige Inhalte:</strong> Es ist streng untersagt, Inhalte einzustellen, die gegen geltendes Recht verstoßen, rassistisch, diskriminierend, verleumderisch, pornografisch oder sittenwidrig sind. GigConnAct behält sich vor, unzulässige Inhalte unverzüglich und ohne Vorankündigung zu sperren oder zu entfernen.
@@ -28993,7 +28993,7 @@ function renderAgbPage(container) {
                     (1) GigConnAct erhebt, speichert und verarbeitet personenbezogene Daten der Nutzer (insbesondere Registrierungs-, Profil-, Event-, Medien-, Kommunikations- und Zahlungsdaten) ausschließlich im Einklang mit den gesetzlichen Datenschutzbestimmungen (insbesondere DSGVO und BDSG) sowie unserer <a href="#/datenschutz" style="color: var(--color-purple); text-decoration: underline;">Datenschutzerklärung</a>.
                 </p>
                 <p>
-                    (2) <strong>Zweckgebundene Weitergabe von Kontaktdaten:</strong> Private Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) werden nicht öffentlich angezeigt. Eine gegenseitige Weitergabe zwischen Musiker und Veranstalter erfolgt ausschließlich zur Vertrags- und Vermittlungsdurchführung, sobald ein gegenseitiges Match vorliegt und die Kontaktfreischaltung durch den Musiker bezahlt wurde bzw. im Rahmen eines aktiven Musiker-Vermittlungsservice-Pakets erfolgt.
+                    (2) <strong>Zweckgebundene Weitergabe von Kontaktdaten:</strong> Private Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) werden nicht öffentlich angezeigt. Eine gegenseitige Weitergabe zwischen Musiker und Veranstalter erfolgt ausschließlich zur Vertrags- und Vermittlungsdurchführung, sobald ein gegenseitiges Match vorliegt und die Kontaktfreischaltung durch den Musiker bezahlt wurde bzw. im Rahmen eines aktiven Musiker-Kontaktvermittlungsservice-Pakets erfolgt.
                 </p>
                 <p>
                     (3) Nähere Informationen zu Art, Umfang, Speicherdauer, eingesetzten technischen Dienstleistern (wie Google Firebase, Resend und Stripe) sowie Ihren Betroffenenrechten (Auskunft, Löschung, Widerruf) finden Sie jederzeit in unserer <a href="#/datenschutz" style="color: var(--color-purple); text-decoration: underline;">Datenschutzerklärung</a>.
@@ -30798,7 +30798,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="mus-inq-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${isAutopilotMode ? 'Musiker-Vermittlungsservice' : 'Wie ist dein Musikername?'}
+                    ${isAutopilotMode ? 'Musiker-Kontaktvermittlungsservice' : 'Wie ist dein Musikername?'}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -30997,7 +30997,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Letzter Schritt im Vermittlungsservice: Breite Preiskarten + eingeklappte Garantie + Free-Option -->
+                    <!-- Letzter Schritt im Kontaktvermittlungsservice: Breite Preiskarten + eingeklappte Garantie + Free-Option -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
                         <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
                         <div class="wiz-ap-grid">
@@ -31102,7 +31102,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     let idx = 0;
 
     const musStepTitles = {
-        'intro': 'Musiker-Vermittlungsservice',
+        'intro': 'Musiker-Kontaktvermittlungsservice',
         'name': 'Wie ist dein Musikername?',
         'location': 'Wo bist du zuhause?',
         'type': 'Welcher Musiker-Typ bist du?',
@@ -31401,7 +31401,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                 const apData = apRes.data || {};
                 if (apData.requiresEmailConfirmation) {
                     closeModal();
-                    window.showEmailConfirmationRequiredModal(apData.email || musicianData.email, 'Musiker-Profil & Vermittlungsservice');
+                    window.showEmailConfirmationRequiredModal(apData.email || musicianData.email, 'Musiker-Profil & Kontaktvermittlungsservice');
                     return;
                 }
                 if (apData.customToken && typeof auth !== 'undefined') {
@@ -32027,7 +32027,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (typeof showToast === 'function') {
                         const dispatched = Number(res.data.dispatchedCount) || 0;
                         showToast({
-                            title: 'Vermittlungsservice aktiviert! 🚀',
+                            title: 'Kontaktvermittlungsservice aktiviert! 🚀',
                             message: dispatched > 0
                                 ? `Dein Paket ist aktiv und wir haben dein Profil soeben automatisch an ${dispatched} passende Events gesendet!`
                                 : 'Dein Paket ist aktiv! Wir suchen ab sofort täglich automatisch nach passenden Events für dich.',
@@ -32045,7 +32045,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (typeof showToast === 'function') {
                 showToast({
                     title: 'Buchung abgebrochen',
-                    message: 'Du kannst den Vermittlungsservice jederzeit später aktivieren.'
+                    message: 'Du kannst den Kontaktvermittlungsservice jederzeit später aktivieren.'
                 });
             }
             return;
@@ -32371,7 +32371,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-paper-plane" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
                         <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine Anfragen</h3>
-                        <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">Hier erscheinen alle erhaltenen und gesendeten Anfragen – direkt oder über den Vermittlungsservice.</p>
+                        <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">Hier erscheinen alle erhaltenen und gesendeten Anfragen – direkt oder über den Kontaktvermittlungsservice.</p>
                         <button type="button" class="btn btn-primary" onclick="window.location.hash='${marketHash}'" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">${marketLabel}</button>
                     </div>
                 `;
@@ -32500,7 +32500,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     window.stopOrganizerMediationService = async function(eventId) {
         if (!eventId) return;
-        const ok = confirm('Möchtest du den automatischen Vermittlungsservice für dieses Event wirklich stoppen? Es werden dann keine weiteren Musiker mehr automatisch angefragt.');
+        const ok = confirm('Möchtest du den automatischen Kontaktvermittlungsservice für dieses Event wirklich stoppen? Es werden dann keine weiteren Musiker mehr automatisch angefragt.');
         if (!ok) return;
         try {
             const nowIso = new Date().toISOString();
@@ -32518,19 +32518,19 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
             if (typeof closeModal === 'function') closeModal();
             if (typeof showToast === 'function') {
-                showToast({ title: 'Vermittlungsservice gestoppt', message: 'Für dieses Event werden keine weiteren automatischen Anfragen mehr versendet.' });
+                showToast({ title: 'Kontaktvermittlungsservice gestoppt', message: 'Für dieses Event werden keine weiteren automatischen Anfragen mehr versendet.' });
             }
             const main = document.getElementById('app-main');
             if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
         } catch (err) {
             console.error('stopOrganizerMediationService error:', err);
-            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
+            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Kontaktvermittlungsservice konnte nicht gestoppt werden.' });
         }
     };
 
     window.stopMusicianMediationService = async function(musicianId) {
         if (!musicianId) return;
-        const ok = confirm('Möchtest du den Vermittlungsservice wirklich vorzeitig stoppen?\n\nHinweis: Bei einer vorzeitigen Beendigung durch dich erfolgt keine Rückerstattung des Paketpreises (die Geld-zurück-Garantie entfällt).');
+        const ok = confirm('Möchtest du den Kontaktvermittlungsservice wirklich vorzeitig stoppen?\n\nHinweis: Bei einer vorzeitigen Beendigung durch dich erfolgt keine Rückerstattung des Paketpreises (die Geld-zurück-Garantie entfällt).');
         if (!ok) return;
         try {
             const nowIso = new Date().toISOString();
@@ -32552,13 +32552,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
             if (typeof closeModal === 'function') closeModal();
             if (typeof showToast === 'function') {
-                showToast({ title: 'Vermittlungsservice gestoppt', message: 'Dein Vermittlungsservice wurde beendet. Dein Musiker-Profil bleibt weiterhin kostenlos aktiv.' });
+                showToast({ title: 'Kontaktvermittlungsservice gestoppt', message: 'Dein Kontaktvermittlungsservice wurde beendet. Dein Musiker-Profil bleibt weiterhin kostenlos aktiv.' });
             }
             const main = document.getElementById('app-main');
             if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
         } catch (err) {
             console.error('stopMusicianMediationService error:', err);
-            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht gestoppt werden.' });
+            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Kontaktvermittlungsservice konnte nicht gestoppt werden.' });
         }
     };
 
@@ -32585,7 +32585,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Vermittlungsservice</h3>
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Kontaktvermittlungsservice</h3>
                         <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtmlSafe(evt.name || 'Dein Event')}</div>
                     </div>
                     <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; background: ${isServiceActive ? 'rgba(22, 163, 74, 0.14)' : 'rgba(148, 163, 184, 0.16)'}; color: ${isServiceActive ? '#15803d' : '#64748b'}; border: 1.5px solid ${isServiceActive ? 'rgba(22, 163, 74, 0.35)' : 'rgba(148, 163, 184, 0.35)'};">
@@ -32601,7 +32601,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div><strong>Laufzeit:</strong> ${evtDateStr ? `Bis <strong>${evtDateStr}</strong>` : 'Bis Ziel erreicht'}</div>
                     </div>
                     <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                        <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
+                        <i class="fa-solid fa-stop"></i> Kontaktvermittlungsservice stoppen
                     </button>
                 ` : `
                     <div style="background: rgba(148, 163, 184, 0.08); border: 1.5px solid rgba(148, 163, 184, 0.24); border-radius: 12px; padding: 0.7rem 0.95rem; display: flex; flex-wrap: wrap; gap: 0.55rem 1.25rem; font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.85rem;">
@@ -32662,7 +32662,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
                     <button type="button" id="btn-start-org-mediation-modal" style="width: 100%; padding: 0.88rem 1rem; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
-                        <i class="fa-solid fa-bolt"></i> Vermittlungsservice starten
+                        <i class="fa-solid fa-bolt"></i> Kontaktvermittlungsservice starten
                     </button>
                 `}
             </div>
@@ -32701,15 +32701,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         evt.maxInquiries = selectedTopActs;
                         if (typeof closeModal === 'function') closeModal();
                         if (typeof showToast === 'function') {
-                            showToast({ title: 'Vermittlungsservice aktiviert! 🚀', message: `Wir suchen ab sofort automatisch bis zu ${selectedTopActs} passende Top-Acts für dein Event.` });
+                            showToast({ title: 'Kontaktvermittlungsservice aktiviert! 🚀', message: `Wir suchen ab sofort automatisch bis zu ${selectedTopActs} passende Top-Acts für dein Event.` });
                         }
                         const main = document.getElementById('app-main');
                         if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
                     } catch (err) {
                         console.error('startOrganizerMediationService error:', err);
                         startBtn.disabled = false;
-                        startBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Vermittlungsservice starten';
-                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht aktiviert werden.' });
+                        startBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Kontaktvermittlungsservice starten';
+                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Kontaktvermittlungsservice konnte nicht aktiviert werden.' });
                     }
                 });
             }
@@ -32746,7 +32746,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Vermittlungsservice</h3>
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Kontaktvermittlungsservice</h3>
                         <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtmlSafe(mus.name || 'Dein Profil')}</div>
                     </div>
                     <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1.5px solid rgba(22, 163, 74, 0.35);">
@@ -32763,14 +32763,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 </div>
 
                 <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                    <i class="fa-solid fa-stop"></i> Vermittlungsservice stoppen
+                    <i class="fa-solid fa-stop"></i> Kontaktvermittlungsservice stoppen
                 </button>
             </div>
         `;
         modalContainer.classList.remove('hidden');
     };
 
-    // Musiker-Vermittlungsservice Modal (S: 3M / 19,99€, M: 6M / 34,99€, L: 12M / 59,99€ + Geld-zurück-Garantie)
+    // Musiker-Kontaktvermittlungsservice Modal (S: 3M / 19,99€, M: 6M / 34,99€, L: 12M / 59,99€ + Geld-zurück-Garantie)
     window.openMusicianAutopilotModal = function() {
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer) return;
@@ -32797,7 +32797,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div style="width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 0.75rem; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);">
                         <i class="fa-solid fa-handshake"></i>
                     </div>
-                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Musiker-Vermittlungsservice</h2>
+                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Musiker-Kontaktvermittlungsservice</h2>
                     <div style="margin-bottom: 0.45rem;">
                         <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Nicht aktiv</span>
                     </div>
@@ -32877,7 +32877,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 ` : (!isMusician ? `
                     <div style="text-align: center; font-size: 0.86rem; color: #dc2626; font-weight: 600; padding: 0.7rem; background: rgba(239,68,68,0.08); border-radius: 10px;">
-                        Der Musiker-Vermittlungsservice ist nur für Musiker-Accounts verfügbar.
+                        Der Musiker-Kontaktvermittlungsservice ist nur für Musiker-Accounts verfügbar.
                     </div>
                 ` : (!activeMus ? `
                     <button type="button" id="btn-autopilot-create-profile" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">

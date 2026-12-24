@@ -1657,14 +1657,14 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
                             <tr>
                                 <td style="padding: 14px 16px; font-size: 14px; line-height: 1.6; color: #334155;">
                                     <div style="margin-bottom: 6px;"><strong style="color: #6d28d9;">Gig-Markt:</strong> Events entdecken &amp; direkt Anfragen senden – ohne Abo.</div>
-                                    <div><strong style="color: #6d28d9;">Vermittlungsservice:</strong> Auf Wunsch vermitteln wir dich automatisch an passende Veranstalter.</div>
+                                    <div><strong style="color: #6d28d9;">Kontaktvermittlungsservice:</strong> Auf Wunsch vermitteln wir dich automatisch an passende Veranstalter.</div>
                                 </td>
                             </tr>
                         </table>
                         <div style="text-align: center;">
                             <a href="https://www.gigconnact.de/#/events" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Zum Gig-Markt</a>
                             <div style="margin-top: 12px;">
-                                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="color: #6d28d9; font-size: 13px; font-weight: 600; text-decoration: none;">Oder Vermittlungsservice entdecken →</a>
+                                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="color: #6d28d9; font-size: 13px; font-weight: 600; text-decoration: none;">Oder Kontaktvermittlungsservice entdecken →</a>
                             </div>
                         </div>
                     </td>
@@ -1700,14 +1700,14 @@ function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
                             <tr>
                                 <td style="padding: 14px 16px; font-size: 14px; line-height: 1.6; color: #334155;">
                                     <div style="margin-bottom: 6px;"><strong style="color: #1d4ed8;">Act-Markt:</strong> Musiker-Profile entdecken &amp; direkt kostenlos anfragen.</div>
-                                    <div><strong style="color: #1d4ed8;">Vermittlungsservice:</strong> Auf Wunsch fragen wir automatisch passende Top-Acts für dich an – 100 % kostenlos.</div>
+                                    <div><strong style="color: #1d4ed8;">Kontaktvermittlungsservice:</strong> Auf Wunsch fragen wir automatisch passende Top-Acts für dich an – 100 % kostenlos.</div>
                                 </td>
                             </tr>
                         </table>
                         <div style="text-align: center;">
                             <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Zum Act-Markt</a>
                             <div style="margin-top: 12px;">
-                                <a href="https://www.gigconnact.de/#/vermittlungen" style="color: #1d4ed8; font-size: 13px; font-weight: 600; text-decoration: none;">Oder kostenlosen Vermittlungsservice starten →</a>
+                                <a href="https://www.gigconnact.de/#/vermittlungen" style="color: #1d4ed8; font-size: 13px; font-weight: 600; text-decoration: none;">Oder kostenlosen Kontaktvermittlungsservice starten →</a>
                             </div>
                         </div>
                     </td>
@@ -1943,7 +1943,7 @@ exports.onEventProfileCreated = functions
         }
         const userDetails = await getUserDetails(event.creatorId);
 
-        // Determine true submitter / contact info (especially for agency requests / mediation inquiries / Vermittlungsservice where no regular Welcome/Event-Online mail should be sent)
+        // Determine true submitter / contact info (especially for agency requests / mediation inquiries / Kontaktvermittlungsservice where no regular Welcome/Event-Online mail should be sent)
         const isAgencyRequest = Boolean(
             event.isAgencyRequest ||
             event.isMediation ||
@@ -4106,9 +4106,9 @@ const AUTO_DISPATCH_DURATION_DAYS = 28; // 4 Wochen
 const AUTO_DISPATCH_WAVE_INTERVAL_DAYS = 7; // Nachrücken nach 1 Woche
 
 const MUSICIAN_AUTOPILOT_PLANS = {
-    '3m':  { id: '3m',  name: 'Vermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  minGuaranteeUnlocks: 1, priceCents: 1799, priceDisplay: '17,99 €' },
-    '6m':  { id: '6m',  name: 'Vermittlungsservice M (6 Monate)',  shortLabel: 'M – 6 Monate',  months: 6,  maxUnlocks: 6,  minGuaranteeUnlocks: 2, priceCents: 2999, priceDisplay: '29,99 €' },
-    '12m': { id: '12m', name: 'Vermittlungsservice L (12 Monate)', shortLabel: 'L – 12 Monate', months: 12, maxUnlocks: 12, minGuaranteeUnlocks: 3, priceCents: 4999, priceDisplay: '49,99 €' }
+    '3m':  { id: '3m',  name: 'Kontaktvermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  minGuaranteeUnlocks: 1, priceCents: 1799, priceDisplay: '17,99 €' },
+    '6m':  { id: '6m',  name: 'Kontaktvermittlungsservice M (6 Monate)',  shortLabel: 'M – 6 Monate',  months: 6,  maxUnlocks: 6,  minGuaranteeUnlocks: 2, priceCents: 2999, priceDisplay: '29,99 €' },
+    '12m': { id: '12m', name: 'Kontaktvermittlungsservice L (12 Monate)', shortLabel: 'L – 12 Monate', months: 12, maxUnlocks: 12, minGuaranteeUnlocks: 3, priceCents: 4999, priceDisplay: '49,99 €' }
 };
 
 function hasActiveMusicianAutopilotCredit(mus) {
@@ -4647,7 +4647,7 @@ exports.respondToPlatformInquiry = functions
                 });
 
                 const isAutoService = Boolean(med.autoDispatched || med.autoDispatchedByMusician);
-                const sourceLabel = isAutoService ? 'Vermittlungsservice' : 'Direkte Anfrage';
+                const sourceLabel = isAutoService ? 'Kontaktvermittlungsservice' : 'Direkte Anfrage';
                 const senderLabel = med.initiatedBy === 'musician'
                     ? `Musiker: ${musContact.actName} (${musContact.email || '—'})`
                     : `Veranstalter: ${orgContact.name} – Event „${med.eventName || evt.name || '—'}“ (${orgContact.email || '—'})`;
@@ -4683,14 +4683,14 @@ exports.respondToPlatformInquiry = functions
                                 </tr>
                                 <tr>
                                     <td style="padding: 8px 0; color: #64748b;"><strong>Status:</strong></td>
-                                    <td style="padding: 8px 0;">${instantAutopilot ? 'Sofort über Musiker-Vermittlungsservice-Paket freigeschaltet' : `Wartet auf Freischaltung durch Musiker (${MEDIATION_FEE_DISPLAY})`}</td>
+                                    <td style="padding: 8px 0;">${instantAutopilot ? 'Sofort über Musiker-Kontaktvermittlungsservice-Paket freigeschaltet' : `Wartet auf Freischaltung durch Musiker (${MEDIATION_FEE_DISPLAY})`}</td>
                                 </tr>
                             </table>
                         </div>
                     `
                 });
 
-                // Falls der Musiker ein aktives Vermittlungsservice-Paket mit freiem Kontingent hat -> sofort gratis freischalten!
+                // Falls der Musiker ein aktives Kontaktvermittlungsservice-Paket mit freiem Kontingent hat -> sofort gratis freischalten!
                 if (instantAutopilot) {
                     const unlockRes = await unlockMediationAfterPayment(mediationId, {
                         id: 'autopilot_credit',
@@ -4831,7 +4831,7 @@ exports.createMediationCheckoutSession = functions
                 throw new functions.https.HttpsError('permission-denied', 'Nur der beteiligte Musiker kann die Kontaktvermittlungsgebühr bezahlen.');
             }
 
-            // Falls der Musiker ein aktives Vermittlungsservice-Paket mit freiem Kontingent hat -> sofort ohne Stripe freischalten!
+            // Falls der Musiker ein aktives Kontaktvermittlungsservice-Paket mit freiem Kontingent hat -> sofort ohne Stripe freischalten!
             if (hasActiveMusicianAutopilotCredit(mus)) {
                 const unlockRes = await unlockMediationAfterPayment(mediationId, {
                     id: 'autopilot_credit',
@@ -5340,7 +5340,7 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
 }
 
 // ============================================================================
-// VERANSTALTER-VERMITTLUNGSSERVICE (AUTO-DISPATCH AN TOP-N MATCHES)
+// VERANSTALTER-KONTAKTVERMITTLUNGSSERVICE (AUTO-DISPATCH AN TOP-N MATCHES)
 // - Sofortiger Versand an die besten Top-N Musiker (rein nach Match-Score, keine Bevorzugung)
 // - Laufzeit: 4 Wochen (28 Tage) bzw. bis Event-Datum
 // - Nachrücken: Alle 7 Tage werden die nächstbesten Musiker angefragt, falls Ziel noch nicht erreicht
@@ -5650,7 +5650,7 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
             const dispatchedLine = waveRes.dispatchedCount > 0
                 ? `Wir haben bereits die <strong>${waveRes.dispatchedCount} bestpassendsten Musiker</strong> für dein Event <strong>„${eventTitle}“</strong> kontaktiert.`
                 : `Wir kontaktieren ab sofort automatisch die bestpassendsten Musiker für dein Event <strong>„${eventTitle}“</strong>, sobald passende Acts verfügbar sind.`;
-            const mailSubject = `Deine Anfrage zum Vermittlungsservice ist eingegangen 🎵`;
+            const mailSubject = `Deine Anfrage zum Kontaktvermittlungsservice ist eingegangen 🎵`;
             await sendEmail({
                 to: emailRaw,
                 subject: mailSubject,
@@ -5667,17 +5667,17 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
                                     </div>
                                     <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Anfrage ist eingegangen</h2>
                                     <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${nameRaw},</p>
-                                    <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren kostenlosen Vermittlungsservice ist bei uns eingegangen.</p>
+                                    <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren kostenlosen Kontaktvermittlungsservice ist bei uns eingegangen.</p>
                                     <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">${dispatchedLine} Sobald interessierte Musiker zusagen, erhaltet ihr direkt eure Kontaktdaten (bis zu <strong>${cleanTargetCount} Top-Acts</strong>).</p>
-                                    <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Vermittlungsservices kannst du dir jederzeit hier anschauen:</p>
+                                    <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Kontaktvermittlungsservices kannst du dir jederzeit hier anschauen:</p>
                                     <div style="text-align: center;">
-                                        <a href="${magicLink}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Vermittlungsservices ansehen</a>
+                                        <a href="${magicLink}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Kontaktvermittlungsservices ansehen</a>
                                     </div>
                                 </td>
                             </tr>
                             <tr>
                                 <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                                    GigConnAct — Vermittlungsservice für Live-Musik
+                                    GigConnAct — Kontaktvermittlungsservice für Live-Musik
                                 </td>
                             </tr>
                         </table>
@@ -5701,11 +5701,11 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
         } catch (error) {
             if (error instanceof functions.https.HttpsError) throw error;
             console.error("Error in createAutoMatchEventRequest:", error);
-            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Vermittlungsservices.');
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Kontaktvermittlungsservices.');
         }
 }
 
-// TÄGLICHER CRON-JOB: 7-Tage-Nachrücker & 4-Wochen-Ablauf für Veranstalter-Vermittlungsservice
+// TÄGLICHER CRON-JOB: 7-Tage-Nachrücker & 4-Wochen-Ablauf für Veranstalter-Kontaktvermittlungsservice
 exports.dailyOrganizerAutoDispatchCheck = functions
     .region('europe-west3')
     .runWith({ secrets: ['RESEND_API_KEY'] })
@@ -5807,7 +5807,7 @@ exports.dailyOrganizerAutoDispatchCheck = functions
     });
 
 // ============================================================================
-// MUSIKER-VERMITTLUNGSSERVICE (AUTOPILOT S / M / L)
+// MUSIKER-KONTAKTVERMITTLUNGSSERVICE (AUTOPILOT S / M / L)
 // - S (3 Monate): 17,99 € (bis zu 3 Vermittlungen)
 // - M (6 Monate): 29,99 € (bis zu 6 Vermittlungen)
 // - L (12 Monate): 49,99 € (bis zu 12 Vermittlungen)
@@ -5928,7 +5928,7 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
 async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId, paymentIntentId, targetInquiriesPerWave, cleanBaseUrl) {
     const plan = MUSICIAN_AUTOPILOT_PLANS[planId];
     if (!plan) {
-        throw new Error(`Unbekanntes Vermittlungsservice-Paket: ${planId}`);
+        throw new Error(`Unbekanntes Kontaktvermittlungsservice-Paket: ${planId}`);
     }
 
     const musRef = db.collection('musicians').doc(musicianId);
@@ -5992,7 +5992,7 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
             subject: `Dein ${plan.name} ist jetzt aktiv! 🚀`,
             html: `
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                    <h2 style="color: #7c3aed; margin-top: 0;">Vermittlungsservice erfolgreich aktiviert! 🚀</h2>
+                    <h2 style="color: #7c3aed; margin-top: 0;">Kontaktvermittlungsservice erfolgreich aktiviert! 🚀</h2>
                     <p>Hallo ${musContact.name},</p>
                     <p>vielen Dank für deine Buchung des Pakets <strong>${plan.name} (${plan.priceDisplay})</strong>.</p>
                     <ul style="line-height: 1.65; padding-left: 1.2rem;">
@@ -6013,7 +6013,7 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
         to: 'info@gigconnact.de',
         subject: `[AUTOPILOT GEBUCHT ${plan.priceDisplay}] ${musContact.actName} – ${plan.shortLabel}`,
         html: `
-            <p>Ein Musiker hat den Vermittlungsservice über Stripe gebucht:</p>
+            <p>Ein Musiker hat den Kontaktvermittlungsservice über Stripe gebucht:</p>
             <p><strong>Musiker:</strong> ${musContact.actName} (${musContact.email})</p>
             <p><strong>Paket:</strong> ${plan.name} (${plan.priceDisplay})</p>
             <p><strong>Laufzeit bis:</strong> ${validUntilFormatted}</p>
@@ -6062,7 +6062,7 @@ exports.createMusicianAutopilotCheckoutSession = functions
             const mus = musDoc.data();
             const isMusicianOwner = mus.creatorId === uid || (userEmail && mus.email === userEmail);
             if (!isMusicianOwner && !isAdmin) {
-                throw new functions.https.HttpsError('permission-denied', 'Du kannst den Vermittlungsservice nur für dein eigenes Musiker-Profil buchen.');
+                throw new functions.https.HttpsError('permission-denied', 'Du kannst den Kontaktvermittlungsservice nur für dein eigenes Musiker-Profil buchen.');
             }
 
             const Stripe = require('stripe');
@@ -6151,11 +6151,11 @@ exports.verifyMusicianAutopilotCheckoutSession = functions
         } catch (error) {
             if (error instanceof functions.https.HttpsError) throw error;
             console.error('Error in verifyMusicianAutopilotCheckoutSession:', error);
-            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Prüfen des Vermittlungsservice-Pakets.');
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Prüfen des Kontaktvermittlungsservice-Pakets.');
         }
     });
 
-// TÄGLICHER CRON-JOB: Musiker-Vermittlungsservice (automatischer Versand + Geld-zurück-Garantie bei Ablauf)
+// TÄGLICHER CRON-JOB: Musiker-Kontaktvermittlungsservice (automatischer Versand + Geld-zurück-Garantie bei Ablauf)
 exports.dailyMusicianAutopilotCheck = functions
     .region('europe-west3')
     .runWith({ secrets: ['RESEND_API_KEY', 'STRIPE_SECRET_KEY'] })
@@ -6273,13 +6273,13 @@ exports.dailyMusicianAutopilotCheck = functions
                         await sendEmail({
                             to: musContact.email,
                             subject: guaranteeEligible
-                                ? `Dein Vermittlungsservice ist beendet – jetzt Option wählen`
-                                : `Dein Vermittlungsservice ist beendet (${unlocksUsed} ${unlocksUsed === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'})`,
+                                ? `Dein Kontaktvermittlungsservice ist beendet – jetzt Option wählen`
+                                : `Dein Kontaktvermittlungsservice ist beendet (${unlocksUsed} ${unlocksUsed === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'})`,
                             html: `
                                 <div style="font-family: Arial, sans-serif; padding: 22px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
-                                    <h2 style="color: #7c3aed; margin-top: 0;">Dein Vermittlungsservice ist beendet</h2>
+                                    <h2 style="color: #7c3aed; margin-top: 0;">Dein Kontaktvermittlungsservice ist beendet</h2>
                                     <p>Hallo ${musContact.name},</p>
-                                    <p>dein GigConnAct Vermittlungsservice wurde beendet, weil ${endReasonText}.</p>
+                                    <p>dein GigConnAct Kontaktvermittlungsservice wurde beendet, weil ${endReasonText}.</p>
                                     ${vermittlungsSummaryHtml}
                                     ${buttonsHtml}
                                     <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0;">Dein Musiker-Profil bleibt selbstverständlich weiterhin kostenlos auf GigConnAct aktiv.<br><br>Liebe Grüße,<br>Dein GigConnAct-Team</p>
@@ -6291,10 +6291,10 @@ exports.dailyMusicianAutopilotCheck = functions
                     await sendEmail({
                         to: 'info@gigconnact.de',
                         skipMirror: true,
-                        subject: `[VERMITTLUNGSSERVICE BEENDET – ${unlocksUsed}/${maxUnlocks} KONTAKTVERMITTLUNGEN] ${musContact.actName}`,
+                        subject: `[KONTAKTVERMITTLUNGSSERVICE BEENDET – ${unlocksUsed}/${maxUnlocks} KONTAKTVERMITTLUNGEN] ${musContact.actName}`,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 18px; color: #1e293b;">
-                                <h3 style="color: #7c3aed; margin-top: 0;">Musiker-Vermittlungsservice beendet</h3>
+                                <h3 style="color: #7c3aed; margin-top: 0;">Musiker-Kontaktvermittlungsservice beendet</h3>
                                 <p><strong>Musiker / Act:</strong> ${musContact.actName} (${musContact.email || 'keine E-Mail'})</p>
                                 <p><strong>Paket:</strong> ${planName}</p>
                                 <p><strong>Grund:</strong> ${isQuotaFull ? 'Kontingent vollständig ausgeschöpft' : 'Laufzeit abgelaufen'}</p>
@@ -6385,7 +6385,7 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
                 await sendEmail({
                     to: 'info@gigconnact.de',
                     skipMirror: true,
-                    subject: `[VERMITTLUNGSSERVICE: NEUES PAKET GEKLICKT] ${musContact.actName}`,
+                    subject: `[KONTAKTVERMITTLUNGSSERVICE: NEUES PAKET GEKLICKT] ${musContact.actName}`,
                     html: `
                         <div style="font-family: Arial, sans-serif; padding: 18px; color: #1e293b;">
                             <h3 style="color: #7c3aed; margin-top: 0;">Kunde hat „Neues Paket buchen“ geklickt</h3>
@@ -6629,7 +6629,7 @@ exports.dailyInquiryReminderCheck = functions
         return null;
     });
 
-// PASSWORTLOSE MUSIKER-ERSTELLUNG + DIREKTER STRIPE CHECKOUT FÜR VERMITTLUNGSSERVICE (S / M / L)
+// PASSWORTLOSE MUSIKER-ERSTELLUNG + DIREKTER STRIPE CHECKOUT FÜR KONTAKTVERMITTLUNGSSERVICE (S / M / L)
 exports.createMusicianAutopilotWithProfile = functions
     .region('europe-west3')
     .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
@@ -6638,7 +6638,7 @@ exports.createMusicianAutopilotWithProfile = functions
         const isFreeAccount = planId === 'free';
         const plan = isFreeAccount ? null : MUSICIAN_AUTOPILOT_PLANS[planId];
         if (!isFreeAccount && !plan) {
-            throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Vermittlungsservice-Paket.');
+            throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Kontaktvermittlungsservice-Paket.');
         }
 
         const emailRaw = musicianData && musicianData.email ? String(musicianData.email).trim().toLowerCase() : '';
@@ -6685,7 +6685,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
         const isFreeAccount = planId === 'free';
         const plan = isFreeAccount ? null : MUSICIAN_AUTOPILOT_PLANS[planId];
         if (!isFreeAccount && !plan) {
-            throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Vermittlungsservice-Paket.');
+            throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Kontaktvermittlungsservice-Paket.');
         }
 
         const emailRaw = musicianData && musicianData.email ? String(musicianData.email).trim().toLowerCase() : '';
@@ -6796,7 +6796,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
             await db.collection('musicians').doc(musicianId).set(musRecord);
 
             // Bei kostenlosem Account verschickt onMusicianProfileCreated automatisch die Willkommens- & ggf. Countdown-Mail.
-            // Beim Vermittlungsservice verschicken wir stattdessen eine klare Eingangsbestätigung mit Status-Link (ohne "Profil erstellt"-Gefühl).
+            // Beim Kontaktvermittlungsservice verschicken wir stattdessen eine klare Eingangsbestätigung mit Status-Link (ohne "Profil erstellt"-Gefühl).
             if (!isFreeAccount) {
                 try {
                     const actionCodeSettings = {
@@ -6806,7 +6806,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                     const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
                     await sendEmail({
                         to: emailRaw,
-                        subject: `Deine Anfrage zum Vermittlungsservice ist eingegangen 🎸`,
+                        subject: `Deine Anfrage zum Kontaktvermittlungsservice ist eingegangen 🎸`,
                         html: `
                             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
@@ -6820,17 +6820,17 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                                             </div>
                                             <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Anfrage ist eingegangen</h2>
                                             <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${contactName || bandName},</p>
-                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren Vermittlungsservice ist bei uns eingegangen.</p>
+                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren Kontaktvermittlungsservice ist bei uns eingegangen.</p>
                                             <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">Sobald deine Buchung abgeschlossen ist, kontaktieren wir automatisch die bestpassendsten Veranstalter für dich. Bei beidseitigem Interesse erhaltet ihr direkt eure Kontaktdaten.</p>
-                                            <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Vermittlungsservices kannst du dir jederzeit hier anschauen:</p>
+                                            <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Kontaktvermittlungsservices kannst du dir jederzeit hier anschauen:</p>
                                             <div style="text-align: center;">
-                                                <a href="${magicLink}" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Vermittlungsservices ansehen</a>
+                                                <a href="${magicLink}" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Kontaktvermittlungsservices ansehen</a>
                                             </div>
                                         </td>
                                     </tr>
                                     <tr>
                                         <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                                            GigConnAct — Vermittlungsservice für Live-Musik
+                                            GigConnAct — Kontaktvermittlungsservice für Live-Musik
                                         </td>
                                     </tr>
                                 </table>
@@ -6838,7 +6838,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                         `
                     });
                 } catch (magicErr) {
-                    console.warn('Could not send musician Vermittlungsservice confirmation mail:', magicErr.message);
+                    console.warn('Could not send musician Kontaktvermittlungsservice confirmation mail:', magicErr.message);
                 }
             }
 
@@ -6897,7 +6897,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
         } catch (error) {
             if (error instanceof functions.https.HttpsError) throw error;
             console.error('Error in createMusicianAutopilotWithProfile:', error);
-            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Vermittlungsservices.');
+            throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Kontaktvermittlungsservices.');
         }
 }
 
@@ -7333,7 +7333,7 @@ exports.dailyNrwAprilCountdownCheck = functions
                 );
                 if (isDemoMusician) continue;
 
-                // Ausschließlich an Musiker mit eigenem Account/Profil (nicht für reine Vermittlungsservice-Buchungen)
+                // Ausschließlich an Musiker mit eigenem Account/Profil (nicht für reine Kontaktvermittlungsservice-Buchungen)
                 if (musician.createdViaAutopilot === true) continue;
 
                 // Prüfen, ob der zugehörige Account noch existiert (nicht gekündigt/gelöscht)
@@ -7422,7 +7422,7 @@ exports.dailyNrwAprilCountdownCheck = functions
     });
 
 // ============================================================================
-// ADMIN VERMITTLUNGSSERVICE-MONITOR: WOCHENBERICHT (MONTAG 09:00) + MANUELLER TRIGGER
+// ADMIN KONTAKTVERMITTLUNGSSERVICE-MONITOR: WOCHENBERICHT (MONTAG 09:00) + MANUELLER TRIGGER
 // ============================================================================
 async function sendAdminMediationMonitorReportInternal() {
     const db = admin.firestore();
@@ -7511,10 +7511,10 @@ async function sendAdminMediationMonitorReportInternal() {
         </tr>
     `).join('') : '<tr><td colspan="4" style="padding: 12px; color: #64748b;">Aktuell keine aktiven Veranstalter-Events im Auto-Dispatch.</td></tr>';
 
-    const subject = `${criticalCount > 0 ? `🔴 ${criticalCount} kritisch – ` : ''}Vermittlungsservice-Report (${musRows.length} Musiker · ${evtRows.length} Events)`;
+    const subject = `${criticalCount > 0 ? `🔴 ${criticalCount} kritisch – ` : ''}Kontaktvermittlungsservice-Report (${musRows.length} Musiker · ${evtRows.length} Events)`;
     const html = `
         <div style="font-family: Arial, Helvetica, sans-serif; padding: 24px; color: #1e293b; max-width: 720px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #f8fafc;">
-            <h2 style="margin-top: 0; color: #6d28d9;">GigConnAct Vermittlungsservice-Monitor</h2>
+            <h2 style="margin-top: 0; color: #6d28d9;">GigConnAct Kontaktvermittlungsservice-Monitor</h2>
             <p style="font-size: 14px; color: #334155;">
                 <strong>Zusammenfassung:</strong> ${musRows.length} aktive Musiker-Pakete &bull; ${evtRows.length} aktive Veranstalter-Events &bull;
                 <span style="color: #dc2626; font-weight: 800;">🔴 ${criticalCount} kritisch</span> &bull;
@@ -7557,7 +7557,7 @@ exports.weeklyAdminMediationMonitorCheck = functions
     .pubsub.schedule('0 9 * * 1')
     .timeZone('Europe/Berlin')
     .onRun(async () => {
-        console.log('[weeklyAdminMediationMonitorCheck] Starte wöchentlichen Vermittlungsservice-Report...');
+        console.log('[weeklyAdminMediationMonitorCheck] Starte wöchentlichen Kontaktvermittlungsservice-Report...');
         const res = await sendAdminMediationMonitorReportInternal();
         console.log('[weeklyAdminMediationMonitorCheck] Fertig:', JSON.stringify(res));
         return null;
