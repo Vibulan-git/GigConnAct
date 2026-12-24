@@ -7607,26 +7607,14 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
 window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'musician') {
         return `
-            <div class="${animClass} hero-cta-row">
-                <button class="btn hero-cta-card-btn hero-cta-glass-purple has-footer" onclick="window.startMusicianAutopilotFlow()">
-                    <div class="hero-cta-card-body">
-                        <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Veranstalter <strong>vermittelt</strong> bekommen</span>
-                    </div>
-                    <div class="hero-cta-card-footer">
-                        <span class="hero-cta-card-footer-label">Kontaktvermittlungsservice</span>
-                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
-                    </div>
+            <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
+                <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
+                    <i class="fa-regular fa-handshake hero-cta-editorial-icon" aria-hidden="true"></i>
+                    <span>Ich möchte den Kontakt zu Veranstaltern <strong>vermittelt</strong> bekommen</span>
                 </button>
-                <button class="btn hero-cta-card-btn hero-cta-glass-purple has-footer" onclick="window.navigateToMarketWithWelcome('events')">
-                    <div class="hero-cta-card-body">
-                        <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Veranstalter <strong>selbst</strong> suchen</span>
-                    </div>
-                    <div class="hero-cta-card-footer">
-                        <span class="hero-cta-card-footer-label">Gig-Markt</span>
-                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
-                    </div>
+                <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.navigateToMarketWithWelcome('events')">
+                    <i class="fa-solid fa-guitar hero-cta-editorial-icon" aria-hidden="true"></i>
+                    <span>Ich möchte den Kontakt zu Veranstaltern <strong>selbst</strong> suchen</span>
                 </button>
             </div>
         `;
@@ -7634,26 +7622,14 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     
     if (mode === 'organizer') {
         return `
-            <div class="${animClass} hero-cta-row">
-                <button class="btn hero-cta-card-btn hero-cta-glass-blue has-footer" onclick="window.showAgencyBookingForm()">
-                    <div class="hero-cta-card-body">
-                        <i class="fa-regular fa-handshake hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Musiker <strong>vermittelt</strong> bekommen</span>
-                    </div>
-                    <div class="hero-cta-card-footer">
-                        <span class="hero-cta-card-footer-label">Kontaktvermittlungsservice</span>
-                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
-                    </div>
+            <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
+                <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
+                    <i class="fa-regular fa-handshake hero-cta-editorial-icon" aria-hidden="true"></i>
+                    <span>Ich möchte den Kontakt zu Musikern <strong>vermittelt</strong> bekommen</span>
                 </button>
-                <button class="btn hero-cta-card-btn hero-cta-glass-blue has-footer" onclick="window.navigateToMarketWithWelcome('musicians')">
-                    <div class="hero-cta-card-body">
-                        <i class="fa-solid fa-guitar hero-cta-card-icon is-sub"></i>
-                        <span class="hero-cta-title is-sub">Musiker <strong>selbst</strong> suchen</span>
-                    </div>
-                    <div class="hero-cta-card-footer">
-                        <span class="hero-cta-card-footer-label">Act-Markt</span>
-                        <i class="fa-solid fa-arrow-right hero-cta-card-footer-arrow" aria-hidden="true"></i>
-                    </div>
+                <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.navigateToMarketWithWelcome('musicians')">
+                    <i class="fa-solid fa-guitar hero-cta-editorial-icon" aria-hidden="true"></i>
+                    <span>Ich möchte den Kontakt zu Musikern <strong>selbst</strong> suchen</span>
                 </button>
             </div>
         `;
@@ -8521,6 +8497,12 @@ window.showMarketWelcomeOverlay = function(marketType) {
 
     const slides = isGigMarket ? [
         {
+            pill: 'Willkommen',
+            icon: 'fa-solid fa-guitar',
+            title: 'Willkommen beim Gig-Markt',
+            desc: 'Entdecke passende Events und nimm direkt Kontakt zu Veranstaltern auf. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
+        },
+        {
             pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
             title: 'Events entdecken',
@@ -8546,6 +8528,12 @@ window.showMarketWelcomeOverlay = function(marketType) {
             highlight: true
         }
     ] : [
+        {
+            pill: 'Willkommen',
+            icon: 'fa-solid fa-music',
+            title: 'Willkommen beim Act-Markt',
+            desc: 'Entdecke passende Musiker, Bands und DJs für dein Event. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
+        },
         {
             pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
@@ -16374,20 +16362,6 @@ function renderMyEventsContent(container) {
                         </div>
                     </div>
                 </div>
-                ${primaryEvent ? `
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-bottom: 1rem;">
-                    <button type="button" class="btn-edit-my-event" data-id="${primaryEvent.id}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-pen"></i> Bearbeiten
-                    </button>
-                    <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                    </button>
-                    <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" title="Event löschen" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-trash-can"></i> Löschen
-                    </button>
-                </div>
-                ` : ''}
-                
                 <div class="my-events-list">
                     ${displayEvents.length === 0 ? `
                         <div style="padding:4rem 1rem; text-align:center; color:var(--text-muted); margin-bottom: 1rem;">
@@ -16400,6 +16374,19 @@ function renderMyEventsContent(container) {
                         </div>
                     `}
                 </div>
+                ${primaryEvent ? `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 1rem;">
+                    <button type="button" class="btn-edit-my-event" data-id="${primaryEvent.id}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-pen"></i> Bearbeiten
+                    </button>
+                    <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                    </button>
+                    <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" title="Event löschen" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-trash-can"></i> Löschen
+                    </button>
+                </div>
+                ` : ''}
             </div>
         </div>
     `;
@@ -16970,20 +16957,6 @@ function renderMyMusiciansContent(container) {
                         </div>
                     </div>
                 </div>
-                ${primaryMusician ? `
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-bottom: 1rem;">
-                    <button type="button" class="btn-edit-my-musician" data-id="${primaryMusician.id}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(124, 58, 237, 0.1); color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-pen"></i> Bearbeiten
-                    </button>
-                    <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                    </button>
-                    <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" title="Profil löschen" style="padding: 0.48rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-trash-can"></i> Löschen
-                    </button>
-                </div>
-                ` : ''}
-                
                 <div class="my-musicians-list">
                     ${displayMusicians.length === 0 ? `
                         <div style="padding:4rem 1rem; text-align:center; color:var(--text-muted); margin-bottom: 1rem;">
@@ -16996,6 +16969,19 @@ function renderMyMusiciansContent(container) {
                         </div>
                     `}
                 </div>
+                ${primaryMusician ? `
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 1rem;">
+                    <button type="button" class="btn-edit-my-musician" data-id="${primaryMusician.id}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(124, 58, 237, 0.1); color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-pen"></i> Bearbeiten
+                    </button>
+                    <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                    </button>
+                    <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" title="Profil löschen" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-trash-can"></i> Löschen
+                    </button>
+                </div>
+                ` : ''}
             </div>
         </div>
     `;
@@ -26065,6 +26051,12 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 showControls: true,
                 slides: [
                     {
+                        pill: 'Willkommen',
+                        icon: 'fa-solid fa-handshake',
+                        title: 'Willkommen beim Kontaktvermittlungsservice',
+                        desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln euch direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
+                    },
+                    {
                         pill: 'Schritt 1 von 3',
                         icon: 'fa-solid fa-pen-to-square',
                         title: 'Infos übermitteln',
@@ -30795,6 +30787,12 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 showControls: true,
                                 slides: [
                                     {
+                                        pill: 'Willkommen',
+                                        icon: 'fa-solid fa-handshake',
+                                        title: 'Willkommen beim Kontaktvermittlungsservice',
+                                        desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
+                                    },
+                                    {
                                         pill: 'Schritt 1 von 3',
                                         icon: 'fa-solid fa-pen-to-square',
                                         title: 'Infos übermitteln',
@@ -30889,6 +30887,19 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             </div>
                             <div class="checkbox-tag-grid" id="grid-mus-inq-technik">
                                 ${musTechnik.map(t => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqTechnik" value="${t}"><span>${t}</span></label>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 6b: Verfügbarkeit (Pflichtfeld, damit niemals "nicht angegeben" entsteht) -->
+                    <div class="reg-wizard-step" data-step-key="availability">
+                        <h4 class="reg-wizard-question-title">An welchen Tagen bist du verfügbar?</h4>
+                        <div class="form-group">
+                            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
+                                <span onclick="window.toggleSelectAll('grid-mus-inq-availability', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
+                            </div>
+                            <div class="checkbox-tag-grid" id="grid-mus-inq-availability">
+                                ${['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map(day => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqAvailability" value="${day}" ${['Freitag', 'Samstag', 'Sonntag'].includes(day) ? 'checked' : ''}><span>${day}</span></label>`).join('')}
                             </div>
                         </div>
                     </div>
@@ -31166,6 +31177,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             genres: Array.from(form.querySelectorAll('input[name="musInqGenres"]:checked')).map(el => el.value),
             instruments: Array.from(form.querySelectorAll('input[name="musInqInstruments"]:checked')).map(el => el.value),
             technik: Array.from(form.querySelectorAll('input[name="musInqTechnik"]:checked')).map(el => el.value),
+            availability: Array.from(form.querySelectorAll('input[name="musInqAvailability"]:checked')).map(el => el.value),
             minBudget: minB,
             maxBudget: maxB,
             description: form.elements.musDescription.value.trim(),
@@ -31260,6 +31272,10 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         }
         if (key === 'location' && !form.elements.musLocation.value.trim()) {
             showValidationError(form.elements.musLocation, null, 'Bitte gib deinen Standort an.');
+            return false;
+        }
+        if (key === 'availability' && form.querySelectorAll('input[name="musInqAvailability"]:checked').length === 0) {
+            showValidationError(form.querySelector('#grid-mus-inq-availability'), null, 'Bitte wähle mindestens einen Wochentag aus.');
             return false;
         }
         if (key === 'type' && form.querySelectorAll('input[name="musInqTypes"]:checked').length === 0) {

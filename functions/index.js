@@ -6779,6 +6779,9 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
             const genresArr = Array.isArray(musicianData.genres) && musicianData.genres.length > 0 ? musicianData.genres : ['Pop'];
             const instrumentsArr = Array.isArray(musicianData.instruments) ? musicianData.instruments : [];
             const technikArr = Array.isArray(musicianData.technik) && musicianData.technik.length > 0 ? musicianData.technik : ['nach Vereinbarung'];
+            const availabilityArr = Array.isArray(musicianData.availability) && musicianData.availability.length > 0
+                ? musicianData.availability
+                : ['Freitag', 'Samstag', 'Sonntag'];
 
             const musRecord = {
                 id: musicianId,
@@ -6792,6 +6795,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                 genres: genresArr,
                 instruments: instrumentsArr,
                 technik: technikArr,
+                availability: availabilityArr,
                 minBudget: Number(musicianData.minBudget) || 0,
                 maxBudget: Number(musicianData.maxBudget) || 0,
                 budget: Number(musicianData.maxBudget) || Number(musicianData.minBudget) || 0,

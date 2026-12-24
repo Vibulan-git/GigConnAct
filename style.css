@@ -10726,6 +10726,24 @@ html, body {
     white-space: nowrap;
 }
 
+.hero-cta-row.is-sub-editorial {
+    max-width: 450px;
+}
+
+.hero-cta-editorial-btn.is-sub-btn {
+    white-space: normal;
+    text-align: left;
+    justify-content: flex-start;
+    line-height: 1.32;
+    font-size: clamp(0.9rem, 1.25vw, 1.02rem) !important;
+    font-weight: 500 !important;
+    padding: 0.92rem 1.25rem;
+}
+
+.hero-cta-editorial-btn.is-sub-btn strong {
+    font-weight: 800 !important;
+}
+
 .hero-cta-editorial-btn.is-purple {
     background: #6d28d9 !important;
 }
