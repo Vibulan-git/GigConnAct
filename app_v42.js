@@ -14494,6 +14494,34 @@ async function initAdminKpiDashboard(container) {
     loadData();
 }
 
+window.showEmailConfirmationRequiredModal = function(email, kindLabel = 'Profil/Event') {
+    const safeEmail = String(email || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeKind = String(kindLabel || 'Profil/Event').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
+    overlay.innerHTML = `
+        <div style="background:#ffffff;border-radius:18px;max-width:470px;width:100%;padding:2rem 1.75rem;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,0.35);color:#0f172a;font-family:var(--font-body);">
+            <div style="width:62px;height:62px;border-radius:18px;background:rgba(124,58,237,0.12);color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 1rem;">
+                <i class="fa-solid fa-envelope-circle-check"></i>
+            </div>
+            <h3 style="margin:0 0 0.65rem;font-family:var(--font-heading);font-size:1.35rem;font-weight:800;color:#0f172a;">Bitte bestätige deine E-Mail-Adresse</h3>
+            <p style="margin:0 0 0.9rem;font-size:0.92rem;color:#334155;line-height:1.6;">
+                Wir haben dir soeben einen Bestätigungslink an <strong>${safeEmail}</strong> geschickt.
+            </p>
+            <p style="margin:0 0 1.35rem;font-size:0.84rem;color:#64748b;line-height:1.55;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.8rem 0.95rem;">
+                Erst nach deinem Klick auf den Link wird dein Konto und dein <strong>${safeKind}</strong> erstellt und auf GigConnAct veröffentlicht. Bitte prüfe auch deinen Spam-Ordner.
+            </p>
+            <button type="button" class="btn btn-primary" style="width:100%;margin:0;padding:0.82rem 1.2rem;font-weight:800;border-radius:11px;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);border:none;color:#ffffff;cursor:pointer;">
+                Verstanden
+            </button>
+        </div>
+    `;
+    const close = () => overlay.remove();
+    overlay.querySelector('button').addEventListener('click', close);
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
+    document.body.appendChild(overlay);
+};
+
 window.isCurrentUserAdmin = function() {
     const u = state && state.currentUser;
     if (!u || !u.email) return false;
@@ -14954,12 +14982,6 @@ function renderAdminDashboardPage(container, options = {}) {
             }).sort((a, b) => _adminParseDateMs(b.createdAt) - _adminParseDateMs(a.createdAt));
         }
 
-        const userByIdMap = new Map(data.users.map(u => [u.id, u]));
-        const userByEmailMap = new Map();
-        data.users.forEach(u => {
-            const em = String(u.email || '').trim().toLowerCase();
-            if (em && !userByEmailMap.has(em)) userByEmailMap.set(em, u);
-        });
         const musByCreatorMap = new Map();
         data.musicians.forEach(m => {
             if (m.creatorId && !musByCreatorMap.has(m.creatorId)) musByCreatorMap.set(m.creatorId, m);
@@ -14969,41 +14991,23 @@ function renderAdminDashboardPage(container, options = {}) {
             if (e.creatorId && !evtByCreatorMap.has(e.creatorId)) evtByCreatorMap.set(e.creatorId, e);
         });
 
-        const resolveOriginBadge = (item, kind) => {
+        const resolveMediationServiceBadge = (item, kind) => {
+            let isServiceActive = false;
             if (kind === 'musicians') {
-                const owner = (item.creatorId && userByIdMap.get(item.creatorId)) || userByEmailMap.get(String(item.email || '').trim().toLowerCase()) || null;
-                if (item.createdViaAutopilot === true || item.autopilotActive === true || item.autopilotPlan) {
-                    return '<span class="admin-pill is-purple">Vermittlungsservice</span>';
-                }
-                if (item.createdViaAutopilot === false || (owner && owner.passwordlessMusician === true)) {
-                    return '<span class="admin-pill is-blue">Vermittlungsservice (Kostenlos)</span>';
-                }
-                return '<span class="admin-pill is-muted">Selbst erstellt</span>';
+                isServiceActive = Boolean(item.autopilotActive === true);
+            } else if (kind === 'events') {
+                isServiceActive = Boolean(item.autoDispatchActive === true || item.isAgencyRequest === true || item.isMediation === true || item.contactType === 'mediation');
+            } else {
+                const linkedMus = musByCreatorMap.get(item.id) || null;
+                const linkedEvt = evtByCreatorMap.get(item.id) || null;
+                isServiceActive = Boolean(
+                    (linkedMus && linkedMus.autopilotActive === true) ||
+                    (linkedEvt && (linkedEvt.autoDispatchActive === true || linkedEvt.isAgencyRequest === true || linkedEvt.isMediation === true))
+                );
             }
-            if (kind === 'events') {
-                const owner = (item.creatorId && userByIdMap.get(item.creatorId)) || userByEmailMap.get(String(item.email || item.clientEmail || '').trim().toLowerCase()) || null;
-                if (item.autoDispatchActive === true || item.isAgencyRequest === true || item.isMediation === true || item.contactType === 'mediation') {
-                    return '<span class="admin-pill is-purple">Vermittlungsservice</span>';
-                }
-                if (owner && owner.passwordlessOrganizer === true) {
-                    return '<span class="admin-pill is-blue">Schnell-Anfrage</span>';
-                }
-                return '<span class="admin-pill is-muted">Selbst erstellt</span>';
-            }
-            // users
-            const linkedMus = musByCreatorMap.get(item.id) || null;
-            const linkedEvt = evtByCreatorMap.get(item.id) || null;
-            if ((linkedMus && (linkedMus.createdViaAutopilot === true || linkedMus.autopilotActive === true || linkedMus.autopilotPlan)) ||
-                (linkedEvt && (linkedEvt.autoDispatchActive === true || linkedEvt.isAgencyRequest === true || linkedEvt.isMediation === true))) {
-                return '<span class="admin-pill is-purple">Vermittlungsservice</span>';
-            }
-            if (item.passwordlessMusician === true) {
-                return '<span class="admin-pill is-blue">Vermittlungsservice (Kostenlos)</span>';
-            }
-            if (item.passwordlessOrganizer === true) {
-                return '<span class="admin-pill is-blue">Schnell-Anfrage</span>';
-            }
-            return '<span class="admin-pill is-muted">Selbst registriert</span>';
+            return isServiceActive
+                ? '<span class="admin-pill is-purple">Aktiviert</span>'
+                : '<span class="admin-pill is-muted">Nicht aktiviert</span>';
         };
 
         const tableRowsHtml = rows.slice(0, 120).map(item => {
@@ -15018,7 +15022,7 @@ function renderAdminDashboardPage(container, options = {}) {
             const meta = sub === 'users'
                 ? (item.role === 'musician' ? 'Musiker' : 'Veranstalter')
                 : (item.location || '–');
-            const originBadgeHtml = resolveOriginBadge(item, sub);
+            const serviceBadgeHtml = resolveMediationServiceBadge(item, sub);
 
             return `
                 <tr>
@@ -15030,7 +15034,7 @@ function renderAdminDashboardPage(container, options = {}) {
                         <div style="font-size:0.82rem;color:#334155;">${_adminEsc(email || '–')}</div>
                         ${isOptedOut ? '<span class="admin-pill is-muted" style="margin-top:3px;">Abgemeldet</span>' : ''}
                     </td>
-                    <td>${originBadgeHtml}</td>
+                    <td>${serviceBadgeHtml}</td>
                     <td>
                         ${isDemo ? '<span class="admin-pill is-muted">Demo</span>' : (isActive ? '<span class="admin-pill is-ok">Aktiv</span>' : '<span class="admin-pill is-warn">Inaktiv</span>')}
                         ${item.autopilotActive ? '<span class="admin-pill is-purple" style="margin-left:4px;">Paket ' + _adminEsc(item.autopilotPlan || '') + '</span>' : ''}
@@ -15063,7 +15067,7 @@ function renderAdminDashboardPage(container, options = {}) {
                 </div>
                 <div class="admin-table-wrap">
                     <table class="admin-table">
-                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Herkunft</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
+                        <thead><tr><th>Name / Ort</th><th>Kontakt</th><th>Vermittlungsservice</th><th>Status</th><th>Erstellt</th><th style="text-align:right;">Aktionen</th></tr></thead>
                         <tbody>${tableRowsHtml}</tbody>
                     </table>
                 </div>
@@ -21139,6 +21143,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 const result = res.data || {};
                 window.pendingOrganizerInquiryTarget = null;
 
+                if (result.requiresEmailConfirmation) {
+                    closeModal();
+                    window.showEmailConfirmationRequiredModal(result.email || payload.email, 'Event & deine Anfrage');
+                    return;
+                }
+
                 if (result.customToken && typeof auth !== 'undefined') {
                     await auth.signInWithCustomToken(result.customToken);
                     if (state && result.eventId) {
@@ -26456,6 +26466,11 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 });
 
                 const autoData = autoRes.data || {};
+                if (autoData.requiresEmailConfirmation) {
+                    closeModal();
+                    window.showEmailConfirmationRequiredModal(autoData.email || emailVal, 'Event im Vermittlungsservice');
+                    return;
+                }
                 if (autoData.customToken && typeof auth !== 'undefined') {
                     try {
                         await auth.signInWithCustomToken(autoData.customToken);
@@ -31224,6 +31239,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         baseUrl: window.location.origin
                     });
                     const apData = apRes.data || {};
+                    if (apData.requiresEmailConfirmation) {
+                        closeModal();
+                        window.showEmailConfirmationRequiredModal(apData.email || musicianData.email, 'Musiker-Profil');
+                        return;
+                    }
                     if (apData.customToken && typeof auth !== 'undefined') {
                         try {
                             await auth.signInWithCustomToken(apData.customToken);
@@ -31379,6 +31399,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     baseUrl: window.location.origin
                 });
                 const apData = apRes.data || {};
+                if (apData.requiresEmailConfirmation) {
+                    closeModal();
+                    window.showEmailConfirmationRequiredModal(apData.email || musicianData.email, 'Musiker-Profil & Vermittlungsservice');
+                    return;
+                }
                 if (apData.customToken && typeof auth !== 'undefined') {
                     try {
                         await auth.signInWithCustomToken(apData.customToken);

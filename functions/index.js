@@ -4949,8 +4949,105 @@ exports.stripeMediationWebhook = functions
     });
 
 // ============================================================================
+// DOUBLE-OPT-IN VOR VERÖFFENTLICHUNG (Kein Konto/Profil/Event vor E-Mail-Klick)
+// ============================================================================
+const CONFIRM_ONBOARDING_ENDPOINT = 'https://europe-west3-gigconnact.cloudfunctions.net/confirmOnboardingHttp';
+
+async function createPendingOnboardingConfirmation({ flowType, email, displayName, summaryTitle, payload, baseUrl }) {
+    const db = admin.firestore();
+    const token = crypto.randomBytes(32).toString('hex');
+    const nowMs = Date.now();
+    const nowIso = new Date(nowMs).toISOString();
+    const expiresIso = new Date(nowMs + 48 * 60 * 60 * 1000).toISOString();
+    const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+    const confirmUrl = `${CONFIRM_ONBOARDING_ENDPOINT}?token=${encodeURIComponent(token)}`;
+
+    await db.collection('pendingEmailConfirmations').doc(token).set({
+        token,
+        flowType,
+        email,
+        displayName: displayName || '',
+        summaryTitle: summaryTitle || '',
+        payload,
+        baseUrl: cleanBaseUrl,
+        status: 'pending',
+        createdAt: nowIso,
+        expiresAt: expiresIso
+    });
+
+    const isMusicianFlow = flowType === 'musician_autopilot';
+    const accentColor = isMusicianFlow ? '#7c3aed' : '#2563eb';
+    const actionDescription = isMusicianFlow
+        ? `dein Musiker-Profil <strong>„${summaryTitle || 'Dein Profil'}“</strong> auf GigConnAct zu veröffentlichen`
+        : `dein Event <strong>„${summaryTitle || 'Dein Event'}“</strong> auf GigConnAct zu veröffentlichen`;
+
+    await sendEmail({
+        to: email,
+        subject: 'Bitte bestätige deine E-Mail-Adresse bei GigConnAct ✅',
+        skipMirror: true,
+        category: 'transactional',
+        html: `
+            <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
+                <div style="text-align: center; margin-bottom: 18px;">
+                    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 58px; height: 58px; object-fit: contain;">
+                </div>
+                <h2 style="color: ${accentColor}; margin-top: 0; text-align: center;">E-Mail-Adresse bestätigen ✅</h2>
+                <p>Hallo ${displayName || 'Nutzer'},</p>
+                <p>vielen Dank für deine Angaben bei <strong>GigConnAct</strong>! Um ${actionDescription}, bestätige bitte kurz mit einem Klick deine E-Mail-Adresse:</p>
+                <p style="text-align: center; margin: 26px 0;">
+                    <a href="${confirmUrl}" style="background: ${accentColor}; color: #ffffff; padding: 14px 26px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block; font-size: 15px;">E-Mail jetzt bestätigen &amp; veröffentlichen</a>
+                </p>
+                <p style="font-size: 0.84rem; color: #64748b; line-height: 1.55;">
+                    Vor deiner Bestätigung wird <strong>kein Benutzerkonto und kein Profil/Event</strong> erstellt oder veröffentlicht.<br>
+                    Falls du diese Anfrage nicht selbst gestellt hast, kannst du diese E-Mail einfach ignorieren – der Link verfällt automatisch nach 48 Stunden.
+                </p>
+            </div>
+        `
+    });
+
+    return {
+        success: true,
+        requiresEmailConfirmation: true,
+        email: email
+    };
+}
+
+// ============================================================================
 // PASSWORTLOSES VERANSTALTER-ONBOARDING ("Event-First" + Magic-Link)
 // ============================================================================
+async function runCreateOrganizerEventPasswordless(data, { markEmailVerified = false } = {}) {
+    const { eventData, organizerContact, targetMusicianId, baseUrl } = data || {};
+    const emailRaw = organizerContact && organizerContact.email ? String(organizerContact.email).trim().toLowerCase() : '';
+    const nameRaw = organizerContact && organizerContact.name ? String(organizerContact.name).trim() : '';
+    const phoneRaw = organizerContact && organizerContact.phone ? String(organizerContact.phone).trim() : '';
+
+    const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
+    const db = admin.firestore();
+    const now = new Date().toISOString();
+
+    let userRecord = null;
+    let isNewAccount = false;
+
+    try {
+        userRecord = await admin.auth().getUserByEmail(emailRaw);
+        if (markEmailVerified && !userRecord.emailVerified) {
+            await admin.auth().updateUser(userRecord.uid, { emailVerified: true }).catch(() => {});
+        }
+    } catch (lookupErr) {
+        if (lookupErr.code === 'auth/user-not-found') {
+            isNewAccount = true;
+            userRecord = await admin.auth().createUser({
+                email: emailRaw,
+                displayName: nameRaw,
+                emailVerified: Boolean(markEmailVerified)
+            });
+        } else {
+            throw lookupErr;
+        }
+    }
+    return { userRecord, isNewAccount, emailRaw, nameRaw, phoneRaw, eventData, targetMusicianId, cleanBaseUrl, db, now };
+}
+
 exports.createOrganizerEventPasswordless = functions
     .region('europe-west3')
     .runWith({ secrets: ['RESEND_API_KEY'] })
@@ -4970,6 +5067,35 @@ exports.createOrganizerEventPasswordless = functions
             throw new functions.https.HttpsError('invalid-argument', 'Bitte gib mindestens den Ort deines Events an.');
         }
 
+        const authEmail = context.auth && context.auth.token && context.auth.token.email
+            ? String(context.auth.token.email).trim().toLowerCase()
+            : '';
+        if (!authEmail || authEmail !== emailRaw) {
+            try {
+                const summaryTitle = (eventData.name && String(eventData.name).trim()) || `${eventData.eventType || 'Event'} in ${eventData.location}`;
+                return await createPendingOnboardingConfirmation({
+                    flowType: 'organizer_passwordless',
+                    email: emailRaw,
+                    displayName: nameRaw,
+                    summaryTitle,
+                    payload: { eventData, organizerContact, targetMusicianId, baseUrl },
+                    baseUrl
+                });
+            } catch (pendErr) {
+                console.error('Error creating pending confirmation (organizer_passwordless):', pendErr);
+                throw new functions.https.HttpsError('internal', pendErr.message || 'Fehler beim Senden des Bestätigungslinks.');
+            }
+        }
+
+        return await executeOrganizerEventPasswordlessCore({ eventData, organizerContact, targetMusicianId, baseUrl }, { markEmailVerified: true });
+    });
+
+async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified = false } = {}) {
+        const { eventData, organizerContact, targetMusicianId, baseUrl } = data || {};
+        const emailRaw = organizerContact && organizerContact.email ? String(organizerContact.email).trim().toLowerCase() : '';
+        const nameRaw = organizerContact && organizerContact.name ? String(organizerContact.name).trim() : '';
+        const phoneRaw = organizerContact && organizerContact.phone ? String(organizerContact.phone).trim() : '';
+
         const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
         const db = admin.firestore();
         const now = new Date().toISOString();
@@ -4980,13 +5106,16 @@ exports.createOrganizerEventPasswordless = functions
 
             try {
                 userRecord = await admin.auth().getUserByEmail(emailRaw);
+                if (markEmailVerified && !userRecord.emailVerified) {
+                    await admin.auth().updateUser(userRecord.uid, { emailVerified: true }).catch(() => {});
+                }
             } catch (lookupErr) {
                 if (lookupErr.code === 'auth/user-not-found') {
                     isNewAccount = true;
                     userRecord = await admin.auth().createUser({
                         email: emailRaw,
                         displayName: nameRaw,
-                        emailVerified: false
+                        emailVerified: Boolean(markEmailVerified)
                     });
                 } else {
                     throw lookupErr;
@@ -5170,7 +5299,7 @@ exports.createOrganizerEventPasswordless = functions
             console.error("Error in createOrganizerEventPasswordless:", error);
             throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Speichern des Events.');
         }
-    });
+}
 
 // ============================================================================
 // VERANSTALTER-VERMITTLUNGSSERVICE (AUTO-DISPATCH AN TOP-N MATCHES)
@@ -5297,7 +5426,6 @@ exports.createAutoMatchEventRequest = functions
         const { eventData, organizerContact, targetOfferCount, baseUrl } = data || {};
         const emailRaw = organizerContact && organizerContact.email ? String(organizerContact.email).trim().toLowerCase() : '';
         const nameRaw = organizerContact && organizerContact.name ? String(organizerContact.name).trim() : '';
-        const phoneRaw = organizerContact && organizerContact.phone ? String(organizerContact.phone).trim() : '';
 
         if (!emailRaw || !emailRaw.includes('@')) {
             throw new functions.https.HttpsError('invalid-argument', 'Bitte gib eine gültige E-Mail-Adresse an.');
@@ -5308,6 +5436,35 @@ exports.createAutoMatchEventRequest = functions
         if (!eventData || !eventData.location) {
             throw new functions.https.HttpsError('invalid-argument', 'Bitte gib mindestens den Ort deines Events an.');
         }
+
+        const authEmail = context.auth && context.auth.token && context.auth.token.email
+            ? String(context.auth.token.email).trim().toLowerCase()
+            : '';
+        if (!authEmail || authEmail !== emailRaw) {
+            try {
+                const summaryTitle = (eventData.name && String(eventData.name).trim()) || `${eventData.eventType || 'Event'} in ${eventData.location}`;
+                return await createPendingOnboardingConfirmation({
+                    flowType: 'organizer_automatch',
+                    email: emailRaw,
+                    displayName: nameRaw,
+                    summaryTitle,
+                    payload: { eventData, organizerContact, targetOfferCount, baseUrl },
+                    baseUrl
+                });
+            } catch (pendErr) {
+                console.error('Error creating pending confirmation (organizer_automatch):', pendErr);
+                throw new functions.https.HttpsError('internal', pendErr.message || 'Fehler beim Senden des Bestätigungslinks.');
+            }
+        }
+
+        return await executeAutoMatchEventRequestCore({ eventData, organizerContact, targetOfferCount, baseUrl }, { markEmailVerified: true });
+    });
+
+async function executeAutoMatchEventRequestCore(data, { markEmailVerified = false } = {}) {
+        const { eventData, organizerContact, targetOfferCount, baseUrl } = data || {};
+        const emailRaw = organizerContact && organizerContact.email ? String(organizerContact.email).trim().toLowerCase() : '';
+        const nameRaw = organizerContact && organizerContact.name ? String(organizerContact.name).trim() : '';
+        const phoneRaw = organizerContact && organizerContact.phone ? String(organizerContact.phone).trim() : '';
 
         const cleanTargetCount = Math.max(1, Math.min(20, Number(targetOfferCount) || DEFAULT_EVENT_MAX_INQUIRIES));
         const cleanBaseUrl = sanitizeBaseUrl(baseUrl);
@@ -5321,13 +5478,16 @@ exports.createAutoMatchEventRequest = functions
 
             try {
                 userRecord = await admin.auth().getUserByEmail(emailRaw);
+                if (markEmailVerified && !userRecord.emailVerified) {
+                    await admin.auth().updateUser(userRecord.uid, { emailVerified: true }).catch(() => {});
+                }
             } catch (lookupErr) {
                 if (lookupErr.code === 'auth/user-not-found') {
                     isNewAccount = true;
                     userRecord = await admin.auth().createUser({
                         email: emailRaw,
                         displayName: nameRaw,
-                        emailVerified: false
+                        emailVerified: Boolean(markEmailVerified)
                     });
                 } else {
                     throw lookupErr;
@@ -5505,7 +5665,7 @@ exports.createAutoMatchEventRequest = functions
             console.error("Error in createAutoMatchEventRequest:", error);
             throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Vermittlungsservices.');
         }
-    });
+}
 
 // TÄGLICHER CRON-JOB: 7-Tage-Nachrücker & 4-Wochen-Ablauf für Veranstalter-Vermittlungsservice
 exports.dailyOrganizerAutoDispatchCheck = functions
@@ -6445,7 +6605,6 @@ exports.createMusicianAutopilotWithProfile = functions
 
         const emailRaw = musicianData && musicianData.email ? String(musicianData.email).trim().toLowerCase() : '';
         const contactName = musicianData && musicianData.contactName ? String(musicianData.contactName).trim() : '';
-        const phoneRaw = musicianData && musicianData.phone ? String(musicianData.phone).trim() : '';
         const bandName = musicianData && musicianData.bandName ? String(musicianData.bandName).trim() : '';
         const locationRaw = musicianData && musicianData.location ? String(musicianData.location).trim() : '';
 
@@ -6455,6 +6614,47 @@ exports.createMusicianAutopilotWithProfile = functions
         if (!bandName || !locationRaw) {
             throw new functions.https.HttpsError('invalid-argument', 'Bitte gib mindestens deinen Künstlernamen und Standort an.');
         }
+
+        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        if (!isFreeAccount && !stripeKey) {
+            throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
+        }
+
+        const authEmail = context.auth && context.auth.token && context.auth.token.email
+            ? String(context.auth.token.email).trim().toLowerCase()
+            : '';
+        if (!authEmail || authEmail !== emailRaw) {
+            try {
+                return await createPendingOnboardingConfirmation({
+                    flowType: 'musician_autopilot',
+                    email: emailRaw,
+                    displayName: contactName || bandName,
+                    summaryTitle: bandName,
+                    payload: { musicianData, planId, targetInquiriesPerWave, baseUrl },
+                    baseUrl
+                });
+            } catch (pendErr) {
+                console.error('Error creating pending confirmation (musician_autopilot):', pendErr);
+                throw new functions.https.HttpsError('internal', pendErr.message || 'Fehler beim Senden des Bestätigungslinks.');
+            }
+        }
+
+        return await executeMusicianAutopilotWithProfileCore({ musicianData, planId, targetInquiriesPerWave, baseUrl }, { markEmailVerified: true });
+    });
+
+async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified = false } = {}) {
+        const { musicianData, planId, targetInquiriesPerWave, baseUrl } = data || {};
+        const isFreeAccount = planId === 'free';
+        const plan = isFreeAccount ? null : MUSICIAN_AUTOPILOT_PLANS[planId];
+        if (!isFreeAccount && !plan) {
+            throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Vermittlungsservice-Paket.');
+        }
+
+        const emailRaw = musicianData && musicianData.email ? String(musicianData.email).trim().toLowerCase() : '';
+        const contactName = musicianData && musicianData.contactName ? String(musicianData.contactName).trim() : '';
+        const phoneRaw = musicianData && musicianData.phone ? String(musicianData.phone).trim() : '';
+        const bandName = musicianData && musicianData.bandName ? String(musicianData.bandName).trim() : '';
+        const locationRaw = musicianData && musicianData.location ? String(musicianData.location).trim() : '';
 
         const stripeKey = process.env.STRIPE_SECRET_KEY;
         if (!isFreeAccount && !stripeKey) {
@@ -6472,13 +6672,16 @@ exports.createMusicianAutopilotWithProfile = functions
 
             try {
                 userRecord = await admin.auth().getUserByEmail(emailRaw);
+                if (markEmailVerified && !userRecord.emailVerified) {
+                    await admin.auth().updateUser(userRecord.uid, { emailVerified: true }).catch(() => {});
+                }
             } catch (lookupErr) {
                 if (lookupErr.code === 'auth/user-not-found') {
                     isNewAccount = true;
                     userRecord = await admin.auth().createUser({
                         email: emailRaw,
                         displayName: contactName || bandName,
-                        emailVerified: false
+                        emailVerified: Boolean(markEmailVerified)
                     });
                 } else {
                     throw lookupErr;
@@ -6658,7 +6861,7 @@ exports.createMusicianAutopilotWithProfile = functions
             console.error('Error in createMusicianAutopilotWithProfile:', error);
             throw new functions.https.HttpsError('internal', error.message || 'Fehler beim Starten des Vermittlungsservices.');
         }
-    });
+}
 
 // FULL RESTART: Alle Events, Musiker & Vermittlungen löschen + 50 neue (Demo)-Profile (25 Musiker + 25 Events) anlegen
 exports.resetAndSeedDemoProfilesHttp = functions
@@ -7453,6 +7656,110 @@ exports.unsubscribeEmailHttp = functions
         } catch (err) {
             console.error('[unsubscribeEmailHttp] Error:', err);
             return res.status(500).send('Interner Fehler bei der Abmeldung. Bitte schreibe an info@gigconnact.de.');
+        }
+    });
+
+// ============================================================================
+// DOUBLE-OPT-IN BESTÄTIGUNG: Erst nach Klick wird Konto & Profil/Event erstellt
+// ============================================================================
+exports.confirmOnboardingHttp = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
+    .https.onRequest(async (req, res) => {
+        const escapeHtml = (str) => String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        const renderPage = (title, msg, ctaUrl = 'https://gigconnact.de', ctaLabel = 'Zu GigConnAct') => `<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(title)} – GigConnAct</title></head>
+<body style="font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:20px;">
+  <div style="max-width:500px;width:100%;background:#1e293b;border:1px solid #334155;border-radius:16px;padding:32px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,0.45);">
+    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width:60px;height:60px;margin-bottom:14px;">
+    <h1 style="font-size:21px;margin:0 0 12px;color:#ffffff;">${escapeHtml(title)}</h1>
+    <p style="font-size:14.5px;color:#cbd5e1;line-height:1.65;margin:0 0 24px;">${msg}</p>
+    <a href="${escapeHtml(ctaUrl)}" style="display:inline-block;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);color:#fff;text-decoration:none;padding:12px 24px;border-radius:10px;font-weight:700;font-size:14px;">${escapeHtml(ctaLabel)}</a>
+  </div>
+</body></html>`;
+
+        try {
+            const token = String(req.query.token || '').trim();
+            if (!token || token.length < 16) {
+                return res.status(400).send(renderPage('Ungültiger Bestätigungslink', 'Dieser Bestätigungslink ist ungültig oder unvollständig.'));
+            }
+
+            const db = admin.firestore();
+            const docRef = db.collection('pendingEmailConfirmations').doc(token);
+
+            const lockResult = await db.runTransaction(async (tx) => {
+                const snap = await tx.get(docRef);
+                if (!snap.exists) return { state: 'not_found' };
+                const d = snap.data() || {};
+                if (d.status === 'confirmed') return { state: 'already_confirmed', data: d };
+                if (d.status === 'processing') return { state: 'processing', data: d };
+                if (d.expiresAt && new Date(d.expiresAt).getTime() < Date.now()) {
+                    return { state: 'expired', data: d };
+                }
+                tx.update(docRef, { status: 'processing', processingAt: new Date().toISOString() });
+                return { state: 'ok', data: d };
+            });
+
+            if (lockResult.state === 'not_found') {
+                return res.status(404).send(renderPage('Link nicht gefunden', 'Dieser Bestätigungslink existiert nicht oder wurde bereits entfernt.'));
+            }
+            if (lockResult.state === 'expired') {
+                return res.status(410).send(renderPage('Link abgelaufen', 'Dieser Bestätigungslink ist leider abgelaufen. Bitte fülle das Formular auf GigConnAct einfach erneut aus.'));
+            }
+            if (lockResult.state === 'already_confirmed' || lockResult.state === 'processing') {
+                const targetUrl = (lockResult.data && lockResult.data.redirectUrl) || 'https://gigconnact.de/#/vermittlungen';
+                return res.status(200).send(renderPage('Bereits bestätigt ✅', 'Deine E-Mail-Adresse wurde bereits bestätigt und dein Eintrag ist veröffentlicht.', targetUrl, 'Weiter zu GigConnAct'));
+            }
+
+            const pending = lockResult.data;
+            let result = null;
+            try {
+                if (pending.flowType === 'organizer_passwordless') {
+                    result = await executeOrganizerEventPasswordlessCore(pending.payload, { markEmailVerified: true });
+                } else if (pending.flowType === 'organizer_automatch') {
+                    result = await executeAutoMatchEventRequestCore(pending.payload, { markEmailVerified: true });
+                } else if (pending.flowType === 'musician_autopilot') {
+                    result = await executeMusicianAutopilotWithProfileCore(pending.payload, { markEmailVerified: true });
+                } else {
+                    throw new Error('Unbekannter Bestätigungstyp.');
+                }
+            } catch (execErr) {
+                await docRef.update({ status: 'pending', lastError: execErr.message || 'error' }).catch(() => {});
+                throw execErr;
+            }
+
+            const cleanBaseUrl = sanitizeBaseUrl(pending.baseUrl);
+            const roleParam = pending.flowType === 'musician_autopilot' ? 'musician' : 'organizer';
+            const fallbackHash = pending.flowType === 'musician_autopilot' && result && result.isFreeAccount ? '#/events' : '#/vermittlungen';
+            let redirectUrl = (result && result.url) ? result.url : `${cleanBaseUrl}/${fallbackHash}`;
+
+            if (!result || !result.url) {
+                try {
+                    const magicLink = await admin.auth().generateSignInWithEmailLink(pending.email, {
+                        url: `${cleanBaseUrl}/?email=${encodeURIComponent(pending.email)}&role=${roleParam}${fallbackHash}`,
+                        handleCodeInApp: true
+                    });
+                    if (magicLink) redirectUrl = magicLink;
+                } catch (mlErr) {
+                    console.warn('[confirmOnboardingHttp] Could not generate direct magic link redirect:', mlErr.message);
+                }
+            }
+
+            await docRef.update({
+                status: 'confirmed',
+                confirmedAt: new Date().toISOString(),
+                redirectUrl: (result && result.url) ? result.url : `${cleanBaseUrl}/${fallbackHash}`
+            });
+
+            return res.redirect(302, redirectUrl);
+        } catch (err) {
+            console.error('[confirmOnboardingHttp] Error:', err);
+            return res.status(500).send(renderPage('Fehler bei der Bestätigung', 'Es ist ein technischer Fehler aufgetreten. Bitte versuche es in Kürze erneut oder schreibe an info@gigconnact.de.'));
         }
     });
 
