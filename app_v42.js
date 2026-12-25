@@ -7210,7 +7210,7 @@ window.renderInfoPage = function(container, type) {
                     content: `
                         <div style="text-align: left; padding: 0.2rem 0.2rem 0.8rem;">
                             <p style="font-family: var(--font-body); font-size: 0.92rem; color: #475569; line-height: 1.55; margin: 0 0 1rem;">
-                                Act-Markt: Suche und filtere passende Acts für dein Event – komplett <span style="color: #2563eb; font-weight: 700;">ohne Account & kostenlos</span>.
+                                <strong style="color: #2563eb;">Act-Markt</strong>: Suche und filtere passende Acts für dein Event – komplett <span style="color: #2563eb; font-weight: 700;">ohne Account & kostenlos</span>.
                             </p>
                         </div>
                         <div style="position: relative; width: 100%; max-width: 440px; margin: 0 auto;">
@@ -7609,11 +7609,9 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
-                    <i class="fa-regular fa-handshake hero-cta-editorial-icon" aria-hidden="true"></i>
                     <span>Ich möchte den Kontakt zu Veranstaltern <strong>vermittelt</strong> bekommen</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.navigateToMarketWithWelcome('events')">
-                    <i class="fa-solid fa-guitar hero-cta-editorial-icon" aria-hidden="true"></i>
                     <span>Ich möchte den Kontakt zu Veranstaltern <strong>selbst</strong> suchen</span>
                 </button>
             </div>
@@ -7624,11 +7622,9 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
-                    <i class="fa-regular fa-handshake hero-cta-editorial-icon" aria-hidden="true"></i>
                     <span>Ich möchte den Kontakt zu Musikern <strong>vermittelt</strong> bekommen</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.navigateToMarketWithWelcome('musicians')">
-                    <i class="fa-solid fa-guitar hero-cta-editorial-icon" aria-hidden="true"></i>
                     <span>Ich möchte den Kontakt zu Musikern <strong>selbst</strong> suchen</span>
                 </button>
             </div>
@@ -7639,12 +7635,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     return `
         <div class="${animClass} hero-cta-row is-initial-editorial">
             <button class="btn hero-cta-editorial-btn is-purple" id="btn-hero-musician" onclick="window.setHeroCtaMode('musician', 'forward')">
-                <i class="fa-solid fa-guitar hero-cta-editorial-icon" aria-hidden="true"></i>
                 <span>Ich bin Musiker</span>
             </button>
 
             <button class="btn hero-cta-editorial-btn is-blue" id="btn-hero-organizer" onclick="window.setHeroCtaMode('organizer', 'forward')">
-                <i class="fa-regular fa-calendar-check hero-cta-editorial-icon" aria-hidden="true"></i>
                 <span>Ich bin Veranstalter</span>
             </button>
         </div>
@@ -7677,7 +7671,7 @@ function renderLandingPage(container, onNavigate) {
 
     const bottomCtaButtonHtml = isUserLoggedIn 
         ? `<button class="btn" id="btn-bottom-dashboard-trigger" style="background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%); border: 1.5px solid rgba(255,255,255,0.15); color: #ffffff; padding: 0.95rem 2.4rem; font-weight: 800; font-size: 1.15rem; border-radius: 15px; box-shadow: none; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; display: inline-flex; align-items: center; gap: 0.6rem; white-space: nowrap;" onmouseover="this.style.transform='scale(1.03)';" onmouseout="this.style.transform='scale(1)';">
-               <i class="fa-solid fa-gauge-high"></i> Mein Dashboard
+               Mein Dashboard
            </button>`
         : ``;
 
@@ -7739,30 +7733,32 @@ function renderLandingPage(container, onNavigate) {
                 <!-- Kräftiger, natürlicher Dunkel-Verlauf oben (Header) und unten (Text & Buttons) -->
                 <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(6, 6, 8, 0.82) 0%, rgba(8, 8, 10, 0.45) 16%, rgba(10, 10, 12, 0.08) 32%, rgba(10, 10, 12, 0.14) 44%, rgba(9, 9, 11, 0.84) 64%, rgba(7, 7, 9, 0.97) 80%, #070709 100%); z-index: 2;"></div>
 
-                <!-- Center Stage: Headline + bündige Bullet-Points oben, gestapelte Buttons weiter unten -->
+                <!-- Center Stage: Headline exakt vertikal mittig, Untertitel & Buttons darunter -->
                 <div class="hero-main-stage">
-                <!-- 1/3: Größere Headline (ruhig, einfarbig weiß) -->
-                <div class="hero-headline-block">
-                    <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
-                        <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(2.1rem, 5.1vw, 4.6rem); font-weight: 800; letter-spacing: -0.025em; color: #ffffff; line-height: 1.12; width: 100%; text-align: center; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);">
-                            <span style="display: block;">Deine Kontakte für</span>
-                            <span style="display: block; margin-top: 0.08rem;">Live-Musik und Events</span>
-                        </h1>
+                    <!-- 1/3: Größere Headline (ruhig, einfarbig weiß, exakt vertikal zentriert) -->
+                    <div class="hero-headline-block">
+                        <div class="hero-headline-swap-stage" id="hero-headline-swap-stage">
+                            <h1 class="hero-main-headline hero-headline-slide is-active" data-headline-idx="0" style="margin: 0; font-family: var(--font-heading); font-size: clamp(2.1rem, 5.1vw, 4.6rem); font-weight: 800; letter-spacing: -0.025em; color: #ffffff; line-height: 1.12; width: 100%; text-align: center; text-shadow: 0 3px 18px rgba(0, 0, 0, 0.48);">
+                                <span style="display: block;">Deine Kontakte für</span>
+                                <span style="display: block; margin-top: 0.08rem;">Live-Musik und Events</span>
+                            </h1>
+                        </div>
                     </div>
-                </div>
 
-                <!-- 2/3: Ruhiger grauer 2-Zeilen-Untertitel direkt unter der Überschrift -->
-                <p class="hero-editorial-subtitle" style="margin: clamp(0.75rem, 1.6vh, 1.15rem) auto 0; max-width: 680px; padding: 0 0.75rem; font-family: var(--font-body); font-size: clamp(0.88rem, 1.4vw, 1.12rem); font-weight: 400; line-height: 1.48; color: #cbd5e1; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);">
-                    <span style="display: block;">Hochzeiten, Geburtstage, Firmenfeiern &amp; Co.</span>
-                    <span style="display: block; margin-top: 0.12rem;">Wir bringen Musiker und Veranstalter zusammen.</span>
-                </p>
+                    <div class="hero-lower-content">
+                        <!-- 2/3: Ruhiger grauer 2-Zeilen-Untertitel direkt unter der Überschrift -->
+                        <p class="hero-editorial-subtitle" style="margin: clamp(0.75rem, 1.6vh, 1.15rem) auto 0; max-width: 680px; padding: 0 0.75rem; font-family: var(--font-body); font-size: clamp(0.88rem, 1.4vw, 1.12rem); font-weight: 400; line-height: 1.48; color: #cbd5e1; text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);">
+                            <span style="display: block;">Hochzeiten, Geburtstage, Firmenfeiern &amp; Co.</span>
+                            <span style="display: block; margin-top: 0.12rem;">Wir bringen Musiker und Veranstalter zusammen.</span>
+                        </p>
 
-                <!-- 3/3: Hero CTA Buttons (untereinander, kompakt unter den Bullet-Points) -->
-                <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(1.35rem, 3.2vh, 2.25rem) auto 0; box-sizing: border-box;">
-                    <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
-                        ${window.getHeroCtaHTML('initial')}
+                        <!-- 3/3: Hero CTA Buttons (untereinander, kompakt unter dem Untertitel) -->
+                        <div class="hero-center-stack" style="position: relative; z-index: 25; display: flex; flex-direction: column; align-items: center; width: 100%; max-width: clamp(320px, 58vw, 940px); margin: clamp(1.35rem, 3.2vh, 2.25rem) auto 0; box-sizing: border-box;">
+                            <div id="hero-cta-container" style="width: 100%; box-sizing: border-box;">
+                                ${window.getHeroCtaHTML('initial')}
+                            </div>
+                        </div>
                     </div>
-                </div>
                 </div>
 
                 <!-- Bottom Dock: Legal-Leiste am unteren Bildschirmrand -->
@@ -8366,16 +8362,124 @@ window.MARKET_WELCOME_SPONSOR = {
 
 window.closeMarketWelcomeOverlay = function() {
     const existing = document.getElementById('market-welcome-overlay');
+    const wasRaffle = existing && existing.dataset.overlayKind === 'raffle';
     if (existing) {
         existing.classList.add('is-closing');
         setTimeout(() => {
             if (existing.parentNode) existing.parentNode.removeChild(existing);
+            if (!wasRaffle && window._gigMarketRafflePendingAfterWelcome) {
+                window._gigMarketRafflePendingAfterWelcome = false;
+                if (window.isCurrentlyOnGigMarket && window.isCurrentlyOnGigMarket()) {
+                    window.showGigMarketRaffleOverlay();
+                }
+            }
         }, 180);
     }
     if (window._marketWelcomeEscHandler) {
         document.removeEventListener('keydown', window._marketWelcomeEscHandler);
         window._marketWelcomeEscHandler = null;
     }
+};
+
+window.isCurrentlyOnGigMarket = function() {
+    const hash = window.location.hash || '';
+    const isEventsHash = hash.startsWith('#/events') || hash.startsWith('#events');
+    const isFav = hash.includes('fav=true');
+    return Boolean(isEventsHash && !isFav && document.getElementById('market-items-grid'));
+};
+
+window.cancelGigMarketRaffleTimer = function() {
+    if (window._gigMarketRaffleTimer) {
+        clearTimeout(window._gigMarketRaffleTimer);
+        window._gigMarketRaffleTimer = null;
+    }
+    window._gigMarketRafflePendingAfterWelcome = false;
+};
+
+window.scheduleGigMarketRaffleTimer = function() {
+    try {
+        if (sessionStorage.getItem('gigconnact_gig_raffle_shown') === '1') return;
+    } catch (_) {}
+    if (window._gigMarketRaffleTimer) return;
+    window._gigMarketRaffleTimer = setTimeout(() => {
+        window._gigMarketRaffleTimer = null;
+        if (!window.isCurrentlyOnGigMarket()) return;
+        const welcomeOpen = document.getElementById('market-welcome-overlay');
+        if (welcomeOpen) {
+            window._gigMarketRafflePendingAfterWelcome = true;
+            return;
+        }
+        window.showGigMarketRaffleOverlay();
+    }, 15000);
+};
+
+window.showGigMarketRaffleOverlay = function() {
+    try {
+        if (sessionStorage.getItem('gigconnact_gig_raffle_shown') === '1') return;
+        sessionStorage.setItem('gigconnact_gig_raffle_shown', '1');
+    } catch (_) {}
+
+    const prev = document.getElementById('market-welcome-overlay');
+    if (prev && prev.parentNode) prev.parentNode.removeChild(prev);
+
+    const slides = [
+        {
+            pill: 'Bis 31.03.',
+            icon: 'fa-solid fa-gift',
+            title: '100&nbsp;&euro; Gewinnspiel',
+            desc: 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.',
+            highlight: true
+        }
+    ];
+
+    const overlay = document.createElement('div');
+    overlay.id = 'market-welcome-overlay';
+    overlay.dataset.overlayKind = 'raffle';
+    overlay.className = 'market-welcome-overlay theme-gig';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', '100 € Gewinnspiel');
+    overlay.innerHTML = `
+        <div class="market-welcome-card">
+            <button type="button" class="market-welcome-close-btn" id="market-welcome-close-btn" aria-label="Schließen">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="market-welcome-body">
+                ${window.renderOnboardingCarouselHTML({
+                    id: 'market-welcome-carousel',
+                    theme: 'musician',
+                    slides,
+                    finalLabel: 'Events entdecken',
+                    showControls: true
+                })}
+            </div>
+        </div>
+    `;
+
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) window.closeMarketWelcomeOverlay();
+    });
+
+    document.body.appendChild(overlay);
+
+    const closeBtn = document.getElementById('market-welcome-close-btn');
+    if (closeBtn) closeBtn.addEventListener('click', window.closeMarketWelcomeOverlay);
+
+    const finishAction = () => {
+        window.closeMarketWelcomeOverlay();
+    };
+    window.initOnboardingCarousel(document.getElementById('market-welcome-carousel'), {
+        onFinish: finishAction,
+        onSkip: finishAction
+    });
+
+    if (window._marketWelcomeEscHandler) {
+        document.removeEventListener('keydown', window._marketWelcomeEscHandler);
+    }
+    window._marketWelcomeEscHandler = function(ev) {
+        if (ev.key === 'Escape') window.closeMarketWelcomeOverlay();
+    };
+    document.addEventListener('keydown', window._marketWelcomeEscHandler);
 };
 
 window.navigateToMarketWithWelcome = function(marketType) {
@@ -8519,13 +8623,6 @@ window.showMarketWelcomeOverlay = function(marketType) {
             icon: 'fa-solid fa-paper-plane',
             title: 'Anfragen senden und erhalten',
             desc: 'Sende Veranstaltern direkt und kostenlos Anfragen und erhalte passende Auftritts-Anfragen direkt in dein Postfach.'
-        },
-        {
-            pill: 'Bis 31.03.',
-            icon: 'fa-solid fa-gift',
-            title: '100&nbsp;&euro; Gewinnspiel',
-            desc: 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.',
-            highlight: true
         }
     ] : [
         {
@@ -8538,26 +8635,19 @@ window.showMarketWelcomeOverlay = function(marketType) {
             pill: 'Schritt 1 von 3',
             icon: 'fa-solid fa-magnifying-glass',
             title: 'Live-Acts entdecken',
-            desc: 'Stöbere unverbindlich auf dem <strong style="color: #7c3aed;">Act-Markt</strong> durch Musiker, Bands und DJs nach Genre, Region und Budget.'
+            desc: 'Stöbere unverbindlich auf dem <strong style="color: #2563eb;">Act-Markt</strong> durch Musiker, Bands und DJs nach Genre, Region und Budget.'
         },
         {
             pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
-            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – damit du auf dem <strong style="color: #7c3aed;">Act-Markt</strong> direkt passende Live-Musiker, Bands und DJs kontaktieren kannst.'
+            desc: 'Erstelle in 2 Minuten kostenlos dein Event-Profil – damit du auf dem <strong style="color: #2563eb;">Act-Markt</strong> direkt passende Live-Musiker, Bands und DJs kontaktieren kannst.'
         },
         {
             pill: 'Schritt 3 von 3',
             icon: 'fa-solid fa-paper-plane',
             title: 'Anfragen senden und erhalten',
             desc: 'Kontaktiere passende Live-Acts direkt und kostenlos oder erhalte passende Angebote direkt in dein Postfach.'
-        },
-        {
-            pill: 'Bis 31.03.',
-            icon: 'fa-solid fa-gift',
-            title: '100&nbsp;&euro; Gewinnspiel',
-            desc: 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Event-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.',
-            highlight: true
         }
     ];
 
@@ -22604,6 +22694,10 @@ function navigate(page) {
         }
     }
 
+    if (typeof window.cancelGigMarketRaffleTimer === 'function' && page !== 'events') {
+        window.cancelGigMarketRaffleTimer();
+    }
+
     updateNavbar(page === '', page);
     document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
 
@@ -22633,6 +22727,11 @@ function navigate(page) {
             setActiveLink('link-events');
             if (!window.location.hash.startsWith('#/events') && !window.location.hash.startsWith('#events')) {
                 window.location.hash = '#/events';
+            }
+            if (window.location.hash.includes('fav=true')) {
+                if (typeof window.cancelGigMarketRaffleTimer === 'function') window.cancelGigMarketRaffleTimer();
+            } else {
+                if (typeof window.scheduleGigMarketRaffleTimer === 'function') window.scheduleGigMarketRaffleTimer();
             }
             break;
         case 'musicians':
@@ -22912,13 +23011,13 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">Favoriten</span>
                     </button>
 
-                    <!-- 3. Vermittlungen (Anfragen, Matches & Vermittlungen) -->
-                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Vermittlungen" title="Vermittlungen">
+                    <!-- 3. Kontakte (Anfragen, Matches & Kontakt) -->
+                    <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Kontakte" title="Kontakte">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-paper-plane"></i>
                             ${anfragenBadgeCount > 0 ? `<span class="bottom-bar-badge">${anfragenBadgeCount}</span>` : ''}
                         </div>
-                        <span class="bottom-bar-label">Kontaktvermittlungen</span>
+                        <span class="bottom-bar-label">Kontakte</span>
                     </button>
 
                     <!-- 4. Nachrichten (inkl. GigConnAct-Nachrichten & freigeschaltete Chats) -->
@@ -31886,7 +31985,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (typeof showToast === 'function') {
                 showToast({
                     title: res.data && res.data.alreadyExists ? 'Anfrage bereits vorhanden' : 'Anfrage gesendet!',
-                    message: 'Sobald die Gegenseite akzeptiert, entsteht ein Match im Bereich „Kontaktvermittlungen“.'
+                    message: 'Sobald die Gegenseite akzeptiert, entsteht ein Match im Bereich „Kontakte“.'
                 });
             }
             window.initPlatformMediationsListener();
@@ -31914,22 +32013,29 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         try {
             const fn = firebase.app().functions('europe-west3').httpsCallable('respondToPlatformInquiry');
-            await fn({
+            const res = await fn({
                 mediationId: mediationId,
                 action: action,
                 baseUrl: window.location.origin
             });
+            const isInstantUnlocked = Boolean(res && res.data && res.data.status === 'unlocked');
 
             if (typeof showToast === 'function') {
                 showToast({
-                    title: action === 'accept' ? 'Match erstellt! 🎉' : 'Anfrage abgelehnt',
+                    title: action === 'accept'
+                        ? (isInstantUnlocked ? 'Match & Kontakt freigeschaltet! 🎉' : 'Match erstellt! 🎉')
+                        : 'Anfrage abgelehnt',
                     message: action === 'accept'
-                        ? 'Ihr habt ein Match! Weiter geht es im Tab „Matches“.'
+                        ? (isInstantUnlocked
+                            ? 'Ihr habt ein Match und die Kontaktdaten wurden direkt freigeschaltet!'
+                            : 'Ihr habt ein Match! Weiter geht es im Tab „Matches“.')
                         : 'Die Anfrage wurde abgelehnt.'
                 });
             }
             if (action === 'accept') {
-                window.location.hash = '#/vermittlungen?tab=matches';
+                window.location.hash = isInstantUnlocked
+                    ? '#/vermittlungen?tab=unlocked'
+                    : '#/vermittlungen?tab=matches';
             }
         } catch (err) {
             console.error('[respondToPlatformInquiryUI] Error:', err);
@@ -32411,7 +32517,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <span>Matches</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
-                        <span>Kontaktvermittlungen</span>
+                        <span>Kontakt</span>
                     </button>
                 </div>
 

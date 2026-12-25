@@ -4174,7 +4174,7 @@ async function resolveMusicianContactInfo(db, mus, fallbackCreatorId) {
     };
 }
 
-// Idempotent helper: Unlocks contacts + creates chat + sends emails after 25 € Stripe payment
+// Idempotent helper: Unlocks contacts + creates chat + sends emails (either paid single unlock or Kontaktvermittlungsservice credit)
 async function unlockMediationAfterPayment(mediationId, stripeSession) {
     const db = admin.firestore();
     const medRef = db.collection('mediations').doc(mediationId);
@@ -4189,6 +4189,10 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
         return { alreadyUnlocked: true, chatId: med.chatId, mediation: med };
     }
 
+    const isAutopilotUnlock = Boolean(
+        stripeSession && (stripeSession.unlockedViaAutopilot === true || stripeSession.id === 'autopilot_credit')
+    );
+
     const [evtDoc, musDoc] = await Promise.all([
         db.collection('events').doc(med.eventId).get(),
         db.collection('musicians').doc(med.musicianId).get()
@@ -4199,6 +4203,13 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     const orgContact = await resolveOrganizerContactInfo(db, evt, med.eventCreatorId);
     const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId);
+
+    const autopilotPlanLabel = mus.autopilotPlanName || 'Kontaktvermittlungsservice';
+    const autopilotMaxUnlocks = Number(mus.autopilotMaxUnlocks) || 0;
+    const autopilotNextUsed = (Number(mus.autopilotUnlocksUsed) || 0) + 1;
+    const autopilotCreditText = autopilotMaxUnlocks > 0
+        ? ` (Inklusiv-Kontaktvermittlung ${Math.min(autopilotNextUsed, autopilotMaxUnlocks)} von ${autopilotMaxUnlocks})`
+        : '';
 
     // Find existing chat or create a new one between musicianId and eventId
     let chatId = med.chatId || null;
@@ -4265,9 +4276,10 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
         unlockedAt: now,
         chatId: chatId,
         unlockedContacts: unlockedContacts,
+        unlockedViaAutopilot: isAutopilotUnlock,
         stripeSessionId: (stripeSession && stripeSession.id) || med.stripeSessionId || null,
         stripePaymentIntentId: (stripeSession && stripeSession.payment_intent) || med.stripePaymentIntentId || null,
-        feeAmountCents: MEDIATION_FEE_CENTS,
+        feeAmountCents: isAutopilotUnlock ? 0 : MEDIATION_FEE_CENTS,
         feeCurrency: 'eur'
     };
 
@@ -4279,6 +4291,9 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     // 1. E-Mail an Musiker mit Kontaktdaten des Veranstalters + Chat-Link
     if (musContact.email) {
+        const musIntroParagraph = isAutopilotUnlock
+            ? `<p>gute Neuigkeiten: Ihr habt ein Match für das Event <strong>"${eventName}"</strong>! Da dein <strong>${autopilotPlanLabel}</strong> aktiv ist, wurden die Kontaktdaten und der Chat automatisch und ohne weitere Kosten für dich freigeschaltet${autopilotCreditText}:</p>`
+            : `<p>vielen Dank für deine Kontaktvermittlungsgebühr (${MEDIATION_FEE_DISPLAY}). Die Kontaktdaten für das Event <strong>"${eventName}"</strong> und der Chat sind ab sofort freigeschaltet:</p>`;
         const musHtml = `
             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                 <div style="text-align: center; margin-bottom: 20px;">
@@ -4286,7 +4301,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 </div>
                 <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.4rem; text-align: center;">Vermittlung freigeschaltet! 🎉</h2>
                 <p>Hallo ${musContact.name},</p>
-                <p>vielen Dank für deine Kontaktvermittlungsgebühr (${MEDIATION_FEE_DISPLAY}). Die Kontaktdaten für das Event <strong>"${eventName}"</strong> und der Chat sind ab sofort freigeschaltet:</p>
+                ${musIntroParagraph}
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
                     <div><strong>Event:</strong> ${eventName}</div>
                     <div><strong>Veranstalter:</strong> ${orgContact.name}</div>
@@ -4340,9 +4355,13 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
     // 3. Admin-Benachrichtigung
     await sendEmail({
         to: 'info@gigconnact.de',
-        subject: `[VERMITTLUNG BEZAHLT ${MEDIATION_FEE_DISPLAY}] ${musContact.actName} <-> ${eventName}`,
+        subject: isAutopilotUnlock
+            ? `[VERMITTLUNG FREIGESCHALTET – KONTAKTVERMITTLUNGSSERVICE] ${musContact.actName} <-> ${eventName}`
+            : `[VERMITTLUNG BEZAHLT ${MEDIATION_FEE_DISPLAY}] ${musContact.actName} <-> ${eventName}`,
         html: `
-            <p>Eine ${MEDIATION_FEE_DISPLAY} Vermittlung wurde erfolgreich über Stripe bezahlt und freigeschaltet.</p>
+            ${isAutopilotUnlock
+                ? `<p>Eine Vermittlung wurde automatisch über den gebuchten <strong>${autopilotPlanLabel}</strong>${autopilotCreditText} ohne Einzelgebühr freigeschaltet.</p>`
+                : `<p>Eine ${MEDIATION_FEE_DISPLAY} Vermittlung wurde erfolgreich über Stripe bezahlt und freigeschaltet.</p>`}
             <p><strong>Mediation ID:</strong> ${mediationId}</p>
             <p><strong>Event:</strong> ${eventName} (${orgContact.name} / ${orgContact.email})</p>
             <p><strong>Musiker:</strong> ${musContact.actName} (${musContact.email})</p>
@@ -4786,7 +4805,7 @@ exports.respondToPlatformInquiry = functions
 // 3A. STRIPE CHECKOUT SESSION ERSTELLEN (Nur Musiker, 25,00 € nach Match)
 exports.createMediationCheckoutSession = functions
     .region('europe-west3')
-    .runWith({ secrets: ['STRIPE_SECRET_KEY'] })
+    .runWith({ secrets: ['STRIPE_SECRET_KEY', 'RESEND_API_KEY'] })
     .https.onCall(async (data, context) => {
         if (!context.auth) {
             throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');

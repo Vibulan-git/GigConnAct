@@ -9842,11 +9842,22 @@ html, body {
     z-index: 25;
     width: 100%;
     flex: 1 1 auto;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    justify-items: center;
+    align-items: center;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.hero-lower-content {
+    grid-row: 3;
+    align-self: start;
+    width: 100%;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    padding: 0.5rem 0 clamp(5.5rem, 20vh, 13.5rem);
+    padding-bottom: clamp(0.75rem, 2vh, 1.5rem);
     box-sizing: border-box;
 }
 
@@ -10057,7 +10068,7 @@ html, body {
 
 @media (max-height: 700px) {
     .hero-main-stage {
-        padding: 0.4rem 0 !important;
+        padding: 0 !important;
     }
 
     .hero-cta-card-btn {
@@ -10589,11 +10600,13 @@ html, body {
    Homepage Hero: Permanent Headline + Sleek Glassmorphism Benefit Pills
    ============================================================================ */
 .hero-headline-block {
+    grid-row: 2;
+    align-self: center;
     position: relative;
     z-index: 25;
     width: 100%;
     max-width: min(1160px, 94vw);
-    margin: calc(-1 * clamp(0.45rem, 2vh, 1.65rem)) auto 0;
+    margin: 0 auto;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -10732,8 +10745,8 @@ html, body {
 
 .hero-cta-editorial-btn.is-sub-btn {
     white-space: normal;
-    text-align: left;
-    justify-content: flex-start;
+    text-align: center;
+    justify-content: center;
     line-height: 1.32;
     font-size: clamp(0.9rem, 1.25vw, 1.02rem) !important;
     font-weight: 500 !important;
