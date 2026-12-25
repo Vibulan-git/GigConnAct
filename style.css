@@ -9698,8 +9698,9 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     padding-top: 0.7rem !important;
 }
 
-/* Collapsible excess tag pills inside wizard steps so mobile Back button stays visible */
-.checkbox-tag-grid:not(.is-expanded) .wizard-pill-collapsed {
+/* Collapsible excess tag pills & social link inputs inside wizard steps so mobile Back button stays visible */
+.checkbox-tag-grid:not(.is-expanded) .wizard-pill-collapsed,
+.reg-wizard-step:not(.is-social-expanded) .wizard-social-collapsed {
     display: none !important;
 }
 

@@ -2331,7 +2331,7 @@ const initialEvents = [
 
 const genresList = ["Pop", "Rock", "Electro", "Techno", "House", "Jazz", "Klassik", "Folk", "HipHop", "Metal", "Schlager", "Karneval", "Country", "Blues"];
 const instrumentsList = ["Gesang", "Klavier", "Keyboard", "Synthesizer", "Turntables", "DJ Controller", "Akustikgitarre", "E-Gitarre", "Bass", "Schlagzeug", "Cajon", "Saxophon", "Violine", "Flöte"];
-const eventTypesList = ['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
+const eventTypesList = ['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
 const musicianTypesList = ["Band", "Solo", "DJ", "Duo", "Orchestre", "Trio"];
 
 // ==========================================
@@ -2352,7 +2352,7 @@ function generateRemainingMusicians(existing) {
     const locationsPool = ["München", "Augsburg", "Nürnberg", "Stuttgart", "Hamburg", "Köln", "Frankfurt", "Düsseldorf", "Berlin"];
     const typesPool = ["Band", "Solo", "DJ", "Duo"];
     const daysPool = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    const eventTypesPool = ['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
+    const eventTypesPool = ['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
     const techPool = ["Technik vorhanden", "Technik ist noch unklar", "Technik nicht vorhanden"];
 
     for (let i = existing.length; i < targetCount; i++) {
@@ -2463,7 +2463,7 @@ function generateRemainingEvents(existing) {
     const firstNames = ["Lukas", "Jonas", "Sarah", "Emma", "Tim", "Ben", "Nina", "Leon", "David", "Felix", "Julia", "Laura", "Anna", "Maximilian", "Paul", "Sophia"];
     const lastNames = ["Müller", "Schmidt", "Weber", "Fischer", "Meyer", "Wagner", "Schulz", "Becker", "Hoffmann", "Schäfer"];
     const locationsPool = ["München", "Augsburg", "Nürnberg", "Stuttgart", "Hamburg", "Köln", "Frankfurt", "Düsseldorf", "Berlin"];
-    const eventTypesPool = ['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
+    const eventTypesPool = ['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
     const eventAdjectives = ["Große", "Gemütliche", "Exklusive", "Traditionelle", "Stimmungsvolle", "Moderne"];
     const genresPool = ["Pop", "Rock", "Electro", "Techno", "House", "Jazz", "Klassik", "Schlager", "Karneval"];
     const instrumentsPool = ["E-Gitarre", "Akustikgitarre", "Klavier", "Keyboard", "Schlagzeug", "Gesang"];
@@ -17662,7 +17662,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-event-types', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-event-types">
-                            ${['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(evt => {
+                            ${['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(evt => {
                                 const isChecked = musEventTypes.includes(musCleanTypeStr(evt));
                                 return `
                                     <label class="tag-pill-checkbox ${isChecked ? 'active' : ''}">
@@ -18654,7 +18654,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-org-event-types', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-event-types">
-                            ${['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(t => {
+                            ${['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(t => {
                                 const isChecked = currentTypes.includes(cleanTypeStr(t));
                                 return `
                                     <label class="tag-pill-checkbox">
@@ -19823,7 +19823,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-event-types', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-event-types">
-                                ${['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(evt => `
+                                ${['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(evt => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="eventTypes" value="${evt}">
                                         <span>${evt}</span>
@@ -19988,15 +19988,15 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
-                            </label>
-                            <input type="text" inputmode="url" name="musFacebook" data-optional="true" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
-                        </div>
-                        <div class="form-group" style="margin-bottom: 1rem;">
-                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                                 <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                             </label>
                             <input type="text" inputmode="url" name="musYoutube" data-optional="true" class="input-field" placeholder="z. B. https://www.youtube.com/@deineband">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                                <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            </label>
+                            <input type="text" inputmode="url" name="musFacebook" data-optional="true" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
@@ -20073,7 +20073,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-org-event-types', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-org-event-types">
-                                ${['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(t => `
+                                ${['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(t => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="orgEventTypes" value="${t}">
                                         <span>${t}</span>
@@ -20336,6 +20336,17 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         if (activeBtn) activeBtn.classList.add('active');
     }
 
+    function hideAuthTabButtons() {
+        if (magicTab) magicTab.style.display = 'none';
+        if (registerTab) registerTab.style.display = 'none';
+        const tabsBar = magicTab ? magicTab.closest('.auth-tabs') : (registerTab ? registerTab.closest('.auth-tabs') : null);
+        if (tabsBar) {
+            tabsBar.style.justifyContent = 'flex-end';
+            tabsBar.style.borderBottom = 'none';
+            tabsBar.style.paddingTop = '0.35rem';
+        }
+    }
+
     function showForm(activeForm) {
         [magicForm, registerForm].forEach(f => {
             if (f) f.classList.add('hidden');
@@ -20370,6 +20381,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     if (magicTab) {
         magicTab.addEventListener('click', () => {
             setActiveTab(magicTab);
+            hideAuthTabButtons();
             showForm(magicForm);
             document.getElementById('magic-success-container').style.display = 'none';
             document.getElementById('magic-success-container').innerHTML = '';
@@ -20399,6 +20411,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     if (registerTab) {
         registerTab.addEventListener('click', () => {
             setActiveTab(registerTab);
+            hideAuthTabButtons();
             showForm(registerForm);
             if (!window.registrationMedia) {
                 window.registrationMedia = {
@@ -21963,13 +21976,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste spielst du?');
             makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Wie stellst du dich vor?');
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Erzähle etwas über dich');
 
             makeStep('mus-media', 'musician', [
                 fgOf('#reg-musician-photos-preview'),
                 fgOf('#reg-musician-videos-preview'),
                 fgOf('#reg-musician-audios-preview')
-            ], 'Fotos, Videos oder Hörproben?', {
+            ], 'Welche Medien möchtest du hochladen?', {
                 optional: true,
                 hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
             });
@@ -21977,11 +21990,11 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-social', 'musician', [
                 fgOf('input[name="musWebsite"]'),
                 fgOf('input[name="musInstagram"]'),
-                fgOf('input[name="musFacebook"]'),
                 fgOf('input[name="musYoutube"]'),
+                fgOf('input[name="musFacebook"]'),
                 fgOf('input[name="musSpotify"]'),
                 fgOf('input[name="musSoundcloud"]')
-            ], 'Was soll verlinkt werden?', {
+            ], 'Welche Seiten sollen verlinkt werden?', {
                 optional: true,
                 hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
             });
@@ -26034,7 +26047,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <span onclick="window.toggleSelectAll('grid-org-event-types', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-event-types">
-                            ${['Geburtstag', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Firmenfeier', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(t => `
+                            ${['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'].map(t => `
                                 <label class="tag-pill-checkbox">
                                     <input type="checkbox" name="orgEventTypes" value="${t}">
                                     <span>${t}</span>
@@ -28708,7 +28721,7 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
                 if (xhr.status >= 200 && xhr.status < 300) {
                     showToast({
                         title: "Video hochgeladen ✅",
-                        message: "Das Video wurde erfolgreich und schnell gespeichert."
+                        message: "Das Video wurde erfolgreich gespeichert."
                     });
                     if (callback) callback(signedData.downloadUrl);
                     resolve(signedData.downloadUrl);
@@ -31518,7 +31531,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8: Beschreibung -->
                     <div class="reg-wizard-step" data-step-key="desc">
-                        <h4 class="reg-wizard-question-title">Wie stellst du dich vor?</h4>
+                        <h4 class="reg-wizard-question-title">Erzähle etwas über dich</h4>
                         <div class="form-group">
                             <label>Beschreibung</label>
                             <textarea name="musDescription" id="textarea-mus-inq-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe."></textarea>
@@ -31527,7 +31540,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8b: Fotos, Videos & Hörproben (Optional) -->
                     <div class="reg-wizard-step" data-step-key="media">
-                        <h4 class="reg-wizard-question-title">Fotos, Videos oder Hörproben?</h4>
+                        <h4 class="reg-wizard-question-title">Welche Medien möchtest du hochladen?</h4>
                         <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 0.9rem; line-height: 1.4;">
                             Füge Fotos, Videos oder Hörproben hinzu, damit Veranstalter direkt einen Eindruck von dir bekommen. Du kannst Medien auch jederzeit später im Profil ergänzen.
@@ -31563,7 +31576,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 9: Social Media & Webseite (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
-                        <h4 class="reg-wizard-question-title">Was soll verlinkt werden?</h4>
+                        <h4 class="reg-wizard-question-title">Welche Seiten sollen verlinkt werden?</h4>
                         <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <div class="form-group">
                             <label><i class="fa-solid fa-globe" style="color: #7c3aed;"></i> Webseite</label>
@@ -31574,12 +31587,12 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             <input type="text" inputmode="url" name="musInstagram" class="input-field" placeholder="z. B. https://www.instagram.com/deineband">
                         </div>
                         <div class="form-group">
-                            <label><i class="fa-brands fa-facebook" style="color: #1877f2;"></i> Facebook-Seite</label>
-                            <input type="text" inputmode="url" name="musFacebook" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
-                        </div>
-                        <div class="form-group">
                             <label><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube-Link</label>
                             <input type="text" inputmode="url" name="musYoutube" class="input-field" placeholder="z. B. https://www.youtube.com/@deineband">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-brands fa-facebook" style="color: #1877f2;"></i> Facebook-Seite</label>
+                            <input type="text" inputmode="url" name="musFacebook" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
                         </div>
                         <div class="form-group">
                             <label><i class="fa-brands fa-spotify" style="color: #1db954;"></i> Spotify-Link</label>
@@ -31770,9 +31783,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'technik': 'Bringst du Technik mit?',
         'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
-        'desc': 'Erzähl kurz über dich',
-        'media': 'Fotos, Videos oder Hörproben?',
-        'social': 'Was soll verlinkt werden?',
+        'desc': 'Erzähle etwas über dich',
+        'media': 'Welche Medien möchtest du hochladen?',
+        'social': 'Welche Seiten sollen verlinkt werden?',
         'contact': 'Wie lauten deine Kontaktdaten?',
         'autopilot-plan': 'Welches Paket passt zu dir?'
     };
@@ -33926,23 +33939,23 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste spielst du?');
             makeStep('mus-technik', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Wie stellst du dich vor?');
+            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Erzähle etwas über dich');
             makeStep('mus-media', [
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
                 fgOf('#modal-audios-preview')
-            ], 'Fotos, Videos oder Hörproben?', {
+            ], 'Welche Medien möchtest du hochladen?', {
                 optional: true,
                 hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
             });
             makeStep('mus-social', [
                 fgOf('input[name="website"]'),
                 fgOf('input[name="instagram"]'),
-                fgOf('input[name="facebook"]'),
                 fgOf('input[name="youtube"]'),
+                fgOf('input[name="facebook"]'),
                 fgOf('input[name="spotify"]'),
                 fgOf('input[name="soundcloud"]')
-            ], 'Was soll verlinkt werden?', {
+            ], 'Welche Seiten sollen verlinkt werden?', {
                 optional: true,
                 hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
             });
@@ -34207,27 +34220,37 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const grids = rootEl.querySelectorAll('.reg-wizard-step .checkbox-tag-grid');
         grids.forEach(grid => {
             if (grid.dataset.collapsibleApplied === '1') return;
+            const stepEl = grid.closest('.reg-wizard-step');
+            const stepKey = stepEl && stepEl.dataset ? stepEl.dataset.stepKey : '';
+            const isEventTypesGrid = (
+                grid.id === 'grid-event-types' ||
+                grid.id === 'grid-org-event-types' ||
+                stepKey === 'mus-event-types' ||
+                stepKey === 'org-event-types' ||
+                stepKey === 'agency-event-types'
+            );
+            const limitForGrid = isEventTypesGrid ? 5 : maxVisible;
+
             const pills = Array.from(grid.children).filter(el =>
                 el.classList &&
                 el.classList.contains('tag-pill-checkbox') &&
                 !el.classList.contains('select-all-pill') &&
                 !el.dataset.selectAll
             );
-            if (pills.length <= maxVisible) return;
+            if (pills.length <= limitForGrid) return;
 
             grid.dataset.collapsibleApplied = '1';
             let hiddenCount = 0;
             pills.forEach((pill, idx) => {
                 const inp = pill.querySelector('input[type="checkbox"]');
                 const isChecked = Boolean(inp && inp.checked);
-                if (idx >= maxVisible && !isChecked) {
+                if (idx >= limitForGrid && !isChecked) {
                     pill.classList.add('wizard-pill-collapsed');
                     hiddenCount++;
                 }
             });
             if (hiddenCount <= 0) return;
 
-            const stepEl = grid.closest('.reg-wizard-step');
             const isOrg = Boolean(
                 (stepEl && stepEl.dataset && stepEl.dataset.stepRole === 'organizer') ||
                 grid.closest('.theme-organizer') ||
@@ -34254,6 +34277,45 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (grid.parentNode) {
                 grid.parentNode.insertBefore(btn, grid.nextSibling);
             }
+        });
+
+        // Collapse remaining social link fields (keep Webseite, Instagram, YouTube visible; collapse Facebook, Spotify, SoundCloud)
+        const socialSteps = rootEl.querySelectorAll('.reg-wizard-step[data-step-key="mus-social"], .reg-wizard-step[data-step-key="social"]');
+        socialSteps.forEach(stepEl => {
+            if (stepEl.dataset.socialCollapsibleApplied === '1') return;
+            const groups = Array.from(stepEl.children).filter(el => el.classList && el.classList.contains('form-group'));
+            if (groups.length <= 3) return;
+
+            stepEl.dataset.socialCollapsibleApplied = '1';
+            let hiddenSocialCount = 0;
+            groups.forEach((fg, idx) => {
+                const inp = fg.querySelector('input');
+                const hasVal = Boolean(inp && inp.value && inp.value.trim().length > 0);
+                if (idx >= 3 && !hasVal) {
+                    fg.classList.add('wizard-social-collapsed');
+                    hiddenSocialCount++;
+                }
+            });
+            if (hiddenSocialCount <= 0) return;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'wizard-expand-pills-btn';
+            const setCollapsed = () => {
+                btn.innerHTML = `Weitere Links anzeigen (+${hiddenSocialCount}) <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>`;
+            };
+            const setExpanded = () => {
+                btn.innerHTML = `Weniger anzeigen <i class="fa-solid fa-chevron-up" style="font-size: 0.7rem;"></i>`;
+            };
+            setCollapsed();
+
+            btn.addEventListener('click', () => {
+                const expanded = stepEl.classList.toggle('is-social-expanded');
+                if (expanded) setExpanded();
+                else setCollapsed();
+            });
+
+            stepEl.appendChild(btn);
         });
     };
 })();
