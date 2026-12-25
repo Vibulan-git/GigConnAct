@@ -8464,12 +8464,17 @@ window.cancelGigMarketRaffleTimer = function() {
 };
 
 window.scheduleGigMarketRaffleTimer = function() {
+    if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) {
+        window.cancelGigMarketRaffleTimer();
+        return;
+    }
     try {
         if (sessionStorage.getItem('gigconnact_gig_raffle_shown') === '1') return;
     } catch (_) {}
     if (window._gigMarketRaffleTimer) return;
     window._gigMarketRaffleTimer = setTimeout(() => {
         window._gigMarketRaffleTimer = null;
+        if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) return;
         if (!window.isCurrentlyOnGigMarket()) return;
         const welcomeOpen = document.getElementById('market-welcome-overlay');
         if (welcomeOpen) {
@@ -8481,6 +8486,7 @@ window.scheduleGigMarketRaffleTimer = function() {
 };
 
 window.showGigMarketRaffleOverlay = function() {
+    if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) return;
     try {
         if (sessionStorage.getItem('gigconnact_gig_raffle_shown') === '1') return;
         sessionStorage.setItem('gigconnact_gig_raffle_shown', '1');
@@ -9627,12 +9633,12 @@ function renderMarket(container, type, onNavigate) {
                 <div id="market-filters-wrapper" class="market-filter-card" style="${showOnlyFavorites ? 'display: none !important;' : ''}">
                                         <div class="filter-header-sticky" style="display: flex; align-items: center; position: sticky !important; top: 0.5rem !important; z-index: 50 !important; width: calc(100% - 1.2rem) !important;">
                         <!-- Left: Title -->
-                        <span class="filter-header-title" style="flex: 1; text-align: left; font-family: var(--font-heading); font-weight: 900; font-size: 1.1rem; letter-spacing: -0.3px; display: flex; align-items: center; gap: 0.4rem;">
+                        <span class="filter-header-title" style="flex: 0 0 auto; margin-right: auto; text-align: left; font-family: var(--font-heading); font-weight: 900; font-size: 1.1rem; letter-spacing: -0.3px; display: flex; align-items: center; gap: 0.4rem;">
                             <i class="fa-solid fa-filter" id="desktop-filter-icon" style="transition: color 0.3s ease;"></i> Filter
                         </span>
                         
-                        <!-- Center: Sort and Reset -->
-                        <div class="filter-header-controls" style="display: flex; align-items: center; gap: 1.2rem; justify-content: center; flex: 1;">
+                        <!-- Right group: Sort and Reset next to Checkmark -->
+                        <div class="filter-header-controls" style="display: flex; align-items: center; gap: 0.6rem; justify-content: flex-end; flex: 0 0 auto; margin-left: auto; margin-right: 0.6rem;">
                             <!-- 2. Sortierung inside Filter Sidebar Header -->
                             <div class="market-sort-container-round" style="width: 42px !important; height: 42px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; flex-shrink: 0; position: relative; margin: 0; cursor: pointer; transition: all 0.2s;">
                                 <i class="fa-solid fa-arrow-down-wide-short" style="color: #ffffff; font-size: 1.15rem; pointer-events: none;"></i>
@@ -9651,7 +9657,7 @@ function renderMarket(container, type, onNavigate) {
                         </div>
                         
                         <!-- Right: Close Button (Haken) -->
-                        <div class="filter-header-close-wrapper" style="flex: 1; display: flex; justify-content: flex-end;">
+                        <div class="filter-header-close-wrapper" style="flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;">
                             <button id="btn-close-filters-top" class="btn-close-filters-m" title="Filter anwenden & schließen" type="button" style="width: 42px !important; height: 42px !important; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; border: 1.5px solid rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.22); color: #ffffff; backdrop-filter: blur(10px); transition: all 0.2s; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
                                 <i class="fa-solid fa-check" style="font-size: 1.35rem !important; font-weight: 900; color: #ffffff;"></i>
                             </button>
@@ -15495,6 +15501,7 @@ function renderProfilePage(container) {
 
     const currentActiveProfile = userProfiles.find(p => p.id === activeProfileId);
     const activeProfileName = currentActiveProfile ? (currentActiveProfile.name || currentActiveProfile.title || currentActiveProfile.contactName || (isMusician ? 'Mein Profil' : 'Mein Event')) : fallbackProfileTitle;
+    const displayPhone = u.phone || (currentActiveProfile && (currentActiveProfile.phone || currentActiveProfile.clientPhone)) || (userProfiles.find(p => p && (p.phone || p.clientPhone))?.phone) || (userProfiles.find(p => p && p.clientPhone)?.clientPhone) || '';
 
     container.innerHTML = `
         <div class="profile-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; margin: 0; padding: 0 0 1.15rem; box-sizing: border-box;">
@@ -15558,7 +15565,7 @@ function renderProfilePage(container) {
                         </div>
                         <div class="form-group">
                             <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Telefonnummer</label>
-                            <input type="text" id="prof-phone" class="input-field" value="${u.phone || ''}" required style="margin:0;">
+                            <input type="text" id="prof-phone" class="input-field" value="${displayPhone}" required style="margin:0;">
                             <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem;">
                                 <input type="checkbox" id="prof-hidephone" ${u.hidePhone ? 'checked' : ''} style="cursor: pointer; width: auto; margin: 0; scale: 1.3; transform-origin: left center; margin-right: 0.15rem; accent-color: ${isMusician ? '#7c3aed' : '#2563eb'} !important;">
                                 <label for="prof-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
@@ -31656,7 +31663,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         const fullName = form.elements.fullName.value.trim();
         const email = form.elements.email.value.trim();
         const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
-        const phone = hidePhone ? '' : form.elements.phone.value.trim();
+        const phone = form.elements.phone.value.trim();
         const minB = Math.min(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
         const maxB = Math.max(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
 
@@ -33675,6 +33682,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const stepsHost = document.createElement('div');
         stepsHost.className = 'editor-wizard-steps-host';
 
+        const isEditMode = Boolean(opts.isEdit);
+        const modalHeaderH3 = form.closest('.modal-content')?.querySelector('.modal-header h3') || null;
+        const originalHeaderTitle = modalHeaderH3 ? modalHeaderH3.textContent : '';
+
         const stepEls = [];
         function makeStep(key, elements, questionTitle, stepOpts) {
             const validEls = elements.filter(Boolean);
@@ -33683,7 +33694,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             stepEl.className = 'reg-wizard-step';
             stepEl.dataset.stepKey = key;
             stepEl.dataset.stepRole = roleKey;
-            if (questionTitle) {
+            stepEl.dataset.questionTitle = questionTitle || '';
+            if (questionTitle && isEditMode) {
                 const h4 = document.createElement('h4');
                 h4.className = 'reg-wizard-question-title';
                 h4.textContent = questionTitle;
@@ -33797,7 +33809,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             navDiv.appendChild(submitBtn);
         }
 
-        const isEditMode = Boolean(opts.isEdit);
         let hasEdits = false;
         let readyForDirty = false;
         setTimeout(() => { readyForDirty = true; }, 180);
@@ -33863,6 +33874,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (currentIdx >= stepEls.length) currentIdx = stepEls.length - 1;
 
             stepEls.forEach((el, idx) => el.classList.toggle('is-active', idx === currentIdx));
+
+            if (!isEditMode && modalHeaderH3) {
+                const stepQuestion = stepEls[currentIdx]?.dataset?.questionTitle || '';
+                modalHeaderH3.textContent = stepQuestion || originalHeaderTitle;
+            }
 
             const total = stepEls.length;
             const pct = total > 1 ? Math.round(((currentIdx + 1) / total) * 100) : 100;
