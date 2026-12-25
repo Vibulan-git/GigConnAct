@@ -269,16 +269,23 @@ function validateAndProcessAudio(file, callback, errorCallback, onProgress) {
         };
 
         try {
-            let idToken = null;
-            if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
-                try { idToken = await firebase.auth().currentUser.getIdToken(); } catch (_) {}
+            const getSignedUrlFn = firebase.app().functions('europe-west3').httpsCallable('getSignedMediaUploadUrl');
+            const signedRes = await getSignedUrlFn({
+                mediaType: 'audio',
+                fileName: file.name,
+                contentType: file.type || 'audio/mpeg',
+                fileSize: file.size,
+                origin: window.location.origin
+            });
+            const signedData = signedRes && signedRes.data;
+            if (!signedData || !signedData.uploadUrl || !signedData.downloadUrl) {
+                throw new Error("Keine Upload-URL erhalten");
             }
-            const uploadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o?uploadType=media&name=${encodeURIComponent(filePath)}`;
+
             const xhr = new XMLHttpRequest();
             uploadTask = { cancel: () => { try { xhr.abort(); } catch (_) {} } };
-            xhr.open('POST', uploadUrl, true);
-            xhr.setRequestHeader('Content-Type', file.type || 'audio/mpeg');
-            if (idToken) xhr.setRequestHeader('Authorization', `Firebase ${idToken}`);
+            xhr.open('PUT', signedData.uploadUrl, true);
+            xhr.setRequestHeader('Content-Type', signedData.contentType || file.type || 'audio/mpeg');
 
             xhr.upload.onprogress = (e) => {
                 if (uploadCancelled) return;
@@ -289,16 +296,9 @@ function validateAndProcessAudio(file, callback, errorCallback, onProgress) {
             xhr.onload = () => {
                 if (uploadCancelled) { reject(new Error("Cancelled")); return; }
                 if (xhr.status >= 200 && xhr.status < 300) {
-                    try {
-                        const data = JSON.parse(xhr.responseText);
-                        const token = data.downloadTokens ? `&token=${data.downloadTokens}` : '';
-                        const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(filePath)}?alt=media${token}`;
-                        showToast({ title: "Audio hochgeladen ✅", message: "Die Audio-Datei wurde erfolgreich gespeichert." });
-                        callback({ title: titleWithoutExt, url: downloadUrl });
-                        resolve(downloadUrl);
-                    } catch (_) {
-                        fallbackToSdkAudioUpload();
-                    }
+                    showToast({ title: "Audio hochgeladen ✅", message: "Die Audio-Datei wurde erfolgreich gespeichert." });
+                    callback({ title: titleWithoutExt, url: signedData.downloadUrl });
+                    resolve(signedData.downloadUrl);
                 } else {
                     fallbackToSdkAudioUpload();
                 }
@@ -28668,18 +28668,22 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
             const filePath = `videos/${userId}/${Date.now()}_${cleanFileName}`;
             const bucket = "gigconnact.firebasestorage.app";
 
-            let idToken = null;
-            if (auth && auth.currentUser) {
-                try { idToken = await auth.currentUser.getIdToken(); } catch (_) {}
+            const getSignedUrlFn = firebase.app().functions('europe-west3').httpsCallable('getSignedMediaUploadUrl');
+            const signedRes = await getSignedUrlFn({
+                mediaType: 'video',
+                fileName: file.name,
+                contentType: file.type || 'video/mp4',
+                fileSize: file.size,
+                origin: window.location.origin
+            });
+            const signedData = signedRes && signedRes.data;
+            if (!signedData || !signedData.uploadUrl || !signedData.downloadUrl) {
+                throw new Error("Keine Upload-URL erhalten");
             }
 
-            const uploadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o?uploadType=media&name=${encodeURIComponent(filePath)}`;
             xhr = new XMLHttpRequest();
-            xhr.open('POST', uploadUrl, true);
-            xhr.setRequestHeader('Content-Type', file.type || 'video/mp4');
-            if (idToken) {
-                xhr.setRequestHeader('Authorization', `Firebase ${idToken}`);
-            }
+            xhr.open('PUT', signedData.uploadUrl, true);
+            xhr.setRequestHeader('Content-Type', signedData.contentType || file.type || 'video/mp4');
 
             xhr.upload.onprogress = (e) => {
                 if (uploadCancelled) return;
@@ -28697,32 +28701,14 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
                     return;
                 }
                 if (xhr.status >= 200 && xhr.status < 300) {
-                    try {
-                        const data = JSON.parse(xhr.responseText);
-                        const token = data.downloadTokens ? `&token=${data.downloadTokens}` : '';
-                        const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(filePath)}?alt=media${token}`;
-                        showToast({
-                            title: "Video hochgeladen ✅",
-                            message: "Das Video wurde erfolgreich und schnell gespeichert."
-                        });
-                        if (callback) callback(downloadUrl);
-                        resolve(downloadUrl);
-                    } catch (parseErr) {
-                        if (typeof firebase !== 'undefined' && firebase.storage) {
-                            firebase.storage().ref(filePath).getDownloadURL().then(url => {
-                                if (callback) callback(url);
-                                resolve(url);
-                            }).catch(() => {
-                                if (errorCallback) errorCallback();
-                                reject(parseErr);
-                            });
-                        } else {
-                            if (errorCallback) errorCallback();
-                            reject(parseErr);
-                        }
-                    }
+                    showToast({
+                        title: "Video hochgeladen ✅",
+                        message: "Das Video wurde erfolgreich und schnell gespeichert."
+                    });
+                    if (callback) callback(signedData.downloadUrl);
+                    resolve(signedData.downloadUrl);
                 } else {
-                    console.warn("Direct upload returned HTTP status:", xhr.status, "- attempting SDK put fallback");
+                    console.warn("Direct signed upload returned HTTP status:", xhr.status, "- attempting SDK put fallback");
                     fallbackToSdkUpload();
                 }
             };
@@ -28732,7 +28718,7 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
                     reject(new Error("Cancelled"));
                     return;
                 }
-                console.warn("Direct upload network error - attempting SDK put fallback");
+                console.warn("Direct signed upload network error - attempting SDK put fallback");
                 fallbackToSdkUpload();
             };
 

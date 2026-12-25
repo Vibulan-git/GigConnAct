@@ -7967,6 +7967,65 @@ exports.confirmOnboardingHttp = functions
         }
     });
 
+/**
+ * Generates a direct GCS resumable upload session URL (with origin CORS & download token)
+ * so browsers can stream large video/audio files directly via a single PUT without 256 KB SDK chunking.
+ */
+exports.getSignedMediaUploadUrl = functions
+    .region('europe-west3')
+    .https.onCall(async (data, context) => {
+        const mediaType = data && data.mediaType === 'audio' ? 'audio' : 'video';
+        const rawFileName = (data && data.fileName) ? String(data.fileName) : (mediaType === 'audio' ? 'audio.mp3' : 'video.mp4');
+        const cleanFileName = rawFileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || (mediaType === 'audio' ? 'audio.mp3' : 'video.mp4');
+        const fileSize = Number(data && data.fileSize) || 0;
+        const maxBytes = mediaType === 'audio' ? 100 * 1024 * 1024 : 200 * 1024 * 1024;
+        if (fileSize > maxBytes) {
+            throw new functions.https.HttpsError('invalid-argument', `Datei zu groß (max. ${Math.round(maxBytes / (1024 * 1024))} MB).`);
+        }
+
+        const defaultContentType = mediaType === 'audio' ? 'audio/mpeg' : 'video/mp4';
+        const rawContentType = (data && data.contentType) ? String(data.contentType).trim() : '';
+        const safeContentType = (/^(video|audio)\/[a-zA-Z0-9.+-]+$/i.test(rawContentType)) ? rawContentType : defaultContentType;
+
+        const reqOrigin = (data && data.origin)
+            ? String(data.origin).trim()
+            : (context.rawRequest && context.rawRequest.headers && context.rawRequest.headers.origin ? String(context.rawRequest.headers.origin).trim() : 'https://gigconnact.de');
+        const safeOrigin = /^https?:\/\/[^/\s]+$/i.test(reqOrigin) ? reqOrigin : 'https://gigconnact.de';
+
+        const uid = (context.auth && context.auth.uid) ? context.auth.uid : 'anonymous';
+        const folder = mediaType === 'audio' ? 'audios' : 'videos';
+        const randSuffix = crypto.randomBytes(4).toString('hex');
+        const filePath = `${folder}/${uid}/${Date.now()}_${randSuffix}_${cleanFileName}`;
+        const downloadToken = crypto.randomBytes(16).toString('hex');
+
+        const bucket = admin.storage().bucket();
+        const file = bucket.file(filePath);
+
+        try {
+            const [uploadUrl] = await file.createResumableUpload({
+                origin: safeOrigin,
+                metadata: {
+                    contentType: safeContentType,
+                    metadata: {
+                        firebaseStorageDownloadTokens: downloadToken
+                    }
+                }
+            });
+
+            const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(filePath)}?alt=media&token=${downloadToken}`;
+            return {
+                uploadUrl,
+                downloadUrl,
+                filePath,
+                contentType: safeContentType
+            };
+        } catch (err) {
+            console.error('[getSignedMediaUploadUrl] Error:', err);
+            throw new functions.https.HttpsError('internal', 'Upload-URL konnte nicht erstellt werden.');
+        }
+    });
+
+
 
 
 
