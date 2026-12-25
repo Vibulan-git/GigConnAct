@@ -4228,31 +4228,35 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     const now = new Date().toISOString();
     if (!chatId) {
-        chatId = `chat_${med.musicianId}_${med.eventId}_${Date.now()}`;
-        const participants = Array.from(new Set([
-            med.musicianId,
-            med.eventId,
-            med.musicianCreatorId,
-            med.eventCreatorId
-        ].filter(Boolean)));
+        const deterministicChatId = `chat_${med.musicianId}_${med.eventId}`;
+        const existingDetDoc = await db.collection('chats').doc(deterministicChatId).get();
+        chatId = deterministicChatId;
+        if (!existingDetDoc.exists) {
+            const participants = Array.from(new Set([
+                med.musicianId,
+                med.eventId,
+                med.musicianCreatorId,
+                med.eventCreatorId
+            ].filter(Boolean)));
 
-        await db.collection('chats').doc(chatId).set({
-            id: chatId,
-            participants: participants,
-            eventId: med.eventId,
-            musicianId: med.musicianId,
-            mediationId: mediationId,
-            unlockedByPayment: true,
-            updatedAt: now,
-            initiatorId: med.musicianId,
-            messages: [
-                {
-                    senderId: 'system',
-                    text: `Vermittlung abgeschlossen! Die Kontaktdaten wurden freigegeben und ihr könnt jetzt direkt hier miteinander chatten.`,
-                    timestamp: now
-                }
-            ]
-        });
+            await db.collection('chats').doc(chatId).set({
+                id: chatId,
+                participants: participants,
+                eventId: med.eventId,
+                musicianId: med.musicianId,
+                mediationId: mediationId,
+                unlockedByPayment: true,
+                updatedAt: now,
+                initiatorId: med.musicianId,
+                messages: [
+                    {
+                        senderId: 'system',
+                        text: `Vermittlung abgeschlossen! Die Kontaktdaten wurden freigegeben und ihr könnt jetzt direkt hier miteinander chatten.`,
+                        timestamp: now
+                    }
+                ]
+            });
+        }
     }
 
     const unlockedContacts = {

@@ -24568,9 +24568,66 @@ function renderPostbox(container) {
                 if (!myUserIds.includes('gigconnact@gmail.com')) myUserIds.push('gigconnact@gmail.com');
             }
 
-            let chats = (state.chats || []).filter(c => 
+            const rawFilteredChats = (state.chats || []).filter(c => 
                 c && c.participants && Array.isArray(c.participants) && c.participants.some(pid => myUserIds.includes(pid))
-            ).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+            );
+
+            // Deduplicate by chat ID and by conversation partner/event (keeps the chat with real messages / latest activity)
+            const dedupByKey = new Map();
+            const getChatScore = (c) => {
+                const msgs = Array.isArray(c.messages) ? c.messages : [];
+                const realMsgs = msgs.filter(m => m && m.senderId !== 'system').length;
+                const ts = new Date(c.updatedAt || 0).getTime() || 0;
+                return { realMsgs, totalMsgs: msgs.length, ts };
+            };
+            const isBetterChat = (candidate, existing) => {
+                const a = getChatScore(candidate);
+                const b = getChatScore(existing);
+                if (a.realMsgs !== b.realMsgs) return a.realMsgs > b.realMsgs;
+                if (a.totalMsgs !== b.totalMsgs) return a.totalMsgs > b.totalMsgs;
+                return a.ts > b.ts;
+            };
+            const getConversationKey = (c) => {
+                const parts = Array.isArray(c.participants) ? c.participants : [];
+                if (parts.includes('system')) return `sys:${c.id}`;
+                const cpId = parts.find(id => !myUserIds.includes(id)) || parts.find(id => id !== currentUserId) || parts[0] || '';
+                if (c.isGigConnActOfficial || cpId === 'gigconnact-official' || (c.id && String(c.id).startsWith('chat_gigconnact_'))) {
+                    return 'official:gigconnact';
+                }
+                const cMus = (state.musicians || []).find(m => m && (m.id === c.musicianId || m.id === cpId));
+                const cOrg = (state.events || []).find(e => e && ((c.eventId && e.id === c.eventId) || e.id === cpId || e.creatorId === cpId));
+                if (isMusician && cOrg) return `evt:${cOrg.id}`;
+                if (!isMusician && cMus && cOrg) return `pair:${cMus.id}:${cOrg.id}`;
+                if (!isMusician && cMus) return `mus:${cMus.id}`;
+                if (c.musicianId && c.eventId) return `pair:${c.musicianId}:${c.eventId}`;
+                if (c.eventId) return `evt:${c.eventId}`;
+                if (cpId) return `cp:${cpId}`;
+                return `id:${c.id}`;
+            };
+
+            const duplicateRedirectMap = new Map();
+            rawFilteredChats.forEach(c => {
+                const key = getConversationKey(c);
+                if (!dedupByKey.has(key)) {
+                    dedupByKey.set(key, c);
+                } else {
+                    const prev = dedupByKey.get(key);
+                    if (isBetterChat(c, prev)) {
+                        duplicateRedirectMap.set(prev.id, c.id);
+                        dedupByKey.set(key, c);
+                    } else {
+                        duplicateRedirectMap.set(c.id, prev.id);
+                    }
+                }
+            });
+
+            if (activeChatId && duplicateRedirectMap.has(activeChatId)) {
+                activeChatId = duplicateRedirectMap.get(activeChatId);
+                window.postboxActiveChatId = activeChatId;
+            }
+
+            let chats = Array.from(dedupByKey.values())
+                .sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
 
             if (activeChatId && !chats.some(c => c && c.id === activeChatId)) {
                 const fallbackChat = (state.chats || []).find(c => c && c.id === activeChatId);
