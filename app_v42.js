@@ -20271,9 +20271,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <label>Telefonnummer <span style="font-weight: 500; font-size: 0.78rem; color: var(--text-muted);">(optional)</span></label>
                             <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem;">
-                                <input type="checkbox" name="showPhone" id="input-reg-showphone" checked style="width: auto; margin: 0; cursor: pointer;" onchange="const hp = document.getElementById('input-reg-hidephone'); if (hp) hp.checked = !this.checked;">
-                                <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="display: none;">
-                                <label for="input-reg-showphone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Vermittlung sichtbar</label>
+                                <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="width: auto; margin: 0; cursor: pointer;">
+                                <label for="input-reg-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
                             </div>
                         </div>
                     </div>
@@ -22057,7 +22056,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const anyFilled = Boolean(web || ig || fb || yt || sp || sc);
             btnNext.innerHTML = anyFilled
                 ? 'Weiter'
-                : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
+                : 'Überspringen';
         }
 
         ['musWebsite', 'musInstagram', 'musFacebook', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(name => {
@@ -26246,8 +26245,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <label>Telefonnummer <span style="font-weight: 500; font-size: 0.78rem; color: var(--text-muted);">(optional)</span></label>
                             <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.45rem;">
-                                <input type="checkbox" name="showPhone" id="chk-agency-show-phone" checked style="width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #2563eb;">
-                                <label for="chk-agency-show-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Vermittlung sichtbar</label>
+                                <input type="checkbox" name="hidePhone" id="chk-agency-hide-phone" style="width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #2563eb;">
+                                <label for="chk-agency-hide-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
                             </div>
                         </div>
                     </div>
