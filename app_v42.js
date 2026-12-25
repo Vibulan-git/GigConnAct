@@ -21968,7 +21968,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         const musFieldsRoot = document.getElementById('reg-fields-musician');
         if (musFieldsRoot) {
             makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')], 'Wie lautet dein Musikername?');
-            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')], 'Wie weit bist du bereit zu fahren?');
+            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]')], 'Wo wohnst du?');
+            makeStep('mus-radius', 'musician', [fgOf('input[name="radius"]')], 'Wie weit fährst du für Gigs?');
             makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
             makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
             makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
@@ -31428,7 +31429,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 2: Standort -->
                     <div class="reg-wizard-step" data-step-key="location">
-                        <h4 class="reg-wizard-question-title">Wie weit bist du bereit zu fahren?</h4>
+                        <h4 class="reg-wizard-question-title">Wo wohnst du?</h4>
                         <div class="form-group">
                             <label>Dein Standort</label>
                             <input type="text" name="musLocation" id="input-mus-inq-location" class="input-field" placeholder="z. B. München" autocomplete="off" style="width: 100%;">
@@ -31779,7 +31780,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const musStepTitles = {
         'intro': '',
         'name': 'Wie lautet dein Musikername?',
-        'location': 'Wie weit bist du bereit zu fahren?',
+        'location': 'Wo wohnst du?',
         'type': 'Welcher Musiker-Typ bist du?',
         'genres': 'Welche Genres spielst du?',
         'instruments': 'Welche Instrumente spielst du?',
@@ -33932,7 +33933,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (!isOrg) {
             // Exakte Reihenfolge & einzeilige Fragen wie in der Musiker-Registrierung
             makeStep('mus-name', [fgOf('input[name="bandName"]')], 'Wie lautet dein Musikername?');
-            makeStep('mus-location', [fgOf('input[name="location"]'), fgOf('input[name="radius"]')], 'Wie weit bist du bereit zu fahren?');
+            makeStep('mus-location', [fgOf('input[name="location"]')], 'Wo wohnst du?');
+            makeStep('mus-radius', [fgOf('input[name="radius"]')], 'Wie weit fährst du für Gigs?');
             makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
             makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
             makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');

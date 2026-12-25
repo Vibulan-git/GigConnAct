@@ -3935,8 +3935,8 @@ body.page-recommendation.landing-page-active #app-main {
 #auth-register-form .slider-value-display label,
 #musician-editor-form .form-group label:not(.tag-pill-checkbox),
 #musician-editor-form .slider-value-display label {
-    color: var(--color-purple) !important;
-    font-weight: 800 !important;
+    color: var(--text-muted) !important;
+    font-weight: 700 !important;
 }
 
 /* Selected checkboxes in musician registration and editor should be purple */
@@ -4111,7 +4111,8 @@ body.page-recommendation.landing-page-active #app-main {
 #auth-register-form.role-organizer-active .slider-value-display label,
 #event-editor-form .form-group label:not(.tag-pill-checkbox),
 #event-editor-form .slider-value-display label {
-    color: #2563eb !important; /* dunkelblau text instead of light blue */
+    color: var(--text-muted) !important;
+    font-weight: 700 !important;
 }
 
 /* Make slider labels color follow active mode */
