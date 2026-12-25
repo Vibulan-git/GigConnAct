@@ -6836,6 +6836,28 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                 });
             }
 
+            const photosArr = Array.isArray(musicianData.photos)
+                ? musicianData.photos.filter(p => typeof p === 'string' && !p.startsWith('loading') && p.trim().length > 0)
+                : [];
+            const videosArr = Array.isArray(musicianData.videos)
+                ? musicianData.videos.filter(v => v && v.url && v.url !== 'loading').map(v => ({
+                    url: typeof v === 'string' ? v : String(v.url || ''),
+                    title: typeof v === 'string' ? '' : String(v.title || '')
+                }))
+                : [];
+            const audiosArr = Array.isArray(musicianData.audios || musicianData.audio)
+                ? (musicianData.audios || musicianData.audio).filter(a => a && a.url && a.url !== 'loading').map(a => ({
+                    url: typeof a === 'string' ? a : String(a.url || ''),
+                    title: typeof a === 'string' ? '' : String(a.title || '')
+                }))
+                : [];
+            const cleanWebsite = musicianData.website ? String(musicianData.website).trim() : '';
+            const cleanInstagram = musicianData.instagram ? String(musicianData.instagram).trim() : '';
+            const cleanFacebook = musicianData.facebook ? String(musicianData.facebook).trim() : '';
+            const cleanYoutube = musicianData.youtube ? String(musicianData.youtube).trim() : '';
+            const cleanSpotify = musicianData.spotify ? String(musicianData.spotify).trim() : '';
+            const cleanSoundcloud = musicianData.soundcloud ? String(musicianData.soundcloud).trim() : '';
+
             const musRecord = {
                 id: musicianId,
                 creatorId: uid,
@@ -6853,10 +6875,25 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                 maxBudget: Number(musicianData.maxBudget) || 0,
                 budget: Number(musicianData.maxBudget) || Number(musicianData.minBudget) || 0,
                 description: musicianData.description ? String(musicianData.description).trim() : '',
-                website: musicianData.website ? String(musicianData.website).trim() : '',
-                youtube: musicianData.youtube ? String(musicianData.youtube).trim() : '',
-                spotify: musicianData.spotify ? String(musicianData.spotify).trim() : '',
-                soundcloud: musicianData.soundcloud ? String(musicianData.soundcloud).trim() : '',
+                profilePic: photosArr[0] || '',
+                image: photosArr[0] || '',
+                photos: photosArr,
+                videos: videosArr,
+                audio: audiosArr,
+                website: cleanWebsite,
+                instagram: cleanInstagram,
+                facebook: cleanFacebook,
+                youtube: cleanYoutube,
+                spotify: cleanSpotify,
+                soundcloud: cleanSoundcloud,
+                socialLinks: {
+                    website: cleanWebsite,
+                    instagram: cleanInstagram,
+                    facebook: cleanFacebook,
+                    youtube: cleanYoutube,
+                    spotify: cleanSpotify,
+                    soundcloud: cleanSoundcloud
+                },
                 contactName: contactName || bandName,
                 email: emailRaw,
                 phone: phoneRaw,

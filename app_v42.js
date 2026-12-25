@@ -861,6 +861,26 @@ window.validateSocialUrl = function(platform, rawUrl) {
                 };
             }
             return { valid: true, cleanUrl: url };
+        } else if (platform === 'instagram') {
+            const isIg = host === 'instagram.com' || host.endsWith('.instagram.com') || host === 'instagr.am' || host.endsWith('.instagr.am');
+            if (!isIg) {
+                return {
+                    valid: false,
+                    cleanUrl: '',
+                    error: 'Bitte gib einen gültigen Instagram-Link ein (z. B. https://www.instagram.com/deineband)'
+                };
+            }
+            return { valid: true, cleanUrl: url };
+        } else if (platform === 'facebook') {
+            const isFb = host === 'facebook.com' || host.endsWith('.facebook.com') || host === 'fb.com' || host.endsWith('.fb.com') || host === 'fb.me' || host.endsWith('.fb.me');
+            if (!isFb) {
+                return {
+                    valid: false,
+                    cleanUrl: '',
+                    error: 'Bitte gib einen gültigen Facebook-Link ein (z. B. https://www.facebook.com/deineband)'
+                };
+            }
+            return { valid: true, cleanUrl: url };
         }
         return { valid: true, cleanUrl: url };
     } catch (e) {
@@ -3812,10 +3832,16 @@ class StateManager {
                             credits: 0,
                             unlockedContacts: [],
                             socialLinks: {
+                                website: pendingReg.website || (pendingReg.socialLinks && pendingReg.socialLinks.website) || "",
+                                instagram: pendingReg.instagram || (pendingReg.socialLinks && pendingReg.socialLinks.instagram) || "",
+                                facebook: pendingReg.facebook || (pendingReg.socialLinks && pendingReg.socialLinks.facebook) || "",
                                 youtube: pendingReg.youtube || (pendingReg.socialLinks && pendingReg.socialLinks.youtube) || "",
                                 spotify: pendingReg.spotify || (pendingReg.socialLinks && pendingReg.socialLinks.spotify) || "",
                                 soundcloud: pendingReg.soundcloud || (pendingReg.socialLinks && pendingReg.socialLinks.soundcloud) || ""
                             },
+                            website: pendingReg.website || (pendingReg.socialLinks && pendingReg.socialLinks.website) || "",
+                            instagram: pendingReg.instagram || (pendingReg.socialLinks && pendingReg.socialLinks.instagram) || "",
+                            facebook: pendingReg.facebook || (pendingReg.socialLinks && pendingReg.socialLinks.facebook) || "",
                             youtube: pendingReg.youtube || (pendingReg.socialLinks && pendingReg.socialLinks.youtube) || "",
                             spotify: pendingReg.spotify || (pendingReg.socialLinks && pendingReg.socialLinks.spotify) || "",
                             soundcloud: pendingReg.soundcloud || (pendingReg.socialLinks && pendingReg.socialLinks.soundcloud) || "",
@@ -16726,7 +16752,7 @@ window.showSocialLinkOrganizerNotice = function() {
     if (typeof showToast === 'function') {
         showToast({
             title: "Veranstalter-Berechtigung erforderlich 🔒",
-            message: "Social-Media-Links (YouTube, Spotify, SoundCloud) sind nur für eingeloggte Veranstalter aufrufbar.",
+            message: "Social-Media-Links (Instagram, Facebook, YouTube, Spotify, SoundCloud) sind nur für eingeloggte Veranstalter aufrufbar.",
             type: "info"
         });
     }
@@ -16737,11 +16763,12 @@ function renderTileMusicianSocialIcons(item, isOrganizerLoggedIn) {
     const sl = item.socialLinks || {};
     const web = (item.website || sl.website || '').trim();
     const ig = (item.instagram || sl.instagram || '').trim();
+    const fb = (item.facebook || sl.facebook || '').trim();
     const yt = (item.youtube || sl.youtube || '').trim();
     const sp = (item.spotify || sl.spotify || '').trim();
     const sc = (item.soundcloud || sl.soundcloud || '').trim();
 
-    if (!web && !ig && !yt && !sp && !sc) return '';
+    if (!web && !ig && !fb && !yt && !sp && !sc) return '';
 
     const socialItems = [];
     if (web) {
@@ -16759,6 +16786,15 @@ function renderTileMusicianSocialIcons(item, isOrganizerLoggedIn) {
             type: 'instagram',
             title: 'Instagram Profil öffnen',
             icon: 'fa-brands fa-instagram',
+            url: url
+        });
+    }
+    if (fb) {
+        const url = /^https?:\/\//i.test(fb) ? fb : `https://${fb}`;
+        socialItems.push({
+            type: 'facebook',
+            title: 'Facebook-Seite öffnen',
+            icon: 'fa-brands fa-facebook',
             url: url
         });
     }
@@ -17542,12 +17578,24 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                         <div id="modal-audios-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
                     </div>
 
-                    <!-- Social Media & Web Links (Webseite, YouTube, Spotify, SoundCloud) -->
+                    <!-- Social Media & Web Links (Webseite, Instagram, Facebook, YouTube, Spotify, SoundCloud) -->
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                             <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                         </label>
                         <input type="text" inputmode="url" name="website" data-optional="true" class="input-field" placeholder="https://www.deineband.de" value="${musicianObj?.website || musicianObj?.socialLinks?.website || ''}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                            <i class="fa-brands fa-instagram" style="color: #e1306c; font-size: 1.05rem;"></i> Instagram-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                        </label>
+                        <input type="text" inputmode="url" name="instagram" data-optional="true" class="input-field" placeholder="https://www.instagram.com/deineband" value="${musicianObj?.instagram || musicianObj?.socialLinks?.instagram || ''}">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 1rem;">
+                        <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                            <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                        </label>
+                        <input type="text" inputmode="url" name="facebook" data-optional="true" class="input-field" placeholder="https://www.facebook.com/deineband" value="${musicianObj?.facebook || musicianObj?.socialLinks?.facebook || ''}">
                     </div>
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
@@ -18111,6 +18159,8 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         };
 
         const rawWeb = (formData.get('website') || '').trim();
+        const rawIg = (formData.get('instagram') || '').trim();
+        const rawFb = (formData.get('facebook') || '').trim();
         const rawYt = (formData.get('youtube') || '').trim();
         const rawSp = (formData.get('spotify') || '').trim();
         const rawSc = (formData.get('soundcloud') || '').trim();
@@ -18119,6 +18169,20 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         if (!webRes.valid) {
             showToast({ title: "Ungültiger Webseiten-Link ⚠️", message: webRes.error, type: "error" });
             markInvalid(form.querySelector('input[name="website"]'));
+            return;
+        }
+
+        const igRes = window.validateSocialUrl('instagram', rawIg);
+        if (!igRes.valid) {
+            showToast({ title: "Ungültiger Instagram-Link ⚠️", message: igRes.error, type: "error" });
+            markInvalid(form.querySelector('input[name="instagram"]'));
+            return;
+        }
+
+        const fbRes = window.validateSocialUrl('facebook', rawFb);
+        if (!fbRes.valid) {
+            showToast({ title: "Ungültiger Facebook-Link ⚠️", message: fbRes.error, type: "error" });
+            markInvalid(form.querySelector('input[name="facebook"]'));
             return;
         }
 
@@ -18170,11 +18234,15 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             minPublikum: parseInt(form.querySelector('#edit-input-publikum-min')?.value) || 0,
             maxPublikum: parseInt(form.querySelector('#edit-input-publikum-max')?.value) || 500,
             website: webRes.cleanUrl,
+            instagram: igRes.cleanUrl,
+            facebook: fbRes.cleanUrl,
             youtube: ytRes.cleanUrl,
             spotify: spRes.cleanUrl,
             soundcloud: scRes.cleanUrl,
             socialLinks: {
                 website: webRes.cleanUrl,
+                instagram: igRes.cleanUrl,
+                facebook: fbRes.cleanUrl,
                 youtube: ytRes.cleanUrl,
                 spotify: spRes.cleanUrl,
                 soundcloud: scRes.cleanUrl
@@ -19663,12 +19731,24 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <div id="reg-musician-audios-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
                         </div>
 
-                        <!-- Social Media & Web Links (Webseite, YouTube, Spotify, SoundCloud) -->
+                        <!-- Social Media & Web Links (Webseite, Instagram, Facebook, YouTube, Spotify, SoundCloud) -->
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
                                 <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
                             </label>
                             <input type="text" inputmode="url" name="musWebsite" data-optional="true" class="input-field" placeholder="z. B. https://www.deineband.de">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                                <i class="fa-brands fa-instagram" style="color: #e1306c; font-size: 1.05rem;"></i> Instagram-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            </label>
+                            <input type="text" inputmode="url" name="musInstagram" data-optional="true" class="input-field" placeholder="z. B. https://www.instagram.com/deineband">
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
+                                <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            </label>
+                            <input type="text" inputmode="url" name="musFacebook" data-optional="true" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
@@ -20329,7 +20409,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     });
 
     function toggleRequired(container, isRequired) {
-        const optionalNames = ['musLocation', 'orgLocationSearch', 'musWebsite', 'musYoutube', 'musSpotify', 'musSoundcloud', 'website', 'youtube', 'spotify', 'soundcloud'];
+        const optionalNames = ['musLocation', 'orgLocationSearch', 'musWebsite', 'musInstagram', 'musFacebook', 'musYoutube', 'musSpotify', 'musSoundcloud', 'website', 'instagram', 'facebook', 'youtube', 'spotify', 'soundcloud'];
         container.querySelectorAll('input, select, textarea').forEach(el => {
             if (isRequired) {
                 if (optionalNames.includes(el.name) || el.hasAttribute('data-optional') || el.id === 'input-org-location-search' || el.id === 'input-mus-location-search') {
@@ -21087,6 +21167,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     title: typeof a === 'string' ? '' : String(a.title || '')
                 }));
             const rawMusWebsite = (registerForm.elements.musWebsite?.value || '').trim();
+            const rawMusInstagram = (registerForm.elements.musInstagram?.value || '').trim();
+            const rawMusFacebook = (registerForm.elements.musFacebook?.value || '').trim();
             const rawMusYoutube = (registerForm.elements.musYoutube?.value || '').trim();
             const rawMusSpotify = (registerForm.elements.musSpotify?.value || '').trim();
             const rawMusSoundcloud = (registerForm.elements.musSoundcloud?.value || '').trim();
@@ -21094,6 +21176,16 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const musWebRes = rawMusWebsite ? window.validateSocialUrl('website', rawMusWebsite) : { valid: true, cleanUrl: '' };
             if (!musWebRes.valid) {
                 showValidationError(registerForm.elements.musWebsite, null, musWebRes.error);
+                return;
+            }
+            const musIgRes = rawMusInstagram ? window.validateSocialUrl('instagram', rawMusInstagram) : { valid: true, cleanUrl: '' };
+            if (!musIgRes.valid) {
+                showValidationError(registerForm.elements.musInstagram, null, musIgRes.error);
+                return;
+            }
+            const musFbRes = rawMusFacebook ? window.validateSocialUrl('facebook', rawMusFacebook) : { valid: true, cleanUrl: '' };
+            if (!musFbRes.valid) {
+                showValidationError(registerForm.elements.musFacebook, null, musFbRes.error);
                 return;
             }
             const musYtRes = rawMusYoutube ? window.validateSocialUrl('youtube', rawMusYoutube) : { valid: true, cleanUrl: '' };
@@ -21113,11 +21205,15 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             }
 
             payload.website = musWebRes.cleanUrl;
+            payload.instagram = musIgRes.cleanUrl;
+            payload.facebook = musFbRes.cleanUrl;
             payload.youtube = musYtRes.cleanUrl;
             payload.spotify = musSpRes.cleanUrl;
             payload.soundcloud = musScRes.cleanUrl;
             payload.socialLinks = {
                 website: musWebRes.cleanUrl,
+                instagram: musIgRes.cleanUrl,
+                facebook: musFbRes.cleanUrl,
                 youtube: musYtRes.cleanUrl,
                 spotify: musSpRes.cleanUrl,
                 soundcloud: musScRes.cleanUrl
@@ -21359,10 +21455,16 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         credits: 0,
                         unlockedContacts: [],
                         socialLinks: {
+                            website: payload.website || (payload.socialLinks && payload.socialLinks.website) || "",
+                            instagram: payload.instagram || (payload.socialLinks && payload.socialLinks.instagram) || "",
+                            facebook: payload.facebook || (payload.socialLinks && payload.socialLinks.facebook) || "",
                             youtube: payload.youtube || (payload.socialLinks && payload.socialLinks.youtube) || "",
                             spotify: payload.spotify || (payload.socialLinks && payload.socialLinks.spotify) || "",
                             soundcloud: payload.soundcloud || (payload.socialLinks && payload.socialLinks.soundcloud) || ""
                         },
+                        website: payload.website || (payload.socialLinks && payload.socialLinks.website) || "",
+                        instagram: payload.instagram || (payload.socialLinks && payload.socialLinks.instagram) || "",
+                        facebook: payload.facebook || (payload.socialLinks && payload.socialLinks.facebook) || "",
                         youtube: payload.youtube || (payload.socialLinks && payload.socialLinks.youtube) || "",
                         spotify: payload.spotify || (payload.socialLinks && payload.socialLinks.spotify) || "",
                         soundcloud: payload.soundcloud || (payload.socialLinks && payload.socialLinks.soundcloud) || "",
@@ -21637,6 +21739,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
             makeStep('mus-social', 'musician', [
                 fgOf('input[name="musWebsite"]'),
+                fgOf('input[name="musInstagram"]'),
+                fgOf('input[name="musFacebook"]'),
                 fgOf('input[name="musYoutube"]'),
                 fgOf('input[name="musSpotify"]'),
                 fgOf('input[name="musSoundcloud"]')
@@ -21705,16 +21809,18 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         function updateSocialNextLabel(stepEl) {
             if (!stepEl || stepEl.dataset.stepKey !== 'mus-social') return;
             const web = (registerForm.elements.musWebsite?.value || '').trim();
+            const ig = (registerForm.elements.musInstagram?.value || '').trim();
+            const fb = (registerForm.elements.musFacebook?.value || '').trim();
             const yt = (registerForm.elements.musYoutube?.value || '').trim();
             const sp = (registerForm.elements.musSpotify?.value || '').trim();
             const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
-            const anyFilled = Boolean(web || yt || sp || sc);
+            const anyFilled = Boolean(web || ig || fb || yt || sp || sc);
             btnNext.innerHTML = anyFilled
                 ? 'Weiter'
                 : 'Überspringen <i class="fa-solid fa-arrow-right"></i>';
         }
 
-        ['musWebsite', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(name => {
+        ['musWebsite', 'musInstagram', 'musFacebook', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(name => {
             const inp = registerForm.elements[name];
             if (inp) {
                 inp.addEventListener('input', () => {
@@ -21897,12 +22003,22 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 case 'mus-social': {
                     // OPTIONAL page: empty values allowed, validate URL only if entered
                     const web = (registerForm.elements.musWebsite?.value || '').trim();
+                    const ig = (registerForm.elements.musInstagram?.value || '').trim();
+                    const fb = (registerForm.elements.musFacebook?.value || '').trim();
                     const yt = (registerForm.elements.musYoutube?.value || '').trim();
                     const sp = (registerForm.elements.musSpotify?.value || '').trim();
                     const sc = (registerForm.elements.musSoundcloud?.value || '').trim();
                     if (web) {
                         const r = window.validateSocialUrl('website', web);
                         if (!r.valid) { showValidationError(registerForm.elements.musWebsite, null, r.error); return false; }
+                    }
+                    if (ig) {
+                        const r = window.validateSocialUrl('instagram', ig);
+                        if (!r.valid) { showValidationError(registerForm.elements.musInstagram, null, r.error); return false; }
+                    }
+                    if (fb) {
+                        const r = window.validateSocialUrl('facebook', fb);
+                        if (!r.valid) { showValidationError(registerForm.elements.musFacebook, null, r.error); return false; }
                     }
                     if (yt) {
                         const r = window.validateSocialUrl('youtube', yt);
@@ -28996,6 +29112,9 @@ function renderAgbPage(container) {
                 <p>
                     (3) Der Nutzer ist verpflichtet, seine Zugangsdaten (Passwort) vertraulich zu behandeln und vor dem unbefugten Zugriff Dritter zu schützen. Bei Verdacht auf Missbrauch ist GigConnAct unverzüglich zu unterrichten.
                 </p>
+                <p>
+                    (4) <strong>Automatische Konto- und Profilerstellung über den Kontaktvermittlungsservice:</strong> Übermittelt ein Musiker oder Veranstalter seine Daten über das Formular des Kontaktvermittlungsservices und bestätigt seine E-Mail-Adresse über den zugesandten Bestätigungslink (Double-Opt-In), beauftragt und ermächtigt er GigConnAct ausdrücklich, auf Grundlage der angegebenen Daten (einschließlich freiwillig hochgeladener Medien und verlinkter Profile) automatisch ein kostenloses Benutzerkonto sowie ein zugehöriges Musiker-Profil (für den Act-Markt) bzw. eine Event-Ausschreibung (für den Gig-Markt) anzulegen und auf GigConnAct zu veröffentlichen. Private Kontaktdaten (Klarname, E-Mail-Adresse, Telefonnummer) bleiben dabei geschützt und werden erst nach beidseitigem Match und Freischaltung weitergegeben. Das automatisch erstellte Profil bzw. Konto kann vom Nutzer jederzeit im eigenen Account bearbeitet, pausiert oder vollständig gelöscht werden.
+                </p>
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Nutzung, Kontaktvermittlungsgebühren &amp; Kontaktvermittlungsservice-Pakete</h2>
                 <p>
@@ -30868,10 +30987,45 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const musGenres = ['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'];
     const musInstruments = ['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'];
     const musTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
+    window.registrationMedia = window.registrationMedia || { musician: { photos: [], videos: [], audios: [] }, organizer: { photos: [], videos: [], audios: [] } };
+    window.registrationMedia.musician = { photos: [], videos: [], audios: [] };
     const autopilotPlans = [
-        { id: '3m', badge: 'Einstieg', title: 'S · 3 Monate', price: '17,99 €', sub: 'bis zu 3 Kontaktvermittlungen', highlight: false },
-        { id: '6m', badge: 'Beliebt', title: 'M · 6 Monate', price: '29,99 €', sub: 'bis zu 6 Kontaktvermittlungen', highlight: true },
-        { id: '12m', badge: 'Bester Preis', title: 'L · 12 Monate', price: '49,99 €', sub: 'bis zu 12 Kontaktvermittlungen', highlight: false }
+        {
+            id: '3m',
+            badge: 'Einstieg',
+            title: 'Paket S – 3 Monate',
+            price: '17,99 €',
+            sub: 'bis zu 3 Kontaktvermittlungen',
+            highlight: false,
+            months: 3,
+            maxUnlocks: 3,
+            minGuarantee: 1,
+            guaranteeLabel: 'mindestens 1 erfolgreiche Kontaktvermittlung'
+        },
+        {
+            id: '6m',
+            badge: 'Beliebt',
+            title: 'Paket M – 6 Monate',
+            price: '29,99 €',
+            sub: 'bis zu 6 Kontaktvermittlungen',
+            highlight: true,
+            months: 6,
+            maxUnlocks: 6,
+            minGuarantee: 2,
+            guaranteeLabel: 'mindestens 2 erfolgreiche Kontaktvermittlungen'
+        },
+        {
+            id: '12m',
+            badge: 'Bester Preis',
+            title: 'Paket L – 12 Monate',
+            price: '49,99 €',
+            sub: 'bis zu 12 Kontaktvermittlungen',
+            highlight: false,
+            months: 12,
+            maxUnlocks: 12,
+            minGuarantee: 3,
+            guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen'
+        }
     ];
     let selectedAutopilotPlanId = '6m';
     let selectedAutopilotWaveCount = 10;
@@ -30909,8 +31063,8 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                     {
                                         pill: 'Schritt 1 von 3',
                                         icon: 'fa-solid fa-pen-to-square',
-                                        title: 'Infos übermitteln',
-                                        desc: 'Musiker-Informationen, Genres &amp; Region kurz angeben – dauert nur 2 Minuten.'
+                                        title: 'Infos übermitteln &amp; Profil',
+                                        desc: 'Musiker-Informationen, Genres, Region &amp; Medien kurz angeben – nach deiner E-Mail-Bestätigung erstellen und veröffentlichen wir automatisch dein kostenloses Benutzerkonto samt Musiker-Profil auf GigConnAct.'
                                     },
                                     {
                                         pill: 'Schritt 2 von 3',
@@ -31059,6 +31213,42 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         </div>
                     </div>
 
+                    <!-- Step 8b: Fotos, Videos & Hörproben (Optional) -->
+                    <div class="reg-wizard-step" data-step-key="media">
+                        <h4 class="reg-wizard-question-title">Fotos, Videos oder Hörproben?</h4>
+                        <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
+                        <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 0.9rem; line-height: 1.4;">
+                            Füge Fotos, Videos oder Hörproben hinzu, damit Veranstalter direkt einen Eindruck von dir bekommen. Du kannst Medien auch jederzeit später im Profil ergänzen.
+                        </p>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.45rem;">
+                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem; margin: 0;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 10 MB"></i></label>
+                                <button type="button" onclick="window.addRegMedia('musician', 'photo')" class="btn btn-sm btn-glass" style="margin:0; padding:0.25rem 0.65rem; font-size:0.75rem; border-color: rgba(124, 58, 237, 0.3); color:#7c3aed;">
+                                    <i class="fa-solid fa-plus"></i> Foto
+                                </button>
+                            </div>
+                            <div id="reg-musician-photos-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 1rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.45rem;">
+                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem; margin: 0;">Videos (max. 3) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: MP4, MOV, WebM&#10;Maximale Größe: 100 MB"></i></label>
+                                <button type="button" onclick="window.addRegMedia('musician', 'video')" class="btn btn-sm btn-glass" style="margin:0; padding:0.25rem 0.65rem; font-size:0.75rem; border-color: rgba(124, 58, 237, 0.3); color:#7c3aed;">
+                                    <i class="fa-solid fa-plus"></i> Video
+                                </button>
+                            </div>
+                            <div id="reg-musician-videos-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0.5rem;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.45rem;">
+                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem; margin: 0;">Hörproben (max. 3) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: MP3, WAV, M4A&#10;Maximale Größe: 100 MB"></i></label>
+                                <button type="button" onclick="window.addRegMedia('musician', 'audio')" class="btn btn-sm btn-glass" style="margin:0; padding:0.25rem 0.65rem; font-size:0.75rem; border-color: rgba(124, 58, 237, 0.3); color:#7c3aed;">
+                                    <i class="fa-solid fa-plus"></i> Hörprobe
+                                </button>
+                            </div>
+                            <div id="reg-musician-audios-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
+                        </div>
+                    </div>
+
                     <!-- Step 9: Social Media & Webseite (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
                         <h4 class="reg-wizard-question-title">Was soll verlinkt werden?</h4>
@@ -31066,6 +31256,14 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <div class="form-group">
                             <label><i class="fa-solid fa-globe" style="color: #7c3aed;"></i> Webseite</label>
                             <input type="text" inputmode="url" name="musWebsite" class="input-field" placeholder="z. B. https://www.deineband.de">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-brands fa-instagram" style="color: #e1306c;"></i> Instagram-Seite</label>
+                            <input type="text" inputmode="url" name="musInstagram" class="input-field" placeholder="z. B. https://www.instagram.com/deineband">
+                        </div>
+                        <div class="form-group">
+                            <label><i class="fa-brands fa-facebook" style="color: #1877f2;"></i> Facebook-Seite</label>
+                            <input type="text" inputmode="url" name="musFacebook" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
                         </div>
                         <div class="form-group">
                             <label><i class="fa-brands fa-youtube" style="color: #ff0000;"></i> YouTube-Link</label>
@@ -31107,29 +31305,42 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <div style="display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem;">
                             <input type="checkbox" id="chk-mus-inq-consent" style="width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: #7c3aed;">
                             <label for="chk-mus-inq-consent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; cursor: pointer; margin: 0;">
-                                Ich habe die <a href="#/agb" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">AGB</a> und die <a href="#/datenschutz" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">Datenschutzerklärung</a> gelesen und stimme zu.
+                                Ich habe die <a href="#/agb" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">AGB</a> und die <a href="#/datenschutz" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">Datenschutzerklärung</a> gelesen und stimme zu (inkl. automatischer Erstellung meines Benutzerkontos und Musiker-Profils nach E-Mail-Bestätigung).
                             </label>
                         </div>
                     </div>
 
                     ${isAutopilotMode ? `
-                    <!-- Letzter Schritt im Kontaktvermittlungsservice: Breite Preiskarten + eingeklappte Garantie + Free-Option -->
+                    <!-- Letzter Schritt im Kontaktvermittlungsservice: Breite Preiskarten mit ausklappbaren Paket-Infos & Garantie -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
                         <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
                         <div class="wiz-ap-grid">
                             ${autopilotPlans.map(p => `
                                 <div class="wiz-ap-plan-card ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
-                                    <div class="wiz-ap-plan-left">
-                                        <span class="wiz-ap-plan-radio" aria-hidden="true"></span>
-                                        <div class="wiz-ap-plan-info">
-                                            <div class="wiz-ap-plan-top-row">
-                                                <span class="wiz-ap-plan-title">${p.title}</span>
-                                                <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                    <div class="wiz-ap-plan-header">
+                                        <div class="wiz-ap-plan-left">
+                                            <span class="wiz-ap-plan-radio" aria-hidden="true"></span>
+                                            <div class="wiz-ap-plan-info">
+                                                <div class="wiz-ap-plan-top-row">
+                                                    <span class="wiz-ap-plan-title">${p.title}</span>
+                                                    <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                                </div>
+                                                <div class="wiz-ap-plan-sub">${p.sub}</div>
                                             </div>
-                                            <div class="wiz-ap-plan-sub">${p.sub}</div>
                                         </div>
+                                        <div class="wiz-ap-plan-price">${p.price}</div>
                                     </div>
-                                    <div class="wiz-ap-plan-price">${p.price}</div>
+                                    <button type="button" class="wiz-ap-plan-details-toggle" onclick="event.stopPropagation(); this.closest('.wiz-ap-plan-card').classList.toggle('is-details-open');">
+                                        <span>Mehr Infos &amp; Geld-zurück-Garantie</span>
+                                        <i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                    <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
+                                        <ul>
+                                            <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
+                                            <li><strong>Inklusiv-Kontaktvermittlungen:</strong> Wir schlagen dein Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter, werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal kostenlos</strong> freigeschaltet (statt je 6,99 € Einzelgebühr).</li>
+                                            <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos. Voraussetzung: aktives, vollständiges Profil und kein vorzeitiger Abbruch.</li>
+                                        </ul>
+                                    </div>
                                 </div>
                             `).join('')}
                         </div>
@@ -31137,11 +31348,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             <div class="wiz-ap-guarantee-head">
                                 <span class="wiz-ap-guarantee-left">
                                     <i class="fa-solid fa-shield-halved"></i>
-                                    <span>Geld-zurück-Garantie</span>
+                                    <span>Geld-zurück-Garantie im Überblick</span>
                                 </span>
                                 <i class="fa-solid fa-chevron-down wiz-ap-guarantee-chevron"></i>
                             </div>
-                            <div class="wiz-ap-guarantee-desc">Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Kontaktvermittlungen, bekommst du dein Geld zurück.</div>
+                            <div class="wiz-ap-guarantee-desc">Entstehen bis zum Ende der Laufzeit nicht mindestens <strong>1 Kontaktvermittlung (Paket S)</strong>, <strong>2 Kontaktvermittlungen (Paket M)</strong> bzw. <strong>3 Kontaktvermittlungen (Paket L)</strong>, erhältst du den vollen Paketpreis zurück – oder wahlweise eine kostenlose Verlängerung. Dein Profil muss dazu während der Laufzeit aktiv, vollständig und nicht vorzeitig gestoppt sein.</div>
                         </div>
                     </div>
                     ` : ''}
@@ -31176,6 +31387,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
     modalWrapper.classList.remove('hidden');
     modalWrapper.querySelector('#btn-close-modal')?.addEventListener('click', closeModal);
+    if (typeof window.updateRegMediaPreview === 'function') {
+        window.updateRegMediaPreview('musician');
+    }
 
     const form = modalWrapper.querySelector('#mus-inquiry-form');
     const locInp = form.querySelector('#input-mus-inq-location');
@@ -31242,6 +31456,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
         'desc': 'Erzähl kurz über dich',
+        'media': 'Fotos, Videos oder Hörproben?',
         'social': 'Was soll verlinkt werden?',
         'contact': 'Wie bist du erreichbar?',
         'autopilot-plan': 'Welches Paket passt zu dir?'
@@ -31278,8 +31493,19 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (!isLast) {
             if (curKey === 'intro') {
                 btnNext.innerHTML = 'Los geht\'s';
+            } else if (curKey === 'media') {
+                const mMedia = (window.registrationMedia && window.registrationMedia.musician) || {};
+                const anyMedia = Boolean((mMedia.photos && mMedia.photos.length) || (mMedia.videos && mMedia.videos.length) || (mMedia.audios && mMedia.audios.length));
+                btnNext.innerHTML = anyMedia ? 'Weiter' : 'Überspringen';
             } else if (curKey === 'social') {
-                const any = (form.elements.musWebsite?.value.trim() || form.elements.musYoutube.value.trim() || form.elements.musSpotify.value.trim() || form.elements.musSoundcloud.value.trim());
+                const any = (
+                    form.elements.musWebsite?.value.trim() ||
+                    form.elements.musInstagram?.value.trim() ||
+                    form.elements.musFacebook?.value.trim() ||
+                    form.elements.musYoutube.value.trim() ||
+                    form.elements.musSpotify.value.trim() ||
+                    form.elements.musSoundcloud.value.trim()
+                );
                 btnNext.innerHTML = any ? 'Weiter' : 'Überspringen';
             } else {
                 btnNext.innerHTML = 'Weiter';
@@ -31289,7 +31515,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (mb) mb.scrollTop = 0;
     }
 
-    ['musWebsite', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(n => {
+    ['musWebsite', 'musInstagram', 'musFacebook', 'musYoutube', 'musSpotify', 'musSoundcloud'].forEach(n => {
         form.elements[n]?.addEventListener('input', () => {
             if (steps[idx]?.dataset?.stepKey === 'social') renderStep();
         });
@@ -31349,6 +31575,17 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             endTime: isSo ? (form.querySelector('input[name="musInqAvailEnd_so"]')?.value || '23:59') : ''
         };
 
+        const mMedia = (window.registrationMedia && window.registrationMedia.musician) || { photos: [], videos: [], audios: [] };
+        const cleanPhotos = (mMedia.photos || []).filter(p => typeof p === 'string' && !p.startsWith('loading') && p.trim().length > 0);
+        const cleanVideos = (mMedia.videos || []).filter(v => v && v.url && v.url !== 'loading').map(v => ({
+            url: typeof v === 'string' ? v : String(v.url || ''),
+            title: typeof v === 'string' ? '' : String(v.title || '')
+        }));
+        const cleanAudios = (mMedia.audios || []).filter(a => a && a.url && a.url !== 'loading').map(a => ({
+            url: typeof a === 'string' ? a : String(a.url || ''),
+            title: typeof a === 'string' ? '' : String(a.title || '')
+        }));
+
         return {
             bandName: form.elements.bandName.value.trim(),
             location: form.elements.musLocation.value.trim(),
@@ -31360,7 +31597,12 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             minBudget: minB,
             maxBudget: maxB,
             description: form.elements.musDescription.value.trim(),
+            photos: cleanPhotos,
+            videos: cleanVideos,
+            audios: cleanAudios,
             website: (form.elements.musWebsite?.value || '').trim(),
+            instagram: (form.elements.musInstagram?.value || '').trim(),
+            facebook: (form.elements.musFacebook?.value || '').trim(),
             youtube: form.elements.musYoutube.value.trim(),
             spotify: form.elements.musSpotify.value.trim(),
             soundcloud: form.elements.musSoundcloud.value.trim(),
@@ -31478,8 +31720,15 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             return false;
         }
         if (key === 'social') {
-            for (const [field, plat] of [['musYoutube', 'youtube'], ['musSpotify', 'spotify'], ['musSoundcloud', 'soundcloud']]) {
-                const v = form.elements[field].value.trim();
+            for (const [field, plat] of [
+                ['musWebsite', 'website'],
+                ['musInstagram', 'instagram'],
+                ['musFacebook', 'facebook'],
+                ['musYoutube', 'youtube'],
+                ['musSpotify', 'spotify'],
+                ['musSoundcloud', 'soundcloud']
+            ]) {
+                const v = (form.elements[field]?.value || '').trim();
                 if (v && typeof window.validateSocialUrl === 'function') {
                     const r = window.validateSocialUrl(plat, v);
                     if (!r.valid) { showValidationError(form.elements[field], null, r.error); return false; }
@@ -31537,28 +31786,8 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird gesendet...';
 
         try {
-            const minB = Math.min(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
-            const maxB = Math.max(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
             const mediationId = 'med_m2o_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
-            const musicianData = {
-                bandName: form.elements.bandName.value.trim(),
-                location: form.elements.musLocation.value.trim(),
-                musicianTypes: Array.from(form.querySelectorAll('input[name="musInqTypes"]:checked')).map(el => el.value),
-                genres: Array.from(form.querySelectorAll('input[name="musInqGenres"]:checked')).map(el => el.value),
-                instruments: Array.from(form.querySelectorAll('input[name="musInqInstruments"]:checked')).map(el => el.value),
-                technik: Array.from(form.querySelectorAll('input[name="musInqTechnik"]:checked')).map(el => el.value),
-                minBudget: minB,
-                maxBudget: maxB,
-                description: form.elements.musDescription.value.trim(),
-                website: (form.elements.musWebsite?.value || '').trim(),
-                youtube: form.elements.musYoutube.value.trim(),
-                spotify: form.elements.musSpotify.value.trim(),
-                soundcloud: form.elements.musSoundcloud.value.trim(),
-                contactName: fullName,
-                email: email,
-                phone: phone,
-                hidePhone: hidePhone
-            };
+            const musicianData = collectMusicianData();
 
             if (isAutopilotMode) {
                 btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Weiter zu Stripe...';
@@ -32958,9 +33187,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const activeMus = isMusician ? getActiveMusicianProfile(u) : null;
 
         const plans = [
-            { id: '3m', badge: 'Einstieg', title: 'S – 3 Monate', price: '17,99 €', sub: 'bis zu 3 Kontaktvermittlungen', highlight: false },
-            { id: '6m', badge: 'Beliebt', title: 'M – 6 Monate', price: '29,99 €', sub: 'bis zu 6 Kontaktvermittlungen', highlight: true },
-            { id: '12m', badge: 'Bester Preis', title: 'L – 12 Monate', price: '49,99 €', sub: 'bis zu 12 Kontaktvermittlungen', highlight: false }
+            { id: '3m', badge: 'Einstieg', title: 'Paket S – 3 Monate', price: '17,99 €', sub: 'bis zu 3 Kontaktvermittlungen', highlight: false, months: 3, maxUnlocks: 3, guaranteeLabel: 'mindestens 1 erfolgreiche Kontaktvermittlung' },
+            { id: '6m', badge: 'Beliebt', title: 'Paket M – 6 Monate', price: '29,99 €', sub: 'bis zu 6 Kontaktvermittlungen', highlight: true, months: 6, maxUnlocks: 6, guaranteeLabel: 'mindestens 2 erfolgreiche Kontaktvermittlungen' },
+            { id: '12m', badge: 'Bester Preis', title: 'Paket L – 12 Monate', price: '49,99 €', sub: 'bis zu 12 Kontaktvermittlungen', highlight: false, months: 12, maxUnlocks: 12, guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen' }
         ];
 
         let selectedPlanId = '6m';
@@ -33027,13 +33256,33 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;" id="autopilot-plan-grid">
+                <div class="wiz-ap-grid" style="margin-bottom: 1.25rem;" id="autopilot-plan-grid">
                     ${plans.map(p => `
-                        <div class="autopilot-plan-card" data-plan-id="${p.id}" style="position: relative; border: 2px solid ${p.id === selectedPlanId ? '#7c3aed' : 'var(--border-glass)'}; background: ${p.id === selectedPlanId ? 'rgba(124, 58, 237, 0.06)' : '#ffffff'}; border-radius: 14px; padding: 1.1rem 0.9rem; text-align: center; cursor: pointer; transition: all 0.15s;">
-                            <span style="display: inline-block; font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; padding: 0.2rem 0.55rem; border-radius: 999px; background: ${p.highlight ? '#7c3aed' : 'rgba(124, 58, 237, 0.12)'}; color: ${p.highlight ? '#ffffff' : '#6d28d9'}; margin-bottom: 0.5rem;">${p.badge}</span>
-                            <div style="font-weight: 800; font-size: 1rem; color: #0f172a;">${p.title}</div>
-                            <div style="font-size: 1.55rem; font-weight: 900; color: #7c3aed; margin: 0.35rem 0;">${p.price}</div>
-                            <div style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600;">${p.sub}</div>
+                        <div class="autopilot-plan-card wiz-ap-plan-card ${p.id === selectedPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
+                            <div class="wiz-ap-plan-header">
+                                <div class="wiz-ap-plan-left">
+                                    <span class="wiz-ap-plan-radio" aria-hidden="true"></span>
+                                    <div class="wiz-ap-plan-info">
+                                        <div class="wiz-ap-plan-top-row">
+                                            <span class="wiz-ap-plan-title">${p.title}</span>
+                                            <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                        </div>
+                                        <div class="wiz-ap-plan-sub">${p.sub}</div>
+                                    </div>
+                                </div>
+                                <div class="wiz-ap-plan-price">${p.price}</div>
+                            </div>
+                            <button type="button" class="wiz-ap-plan-details-toggle" onclick="event.stopPropagation(); this.closest('.wiz-ap-plan-card').classList.toggle('is-details-open');">
+                                <span>Mehr Infos &amp; Geld-zurück-Garantie</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
+                                <ul>
+                                    <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
+                                    <li><strong>Inklusiv-Kontaktvermittlungen:</strong> Wir schlagen dein Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter, werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal kostenlos</strong> freigeschaltet (statt je 6,99 € Einzelgebühr).</li>
+                                    <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos. Voraussetzung: aktives, vollständiges Profil und kein vorzeitiger Abbruch.</li>
+                                </ul>
+                            </div>
                         </div>
                     `).join('')}
                 </div>
@@ -33091,9 +33340,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             card.addEventListener('click', () => {
                 selectedPlanId = card.dataset.planId;
                 modalContainer.querySelectorAll('.autopilot-plan-card').forEach(c => {
-                    const active = c.dataset.planId === selectedPlanId;
-                    c.style.borderColor = active ? '#7c3aed' : 'var(--border-glass)';
-                    c.style.background = active ? 'rgba(124, 58, 237, 0.06)' : '#ffffff';
+                    c.classList.toggle('is-selected', c.dataset.planId === selectedPlanId);
                 });
                 updateCheckoutBtnLabel();
             });
@@ -33366,6 +33613,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             });
             makeStep('mus-social', [
                 fgOf('input[name="website"]'),
+                fgOf('input[name="instagram"]'),
+                fgOf('input[name="facebook"]'),
                 fgOf('input[name="youtube"]'),
                 fgOf('input[name="spotify"]'),
                 fgOf('input[name="soundcloud"]')
