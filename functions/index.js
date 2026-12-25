@@ -5069,10 +5069,54 @@ async function verifyEmailDomainHasMx(email) {
     };
 }
 
+async function offloadBase64PhotosToStorage(photos, prefix = 'onboarding') {
+    if (!Array.isArray(photos) || photos.length === 0) return [];
+    const bucket = admin.storage().bucket();
+    const results = [];
+    for (let i = 0; i < photos.length; i++) {
+        const p = photos[i];
+        if (typeof p !== 'string' || !p.trim()) continue;
+        const trimmed = p.trim();
+        const match = trimmed.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+        if (!match) {
+            results.push(trimmed);
+            continue;
+        }
+        try {
+            const mimeType = match[1];
+            const ext = (mimeType.split('/')[1] || 'jpg').replace('jpeg', 'jpg').replace(/[^a-z0-9]/gi, '') || 'jpg';
+            const buffer = Buffer.from(match[2], 'base64');
+            const downloadToken = crypto.randomBytes(16).toString('hex');
+            const filePath = `${prefix}/${Date.now()}_${i}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+            const file = bucket.file(filePath);
+            await file.save(buffer, {
+                metadata: {
+                    contentType: mimeType,
+                    metadata: { firebaseStorageDownloadTokens: downloadToken }
+                }
+            });
+            const url = `https://firebasestorage.googleapis.com/v0/b/${bucket.name}/o/${encodeURIComponent(filePath)}?alt=media&token=${downloadToken}`;
+            results.push(url);
+        } catch (uploadErr) {
+            console.error('[offloadBase64PhotosToStorage] Upload failed, skipping oversized base64 photo:', uploadErr.message);
+        }
+    }
+    return results;
+}
+
 async function createPendingOnboardingConfirmation({ flowType, email, displayName, summaryTitle, payload, baseUrl }) {
     const mxCheck = await verifyEmailDomainHasMx(email);
     if (!mxCheck.valid) {
         throw new functions.https.HttpsError('invalid-argument', mxCheck.reason);
+    }
+
+    // Offload any base64 photos to Firebase Storage so Firestore's 1 MB document limit is never exceeded
+    const safePayload = payload ? JSON.parse(JSON.stringify(payload)) : {};
+    if (safePayload.eventData && Array.isArray(safePayload.eventData.photos) && safePayload.eventData.photos.some(p => typeof p === 'string' && p.startsWith('data:image/'))) {
+        safePayload.eventData.photos = await offloadBase64PhotosToStorage(safePayload.eventData.photos, 'events/pending');
+    }
+    if (safePayload.musicianData && Array.isArray(safePayload.musicianData.photos) && safePayload.musicianData.photos.some(p => typeof p === 'string' && p.startsWith('data:image/'))) {
+        safePayload.musicianData.photos = await offloadBase64PhotosToStorage(safePayload.musicianData.photos, 'musicians/pending');
     }
 
     const db = admin.firestore();
@@ -5089,7 +5133,7 @@ async function createPendingOnboardingConfirmation({ flowType, email, displayNam
         email,
         displayName: displayName || '',
         summaryTitle: summaryTitle || '',
-        payload,
+        payload: safePayload,
         baseUrl: cleanBaseUrl,
         status: 'pending',
         createdAt: nowIso,

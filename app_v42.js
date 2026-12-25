@@ -21787,8 +21787,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-dates', 'organizer', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
             makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')], 'Wann geht es los?');
             makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
-            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
-            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
+            makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
+            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
             makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
             makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
@@ -21810,7 +21810,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         const fullNameFg = fgOf('#input-reg-fullname');
         const emailPhoneRow = registerForm.querySelector('.form-row');
         const privacyContainer = document.getElementById('reg-privacy-consent-container');
-        const contactStepEl = makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Wie bist du erreichbar?');
+        const contactStepEl = makeStep('contact', 'common', [fullNameFg, emailPhoneRow, privacyContainer], 'Wie lauten deine Kontaktdaten?');
 
         // Hide leftover static dividers/headers directly inside registerForm
         Array.from(registerForm.children).forEach(ch => {
@@ -21911,7 +21911,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (contactStepEl) {
                 const contactTitleEl = contactStepEl.querySelector('.reg-wizard-question-title');
                 if (contactTitleEl) {
-                    contactTitleEl.textContent = 'Wie bist du erreichbar?';
+                    contactTitleEl.textContent = 'Wie lauten deine Kontaktdaten?';
                 }
             }
 
@@ -26025,7 +26025,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.45rem;">
                                 <input type="checkbox" name="showPhone" id="chk-agency-show-phone" checked style="width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #2563eb;">
-                                <label for="chk-agency-show-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Match sichtbar</label>
+                                <label for="chk-agency-show-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Vermittlung sichtbar</label>
                             </div>
                         </div>
                     </div>
@@ -26327,8 +26327,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-dates': 'Wann findet dein Event statt?',
             'agency-time': 'Wann geht es los?',
             'agency-event-types': 'Was für ein Event planst du?',
-            'agency-musician-types': 'Welchen Act suchst du?',
-            'agency-genres': 'Welche Genres wünschst du?',
+            'agency-musician-types': 'Welche Acts suchst du?',
+            'agency-genres': 'Welche Genres wünschst du dir?',
             'agency-instruments': 'Welche Instrumente wünschst du dir?',
             'agency-duration': 'Wie lange soll Musik laufen?',
             'agency-audience': 'Wie viele Gäste erwartest du?',
@@ -26336,9 +26336,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-budget': 'Wo liegt dein Budget?',
             'agency-desc': 'Worum geht es beim Event?',
             'agency-media': 'Möchtest du Fotos hochladen?',
-            'agency-type': 'Welcher Veranstalter bist du?',
-            'agency-target-offers': 'Wie viele Top-Acts dürfen dich maximal kontaktieren?',
-            'agency-contact': 'Wie bist du erreichbar?'
+            'agency-type': 'Welcher Veranstalter-Typ bist du?',
+            'agency-target-offers': 'Wie viele Acts dürfen dich kontaktieren?',
+            'agency-contact': 'Wie lauten deine Kontaktdaten?'
         };
 
         if (!musicianId) {
@@ -26395,8 +26395,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-dates', [fgOf('#org-calendar-widget')], 'Wann findet dein Event statt?');
         makeStep('agency-time', [fgOf('input[name="eventStartTime"]')], 'Wann geht es los?');
         makeStep('agency-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
-        makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
-        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
+        makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
+        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
         makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
         makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
@@ -26410,12 +26410,12 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-type', [
             form.querySelector('#reg-organizer-type-container'),
             form.querySelector('#reg-org-company-dynamic-container')
-        ], 'Welcher Veranstalter bist du?');
+        ], 'Welcher Veranstalter-Typ bist du?');
 
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
                 form.querySelector('#agency-target-offers-group')
-            ], 'Wie viele Top-Acts dürfen dich maximal kontaktieren?');
+            ], 'Wie viele Acts dürfen dich kontaktieren?');
             form.querySelectorAll('.agency-target-count-option').forEach(opt => {
                 opt.addEventListener('click', () => {
                     form.querySelectorAll('.agency-target-count-option').forEach(o => {
@@ -26436,7 +26436,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             fgOf('#input-reg-fullname'),
             form.querySelector('.form-row'),
             consentRow
-        ], 'Wie bist du erreichbar?');
+        ], 'Wie lauten deine Kontaktdaten?');
 
         // Hide leftover static headers/dividers directly in form
         const agencyBrowseBtn = null;
@@ -26927,7 +26927,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         } catch (err) {
             console.error("Agency request submission failed:", err);
             submitBtn.disabled = false;
-            submitBtn.innerHTML = `Vermittlung anfragen`;
+            submitBtn.innerHTML = musicianId ? 'Anfrage senden' : 'Kontaktvermittlungsservice starten';
             showToast({
                 title: "Hinweis ⚠️",
                 message: err.message || "Bitte überprüfe deine Eingaben und versuche es erneut.",
@@ -27985,13 +27985,20 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
         let panY = 0;
         let rotation = 0; // 0, 90, 180, 270
 
+        const isCropperOrganizer = Boolean(
+            document.querySelector('#modal-container .role-organizer-active, #modal-container .theme-organizer')
+            || (typeof state !== 'undefined' && state.currentUser && state.currentUser.role === 'organizer' && !document.querySelector('#modal-container .role-musician-active'))
+        );
+        const cropperAccent = isCropperOrganizer ? '#3b82f6' : '#a855f7';
+        const cropperBorderRgba = isCropperOrganizer ? 'rgba(37, 99, 235, 0.65)' : 'rgba(124, 58, 237, 0.6)';
+
         modalOverlay.innerHTML = `
             <div style="background: #1e293b; border: 1.5px solid rgba(255, 255, 255, 0.18); border-radius: 20px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6); width: 100%; max-width: 480px; max-height: 94vh; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box; animation: modalFadeIn 0.25s ease;">
                 <!-- Header -->
                 <div style="padding: 1rem 1.25rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.03);">
                     <div>
                         <h3 style="margin: 0; font-size: 1.12rem; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 0.5rem;">
-                            <i class="fa-solid fa-crop-simple" style="color: #a855f7;"></i> Foto-Ausschnitt wählen
+                            <i class="fa-solid fa-crop-simple" style="color: ${cropperAccent};"></i> Foto-Ausschnitt wählen
                         </h3>
                         <p style="margin: 0.2rem 0 0; font-size: 0.78rem; color: #94a3b8; font-family: var(--font-body, sans-serif);">
                             Verschiebe und zoome das Bild für die optimale Vorschau
@@ -28004,7 +28011,7 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
 
                 <!-- Crop Canvas Viewport Container (Locked to card aspect ratio) -->
                 <div style="padding: 0.8rem 1rem; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #0f172a; position: relative;">
-                    <div id="cropper-viewport" style="position: relative; width: 100%; max-width: 420px; height: 260px; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.6), 0 12px 28px rgba(0,0,0,0.5); cursor: grab; user-select: none; touch-action: none; background: #000; display: flex; align-items: center; justify-content: center;">
+                    <div id="cropper-viewport" style="position: relative; width: 100%; max-width: 420px; height: 260px; overflow: hidden; border-radius: 12px; box-shadow: 0 0 0 2px ${cropperBorderRgba}, 0 12px 28px rgba(0,0,0,0.5); cursor: grab; user-select: none; touch-action: none; background: #000; display: flex; align-items: center; justify-content: center;">
                         <canvas id="cropper-canvas" style="display: block; width: 100%; height: 100%; pointer-events: none;"></canvas>
                         
                         <!-- Grid overlay (Rule of Thirds) -->
@@ -31371,7 +31378,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 10: Kontaktdaten & AGB -->
                     <div class="reg-wizard-step" data-step-key="contact">
-                        <h4 class="reg-wizard-question-title">Wie bist du erreichbar?</h4>
+                        <h4 class="reg-wizard-question-title">Wie lauten deine Kontaktdaten?</h4>
                         <div class="form-group">
                             <label>Vor- und Nachname</label>
                             <input type="text" name="fullName" class="input-field" maxlength="50" placeholder="z. B. Max Mustermann">
@@ -31548,7 +31555,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'desc': 'Erzähl kurz über dich',
         'media': 'Fotos, Videos oder Hörproben?',
         'social': 'Was soll verlinkt werden?',
-        'contact': 'Wie bist du erreichbar?',
+        'contact': 'Wie lauten deine Kontaktdaten?',
         'autopilot-plan': 'Welches Paket passt zu dir?'
     };
 
@@ -33153,7 +33160,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
                     <div style="margin-bottom: 1.1rem;">
-                        <div style="font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.45rem;">Wie viele Top-Acts dürfen dich maximal kontaktieren?</div>
+                        <div style="font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.45rem;">Wie viele Acts dürfen dich kontaktieren?</div>
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
                             ${[3, 5, 10].map(cnt => `
                                 <button type="button" class="org-modal-topacts-btn" data-count="${cnt}" style="padding: 0.65rem; border-radius: 10px; border: 2px solid ${cnt === selectedTopActs ? '#2563eb' : 'var(--border-glass)'}; background: ${cnt === selectedTopActs ? 'rgba(37, 99, 235, 0.09)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.92rem;">
@@ -33725,8 +33732,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-dates', [fgOf('#modal-org-calendar-widget')], 'Wann findet dein Event statt?');
             makeStep('org-time', [timeRowEl], 'Wann geht es los?');
             makeStep('org-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
-            makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
-            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
+            makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
+            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
             makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
             makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
