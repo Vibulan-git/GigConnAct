@@ -302,7 +302,7 @@ function appendUnsubscribeFooter(html, email, category) {
 }
 
 // Helper to send email via Resend (+ automatische Spiegelung in den Nachrichten-Tab des Nutzers)
-async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, category = 'transactional' }) {
+async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, category = 'transactional', throwOnError = false }) {
     try {
         if (!to) {
             console.warn("sendEmail: No recipient specified.");
@@ -352,6 +352,7 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, 
         const apiKey = process.env.RESEND_API_KEY;
         if (!apiKey) {
             console.error("Resend API Key is not set in process.env.RESEND_API_KEY");
+            if (throwOnError) throw new Error('E-Mail-Dienst ist serverseitig nicht konfiguriert.');
             return;
         }
 
@@ -375,6 +376,13 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, 
             html: finalHtml,
             headers: finalHeaders
         });
+        if (data && data.error) {
+            console.error("Resend API returned error for", finalTo, data.error);
+            if (throwOnError) {
+                throw new Error(data.error.message || 'E-Mail konnte nicht versendet werden.');
+            }
+            return;
+        }
         console.log("Email sent successfully to", finalTo, data);
 
         if (!skipMirror) {
@@ -382,6 +390,7 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, 
         }
     } catch (error) {
         console.error("Failed to send email to", to, error);
+        if (throwOnError) throw error;
     }
 }
 
@@ -5062,6 +5071,7 @@ async function createPendingOnboardingConfirmation({ flowType, email, displayNam
         subject: 'Bitte bestätige deine E-Mail-Adresse bei GigConnAct ✅',
         skipMirror: true,
         category: 'transactional',
+        throwOnError: true,
         html: `
             <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 14px; background: #ffffff;">
                 <div style="text-align: center; margin-bottom: 18px;">

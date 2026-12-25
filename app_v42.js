@@ -88,7 +88,7 @@ window.updateRegMediaPreview = function(role) {
                 return `
                     <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
                         <img src="${p}" style="width:100%; height:100%; object-fit:cover;">
-                        <button type="button" onclick="window.cropRegPhoto('${role}', ${idx})" title="Foto-Ausschnitt anpassen" style="position: absolute; top: 2px; left: 2px; background: rgba(124, 58, 237, 0.9); border: none; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.6rem; z-index: 2;"><i class="fa-solid fa-crop-simple"></i></button>
+                        <button type="button" onclick="window.cropRegPhoto('${role}', ${idx})" title="Foto-Ausschnitt anpassen" style="position: absolute; top: 2px; left: 2px; background: ${role === 'organizer' ? 'rgba(37, 99, 235, 0.92)' : 'rgba(124, 58, 237, 0.9)'}; border: none; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.6rem; z-index: 2;"><i class="fa-solid fa-crop-simple"></i></button>
                         <button type="button" onclick="window.deleteRegMedia('${role}', 'photo', ${idx})" title="Foto entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.6rem;"><i class="fa-solid fa-times"></i></button>
                     </div>
                 `;
@@ -14588,14 +14588,20 @@ async function initAdminKpiDashboard(container) {
     loadData();
 }
 
-window.showEmailConfirmationRequiredModal = function(email, kindLabel = 'Profil/Event') {
+window.showEmailConfirmationRequiredModal = function(email, kindLabel = 'Profil/Event', theme = 'musician') {
     const safeEmail = String(email || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const safeKind = String(kindLabel || 'Profil/Event').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const isOrganizerTheme = theme === 'organizer';
+    const iconBg = isOrganizerTheme ? 'rgba(37,99,235,0.12)' : 'rgba(124,58,237,0.12)';
+    const iconColor = isOrganizerTheme ? '#2563eb' : '#7c3aed';
+    const btnBg = isOrganizerTheme
+        ? 'linear-gradient(135deg,#2563eb 0%,#1d4ed8 100%)'
+        : 'linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%)';
     const overlay = document.createElement('div');
     overlay.style.cssText = 'position:fixed;inset:0;z-index:10050;background:rgba(15,23,42,0.68);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:1rem;';
     overlay.innerHTML = `
         <div style="background:#ffffff;border-radius:18px;max-width:470px;width:100%;padding:2rem 1.75rem;text-align:center;box-shadow:0 24px 60px rgba(15,23,42,0.35);color:#0f172a;font-family:var(--font-body);">
-            <div style="width:62px;height:62px;border-radius:18px;background:rgba(124,58,237,0.12);color:#7c3aed;display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 1rem;">
+            <div style="width:62px;height:62px;border-radius:18px;background:${iconBg};color:${iconColor};display:flex;align-items:center;justify-content:center;font-size:1.75rem;margin:0 auto 1rem;">
                 <i class="fa-solid fa-envelope-circle-check"></i>
             </div>
             <h3 style="margin:0 0 0.65rem;font-family:var(--font-heading);font-size:1.35rem;font-weight:800;color:#0f172a;">Bitte bestätige deine E-Mail-Adresse</h3>
@@ -14605,7 +14611,7 @@ window.showEmailConfirmationRequiredModal = function(email, kindLabel = 'Profil/
             <p style="margin:0 0 1.35rem;font-size:0.84rem;color:#64748b;line-height:1.55;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.8rem 0.95rem;">
                 Erst nach deinem Klick auf den Link wird dein Konto und dein <strong>${safeKind}</strong> erstellt und auf GigConnAct veröffentlicht. Bitte prüfe auch deinen Spam-Ordner.
             </p>
-            <button type="button" class="btn btn-primary" style="width:100%;margin:0;padding:0.82rem 1.2rem;font-weight:800;border-radius:11px;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);border:none;color:#ffffff;cursor:pointer;">
+            <button type="button" class="btn btn-primary" style="width:100%;margin:0;padding:0.82rem 1.2rem;font-weight:800;border-radius:11px;background:${btnBg};border:none;color:#ffffff;cursor:pointer;">
                 Verstanden
             </button>
         </div>
@@ -21307,7 +21313,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
                 if (result.requiresEmailConfirmation) {
                     closeModal();
-                    window.showEmailConfirmationRequiredModal(result.email || payload.email, 'Event & deine Anfrage');
+                    window.showEmailConfirmationRequiredModal(result.email || payload.email, 'Event & deine Anfrage', 'organizer');
                     return;
                 }
 
@@ -26024,7 +26030,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             Weiter
                         </button>
                         <button type="submit" id="btn-submit-booking" class="btn btn-primary btn-wizard-submit hidden" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; border-color: #2563eb !important; color: #ffffff !important;">
-                            Anfrage senden
+                            ${musicianId ? 'Anfrage senden' : 'Kontaktvermittlungsservice starten'}
                         </button>
                     </div>
                 </form>
@@ -26308,7 +26314,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-event-types': 'Was für ein Event planst du?',
             'agency-musician-types': 'Welchen Act suchst du?',
             'agency-genres': 'Welche Genres wünschst du?',
-            'agency-instruments': 'Welche Instrumente?',
+            'agency-instruments': 'Welche Instrumente wünschst du dir?',
             'agency-duration': 'Wie lange soll Musik laufen?',
             'agency-audience': 'Wie viele Gäste erwartest du?',
             'agency-technik': 'Ist Technik vorhanden?',
@@ -26376,7 +26382,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
         makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welchen Act suchst du?');
         makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du?');
-        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
+        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
         makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
         makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
@@ -26719,7 +26725,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 const autoData = autoRes.data || {};
                 if (autoData.requiresEmailConfirmation) {
                     closeModal();
-                    window.showEmailConfirmationRequiredModal(autoData.email || emailVal, 'Event im Kontaktvermittlungsservice');
+                    window.showEmailConfirmationRequiredModal(autoData.email || emailVal, 'Event', 'organizer');
                     return;
                 }
                 if (autoData.customToken && typeof auth !== 'undefined') {
