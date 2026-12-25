@@ -22034,6 +22034,10 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             }
         });
 
+        if (typeof window.applyCollapsibleTagGrids === 'function') {
+            window.applyCollapsibleTagGrids(wizardStepsHost, 8);
+        }
+
         let currentStepIdx = 0;
 
         function getActiveSteps() {
@@ -26666,6 +26670,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         });
 
         const steps = Array.from(host.querySelectorAll('.reg-wizard-step'));
+        if (typeof window.applyCollapsibleTagGrids === 'function') {
+            window.applyCollapsibleTagGrids(host, 8);
+        }
         let idx = 0;
 
         function renderStep() {
@@ -31748,6 +31755,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const btnPrev = form.querySelector('#btn-mus-inq-prev');
     const btnNext = form.querySelector('#btn-mus-inq-next');
     const btnSubmit = form.querySelector('#btn-mus-inq-submit');
+    if (typeof window.applyCollapsibleTagGrids === 'function') {
+        window.applyCollapsibleTagGrids(form, 8);
+    }
     let idx = 0;
 
     const musStepTitles = {
@@ -34185,7 +34195,66 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
         });
 
+        if (typeof window.applyCollapsibleTagGrids === 'function') {
+            window.applyCollapsibleTagGrids(stepsHost, 8);
+        }
+
         renderStep();
+    };
+
+    window.applyCollapsibleTagGrids = function(rootEl, maxVisible = 8) {
+        if (!rootEl) return;
+        const grids = rootEl.querySelectorAll('.reg-wizard-step .checkbox-tag-grid');
+        grids.forEach(grid => {
+            if (grid.dataset.collapsibleApplied === '1') return;
+            const pills = Array.from(grid.children).filter(el =>
+                el.classList &&
+                el.classList.contains('tag-pill-checkbox') &&
+                !el.classList.contains('select-all-pill') &&
+                !el.dataset.selectAll
+            );
+            if (pills.length <= maxVisible) return;
+
+            grid.dataset.collapsibleApplied = '1';
+            let hiddenCount = 0;
+            pills.forEach((pill, idx) => {
+                const inp = pill.querySelector('input[type="checkbox"]');
+                const isChecked = Boolean(inp && inp.checked);
+                if (idx >= maxVisible && !isChecked) {
+                    pill.classList.add('wizard-pill-collapsed');
+                    hiddenCount++;
+                }
+            });
+            if (hiddenCount <= 0) return;
+
+            const stepEl = grid.closest('.reg-wizard-step');
+            const isOrg = Boolean(
+                (stepEl && stepEl.dataset && stepEl.dataset.stepRole === 'organizer') ||
+                grid.closest('.theme-organizer') ||
+                grid.closest('#agency-wizard-steps-host')
+            );
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'wizard-expand-pills-btn' + (isOrg ? ' is-organizer' : '');
+            const setCollapsedLabel = () => {
+                btn.innerHTML = `Mehr anzeigen (+${hiddenCount}) <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>`;
+            };
+            const setExpandedLabel = () => {
+                btn.innerHTML = `Weniger anzeigen <i class="fa-solid fa-chevron-up" style="font-size: 0.7rem;"></i>`;
+            };
+            setCollapsedLabel();
+
+            btn.addEventListener('click', () => {
+                const expanded = grid.classList.toggle('is-expanded');
+                if (expanded) setExpandedLabel();
+                else setCollapsedLabel();
+            });
+
+            if (grid.parentNode) {
+                grid.parentNode.insertBefore(btn, grid.nextSibling);
+            }
+        });
     };
 })();
 

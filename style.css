@@ -9556,7 +9556,7 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     background: rgba(15, 23, 42, 0.08);
     border-radius: 999px;
     overflow: hidden;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.95rem;
 }
 
 .reg-wizard-bar-fill {
@@ -9691,6 +9691,60 @@ body.theme-organizer .tile-type-flag span[style*="color"],
     align-items: center !important;
     padding-right: 0.55rem !important;
     gap: 0.25rem;
+    margin-bottom: 0 !important;
+}
+
+.auth-tabs.auth-tabs-with-close + .modal-body {
+    padding-top: 0.7rem !important;
+}
+
+/* Collapsible excess tag pills inside wizard steps so mobile Back button stays visible */
+.checkbox-tag-grid:not(.is-expanded) .wizard-pill-collapsed {
+    display: none !important;
+}
+
+.wizard-expand-pills-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    margin-top: 0.5rem;
+    padding: 0.36rem 0.78rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #7c3aed;
+    background: rgba(124, 58, 237, 0.08);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.wizard-expand-pills-btn:hover {
+    background: rgba(124, 58, 237, 0.14);
+}
+
+.theme-organizer .wizard-expand-pills-btn,
+.wizard-expand-pills-btn.is-organizer {
+    color: #2563eb;
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.25);
+}
+
+.theme-organizer .wizard-expand-pills-btn:hover,
+.wizard-expand-pills-btn.is-organizer:hover {
+    background: rgba(37, 99, 235, 0.14);
+}
+
+@media (max-width: 640px) {
+    .reg-wizard-nav {
+        margin-top: 0.9rem !important;
+        padding-top: 0.75rem !important;
+        gap: 0.45rem !important;
+    }
+    .reg-wizard-question-title {
+        margin-bottom: 0.65rem !important;
+    }
 }
 
 .auth-tabs.auth-tabs-with-close .auth-tab-btn {
