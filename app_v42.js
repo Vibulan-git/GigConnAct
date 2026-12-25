@@ -7759,6 +7759,9 @@ function renderLandingPage(container, onNavigate) {
                 <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="hero_bg_poster.jpg?v=miamipink_image_v2" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; z-index: 1; pointer-events: none;">
                     <source src="hero_bg.mp4?v=miamipink_image_v3" type="video/mp4">
                 </video>
+                
+                <!-- Kräftiger, natürlicher Dunkel-Verlauf oben (Header) und unten (Text & Buttons) -->
+                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(6, 6, 8, 0.82) 0%, rgba(8, 8, 10, 0.45) 16%, rgba(10, 10, 12, 0.08) 32%, rgba(10, 10, 12, 0.14) 44%, rgba(9, 9, 11, 0.84) 64%, rgba(7, 7, 9, 0.97) 80%, #070709 100%); z-index: 2;"></div>
 
                 <!-- Center Stage: Headline exakt vertikal mittig, Untertitel & Buttons darunter -->
                 <div class="hero-main-stage">
