@@ -5023,7 +5023,58 @@ exports.stripeMediationWebhook = functions
 // ============================================================================
 const CONFIRM_ONBOARDING_ENDPOINT = 'https://europe-west3-gigconnact.cloudfunctions.net/confirmOnboardingHttp';
 
+async function verifyEmailDomainHasMx(email) {
+    const clean = String(email || '').trim().toLowerCase();
+    const atIdx = clean.lastIndexOf('@');
+    if (atIdx < 1 || atIdx === clean.length - 1) {
+        return { valid: false, reason: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
+    }
+    const domain = clean.slice(atIdx + 1);
+    if (!domain.includes('.') || domain.startsWith('.') || domain.endsWith('.')) {
+        return { valid: false, reason: 'Bitte gib eine gültige E-Mail-Domain ein.' };
+    }
+    const dns = require('dns').promises;
+    try {
+        const mxRecords = await dns.resolveMx(domain);
+        if (Array.isArray(mxRecords) && mxRecords.length > 0) {
+            return { valid: true };
+        }
+    } catch (mxErr) {
+        if (mxErr && (mxErr.code === 'ENOTFOUND' || mxErr.code === 'NXDOMAIN')) {
+            return {
+                valid: false,
+                reason: `Die E-Mail-Domain „${domain}“ existiert nicht. Bitte prüfe deine E-Mail-Adresse auf Tippfehler (z. B. .com statt .con).`
+            };
+        }
+        // Fallback: RFC 5321 allows A/AAAA record if no MX record exists
+        try {
+            const aRecords = await dns.resolve4(domain);
+            if (Array.isArray(aRecords) && aRecords.length > 0) {
+                return { valid: true };
+            }
+        } catch (aErr) {
+            if (aErr && (aErr.code === 'ENOTFOUND' || aErr.code === 'ENODATA' || aErr.code === 'NXDOMAIN')) {
+                return {
+                    valid: false,
+                    reason: `Die E-Mail-Domain „${domain}“ kann keine E-Mails empfangen. Bitte prüfe deine E-Mail-Adresse auf Tippfehler.`
+                };
+            }
+            // Transient DNS timeout/SERVFAIL: don't falsely block a valid user
+            return { valid: true };
+        }
+    }
+    return {
+        valid: false,
+        reason: `Die E-Mail-Domain „${domain}“ kann keine E-Mails empfangen. Bitte prüfe deine E-Mail-Adresse auf Tippfehler.`
+    };
+}
+
 async function createPendingOnboardingConfirmation({ flowType, email, displayName, summaryTitle, payload, baseUrl }) {
+    const mxCheck = await verifyEmailDomainHasMx(email);
+    if (!mxCheck.valid) {
+        throw new functions.https.HttpsError('invalid-argument', mxCheck.reason);
+    }
+
     const db = admin.firestore();
     const token = crypto.randomBytes(32).toString('hex');
     const nowMs = Date.now();
@@ -5538,6 +5589,7 @@ exports.createAutoMatchEventRequest = functions
                     baseUrl
                 });
             } catch (pendErr) {
+                if (pendErr instanceof functions.https.HttpsError) throw pendErr;
                 console.error('Error creating pending confirmation (organizer_automatch):', pendErr);
                 throw new functions.https.HttpsError('internal', pendErr.message || 'Fehler beim Senden des Bestätigungslinks.');
             }

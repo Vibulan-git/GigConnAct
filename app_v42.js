@@ -19219,6 +19219,22 @@ function validateEmailAddress(email) {
             return { isValid: true };
         }
 
+        // Check common TLD typos on any domain (e.g. .con -> .com, .cmo -> .com)
+        const tldTypoMap = {
+            'con': 'com', 'cmo': 'com', 'cpm': 'com', 'coom': 'com', 'comm': 'com', 'ocm': 'com',
+            'dde': 'de', 'dee': 'de', 'ed': 'de', 'd': 'de',
+            'nett': 'net', 'nte': 'net', 'orgg': 'org'
+        };
+        const domainParts = domain.split('.');
+        const tld = domainParts[domainParts.length - 1];
+        if (tld && tldTypoMap[tld]) {
+            const suggestedDomain = [...domainParts.slice(0, -1), tldTypoMap[tld]].join('.');
+            return {
+                isValid: false,
+                message: `Tippfehler in der E-Mail-Adresse erkannt. Meintest du @${suggestedDomain}?`
+            };
+        }
+
         // Check Levenshtein distance to find typos
         for (const common of commonEmailDomains) {
             const dist = getLevenshteinDistance(domain, common);
@@ -26612,9 +26628,25 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         const fullNameVal = form.elements.fullName.value.trim();
         const emailVal = form.elements.email.value.trim();
         const phoneVal = form.elements.phone.value.replace(/\D/g, '');
+        const consentChecked = Boolean(form.querySelector('#chk-agency-publish-consent')?.checked);
 
-        if (phoneVal.length < 5 || phoneVal.length > 16) {
+        if (!fullNameVal) {
+            showValidationError(form.elements.fullName, null, 'Bitte gib deinen Vor- und Nachnamen an.');
+            return;
+        }
+        const emailCheck = typeof validateEmailAddress === 'function'
+            ? validateEmailAddress(emailVal)
+            : { isValid: emailVal.includes('@'), message: 'Bitte gib eine gültige E-Mail-Adresse ein.' };
+        if (!emailCheck.isValid) {
+            showValidationError(form.elements.email, null, emailCheck.message);
+            return;
+        }
+        if (phoneVal.length > 0 && (phoneVal.length < 5 || phoneVal.length > 16)) {
             showValidationError(form.elements.phone, null, 'Die Telefonnummer muss zwischen 5 und 16 Ziffern lang sein.');
+            return;
+        }
+        if (!consentChecked) {
+            showValidationError(form.querySelector('#chk-agency-publish-consent'), null, 'Bitte stimme den AGB und der Datenschutzerklärung zu.');
             return;
         }
 
