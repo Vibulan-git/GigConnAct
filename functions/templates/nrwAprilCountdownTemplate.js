@@ -1,6 +1,6 @@
 /**
- * HTML-E-Mail-Template für den NRW-Countdown zum 01. April (Start für Veranstalter)
- * Ausschließlich für Musiker mit eigenem Account/Profil.
+ * HTML-E-Mail-Template für den Launch-Countdown (Start für Veranstalter)
+ * Für alle Musiker mit eigenem Account/Profil.
  * Stages: 'day0' | 'month1' | 'month2' | 'weekBefore' | 'dayBefore'
  */
 module.exports = function getNrwAprilCountdownEmailHtml({
@@ -17,29 +17,29 @@ module.exports = function getNrwAprilCountdownEmailHtml({
 
     const stageConfig = {
         day0: {
-            headline: `Noch ${safeDays} ${safeDays === 1 ? 'Tag' : 'Tage'} bis zum Start am ${targetDateLabel}!`,
-            intro: `Dein Musiker-Profil <strong>„${safeProfile}“</strong> ist jetzt dabei! Am <strong>${targetDateLabel}</strong> öffnen wir GigConnAct offiziell für Veranstalter in NRW – ab dann starten die Event-Anfragen aus deiner Region.`
+            headline: `Noch ${safeDays} ${safeDays === 1 ? 'Tag' : 'Tage'} bis zum Veranstalter-Start!`,
+            intro: `Dein Musiker-Profil <strong>„${safeProfile}“</strong> ist jetzt dabei! Am <strong>${targetDateLabel}</strong> öffnen wir GigConnAct offiziell für Veranstalter – ab dann wirst du auf dem Gig-Markt vermehrt neue Events sehen und passende Anfragen erhalten.`
         },
         month1: {
-            headline: `Nur noch ${safeDays} ${safeDays === 1 ? 'Tag' : 'Tage'} bis zum ${targetDateLabel}!`,
-            intro: `Du bist jetzt seit einem Monat mit <strong>„${safeProfile}“</strong> dabei. Die Vorbereitungen für die Öffnung für Veranstalter am <strong>${targetDateLabel}</strong> laufen auf Hochtouren!`
+            headline: `Nur noch ${safeDays} ${safeDays === 1 ? 'Tag' : 'Tage'} bis zum Veranstalter-Start!`,
+            intro: `Du bist jetzt seit einem Monat mit <strong>„${safeProfile}“</strong> dabei. Die Vorbereitungen für die Öffnung für Veranstalter laufen auf Hochtouren – ab dem <strong>${targetDateLabel}</strong> wirst du auf dem Gig-Markt vermehrt neue Events sehen!`
         },
         month2: {
-            headline: `Endspurt: Noch ${safeDays} ${safeDays === 1 ? 'Tag' : 'Tage'} bis zum ${targetDateLabel}!`,
-            intro: `Der Start rückt immer näher: Am <strong>${targetDateLabel}</strong> öffnen wir GigConnAct offiziell für Veranstalter in NRW – dein Profil <strong>„${safeProfile}“</strong> ist von Anfang an sichtbar.`
+            headline: `Endspurt: Noch ${safeDays} ${safeDays === 1 ? 'Tag' : 'Tage'} bis zum Veranstalter-Start!`,
+            intro: `Der Start rückt immer näher: Am <strong>${targetDateLabel}</strong> öffnen wir GigConnAct offiziell für Veranstalter – ab dann wirst du auf dem Gig-Markt vermehrt neue Events sehen und dein Profil <strong>„${safeProfile}“</strong> ist von Anfang an sichtbar.`
         },
         weekBefore: {
-            headline: `Noch 1 Woche bis zum ${targetDateLabel}!`,
-            intro: `In genau 7 Tagen öffnen wir GigConnAct offiziell für Veranstalter in NRW. Mit <strong>„${safeProfile}“</strong> bist du ab dem ersten Tag direkt mit dabei!`
+            headline: `Noch 1 Woche bis zum Veranstalter-Start!`,
+            intro: `In genau 7 Tagen öffnen wir GigConnAct offiziell für Veranstalter – ab dann wirst du auf dem Gig-Markt vermehrt neue Events sehen. Mit <strong>„${safeProfile}“</strong> bist du ab dem ersten Tag direkt mit dabei!`
         },
         dayBefore: {
-            headline: `Morgen (${targetDateLabel}) geht es offiziell los!`,
-            intro: `Der Countdown läuft auf 0: Morgen am <strong>${targetDateLabel}</strong> öffnen wir GigConnAct für Veranstalter in NRW. Halte dein Postfach und den Gig-Markt im Blick!`
+            headline: `Morgen geht es offiziell los!`,
+            intro: `Der Countdown läuft auf 0: Morgen öffnen wir GigConnAct offiziell für Veranstalter – ab dann wirst du auf dem Gig-Markt vermehrt neue Events sehen. Halte dein Postfach und den Gig-Markt im Blick!`
         }
     };
 
     const cfg = stageConfig[stage] || stageConfig.day0;
-    const countdownUnit = safeDays === 1 ? 'TAG BIS ZUM 01. APRIL' : 'TAGE BIS ZUM 01. APRIL';
+    const countdownUnit = safeDays === 1 ? 'TAG' : 'TAGE';
 
     return `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
@@ -82,7 +82,7 @@ module.exports = function getNrwAprilCountdownEmailHtml({
                             <tr>
                                 <td style="padding: 14px 16px; font-size: 14px; line-height: 1.55; color: #065f46;">
                                     <strong style="color: #047857;">🎁 Du nimmst automatisch am Gewinnspiel teil!</strong><br>
-                                    Unter allen registrierten Musikerinnen und Musikern verlosen wir einen <strong>100 € Musicstore-Gutschein</strong> (Teilnahme bis zum 31.03.). Viel Glück!
+                                    Unter allen registrierten Musikerinnen und Musikern verlosen wir einen <strong>100 € Musicstore-Gutschein</strong>. Viel Glück!
                                 </td>
                             </tr>
                         </table>
@@ -96,7 +96,7 @@ module.exports = function getNrwAprilCountdownEmailHtml({
                 </tr>
                 <tr>
                     <td style="padding: 14px 26px 20px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                        GigConnAct — Deine Kontaktvermittlungsplattform für Live-Musik · <a href="https://www.gigconnact.de/#/agb" style="color: #94a3b8; text-decoration: underline;">AGB &amp; Teilnahmebedingungen</a>
+                        GigConnAct – Deine Kontakte für Live-Musik und Events · <a href="https://www.gigconnact.de/#/agb" style="color: #94a3b8; text-decoration: underline;">AGB &amp; Teilnahmebedingungen</a>
                     </td>
                 </tr>
             </table>

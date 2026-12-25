@@ -248,7 +248,7 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
                 <a href="${unsubscribeUrl || 'https://gigconnact.de/#/settings'}" style="color: ${themeColor}; text-decoration: underline;">Mit 1 Klick abbestellen</a>
                 ${unsubscribeAllUrl ? `&nbsp;·&nbsp;<a href="${unsubscribeAllUrl}" style="color: #64748b; text-decoration: underline;">Alle optionalen Mails abbestellen</a>` : ''}
                 &nbsp;·&nbsp;
-                <a href="https://gigconnact.de/#/settings" style="color: #64748b; text-decoration: underline;">E-Mail-Einstellungen</a>
+                <a href="https://www.gigconnact.de/#/settings" style="color: #64748b; text-decoration: underline;">E-Mail-Einstellungen</a>
             </p>
         </div>
     `;

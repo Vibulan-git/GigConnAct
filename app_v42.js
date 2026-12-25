@@ -15912,26 +15912,23 @@ function renderProfilePage(container) {
 
             if (typeof db !== 'undefined') {
                 try {
-                    const writes = [
-                        db.collection('users').doc(u.id).set({
-                            emailPreferences: nextPrefs,
-                            unsubscribed: unsubscribedAll,
-                            emailPreferencesUpdatedAt: nowIso
-                        }, { merge: true })
-                    ];
+                    await db.collection('users').doc(u.id).set({
+                        emailPreferences: nextPrefs,
+                        unsubscribed: unsubscribedAll,
+                        emailPreferencesUpdatedAt: nowIso
+                    }, { merge: true });
                     if (cleanEmailKey && cleanEmailKey.includes('@')) {
-                        writes.push(
-                            db.collection('emailUnsubscribes').doc(cleanEmailKey).set({
-                                email: cleanEmailKey,
-                                matches: nextPrefs.matches,
-                                marketing: nextPrefs.marketing,
-                                reminders: nextPrefs.reminders,
-                                unsubscribedAll,
-                                updatedAt: nowIso
-                            }, { merge: true })
-                        );
+                        db.collection('emailUnsubscribes').doc(cleanEmailKey).set({
+                            email: cleanEmailKey,
+                            matches: nextPrefs.matches,
+                            marketing: nextPrefs.marketing,
+                            reminders: nextPrefs.reminders,
+                            unsubscribedAll,
+                            updatedAt: nowIso
+                        }, { merge: true }).catch(unsubErr => {
+                            console.warn("Optional emailUnsubscribes mirror write skipped:", unsubErr);
+                        });
                     }
-                    await Promise.all(writes);
                     showToast({
                         title: "E-Mail-Einstellungen gespeichert",
                         message: unsubscribedAll
@@ -23028,9 +23025,16 @@ function navigate(page) {
             if (!state.currentUser) {
                 window.loginRedirectHash = '#/settings';
                 navigate('');
-                showModal('auth');
+                showModal('auth', () => {
+                    navigateAfterLogin();
+                });
             } else {
-                renderProfilePage(mainContainer);
+                try {
+                    renderProfilePage(mainContainer);
+                } catch (settingsErr) {
+                    console.error('[settings] renderProfilePage error:', settingsErr);
+                    navigate('profile');
+                }
                 setTimeout(() => {
                     const emailCard = document.getElementById('profile-email-settings-card');
                     if (emailCard) {

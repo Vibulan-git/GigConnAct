@@ -278,7 +278,7 @@ function appendUnsubscribeFooter(html, email, category) {
 
     const catUrl = buildUnsubscribeUrl(email, category);
     const allUrl = buildUnsubscribeUrl(email, 'all');
-    const settingsUrl = 'https://gigconnact.de/#/settings';
+    const settingsUrl = 'https://www.gigconnact.de/#/settings';
     const catLabel = getCategoryLabelGerman(category);
 
     const footerBlock = `
@@ -1813,17 +1813,17 @@ function getNrwCountdownSubject(stage, daysRemaining) {
     const d = Math.max(0, Math.round(daysRemaining));
     switch (stage) {
         case 'day0':
-            return `⏳ Countdown läuft: Noch ${d} Tage bis zum NRW-Start am 01. April!`;
+            return `⏳ Countdown läuft: Noch ${d} ${d === 1 ? 'Tag' : 'Tage'} bis zum Veranstalter-Start!`;
         case 'month1':
-            return `⏳ NRW-Update: Nur noch ${d} Tage bis zum 01. April auf GigConnAct!`;
+            return `⏳ Update: Nur noch ${d} ${d === 1 ? 'Tag' : 'Tage'} bis zum Veranstalter-Start auf GigConnAct!`;
         case 'month2':
-            return `🔥 Endspurt: Noch ${d} Tage bis zur Veranstalter-Öffnung am 01. April!`;
+            return `🔥 Endspurt: Noch ${d} ${d === 1 ? 'Tag' : 'Tage'} bis zur Veranstalter-Öffnung auf GigConnAct!`;
         case 'weekBefore':
-            return `🎸 Noch 1 Woche! Am 01. April geht GigConnAct in NRW richtig los!`;
+            return `🎸 Noch 1 Woche bis zum offiziellen Veranstalter-Start auf GigConnAct!`;
         case 'dayBefore':
-            return `🎉 Morgen ist der 01. April – GigConnAct öffnet für Veranstalter in NRW!`;
+            return `🎉 Morgen geht es offiziell los – GigConnAct öffnet für Veranstalter!`;
         default:
-            return `⏳ Countdown zum 01. April auf GigConnAct (noch ${d} Tage)`;
+            return `⏳ Countdown zum Veranstalter-Start auf GigConnAct (noch ${d} ${d === 1 ? 'Tag' : 'Tage'})`;
     }
 }
 
@@ -1863,8 +1863,8 @@ exports.onMusicianProfileCreated = functions
             const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act');
             await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml });
 
-            // NRW-Musiker mit eigenem Account: Sofortige Countdown-Mail am 1. Tag der Registrierung (Ziel: 01. April)
-            if (isNrwMusician(musician)) {
+            // Alle Musiker mit eigenem Account: Sofortige Countdown-Mail am 1. Tag der Registrierung
+            {
                 const now = new Date();
                 const nowIso = now.toISOString();
                 const targetIso = getNextAprilFirstIso(now);
@@ -1874,7 +1874,7 @@ exports.onMusicianProfileCreated = functions
                     const countdownHtml = getNrwAprilCountdownEmailHtml({
                         userName: name,
                         profileName: musician.name || 'Dein Act',
-                        location: musician.location || 'NRW',
+                        location: musician.location || '',
                         daysRemaining,
                         stage: 'day0',
                         targetDateLabel: '01. April'
@@ -4313,7 +4313,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                     <a href="${chatUrl}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkt zum Chat</a>
                 </p>
                 <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 28px; margin-bottom: 14px;">
-                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Kontaktvermittlungsplattform für Live-Musik</p>
+                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
             </div>
         `;
         await sendEmail({
@@ -4343,7 +4343,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                     <a href="${chatUrl}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkt zum Chat</a>
                 </p>
                 <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 28px; margin-bottom: 14px;">
-                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Kontaktvermittlungsplattform für Live-Musik</p>
+                <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
             </div>
         `;
         await sendEmail({
@@ -5809,7 +5809,7 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
                             </tr>
                             <tr>
                                 <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                                    GigConnAct — Kontaktvermittlungsservice für Live-Musik
+                                    GigConnAct – Deine Kontakte für Live-Musik und Events
                                 </td>
                             </tr>
                         </table>
@@ -7517,8 +7517,6 @@ exports.dailyNrwAprilCountdownCheck = functions
                 }
 
                 const tracking = musician.nrwLaunchCountdown || {};
-                const inNrw = tracking.isNrw === true || isNrwMusician(musician);
-                if (!inNrw) continue;
 
                 const createdRaw = tracking.registeredAt || musician.createdAt || null;
                 let createdDate = null;
@@ -7773,7 +7771,7 @@ exports.unsubscribeEmailHttp = functions
     <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width:56px;height:56px;margin-bottom:14px;">
     <h1 style="font-size:20px;margin:0 0 12px;">Ungültiger Abmeldelink</h1>
     <p style="font-size:14px;color:#cbd5e1;line-height:1.6;margin:0 0 22px;">Dieser Abmeldelink ist ungültig oder unvollständig. Du kannst deine E-Mail-Einstellungen jederzeit direkt in deinem Profil anpassen.</p>
-    <a href="https://gigconnact.de/#/settings" style="display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">Zu den E-Mail-Einstellungen</a>
+    <a href="https://www.gigconnact.de/#/settings" style="display:inline-block;background:#7c3aed;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:700;font-size:14px;">Zu den E-Mail-Einstellungen</a>
   </div>
 </body></html>`);
             }
@@ -7853,7 +7851,7 @@ exports.unsubscribeEmailHttp = functions
       Hinweis: Wichtige System-, Login-, Buchungs- und Zahlungsmails bleiben weiterhin aktiv, damit dein Konto und laufende Kontaktvermittlungen zuverlässig funktionieren.
     </p>
     <div style="display:flex;flex-direction:column;gap:10px;align-items:center;">
-      <a href="https://gigconnact.de/#/settings" style="display:inline-block;width:100%;max-width:300px;box-sizing:border-box;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;">Alle E-Mail-Einstellungen verwalten</a>
+      <a href="https://www.gigconnact.de/#/settings" style="display:inline-block;width:100%;max-width:300px;box-sizing:border-box;background:linear-gradient(135deg,#7c3aed 0%,#6d28d9 100%);color:#fff;text-decoration:none;padding:12px 20px;border-radius:10px;font-weight:700;font-size:14px;">Alle E-Mail-Einstellungen verwalten</a>
       ${!isResubscribe && category !== 'all' ? `<a href="${allUnsubUrl}" style="display:inline-block;width:100%;max-width:300px;box-sizing:border-box;background:transparent;color:#cbd5e1;border:1px solid #475569;text-decoration:none;padding:10px 18px;border-radius:10px;font-weight:600;font-size:13px;">Alle optionalen E-Mails abbestellen</a>` : ''}
       <a href="${undoUrl}" style="font-size:12.5px;color:#a78bfa;text-decoration:underline;margin-top:6px;">${isResubscribe ? 'Doch wieder abmelden' : 'Versehentlich geklickt? Rückgängig machen'}</a>
     </div>
