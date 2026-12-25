@@ -2089,10 +2089,7 @@ body {
     }
 }
 
-/* Fragen-Überschriften in Kriterien-Wizards ausblenden (Felder sind selbsterklärend) */
-.reg-wizard-step > .reg-wizard-question-title {
-    display: none !important;
-}
+/* Fragen-Überschriften in Vermittlungsservice-Wizards stehen im Modal-Header */
 
 /* Custom Autocomplete Suggestions Dropdown */
 .autocomplete-suggestions {
@@ -10624,10 +10621,14 @@ html, body {
     color: #1e40af;
 }
 
-/* Single-line wizard question titles on mobile & desktop */
+/* Single-line black wizard question titles on mobile & desktop */
 .reg-wizard-question-title {
+    display: block !important;
+    color: #0f172a !important;
     font-size: clamp(0.92rem, 3.9vw, 1.12rem) !important;
+    font-weight: 800 !important;
     line-height: 1.25 !important;
+    margin: 0 0 0.85rem !important;
     white-space: nowrap !important;
     overflow: hidden !important;
     text-overflow: ellipsis !important;

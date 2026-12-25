@@ -21964,9 +21964,9 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
             makeStep('mus-duration', 'musician', [fgOf('#slider-spieldauer-container')], 'Wie lange spielst du?');
             makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste spielst du?');
-            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Bringst du Technik mit?');
+            makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Erzähl kurz über dich');
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Wie stellst du dich vor?');
 
             makeStep('mus-media', 'musician', [
                 fgOf('#reg-musician-photos-preview'),
@@ -33930,9 +33930,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('mus-instruments', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
             makeStep('mus-duration', [fgOf('#edit-slider-spieldauer-container')], 'Wie lange spielst du?');
             makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste spielst du?');
-            makeStep('mus-technik', [fgOf('#grid-technik')], 'Bringst du Technik mit?');
+            makeStep('mus-technik', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Erzähl kurz über dich');
+            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Wie stellst du dich vor?');
             makeStep('mus-media', [
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
