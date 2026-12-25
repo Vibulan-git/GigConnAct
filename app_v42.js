@@ -23734,28 +23734,20 @@ function updateNavbar(forceLanding, activePage) {
     nav.innerHTML = '';
 
     if (isLanding) {
-        if (!u) {
-            authArea.innerHTML = `
-                <button class="btn header-login-btn hero-top-login-btn" id="btn-login-trigger" title="Anmelden / Registrieren" style="background: #ffffff; color: #111827; border: none; border-radius: 10px; padding: 0.48rem 1.05rem; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); white-space: nowrap; width: auto; height: auto;">
-                    Anmelden
-                </button>
-            `;
-            document.getElementById('btn-login-trigger')?.addEventListener('click', () => {
+        authArea.innerHTML = `
+            <button class="btn header-login-btn hero-top-login-btn" id="btn-login-trigger" title="Anmelden / Registrieren" style="background: #ffffff; color: #111827; border: none; border-radius: 10px; padding: 0.48rem 1.05rem; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); white-space: nowrap; width: auto; height: auto;">
+                Anmelden
+            </button>
+        `;
+        document.getElementById('btn-login-trigger')?.addEventListener('click', () => {
+            if (state.currentUser) {
+                navigateAfterLogin();
+            } else {
                 showModal('auth', () => {
                     navigateAfterLogin();
                 });
-            });
-        } else {
-            const isAdm = typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin();
-            authArea.innerHTML = `
-                <button class="btn header-dashboard-btn hero-top-login-btn" id="btn-hero-dashboard" title="${isAdm ? 'Zur Admin-Übersicht' : 'Zum Profil'}" style="background: #ffffff; color: #111827; border: none; border-radius: 10px; padding: 0.48rem 1.05rem; font-family: var(--font-heading); font-size: 0.88rem; font-weight: 700; cursor: pointer; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28); white-space: nowrap; width: auto; height: auto;">
-                    ${isAdm ? 'Admin' : 'Mein Profil'}
-                </button>
-            `;
-            document.getElementById('btn-hero-dashboard')?.addEventListener('click', () => {
-                navigate(isAdm ? 'admin' : 'profile');
-            });
-        }
+            }
+        });
     } else {
         if (typeof window.updateHeaderActionPills === 'function') {
             window.updateHeaderActionPills();
