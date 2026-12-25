@@ -8918,6 +8918,23 @@ function initDualSlider(containerId, minInputId, maxInputId, trackId, displayId,
     updateSlider();
 }
 
+window.isValidLocationInput = function(inputEl) {
+    if (!inputEl) return false;
+    const raw = (inputEl.value || '').trim();
+    if (!raw) return false;
+    if (inputEl.dataset && inputEl.dataset.lastValidVal && inputEl.dataset.lastValidVal.trim().toLowerCase() === raw.toLowerCase()) {
+        return true;
+    }
+    const stripped = raw.replace(/\s*\(\d{4,5}\)\s*$/, '').trim().toLowerCase();
+    if (typeof popularGermanCities !== 'undefined' && Array.isArray(popularGermanCities)) {
+        if (popularGermanCities.some(c => String(c).trim().toLowerCase() === stripped)) {
+            if (inputEl.dataset) inputEl.dataset.lastValidVal = raw;
+            return true;
+        }
+    }
+    return false;
+};
+
 function setupLocationAutocomplete(input, onSelect) {
     if (!input) return;
     if (input.dataset.autocompleteBound === "true") return;
@@ -9004,6 +9021,9 @@ function setupLocationAutocomplete(input, onSelect) {
         if (input.dataset.selecting === "true") return;
         clearTimeout(debounceTimer);
         const query = e.target.value.trim();
+        if (input.dataset.lastValidVal && input.dataset.lastValidVal.trim().toLowerCase() !== query.toLowerCase()) {
+            delete input.dataset.lastValidVal;
+        }
         
         if (query.length < 2) {
             suggestionsContainer.innerHTML = '';
@@ -19692,9 +19712,9 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     }
     wrapper.innerHTML = `
         <div class="modal-content">
-            <div class="auth-tabs auth-tabs-with-close">
-                <button class="auth-tab-btn active" id="tab-magic-btn">Anmelden</button>
-                <button class="auth-tab-btn" id="tab-register-btn">Registrieren</button>
+            <div class="auth-tabs auth-tabs-with-close" style="justify-content: flex-end; border-bottom: none; padding-top: 0.35rem;">
+                <button class="auth-tab-btn active" id="tab-magic-btn" style="display: none !important;">Anmelden</button>
+                <button class="auth-tab-btn" id="tab-register-btn" style="display: none !important;">Registrieren</button>
                 <button class="close-modal-btn auth-tabs-close-btn" id="btn-close-modal" aria-label="Schließen">&times;</button>
             </div>
 
@@ -19707,7 +19727,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <path d="M3.94 10.71c-.18-.54-.28-1.12-.28-1.71s.1-1.17.28-1.71V4.99H.96A8.99 8.99 0 000 9c0 1.49.36 2.92.96 4.2l2.98-2.3a5.35 5.35 0 01-.29-1.19z" fill="#FBBC05"/>
                             <path d="M9 3.58c1.32 0 2.5.45 3.44 1.35L15 2.05C13.47.62 11.43 0 9 0 5.48 0 2.44 2.02.96 4.99l2.98 2.3C4.65 5.17 6.65 3.58 9 3.58z" fill="#EA4335"/>
                         </svg>
-                        <span id="btn-google-login-text">Mit Google anmelden</span>
+                        <span id="btn-google-login-text">Mit Google</span>
                     </button>
                     
                     <div style="display: flex; align-items: center; text-align: center; margin: 1rem 0 0.5rem; color: var(--text-muted); font-size: 0.8rem;">
@@ -19721,12 +19741,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     <div class="form-group">
                         <label>E-Mail-Adresse</label>
                         <input type="email" name="email" class="input-field" placeholder="deine@mail.de" required>
-                        <p style="font-size:0.7rem; color:var(--text-muted); margin-top: 0.3rem;">Gib deine E-Mail-Adresse ein, um dich direkt anzumelden.</p>
+                        <p style="font-size:0.7rem; color:var(--text-muted); margin-top: 0.3rem;">Gib deine E-Mail-Adresse ein, um dich anzumelden oder ein Konto zu erstellen.</p>
                     </div>
                     <div id="magic-error-msg" class="text-red" style="font-size:0.8rem; margin-bottom: 1rem; display:none;"></div>
                     <div id="magic-success-container" style="display:none; margin-bottom: 1.5rem;"></div>
                     <button type="submit" class="btn btn-primary" id="btn-send-magic" style="width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem; background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%) !important; border: none !important; font-weight: 700;">
-                        Anmeldelink senden
+                        Weiter
                     </button>
                 </form>
 
@@ -20362,13 +20382,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (activeForm === magicForm) {
                 googleContainer.style.display = 'block';
                 if (googleBtnText) {
-                    googleBtnText.textContent = 'Mit Google anmelden';
+                    googleBtnText.textContent = 'Mit Google';
                 }
             } else {
                 const isGoogleConnected = Boolean(window.googleRegistrationUser);
                 googleContainer.style.display = isGoogleConnected ? 'none' : 'block';
                 if (googleBtnText) {
-                    googleBtnText.textContent = 'Mit Google registrieren';
+                    googleBtnText.textContent = 'Mit Google';
                 }
             }
         }
@@ -20405,7 +20425,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const btn = document.getElementById('btn-send-magic');
             if (btn) {
                 btn.disabled = false;
-                btn.innerHTML = `Anmeldelink senden`;
+                btn.innerHTML = `Weiter`;
             }
         });
     }
@@ -20450,7 +20470,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Anmeldelink wird gesendet...`;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Wird geprüft...`;
             }
 
             // Trigger direct passwordless sign-in
@@ -20476,7 +20496,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 if (btn) {
                     btn.disabled = false;
                     btn.style.display = 'flex';
-                    btn.innerHTML = `Anmeldelink senden`;
+                    btn.innerHTML = `Weiter`;
                 }
                 if (magicForm.elements.email) magicForm.elements.email.style.display = 'block';
                 
@@ -21985,9 +22005,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 fgOf('#reg-musician-photos-preview'),
                 fgOf('#reg-musician-videos-preview'),
                 fgOf('#reg-musician-audios-preview')
-            ], 'Welche Medien möchtest du hochladen?', {
-                optional: true,
-                hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
+            ], 'Möchtest du Medien hochladen?', {
+                optional: true
             });
 
             makeStep('mus-social', 'musician', [
@@ -21997,9 +22016,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 fgOf('input[name="musFacebook"]'),
                 fgOf('input[name="musSpotify"]'),
                 fgOf('input[name="musSoundcloud"]')
-            ], 'Welche Seiten sollen verlinkt werden?', {
-                optional: true,
-                hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
+            ], 'Möchtest du Seiten verlinken?', {
+                optional: true
             });
 
             musFieldsRoot.style.display = 'none';
@@ -22164,7 +22182,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 const showOnThisStep = !isPasswordlessInquiry && !isGoogleConnected && stepKey === 'contact';
                 googleBox.style.display = showOnThisStep ? 'block' : 'none';
                 if (googleTxt) {
-                    googleTxt.textContent = 'Mit Google registrieren';
+                    googleTxt.textContent = 'Mit Google';
                 }
             }
 
@@ -22191,9 +22209,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     return true;
                 }
                 case 'mus-location': {
-                    const val = (musLocationInput?.value || '').trim();
+                    const locEl = document.getElementById('input-mus-location-search') || musLocationInput;
+                    const val = (locEl?.value || '').trim();
                     if (!val) {
-                        showValidationError(document.getElementById('input-mus-location-search'), null, 'Bitte gib deinen Standort (Stadt) an.');
+                        showValidationError(locEl, null, 'Bitte gib deinen Standort an.');
+                        return false;
+                    }
+                    if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) {
+                        showValidationError(locEl, null, 'Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
                         return false;
                     }
                     return true;
@@ -22299,9 +22322,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     return true;
                 }
                 case 'org-location': {
-                    const val = (orgLocationInput?.value || '').trim();
+                    const locEl = document.getElementById('input-org-location-search') || orgLocationInput;
+                    const val = (locEl?.value || '').trim();
                     if (!val) {
-                        showValidationError(document.getElementById('input-org-location-search'), null, 'Bitte gib den Veranstaltungsort an.');
+                        showValidationError(locEl, null, 'Bitte gib den Veranstaltungsort an.');
+                        return false;
+                    }
+                    if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) {
+                        showValidationError(locEl, null, 'Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
                         return false;
                     }
                     return true;
@@ -26643,8 +26671,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-budget', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
         makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Worum geht es beim Event?');
         makeStep('agency-media', [fgOf('#reg-organizer-photos-preview')], 'Möchtest du Fotos hochladen?', {
-            optional: true,
-            hint: 'Du kannst diesen Schritt auch einfach überspringen.'
+            optional: true
         });
         makeStep('agency-type', [
             form.querySelector('#reg-organizer-type-container'),
@@ -26746,8 +26773,13 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     return true;
                 }
                 case 'agency-location': {
-                    const v = (form.querySelector('#input-org-location-search')?.value || '').trim();
-                    if (!v) { showValidationError(form.querySelector('#input-org-location-search'), null, 'Bitte gib den Veranstaltungsort an.'); return false; }
+                    const locEl = form.querySelector('#input-org-location-search');
+                    const v = (locEl?.value || '').trim();
+                    if (!v) { showValidationError(locEl, null, 'Bitte gib den Veranstaltungsort an.'); return false; }
+                    if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) {
+                        showValidationError(locEl, null, 'Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
+                        return false;
+                    }
                     return true;
                 }
                 case 'agency-dates': {
@@ -31544,7 +31576,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8b: Fotos, Videos & Hörproben (Optional) -->
                     <div class="reg-wizard-step" data-step-key="media">
-                        <h4 class="reg-wizard-question-title">Welche Medien möchtest du hochladen?</h4>
+                        <h4 class="reg-wizard-question-title">Möchtest du Medien hochladen?</h4>
                         <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 0.9rem; line-height: 1.4;">
                             Füge Fotos, Videos oder Hörproben hinzu, damit Veranstalter direkt einen Eindruck von dir bekommen. Du kannst Medien auch jederzeit später im Profil ergänzen.
@@ -31580,7 +31612,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 9: Social Media & Webseite (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
-                        <h4 class="reg-wizard-question-title">Welche Seiten sollen verlinkt werden?</h4>
+                        <h4 class="reg-wizard-question-title">Möchtest du Seiten verlinken?</h4>
                         <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <div class="form-group">
                             <label><i class="fa-solid fa-globe" style="color: #7c3aed;"></i> Webseite</label>
@@ -31788,8 +31820,8 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
         'desc': 'Erzähle etwas über dich',
-        'media': 'Welche Medien möchtest du hochladen?',
-        'social': 'Welche Seiten sollen verlinkt werden?',
+        'media': 'Möchtest du Medien hochladen?',
+        'social': 'Möchtest du Seiten verlinken?',
         'contact': 'Wie lauten deine Kontaktdaten?',
         'autopilot-plan': 'Welches Paket passt zu dir?'
     };
@@ -32027,9 +32059,16 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             showValidationError(form.elements.bandName, null, 'Bitte gib deinen Künstler- oder Bandnamen an.');
             return false;
         }
-        if (key === 'location' && !form.elements.musLocation.value.trim()) {
-            showValidationError(form.elements.musLocation, null, 'Bitte gib deinen Standort an.');
-            return false;
+        if (key === 'location') {
+            const locEl = form.elements.musLocation;
+            if (!locEl || !locEl.value.trim()) {
+                showValidationError(locEl, null, 'Bitte gib deinen Standort an.');
+                return false;
+            }
+            if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) {
+                showValidationError(locEl, null, 'Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
+                return false;
+            }
         }
         if (key === 'availability' && form.querySelectorAll('input[name="musInqAvailDays"]:checked').length === 0) {
             showValidationError(form.querySelector('#grid-mus-inq-availability'), null, 'Bitte wähle mindestens einen Wochentag für deine Verfügbarkeit aus.');
@@ -33949,9 +33988,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
                 fgOf('#modal-audios-preview')
-            ], 'Welche Medien möchtest du hochladen?', {
-                optional: true,
-                hint: 'Du kannst Medien auch jederzeit später in deinem Profil ergänzen.'
+            ], 'Möchtest du Medien hochladen?', {
+                optional: true
             });
             makeStep('mus-social', [
                 fgOf('input[name="website"]'),
@@ -33960,9 +33998,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 fgOf('input[name="facebook"]'),
                 fgOf('input[name="spotify"]'),
                 fgOf('input[name="soundcloud"]')
-            ], 'Welche Seiten sollen verlinkt werden?', {
-                optional: true,
-                hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
+            ], 'Möchtest du Seiten verlinken?', {
+                optional: true
             });
         } else {
             // Exakte Reihenfolge & Fragen wie beim Veranstalter-Kontaktvermittlungsservice
@@ -34123,9 +34160,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 case 'mus-name':
                     if (!(form.querySelector('input[name="bandName"]')?.value || '').trim()) return warn('Bitte gib deinen Musiker- oder Bandnamen ein.');
                     return true;
-                case 'mus-location':
-                    if (!(form.querySelector('input[name="location"]')?.value || '').trim()) return warn('Bitte gib deinen Standort (Stadt) an.');
+                case 'mus-location': {
+                    const locEl = form.querySelector('input[name="location"]');
+                    if (!(locEl?.value || '').trim()) return warn('Bitte gib deinen Standort an.');
+                    if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) return warn('Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
                     return true;
+                }
                 case 'mus-availability':
                     if (form.querySelectorAll('input[name="availDays"]:checked').length === 0) return warn('Bitte wähle mindestens einen Wochentag aus.');
                     return true;
@@ -34153,9 +34193,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 case 'org-name':
                     if (!(form.querySelector('input[name="eventName"]')?.value || '').trim()) return warn('Bitte gib einen Eventnamen ein.');
                     return true;
-                case 'org-location':
-                    if (!(form.querySelector('#modal-input-org-location-search')?.value || '').trim()) return warn('Bitte gib den Veranstaltungsort an.');
+                case 'org-location': {
+                    const locEl = form.querySelector('#modal-input-org-location-search');
+                    if (!(locEl?.value || '').trim()) return warn('Bitte gib den Veranstaltungsort an.');
+                    if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) return warn('Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
                     return true;
+                }
                 case 'org-event-types':
                     if (form.querySelectorAll('input[name="orgEventTypes"]:checked').length === 0) return warn('Bitte wähle mindestens einen Event-Typ aus.');
                     return true;
