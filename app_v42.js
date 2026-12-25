@@ -8440,7 +8440,7 @@ window.scheduleGigMarketRaffleTimer = function() {
             return;
         }
         window.showGigMarketRaffleOverlay();
-    }, 15000);
+    }, 30000);
 };
 
 window.showGigMarketRaffleOverlay = function() {
