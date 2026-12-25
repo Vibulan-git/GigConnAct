@@ -17594,6 +17594,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
 
                     <!-- 1. Musiker- oder Bandname -->
                     <div class="form-group">
+                        <label>Musikername</label>
                         <input type="text" name="bandName" class="input-field" value="${musicianObj?.name || ''}" maxlength="50" placeholder="z. B. The Velvet Grooves" required>
                     </div>
 
@@ -19758,6 +19759,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         
                         <!-- 1. Musikername -->
                         <div class="form-group">
+                            <label>Musikername</label>
                             <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="z. B. The Velvet Grooves">
                         </div>
 
@@ -31419,6 +31421,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <div class="reg-wizard-step" data-step-key="name">
                         <h4 class="reg-wizard-question-title">Wie lautet dein Musikername?</h4>
                         <div class="form-group">
+                            <label>Musikername</label>
                             <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="z. B. The Velvet Grooves">
                         </div>
                     </div>
