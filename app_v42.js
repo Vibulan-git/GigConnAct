@@ -26612,6 +26612,13 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln euch direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
                     },
                     {
+                        pill: 'Garantiert',
+                        icon: 'fa-solid fa-circle-check',
+                        title: '100 % kostenlos',
+                        desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
+                        highlight: true
+                    },
+                    {
                         pill: 'Schritt 1 von 3',
                         icon: 'fa-solid fa-pen-to-square',
                         title: 'Infos übermitteln',
@@ -26628,13 +26635,6 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         icon: 'fa-solid fa-handshake',
                         title: 'Schnelle Rückmeldung',
                         desc: 'Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.'
-                    },
-                    {
-                        pill: 'Garantiert',
-                        icon: 'fa-solid fa-circle-check',
-                        title: '100 % kostenlos',
-                        desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
-                        highlight: true
                     }
                 ]
             });
