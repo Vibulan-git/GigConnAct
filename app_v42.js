@@ -25719,7 +25719,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="agency-wizard-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${musicianId ? 'Eventname' : 'Veranstalter-Kontaktvermittlungsservice'}
+                    ${musicianId ? 'Eventname' : ''}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -26300,7 +26300,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         if (orgDescInp) orgDescInp.placeholder = 'z. B. Wir feiern unsere Hochzeit im Sommer mit ca. 100 Gästen und suchen eine Live-Band für den Abend...';
 
         const agencyStepTitles = {
-            'agency-intro': 'Veranstalter-Kontaktvermittlungsservice',
+            'agency-intro': '',
             'agency-name': 'Wie heißt dein Event?',
             'agency-location': 'Wo findet dein Event statt?',
             'agency-dates': 'Wann findet dein Event statt?',
@@ -26435,8 +26435,12 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
             const curKey = steps[idx]?.dataset?.stepKey || '';
             const titleEl = modalWrapper.querySelector('#agency-wizard-modal-title');
-            if (titleEl && agencyStepTitles[curKey]) {
+            if (titleEl && Object.prototype.hasOwnProperty.call(agencyStepTitles, curKey)) {
                 titleEl.textContent = agencyStepTitles[curKey];
+            }
+            const modalHeaderEl = modalWrapper.querySelector('.modal-header');
+            if (modalHeaderEl) {
+                modalHeaderEl.style.borderBottom = curKey === 'agency-intro' ? 'none' : '1px solid rgba(15,23,42,0.08)';
             }
 
             const agencyBarWrap = form.querySelector('#agency-wizard-bar-wrap');
@@ -31083,7 +31087,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         <div class="modal-content">
             <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
                 <h3 id="mus-inq-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
-                    ${isAutopilotMode ? 'Musiker-Kontaktvermittlungsservice' : 'Wie ist dein Musikername?'}
+                    ${isAutopilotMode ? '' : 'Wie ist dein Musikername?'}
                 </h3>
                 <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
@@ -31495,7 +31499,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     let idx = 0;
 
     const musStepTitles = {
-        'intro': 'Musiker-Kontaktvermittlungsservice',
+        'intro': '',
         'name': 'Wie ist dein Musikername?',
         'location': 'Wo bist du zuhause?',
         'type': 'Welcher Musiker-Typ bist du?',
@@ -31515,8 +31519,12 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         steps.forEach((s, i) => s.classList.toggle('is-active', i === idx));
         const curKey = steps[idx]?.dataset?.stepKey || '';
         const titleEl = modalWrapper.querySelector('#mus-inq-modal-title');
-        if (titleEl && musStepTitles[curKey]) {
+        if (titleEl && Object.prototype.hasOwnProperty.call(musStepTitles, curKey)) {
             titleEl.textContent = musStepTitles[curKey];
+        }
+        const modalHeaderEl = modalWrapper.querySelector('.modal-header');
+        if (modalHeaderEl) {
+            modalHeaderEl.style.borderBottom = curKey === 'intro' ? 'none' : '1px solid rgba(15,23,42,0.08)';
         }
         const musBarWrap = form.querySelector('.reg-wizard-bar-wrap');
         if (musBarWrap) {
