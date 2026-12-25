@@ -1653,34 +1653,28 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
                     <td style="height: 5px; background-color: #7c3aed; background-image: linear-gradient(90deg, #7c3aed 0%, #2563eb 100%);"></td>
                 </tr>
                 <tr>
-                    <td style="padding: 28px 28px 22px;">
+                    <td style="padding: 28px 28px 24px;">
                         <div style="text-align: center; margin-bottom: 16px;">
                             <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 54px; height: 54px; object-fit: contain;">
                         </div>
                         <h2 style="margin: 0 0 12px; font-size: 22px; color: #0f172a; text-align: center;">Willkommen bei GigConnAct! 🎸</h2>
                         <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${name},</p>
-                        <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #334155;">
+                        <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">
                             schön, dass du dabei bist! Dein Musiker-Profil <strong>„${profileName}“</strong> ist ab sofort online.
                         </p>
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 22px;">
-                            <tr>
-                                <td style="padding: 14px 16px; font-size: 14px; line-height: 1.6; color: #334155;">
-                                    <div style="margin-bottom: 6px;"><strong style="color: #6d28d9;">Gig-Markt:</strong> Events entdecken &amp; direkt Anfragen senden – ohne Abo.</div>
-                                    <div><strong style="color: #6d28d9;">Kontaktvermittlungsservice:</strong> Auf Wunsch vermitteln wir dich automatisch an passende Veranstalter.</div>
-                                </td>
-                            </tr>
-                        </table>
                         <div style="text-align: center;">
-                            <a href="https://www.gigconnact.de/#/events" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Zum Gig-Markt</a>
-                            <div style="margin-top: 12px;">
-                                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="color: #6d28d9; font-size: 13px; font-weight: 600; text-decoration: none;">Oder Kontaktvermittlungsservice entdecken →</a>
+                            <div style="margin-bottom: 10px;">
+                                <a href="https://www.gigconnact.de/#/events" style="background-color: #7c3aed; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; min-width: 240px; box-sizing: border-box;">Zum Gig-Markt</a>
+                            </div>
+                            <div>
+                                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background-color: #f5f3ff; color: #6d28d9; border: 1.5px solid #c4b5fd; padding: 12px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; min-width: 240px; box-sizing: border-box;">Zum Kontaktvermittlungsservice</a>
                             </div>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                        GigConnAct — Deine Kontaktvermittlungsplattform für Live-Musik
+                        GigConnAct – Deine Kontakte für Live-Musik und Events
                     </td>
                 </tr>
             </table>
@@ -1696,34 +1690,28 @@ function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
                     <td style="height: 5px; background-color: #2563eb; background-image: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%);"></td>
                 </tr>
                 <tr>
-                    <td style="padding: 28px 28px 22px;">
+                    <td style="padding: 28px 28px 24px;">
                         <div style="text-align: center; margin-bottom: 16px;">
                             <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 54px; height: 54px; object-fit: contain;">
                         </div>
                         <h2 style="margin: 0 0 12px; font-size: 22px; color: #0f172a; text-align: center;">Willkommen bei GigConnAct! 🎉</h2>
                         <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${submitterName},</p>
-                        <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #334155;">
+                        <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">
                             dein Event <strong>„${eventName}“</strong> ist jetzt kostenlos auf GigConnAct online.
                         </p>
-                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; margin-bottom: 22px;">
-                            <tr>
-                                <td style="padding: 14px 16px; font-size: 14px; line-height: 1.6; color: #334155;">
-                                    <div style="margin-bottom: 6px;"><strong style="color: #1d4ed8;">Act-Markt:</strong> Musiker-Profile entdecken &amp; direkt kostenlos anfragen.</div>
-                                    <div><strong style="color: #1d4ed8;">Kontaktvermittlungsservice:</strong> Auf Wunsch fragen wir automatisch passende Top-Acts für dich an – 100 % kostenlos.</div>
-                                </td>
-                            </tr>
-                        </table>
                         <div style="text-align: center;">
-                            <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Zum Act-Markt</a>
-                            <div style="margin-top: 12px;">
-                                <a href="https://www.gigconnact.de/#/vermittlungen" style="color: #1d4ed8; font-size: 13px; font-weight: 600; text-decoration: none;">Oder kostenlosen Kontaktvermittlungsservice starten →</a>
+                            <div style="margin-bottom: 10px;">
+                                <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; min-width: 240px; box-sizing: border-box;">Zum Act-Markt</a>
+                            </div>
+                            <div>
+                                <a href="https://www.gigconnact.de/#/vermittlungen" style="background-color: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd; padding: 12px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; min-width: 240px; box-sizing: border-box;">Zum Kontaktvermittlungsservice</a>
                             </div>
                         </div>
                     </td>
                 </tr>
                 <tr>
                     <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                        GigConnAct — Deine Kontaktvermittlungsplattform für Live-Musik
+                        GigConnAct – Deine Kontakte für Live-Musik und Events
                     </td>
                 </tr>
             </table>

@@ -6898,7 +6898,9 @@ body[data-page="favorites"] #btn-market-bottom-reset {
 }
 
 .filter-header-close-wrapper {
-    display: none !important;
+    display: flex !important;
+    justify-content: flex-end;
+    flex: 1 !important;
 }
 
 @media (max-width: 900px) {

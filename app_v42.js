@@ -220,59 +220,96 @@ function validateAndProcessAudio(file, callback, errorCallback, onProgress) {
         }
     };
 
-    const uploadPromise = new Promise((resolve, reject) => {
-        if (typeof firebase !== 'undefined' && firebase.storage) {
-            try {
-                const userId = firebase.auth().currentUser ? firebase.auth().currentUser.uid : 'anonymous';
-                const storageRef = firebase.storage().ref();
-                const fileRef = storageRef.child(`audios/${userId}/${Date.now()}_${file.name}`);
-                const metadata = { contentType: file.type || 'audio/mpeg' };
-                uploadTask = fileRef.put(file, metadata);
+    const uploadPromise = new Promise(async (resolve, reject) => {
+        const userId = (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) ? firebase.auth().currentUser.uid : 'anonymous';
+        const cleanFileName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `audios/${userId}/${Date.now()}_${cleanFileName}`;
+        const bucket = "gigconnact.firebasestorage.app";
 
-                uploadTask.on('state_changed', 
-                    (snapshot) => {
-                        if (uploadCancelled) return;
-                        const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-                        if (typeof onProgress === 'function') {
-                            onProgress(progress, snapshot.bytesTransferred, snapshot.totalBytes);
-                        }
-                    },
-                    (storageError) => {
-                        if (uploadCancelled) {
-                            reject(new Error("Cancelled"));
-                            return;
-                        }
-                        console.warn("Firebase Storage upload error, falling back:", storageError);
-                        fallbackLocalUrl(storageError.message || storageError);
-                        resolve();
-                    },
-                    async () => {
-                        if (uploadCancelled) {
-                            reject(new Error("Cancelled"));
-                            return;
-                        }
-                        try {
-                            const url = await uploadTask.snapshot.ref.getDownloadURL();
-                            showToast({
-                                title: "Audio hochgeladen ✅",
-                                message: "Die Audio-Datei wurde erfolgreich gespeichert."
-                            });
-                            callback({ title: titleWithoutExt, url: url });
-                            resolve(url);
-                        } catch (urlErr) {
-                            fallbackLocalUrl(urlErr.message || urlErr);
+        const fallbackToSdkAudioUpload = () => {
+            if (typeof firebase !== 'undefined' && firebase.storage) {
+                try {
+                    const storage = firebase.storage();
+                    if (typeof storage.setMaxUploadRetryTime === 'function') storage.setMaxUploadRetryTime(45000);
+                    const fileRef = storage.ref().child(filePath);
+                    uploadTask = fileRef.put(file, { contentType: file.type || 'audio/mpeg' });
+                    uploadTask.on('state_changed',
+                        (snapshot) => {
+                            if (uploadCancelled) return;
+                            const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
+                            if (typeof onProgress === 'function') onProgress(progress, snapshot.bytesTransferred, snapshot.totalBytes);
+                        },
+                        (storageError) => {
+                            if (uploadCancelled) { reject(new Error("Cancelled")); return; }
+                            console.warn("Firebase Storage audio upload error, falling back:", storageError);
+                            fallbackLocalUrl(storageError.message || storageError);
                             resolve();
+                        },
+                        async () => {
+                            if (uploadCancelled) { reject(new Error("Cancelled")); return; }
+                            try {
+                                const url = await uploadTask.snapshot.ref.getDownloadURL();
+                                showToast({ title: "Audio hochgeladen ✅", message: "Die Audio-Datei wurde erfolgreich gespeichert." });
+                                callback({ title: titleWithoutExt, url: url });
+                                resolve(url);
+                            } catch (urlErr) {
+                                fallbackLocalUrl(urlErr.message || urlErr);
+                                resolve();
+                            }
                         }
-                    }
-                );
-            } catch (storageError) {
-                console.warn("Firebase Storage failed synchronously:", storageError);
-                fallbackLocalUrl(storageError.message || storageError);
+                    );
+                } catch (sdkErr) {
+                    fallbackLocalUrl(sdkErr.message || sdkErr);
+                    resolve();
+                }
+            } else {
+                fallbackLocalUrl("Kein aktiver Storage-Dienst");
                 resolve();
             }
-        } else {
-            fallbackLocalUrl("Kein aktiver Storage-Dienst");
-            resolve();
+        };
+
+        try {
+            let idToken = null;
+            if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
+                try { idToken = await firebase.auth().currentUser.getIdToken(); } catch (_) {}
+            }
+            const uploadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o?uploadType=media&name=${encodeURIComponent(filePath)}`;
+            const xhr = new XMLHttpRequest();
+            uploadTask = { cancel: () => { try { xhr.abort(); } catch (_) {} } };
+            xhr.open('POST', uploadUrl, true);
+            xhr.setRequestHeader('Content-Type', file.type || 'audio/mpeg');
+            if (idToken) xhr.setRequestHeader('Authorization', `Firebase ${idToken}`);
+
+            xhr.upload.onprogress = (e) => {
+                if (uploadCancelled) return;
+                if (e.lengthComputable && typeof onProgress === 'function') {
+                    onProgress(Math.round((e.loaded / e.total) * 100), e.loaded, e.total);
+                }
+            };
+            xhr.onload = () => {
+                if (uploadCancelled) { reject(new Error("Cancelled")); return; }
+                if (xhr.status >= 200 && xhr.status < 300) {
+                    try {
+                        const data = JSON.parse(xhr.responseText);
+                        const token = data.downloadTokens ? `&token=${data.downloadTokens}` : '';
+                        const downloadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(filePath)}?alt=media${token}`;
+                        showToast({ title: "Audio hochgeladen ✅", message: "Die Audio-Datei wurde erfolgreich gespeichert." });
+                        callback({ title: titleWithoutExt, url: downloadUrl });
+                        resolve(downloadUrl);
+                    } catch (_) {
+                        fallbackToSdkAudioUpload();
+                    }
+                } else {
+                    fallbackToSdkAudioUpload();
+                }
+            };
+            xhr.onerror = () => {
+                if (uploadCancelled) { reject(new Error("Cancelled")); return; }
+                fallbackToSdkAudioUpload();
+            };
+            xhr.send(file);
+        } catch (_) {
+            fallbackToSdkAudioUpload();
         }
     });
 
@@ -18255,22 +18292,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             }
         };
 
-        const bioText = (data.description || '').toLowerCase();
-        const artistName = (data.name || '').toLowerCase();
-        if (artistName.length > 2 && bioText.includes(artistName)) {
-            showToast({
-                title: "Datenschutz-Hinweis ⚠️",
-                message: "Aus Datenschutzgründen darf deine Beschreibung nicht deinen Künstlernamen/Bandnamen enthalten, da dieser für Gäste unsichtbar sein soll. Bitte formuliere den Beschreibungstext neutral.",
-                type: "error"
-            });
-            const saveBtn = form.querySelector('button[type="submit"]');
-            if (saveBtn) {
-                saveBtn.disabled = false;
-                saveBtn.innerHTML = isEdit ? 'Speichern' : 'Profil veröffentlichen';
-            }
-            return;
-        }
-
         if (isEdit) {
             Object.assign(musicianObj, data);
             state.updateMusician(musicianObj.id, data);
@@ -20051,7 +20072,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem;">
                                 <input type="checkbox" name="showPhone" id="input-reg-showphone" checked style="width: auto; margin: 0; cursor: pointer;" onchange="const hp = document.getElementById('input-reg-hidephone'); if (hp) hp.checked = !this.checked;">
                                 <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="display: none;">
-                                <label for="input-reg-showphone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer sichtbar</label>
+                                <label for="input-reg-showphone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Vermittlung sichtbar</label>
                             </div>
                         </div>
                     </div>
@@ -20068,7 +20089,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     <div id="register-error-msg" class="text-red" style="font-size:0.8rem; margin-bottom: 1rem; display:none;"></div>
                     <div class="reg-wizard-nav" id="reg-wizard-nav">
                         <button type="button" class="btn-wizard-prev hidden" id="btn-reg-wizard-prev">
-                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                            Zurück
                         </button>
                         <button type="button" class="btn btn-primary btn-wizard-next" id="btn-reg-wizard-next">
                             Weiter
@@ -21004,10 +21025,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             musDescVal = registerForm.querySelector('textarea[name="musDescription"]')?.value.trim();
             if (!musDescVal) {
                 showValidationError(document.getElementById('textarea-mus-desc'), null, 'Bitte erzähle etwas über dich.');
-                return;
-            }
-            if (bandName.length > 2 && musDescVal.toLowerCase().includes(bandName.toLowerCase())) {
-                showValidationError(document.getElementById('textarea-mus-desc'), null, 'Aus Datenschutzgründen darf deine Beschreibung nicht deinen Künstlernamen/Bandnamen enthalten, da dieser für Gäste unsichtbar sein soll. Bitte formuliere den Beschreibungstext neutral.');
                 return;
             }
             const checkedAvailDays = registerForm.querySelectorAll('input[name="availDays"]:checked');
@@ -22008,13 +22025,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 }
                 case 'mus-desc': {
                     const desc = (registerForm.querySelector('textarea[name="musDescription"]')?.value || '').trim();
-                    const bandName = (registerForm.elements.bandName?.value || '').trim();
                     if (!desc) {
                         showValidationError(document.getElementById('textarea-mus-desc'), null, 'Bitte erzähle etwas über dich.');
-                        return false;
-                    }
-                    if (bandName.length > 2 && desc.toLowerCase().includes(bandName.toLowerCase())) {
-                        showValidationError(document.getElementById('textarea-mus-desc'), null, 'Aus Datenschutzgründen darf deine Beschreibung nicht deinen Künstlernamen/Bandnamen enthalten. Bitte formuliere den Text neutral.');
                         return false;
                     }
                     return true;
@@ -26039,7 +26051,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
                     <div class="reg-wizard-nav" id="agency-wizard-nav">
                         <button type="button" class="btn-wizard-prev hidden" id="btn-agency-wizard-prev">
-                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                            Zurück
                         </button>
                         <button type="button" class="btn btn-primary btn-wizard-next" id="btn-agency-wizard-next" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; border-color: #2563eb !important; color: #ffffff !important;">
                             Weiter
@@ -28517,7 +28529,9 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
 
             const fallbackToSdkUpload = () => {
                 if (typeof firebase !== 'undefined' && firebase.storage) {
-                    const storageRef = firebase.storage().ref();
+                    const storage = firebase.storage();
+                    if (typeof storage.setMaxUploadRetryTime === 'function') storage.setMaxUploadRetryTime(45000);
+                    const storageRef = storage.ref();
                     const fileRef = storageRef.child(filePath);
                     const task = fileRef.put(file, { contentType: file.type || 'video/mp4' });
                     task.on('state_changed', 
@@ -31456,7 +31470,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <div class="reg-wizard-nav">
                         <button type="button" class="btn-wizard-prev hidden" id="btn-mus-inq-prev">
-                            <i class="fa-solid fa-arrow-left"></i> Zurück
+                            Zurück
                         </button>
                         <button type="button" class="btn btn-primary btn-wizard-next" id="btn-mus-inq-next" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border-color: #7c3aed !important; color: #ffffff !important;">
                             Weiter
@@ -33755,7 +33769,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const btnPrev = document.createElement('button');
         btnPrev.type = 'button';
         btnPrev.className = 'btn-wizard-prev';
-        btnPrev.innerHTML = '<i class="fa-solid fa-arrow-left"></i> Zurück';
+        btnPrev.innerHTML = 'Zurück';
 
         const btnNext = document.createElement('button');
         btnNext.type = 'button';
