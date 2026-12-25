@@ -7639,10 +7639,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
-                    <span>Ich möchte den Kontakt zu Veranstaltern <strong>vermittelt</strong> bekommen</span>
+                    <span>Kontakt zu Veranstaltern <strong>vermittelt</strong> bekommen</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.navigateToMarketWithWelcome('events')">
-                    <span>Ich möchte den Kontakt zu Veranstaltern <strong>selbst</strong> suchen</span>
+                    <span>Kontakt zu Veranstaltern <strong>selbst</strong> suchen</span>
                 </button>
             </div>
         `;
@@ -7652,10 +7652,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
-                    <span>Ich möchte den Kontakt zu Musikern <strong>vermittelt</strong> bekommen</span>
+                    <span>Kontakt zu Musikern <strong>vermittelt</strong> bekommen</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.navigateToMarketWithWelcome('musicians')">
-                    <span>Ich möchte den Kontakt zu Musikern <strong>selbst</strong> suchen</span>
+                    <span>Kontakt zu Musikern <strong>selbst</strong> suchen</span>
                 </button>
             </div>
         `;
