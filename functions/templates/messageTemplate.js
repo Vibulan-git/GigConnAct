@@ -221,7 +221,7 @@ module.exports = function getMessageEmailHtml({ senderName, messageText, role, s
                 <a href="${chatUrl}" style="background: ${brandColor}; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Jetzt antworten</a>
             </p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-            <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+            <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
         </div>
     `;
 };

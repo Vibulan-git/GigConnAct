@@ -31,7 +31,7 @@ module.exports = function getSignInEmailHtml({ link, name, isNewUser, role }) {
                 Dieser Link ist aus Sicherheitsgründen nur für kurze Zeit gültig.
             </p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-            <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+            <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
         </div>
     `;
 };

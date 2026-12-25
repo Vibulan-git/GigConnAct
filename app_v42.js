@@ -11719,7 +11719,7 @@ function formatEventTimeOnly(item) {
 
 function formatMusicianAvailabilityHelper(item) {
     const avail = item.availability;
-    if (!avail) return 'Nicht angegeben';
+    if (!avail) return 'Auf Anfrage';
     if (typeof avail === 'string') return avail;
 
     const dayKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
@@ -11770,7 +11770,7 @@ function formatMusicianAvailabilityHelper(item) {
     }
 
     if (activeIndices.length === 0) {
-        return 'Nicht angegeben';
+        return 'Auf Anfrage';
     }
     if (activeIndices.length === 7) {
         return 'Jeden Tag';
@@ -21780,7 +21780,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const orgTypeEl = document.getElementById('reg-organizer-type-container');
             const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
             if (orgTypeEl) orgTypeEl.classList.remove('hidden');
-            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Was für ein Veranstalter bist du?');
+            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Welcher Veranstalter-Typ bist du?');
 
             makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')], 'Wo findet dein Event statt?');
@@ -21789,7 +21789,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
             makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
             makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
-            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
+            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
             makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
@@ -23580,7 +23580,7 @@ window.updateHeaderActionPills = function() {
             headerLabel = headerCount === 1 ? 'Match' : 'Matches';
         } else if (activeTab === 'unlocked') {
             headerCount = allMeds.filter(m => m.status === 'unlocked').length;
-            headerLabel = headerCount === 1 ? 'Vermittlung' : 'Vermittlungen';
+            headerLabel = headerCount === 1 ? 'Kontakt' : 'Kontakte';
         } else {
             headerCount = allMeds.filter(m => m.status === 'requested').length;
             headerLabel = headerCount === 1 ? 'Anfrage' : 'Anfragen';
@@ -32927,7 +32927,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <span>Matches</span>
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
-                        <span>Kontakt</span>
+                        <span>Kontakte</span>
                     </button>
                 </div>
 
@@ -33724,9 +33724,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 hint: 'Du kannst diesen Schritt auch direkt überspringen und Links später ergänzen.'
             });
         } else {
-            // Exakte Reihenfolge & einzeilige Fragen wie in der Veranstalter-Registrierung
+            // Exakte Reihenfolge & Fragen wie beim Veranstalter-Kontaktvermittlungsservice
             const timeRowEl = form.querySelector('input[name="eventStartTime"]')?.closest('.form-group')?.parentElement || null;
-            makeStep('org-type', [fgOf('select[name="organizerType"]')], 'Was für ein Veranstalter bist du?');
             makeStep('org-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', [fgOf('#modal-input-org-location-search')], 'Wo findet dein Event statt?');
             makeStep('org-dates', [fgOf('#modal-org-calendar-widget')], 'Wann findet dein Event statt?');
@@ -33734,7 +33733,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
             makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
             makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
-            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente?');
+            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
             makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
@@ -33744,6 +33743,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 optional: true,
                 hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
             });
+            makeStep('org-type', [fgOf('select[name="organizerType"]')], 'Welcher Veranstalter-Typ bist du?');
         }
 
         if (stepEls.length <= 1) return;

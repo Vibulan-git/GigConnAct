@@ -1454,7 +1454,7 @@ exports.deleteUserAccountPermanently = functions
                         <p>Wir bedauern es sehr, dich als Teil unserer Community zu verlieren. Falls du in Zukunft wieder auf der Suche nach passenden Gigs oder Musikerinnen &amp; Musikern bist, bist du bei uns jederzeit herzlich wieder willkommen!</p>
                         <p style="margin-top: 24px;">Alles Gute für deinen weiteren Weg,<br><strong>Dein GigConnAct Team</strong></p>
                         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 28px 0 16px 0;">
-                        <p style="font-size: 12px; color: #94a3b8; text-align: center; margin: 0;">GigConnAct — Dein Live-Musik Marktplatz | <a href="https://gigconnact.de" style="color: #7c3aed; text-decoration: none;">gigconnact.de</a></p>
+                        <p style="font-size: 12px; color: #94a3b8; text-align: center; margin: 0;">GigConnAct – Deine Kontakte für Live-Musik und Events | <a href="https://gigconnact.de" style="color: #7c3aed; text-decoration: none;">gigconnact.de</a></p>
                     </div>
                 `;
                 await sendEmail({
@@ -2271,7 +2271,7 @@ exports.sendRecommendationList = functions
                     </p>
                     
                     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                 </div>
             `;
 
@@ -2608,7 +2608,7 @@ exports.notifyMediationDeclined = functions
                     </p>
                     
                     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                 </div>
             `;
 
@@ -2700,7 +2700,7 @@ exports.requestMusician = functions
                     </p>
                     
                     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                 </div>
             `;
 
@@ -2771,7 +2771,7 @@ exports.updateMediationMusicianStatus = functions
                             <a href="${recLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Zurück zur Vorschlagsliste</a>
                         </p>
                         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                     </div>
                 `;
             } else if (status === 'no_response') {
@@ -2786,7 +2786,7 @@ exports.updateMediationMusicianStatus = functions
                             <a href="${recLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block;">Zurück zur Vorschlagsliste</a>
                         </p>
                         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                     </div>
                 `;
             }
@@ -2925,7 +2925,7 @@ exports.sendMediationReminder = functions
                     </p>
                     
                     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                 </div>
             `;
 
@@ -3941,7 +3941,7 @@ exports.requestOrganizer = functions
                         <a href="${responseLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block; box-shadow: 0 4px 10px rgba(37,99,235,0.25);">Anfrage ansehen &amp; antworten</a>
                     </p>
                     <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                    <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                 </div>
             `;
 
@@ -4013,7 +4013,7 @@ exports.releaseOrganizerInquiryContacts = functions
                         </div>
                         <p>Wir wünschen euch ein großartiges Event!</p>
                         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                     </div>
                 `;
                 await sendEmail({ to: orgEmail, subject: `Kontaktdaten von ${musName} für dein Event: ${eventName} 🎉`, html: orgHtml });
@@ -4037,7 +4037,7 @@ exports.releaseOrganizerInquiryContacts = functions
                         </div>
                         <p>Wir wünschen dir viel Erfolg und einen fantastischen Gig!</p>
                         <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct — Dein Live-Musik Marktplatz</p>
+                        <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
                     </div>
                 `;
                 await sendEmail({ to: musEmail, subject: `Zusage & Kontaktdaten für das Event: ${eventName} 🎉`, html: musHtml });

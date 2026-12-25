@@ -109,7 +109,7 @@ module.exports = function getPlatformFeedbackEmailHtml({
 
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 24px; margin-bottom: 14px;">
             <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">
-                GigConnAct — Dein Live-Musik Marktplatz &bull; <a href="https://gigconnact.de" style="color: #64748b; text-decoration: none;">gigconnact.de</a>
+                GigConnAct – Deine Kontakte für Live-Musik und Events &bull; <a href="https://gigconnact.de" style="color: #64748b; text-decoration: none;">gigconnact.de</a>
             </p>
         </div>
     `;
