@@ -19741,7 +19741,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     <div class="form-group">
                         <label>E-Mail-Adresse</label>
                         <input type="email" name="email" class="input-field" placeholder="deine@mail.de" required>
-                        <p style="font-size:0.7rem; color:var(--text-muted); margin-top: 0.3rem;">Gib deine E-Mail-Adresse ein, um dich anzumelden oder ein Konto zu erstellen.</p>
                     </div>
                     <div id="magic-error-msg" class="text-red" style="font-size:0.8rem; margin-bottom: 1rem; display:none;"></div>
                     <div id="magic-success-container" style="display:none; margin-bottom: 1.5rem;"></div>
@@ -20385,11 +20384,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     googleBtnText.textContent = 'Mit Google';
                 }
             } else {
-                const isGoogleConnected = Boolean(window.googleRegistrationUser);
-                googleContainer.style.display = isGoogleConnected ? 'none' : 'block';
-                if (googleBtnText) {
-                    googleBtnText.textContent = 'Mit Google';
-                }
+                googleContainer.style.display = 'none';
             }
         }
         if (typeof updateRegSubmitBtnText === 'function') {
@@ -22173,17 +22168,10 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 if (otc) otc.classList.remove('hidden');
             }
 
-            // Show "Mit Google registrieren" only on the final contact step when not yet connected (hide in passwordless inquiry mode)
+            // Keep Google button hidden throughout the registration wizard (already offered on initial auth screen)
             const googleBox = document.getElementById('google-login-container');
-            const googleTxt = document.getElementById('btn-google-login-text');
             if (googleBox && !registerForm.classList.contains('hidden')) {
-                const stepKey = activeStep ? activeStep.dataset.stepKey : '';
-                const isGoogleConnected = Boolean(window.googleRegistrationUser);
-                const showOnThisStep = !isPasswordlessInquiry && !isGoogleConnected && stepKey === 'contact';
-                googleBox.style.display = showOnThisStep ? 'block' : 'none';
-                if (googleTxt) {
-                    googleTxt.textContent = 'Mit Google';
-                }
+                googleBox.style.display = 'none';
             }
 
             const modalBody = registerForm.closest('.modal-body');
