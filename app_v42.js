@@ -6236,7 +6236,11 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
                 isAvailable = true;
             } else {
                 const eventWeekday = getWeekdayFromDate(event.date);
-                if (musician.availability.includes(eventWeekday)) {
+                const deMap = { Monday: 'montag', Tuesday: 'dienstag', Wednesday: 'mittwoch', Thursday: 'donnerstag', Friday: 'freitag', Saturday: 'samstag', Sunday: 'sonntag' };
+                const lowerAvail = musician.availability.map(d => String(d || '').toLowerCase());
+                const enLower = eventWeekday ? eventWeekday.toLowerCase() : '';
+                const deLower = eventWeekday ? (deMap[eventWeekday] || '') : '';
+                if ((enLower && lowerAvail.includes(enLower)) || (deLower && lowerAvail.includes(deLower))) {
                     isAvailable = true;
                 }
             }
@@ -11693,13 +11697,24 @@ function formatMusicianAvailabilityHelper(item) {
     if (typeof avail === 'string') return avail;
 
     const dayKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    const dayAliases = [
+        ['monday', 'montag', 'montags', 'mo'],
+        ['tuesday', 'dienstag', 'dienstags', 'di'],
+        ['wednesday', 'mittwoch', 'mittwochs', 'mi'],
+        ['thursday', 'donnerstag', 'donnerstags', 'do'],
+        ['friday', 'freitag', 'freitags', 'fr'],
+        ['saturday', 'samstag', 'samstags', 'sa'],
+        ['sunday', 'sonntag', 'sonntags', 'so']
+    ];
     const dayLabels = ['Montags', 'Dienstags', 'Mittwochs', 'Donnerstags', 'Freitags', 'Samstags', 'Sonntags'];
 
     let activeIndices = [];
 
     if (Array.isArray(avail)) {
-        const lowerAvail = avail.map(d => d.toLowerCase());
-        activeIndices = dayKeys.map((key, index) => lowerAvail.includes(key) ? index : -1).filter(idx => idx !== -1);
+        const lowerAvail = avail.map(d => String(d || '').trim().toLowerCase());
+        activeIndices = dayAliases
+            .map((aliases, index) => aliases.some(a => lowerAvail.includes(a)) ? index : -1)
+            .filter(idx => idx !== -1);
     } else if (typeof avail === 'object') {
         let hasWeekdays = dayKeys.some(key => avail[key] !== undefined || avail[key.charAt(0).toUpperCase() + key.slice(1)] !== undefined);
         if (hasWeekdays) {
@@ -30990,15 +31005,30 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         </div>
                     </div>
 
-                    <!-- Step 6b: Verfügbarkeit (Pflichtfeld, damit niemals "nicht angegeben" entsteht) -->
+                    <!-- Step 6b: Verfügbarkeit (gleiches Wochen-Grid mit Uhrzeiten wie bei der Registrierung) -->
                     <div class="reg-wizard-step" data-step-key="availability">
-                        <h4 class="reg-wizard-question-title">An welchen Tagen bist du verfügbar?</h4>
+                        <h4 class="reg-wizard-question-title">Wann bist du verfügbar?</h4>
                         <div class="form-group">
-                            <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
-                                <span onclick="window.toggleSelectAll('grid-mus-inq-availability', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
-                            </div>
-                            <div class="checkbox-tag-grid" id="grid-mus-inq-availability">
-                                ${['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'].map(day => `<label class="tag-pill-checkbox"><input type="checkbox" name="musInqAvailability" value="${day}" ${['Freitag', 'Samstag', 'Sonntag'].includes(day) ? 'checked' : ''}><span>${day}</span></label>`).join('')}
+                            <label>Verfügbarkeiten</label>
+                            <div class="availability-week-grid" id="grid-mus-inq-availability">
+                                ${[
+                                    { key: 'mo_do', label: 'Montag - Donnerstag', minTime: '18:00', maxTime: '23:59' },
+                                    { key: 'fr', label: 'Freitag', minTime: '18:00', maxTime: '23:59' },
+                                    { key: 'sa', label: 'Samstag', minTime: '00:01', maxTime: '23:59' },
+                                    { key: 'so', label: 'Sonntag', minTime: '00:01', maxTime: '23:59' }
+                                ].map(day => `
+                                    <div class="availability-day-row" data-day="${day.key}">
+                                        <div class="availability-day-info">
+                                            <input type="checkbox" name="musInqAvailDays" value="${day.key}" id="chk-mus-inq-avail-${day.key}" checked>
+                                            <label for="chk-mus-inq-avail-${day.key}">${day.label}</label>
+                                        </div>
+                                        <div class="availability-day-times" id="mus-inq-times-${day.key}">
+                                            <input type="time" name="musInqAvailStart_${day.key}" value="${day.minTime}">
+                                            <span>bis</span>
+                                            <input type="time" name="musInqAvailEnd_${day.key}" value="${day.maxTime}">
+                                        </div>
+                                    </div>
+                                `).join('')}
                             </div>
                         </div>
                     </div>
@@ -31160,6 +31190,20 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         });
     });
 
+    // Weekday availability toggle (enables/disables time inputs)
+    form.querySelectorAll('input[name="musInqAvailDays"]').forEach(chk => {
+        chk.addEventListener('change', (e) => {
+            const day = e.target.value;
+            const timesDiv = form.querySelector(`#mus-inq-times-${day}`);
+            if (timesDiv) {
+                timesDiv.querySelectorAll('input[type="time"]').forEach(inp => {
+                    inp.disabled = !e.target.checked;
+                });
+                timesDiv.style.opacity = e.target.checked ? '1' : '0.3';
+            }
+        });
+    });
+
     // Dual slider for Gage
     const minSlider = form.querySelector('#input-mus-inq-gage-min');
     const maxSlider = form.querySelector('#input-mus-inq-gage-max');
@@ -31195,6 +31239,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'genres': 'Welche Genres spielst du?',
         'instruments': 'Welche Instrumente spielst du?',
         'technik': 'Bringst du Technik mit?',
+        'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
         'desc': 'Erzähl kurz über dich',
         'social': 'Was soll verlinkt werden?',
@@ -31269,6 +31314,41 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         const phone = hidePhone ? '' : form.elements.phone.value.trim();
         const minB = Math.min(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
         const maxB = Math.max(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
+
+        const availability = {};
+        const moDoChk = form.querySelector('input[name="musInqAvailDays"][value="mo_do"]');
+        const isMoDo = Boolean(moDoChk && moDoChk.checked);
+        const moDoStart = form.querySelector('input[name="musInqAvailStart_mo_do"]')?.value || '18:00';
+        const moDoEnd = form.querySelector('input[name="musInqAvailEnd_mo_do"]')?.value || '23:59';
+        ['monday', 'tuesday', 'wednesday', 'thursday'].forEach(day => {
+            availability[day] = {
+                available: isMoDo,
+                startTime: isMoDo ? moDoStart : '',
+                endTime: isMoDo ? moDoEnd : ''
+            };
+        });
+        const frChk = form.querySelector('input[name="musInqAvailDays"][value="fr"]');
+        const isFr = Boolean(frChk && frChk.checked);
+        availability['friday'] = {
+            available: isFr,
+            startTime: isFr ? (form.querySelector('input[name="musInqAvailStart_fr"]')?.value || '18:00') : '',
+            endTime: isFr ? (form.querySelector('input[name="musInqAvailEnd_fr"]')?.value || '23:59') : ''
+        };
+        const saChk = form.querySelector('input[name="musInqAvailDays"][value="sa"]');
+        const isSa = Boolean(saChk && saChk.checked);
+        availability['saturday'] = {
+            available: isSa,
+            startTime: isSa ? (form.querySelector('input[name="musInqAvailStart_sa"]')?.value || '00:01') : '',
+            endTime: isSa ? (form.querySelector('input[name="musInqAvailEnd_sa"]')?.value || '23:59') : ''
+        };
+        const soChk = form.querySelector('input[name="musInqAvailDays"][value="so"]');
+        const isSo = Boolean(soChk && soChk.checked);
+        availability['sunday'] = {
+            available: isSo,
+            startTime: isSo ? (form.querySelector('input[name="musInqAvailStart_so"]')?.value || '00:01') : '',
+            endTime: isSo ? (form.querySelector('input[name="musInqAvailEnd_so"]')?.value || '23:59') : ''
+        };
+
         return {
             bandName: form.elements.bandName.value.trim(),
             location: form.elements.musLocation.value.trim(),
@@ -31276,7 +31356,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             genres: Array.from(form.querySelectorAll('input[name="musInqGenres"]:checked')).map(el => el.value),
             instruments: Array.from(form.querySelectorAll('input[name="musInqInstruments"]:checked')).map(el => el.value),
             technik: Array.from(form.querySelectorAll('input[name="musInqTechnik"]:checked')).map(el => el.value),
-            availability: Array.from(form.querySelectorAll('input[name="musInqAvailability"]:checked')).map(el => el.value),
+            availability: availability,
             minBudget: minB,
             maxBudget: maxB,
             description: form.elements.musDescription.value.trim(),
@@ -31373,8 +31453,8 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             showValidationError(form.elements.musLocation, null, 'Bitte gib deinen Standort an.');
             return false;
         }
-        if (key === 'availability' && form.querySelectorAll('input[name="musInqAvailability"]:checked').length === 0) {
-            showValidationError(form.querySelector('#grid-mus-inq-availability'), null, 'Bitte wähle mindestens einen Wochentag aus.');
+        if (key === 'availability' && form.querySelectorAll('input[name="musInqAvailDays"]:checked').length === 0) {
+            showValidationError(form.querySelector('#grid-mus-inq-availability'), null, 'Bitte wähle mindestens einen Wochentag für deine Verfügbarkeit aus.');
             return false;
         }
         if (key === 'type' && form.querySelectorAll('input[name="musInqTypes"]:checked').length === 0) {

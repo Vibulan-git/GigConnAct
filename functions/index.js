@@ -6798,9 +6798,43 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
             const genresArr = Array.isArray(musicianData.genres) && musicianData.genres.length > 0 ? musicianData.genres : ['Pop'];
             const instrumentsArr = Array.isArray(musicianData.instruments) ? musicianData.instruments : [];
             const technikArr = Array.isArray(musicianData.technik) && musicianData.technik.length > 0 ? musicianData.technik : ['nach Vereinbarung'];
-            const availabilityArr = Array.isArray(musicianData.availability) && musicianData.availability.length > 0
-                ? musicianData.availability
-                : ['Freitag', 'Samstag', 'Sonntag'];
+            const defaultAvailabilityObj = {
+                monday: { available: true, startTime: '18:00', endTime: '23:59' },
+                tuesday: { available: true, startTime: '18:00', endTime: '23:59' },
+                wednesday: { available: true, startTime: '18:00', endTime: '23:59' },
+                thursday: { available: true, startTime: '18:00', endTime: '23:59' },
+                friday: { available: true, startTime: '18:00', endTime: '23:59' },
+                saturday: { available: true, startTime: '00:01', endTime: '23:59' },
+                sunday: { available: true, startTime: '00:01', endTime: '23:59' }
+            };
+            let normalizedAvailability = defaultAvailabilityObj;
+            if (musicianData.availability && typeof musicianData.availability === 'object' && !Array.isArray(musicianData.availability)) {
+                const dayKeys = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+                if (dayKeys.some(k => musicianData.availability[k] !== undefined)) {
+                    normalizedAvailability = musicianData.availability;
+                }
+            } else if (Array.isArray(musicianData.availability) && musicianData.availability.length > 0) {
+                const deToEn = {
+                    montag: 'monday', dienstag: 'tuesday', mittwoch: 'wednesday',
+                    donnerstag: 'thursday', freitag: 'friday', samstag: 'saturday', sonntag: 'sunday'
+                };
+                const selectedSet = new Set(
+                    musicianData.availability.map(d => {
+                        const low = String(d || '').trim().toLowerCase();
+                        return deToEn[low] || low;
+                    })
+                );
+                normalizedAvailability = {};
+                ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'].forEach(k => {
+                    const isAvail = selectedSet.has(k);
+                    const isWeekend = k === 'saturday' || k === 'sunday';
+                    normalizedAvailability[k] = {
+                        available: isAvail,
+                        startTime: isAvail ? (isWeekend ? '00:01' : '18:00') : '',
+                        endTime: isAvail ? '23:59' : ''
+                    };
+                });
+            }
 
             const musRecord = {
                 id: musicianId,
@@ -6814,7 +6848,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                 genres: genresArr,
                 instruments: instrumentsArr,
                 technik: technikArr,
-                availability: availabilityArr,
+                availability: normalizedAvailability,
                 minBudget: Number(musicianData.minBudget) || 0,
                 maxBudget: Number(musicianData.maxBudget) || 0,
                 budget: Number(musicianData.maxBudget) || Number(musicianData.minBudget) || 0,
