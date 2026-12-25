@@ -17594,13 +17594,12 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
 
                     <!-- 1. Musiker- oder Bandname -->
                     <div class="form-group">
-                        <label>Musiker- oder Bandname</label>
-                        <input type="text" name="bandName" class="input-field" value="${musicianObj?.name || ''}" maxlength="50" required>
+                        <input type="text" name="bandName" class="input-field" value="${musicianObj?.name || ''}" maxlength="50" placeholder="z. B. The Velvet Grooves" required>
                     </div>
 
                     <!-- 2. Ort -->
                     <div class="form-group">
-                        <label>Standort (Stadt)</label>
+                        <label>Dein Standort</label>
                         <input type="text" name="location" class="input-field" value="${musicianObj?.location || ''}" required autocomplete="off">
                     </div>
 
@@ -19759,13 +19758,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         
                         <!-- 1. Musikername -->
                         <div class="form-group">
-                            <label>Musikername</label>
                             <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="z. B. The Velvet Grooves">
                         </div>
 
                         <!-- 2. Ort -->
                         <div class="form-group">
-                            <label>Standort (Stadt)</label>
+                            <label>Dein Standort</label>
                             <input type="text" name="musLocation" id="input-mus-location-search" class="input-field" placeholder="z. B. München" autocomplete="off" style="width: 100%;">
                         </div>
 
@@ -21954,8 +21952,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         // Musician steps (each with a short single-line question; Medien & Social Media are optional)
         const musFieldsRoot = document.getElementById('reg-fields-musician');
         if (musFieldsRoot) {
-            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')], 'Wie heißt dein Act?');
-            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause?');
+            makeStep('mus-name', 'musician', [fgOf('input[name="bandName"]')], 'Wie lautet dein Musikername?');
+            makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]'), fgOf('input[name="radius"]')], 'Wie weit bist du bereit zu fahren?');
             makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
             makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
             makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
@@ -31399,7 +31397,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 1: Band/Künstlername -->
                     <div class="reg-wizard-step" data-step-key="name">
-                        <h4 class="reg-wizard-question-title">Wie heißt dein Act?</h4>
+                        <h4 class="reg-wizard-question-title">Wie lautet dein Musikername?</h4>
                         <div class="form-group">
                             <input type="text" name="bandName" class="input-field" maxlength="50" placeholder="z. B. The Velvet Grooves">
                         </div>
@@ -31407,8 +31405,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 2: Standort -->
                     <div class="reg-wizard-step" data-step-key="location">
-                        <h4 class="reg-wizard-question-title">Wo bist du zuhause?</h4>
+                        <h4 class="reg-wizard-question-title">Wie weit bist du bereit zu fahren?</h4>
                         <div class="form-group">
+                            <label>Dein Standort</label>
                             <input type="text" name="musLocation" id="input-mus-inq-location" class="input-field" placeholder="z. B. München" autocomplete="off" style="width: 100%;">
                         </div>
                     </div>
@@ -31753,8 +31752,8 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
     const musStepTitles = {
         'intro': '',
-        'name': 'Wie ist dein Musikername?',
-        'location': 'Wo bist du zuhause?',
+        'name': 'Wie lautet dein Musikername?',
+        'location': 'Wie weit bist du bereit zu fahren?',
         'type': 'Welcher Musiker-Typ bist du?',
         'genres': 'Welche Genres spielst du?',
         'instruments': 'Welche Instrumente spielst du?',
@@ -33906,8 +33905,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         if (!isOrg) {
             // Exakte Reihenfolge & einzeilige Fragen wie in der Musiker-Registrierung
-            makeStep('mus-name', [fgOf('input[name="bandName"]')], 'Wie heißt dein Act?');
-            makeStep('mus-location', [fgOf('input[name="location"]'), fgOf('input[name="radius"]')], 'Wo bist du zuhause?');
+            makeStep('mus-name', [fgOf('input[name="bandName"]')], 'Wie lautet dein Musikername?');
+            makeStep('mus-location', [fgOf('input[name="location"]'), fgOf('input[name="radius"]')], 'Wie weit bist du bereit zu fahren?');
             makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
             makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
             makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
