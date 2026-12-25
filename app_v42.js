@@ -15773,7 +15773,7 @@ function renderProfilePage(container) {
                     ${u.role === 'organizer' ? `
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
                         <div class="form-group">
-                            <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Organisation</label>
+                            <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Name der Organisation</label>
                             <input type="text" id="prof-company" class="input-field" value="${u.company || ''}" style="margin:0;">
                         </div>
                         <div class="form-group">
@@ -24992,7 +24992,7 @@ function renderPostbox(container) {
                                 avatar = "discoball.png";
                                 subtitle = "Offizielle Nachrichten & Support";
                             } else if (!isSys) {
-                                const counterMus = (state.musicians || []).find(m => m && m.id === counterpartyId);
+                                const counterMus = (state.musicians || []).find(m => m && ((c.musicianId && m.id === c.musicianId) || m.id === counterpartyId || m.creatorId === counterpartyId));
                                 const counterOrg = (state.events || []).find(e => e && ((c.eventId && e.id === c.eventId) || e.id === counterpartyId || e.creatorId === counterpartyId));
                                 if (counterMus) {
                                     name = counterMus.name;
@@ -25015,7 +25015,8 @@ function renderPostbox(container) {
                                     const evtDateStr = formatEventDateLabel(counterOrg);
                                     subtitle = [evtType, evtDateStr].filter(Boolean).join(' • ');
                                 } else {
-                                    name = "Gelöschter Nutzer";
+                                    const fallbackChatName = (isMusician ? (c.eventName || c.organizerName) : (c.musicianName || c.eventName)) || c.otherPartyName || '';
+                                    name = fallbackChatName ? `${fallbackChatName} (Archiviert)` : "Gelöschter Nutzer";
                                     avatar = "https://picsum.photos/id/1025/100/100";
                                 }
                             }
@@ -25201,7 +25202,7 @@ function renderPostbox(container) {
                             avatar = "discoball.png";
                             headerSubtitle = "Offizielle Nachrichten & Support";
                         } else if (!isSys) {
-                            const counterMus = (state.musicians || []).find(m => m && m.id === counterpartyId);
+                            const counterMus = (state.musicians || []).find(m => m && ((activeChat.musicianId && m.id === activeChat.musicianId) || m.id === counterpartyId || m.creatorId === counterpartyId));
                             const counterOrg = (state.events || []).find(e => e && ((activeChat.eventId && e.id === activeChat.eventId) || e.id === counterpartyId || e.creatorId === counterpartyId));
                             if (counterMus) {
                                 name = counterMus.name;
@@ -25224,7 +25225,8 @@ function renderPostbox(container) {
                                 const evtDateStr = formatHeaderEventDate(counterOrg);
                                 headerSubtitle = [evtType, evtDateStr].filter(Boolean).join(' • ');
                             } else {
-                                name = "Gelöschter Nutzer";
+                                const fallbackChatName = (isMusician ? (activeChat.eventName || activeChat.organizerName) : (activeChat.musicianName || activeChat.eventName)) || activeChat.otherPartyName || '';
+                                name = fallbackChatName ? `${fallbackChatName} (Archiviert)` : "Gelöschter Nutzer";
                                 avatar = "https://picsum.photos/id/1025/100/100";
                             }
                         }
