@@ -7639,10 +7639,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
-                    <span>Kontakt zu Veranstaltern <strong>vermittelt</strong> bekommen</span>
+                    <span>Veranstalter-Kontakte <strong>vermittelt</strong> bekommen</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.navigateToMarketWithWelcome('events')">
-                    <span>Kontakt zu Veranstaltern <strong>selbst</strong> suchen</span>
+                    <span>Veranstalter-Kontakte <strong>selbst</strong> suchen</span>
                 </button>
             </div>
         `;
@@ -7652,10 +7652,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
-                    <span>Kontakt zu Musikern <strong>vermittelt</strong> bekommen</span>
+                    <span>Musiker-Kontakte <strong>vermittelt</strong> bekommen</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.navigateToMarketWithWelcome('musicians')">
-                    <span>Kontakt zu Musikern <strong>selbst</strong> suchen</span>
+                    <span>Musiker-Kontakte <strong>selbst</strong> suchen</span>
                 </button>
             </div>
         `;
@@ -7759,9 +7759,6 @@ function renderLandingPage(container, onNavigate) {
                 <video id="hero-bg-video" autoplay muted loop playsinline preload="auto" poster="hero_bg_poster.jpg?v=miamipink_image_v2" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; object-position: center center; z-index: 1; pointer-events: none;">
                     <source src="hero_bg.mp4?v=miamipink_image_v3" type="video/mp4">
                 </video>
-                
-                <!-- Kräftiger, natürlicher Dunkel-Verlauf oben (Header) und unten (Text & Buttons) -->
-                <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(6, 6, 8, 0.82) 0%, rgba(8, 8, 10, 0.45) 16%, rgba(10, 10, 12, 0.08) 32%, rgba(10, 10, 12, 0.14) 44%, rgba(9, 9, 11, 0.84) 64%, rgba(7, 7, 9, 0.97) 80%, #070709 100%); z-index: 2;"></div>
 
                 <!-- Center Stage: Headline exakt vertikal mittig, Untertitel & Buttons darunter -->
                 <div class="hero-main-stage">
@@ -8646,7 +8643,7 @@ window.showMarketWelcomeOverlay = function(marketType) {
             pill: 'Schritt 2 von 3',
             icon: 'fa-solid fa-user-plus',
             title: 'Profil erstellen',
-            desc: 'Erstelle in 2 Minuten kostenlos dein Musiker-Profil – so bist du direkt startklar, sobald ab dem 01.04. viele neue Events auf dem <strong style="color: #7c3aed;">Gig-Markt</strong> online gehen.'
+            desc: 'Erstelle in 2 Minuten kostenlos dein Musiker-Profil – damit du direkt passende Events auf dem <strong style="color: #7c3aed;">Gig-Markt</strong> anfragen und von Veranstaltern gefunden werden kannst.'
         },
         {
             pill: 'Schritt 3 von 3',
@@ -25984,16 +25981,15 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
                     ${!musicianId ? `
                     <div class="form-group" id="agency-target-offers-group">
-                        <label>Anzahl der gewünschten Top-Acts</label>
+                        <label>Maximale Anzahl an Top-Acts</label>
                         <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
-                            Wir senden dein Event sofort an die besten passenden Top-Acts und suchen automatisch so lange für dich weiter, bis deine gewünschte Anzahl erreicht ist.
+                            Wir schlagen dein Event automatisch passenden Top-Acts vor. Hier legst du fest, wie viele interessierte Acts maximal deine Kontaktdaten erhalten dürfen – so bekommst du genau die richtige Auswahl ohne Nachrichtenflut.
                         </p>
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem;">
                             ${[3, 5, 10].map(num => `
-                                <label style="display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0.9rem 0.5rem; border: 2px solid ${num === 5 ? '#2563eb' : 'var(--border-glass)'}; border-radius: 12px; cursor: pointer; background: ${num === 5 ? 'rgba(37, 99, 235, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; transition: all 0.15s;" class="agency-target-count-option" data-val="${num}">
-                                    <input type="radio" name="targetOfferCount" value="${num}" ${num === 5 ? 'checked' : ''} style="display: none;">
-                                    <span style="font-size: 1.4rem; color: #2563eb;">${num}</span>
-                                    <span style="font-size: 0.74rem; color: var(--text-muted); font-weight: 700; margin-top: 0.15rem;">Top-Acts</span>
+                                <label style="display: flex; align-items: center; justify-content: center; padding: 1rem 0.5rem; border: 2px solid ${num === 10 ? '#2563eb' : 'var(--border-glass)'}; border-radius: 12px; cursor: pointer; background: ${num === 10 ? 'rgba(37, 99, 235, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; transition: all 0.15s;" class="agency-target-count-option" data-val="${num}">
+                                    <input type="radio" name="targetOfferCount" value="${num}" ${num === 10 ? 'checked' : ''} style="display: none;">
+                                    <span style="font-size: 1.45rem; color: #2563eb;">${num}</span>
                                 </label>
                             `).join('')}
                         </div>
@@ -26322,7 +26318,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-desc': 'Worum geht es beim Event?',
             'agency-media': 'Möchtest du Fotos hochladen?',
             'agency-type': 'Welcher Veranstalter bist du?',
-            'agency-target-offers': 'Wie viele Acts anfragen?',
+            'agency-target-offers': 'Wie viele Top-Acts dürfen dich maximal kontaktieren?',
             'agency-contact': 'Wie bist du erreichbar?'
         };
 
@@ -26400,7 +26396,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
                 form.querySelector('#agency-target-offers-group')
-            ], 'Wie viele Acts anfragen?');
+            ], 'Wie viele Top-Acts dürfen dich maximal kontaktieren?');
             form.querySelectorAll('.agency-target-count-option').forEach(opt => {
                 opt.addEventListener('click', () => {
                     form.querySelectorAll('.agency-target-count-option').forEach(o => {
