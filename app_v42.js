@@ -12693,6 +12693,13 @@ window.__analyticsFilterState = {
         dateFrom: '',
         dateTo: ''
     },
+    revenue: {
+        rangeMode: 'all',
+        xAxisMode: 'weeks',
+        viewMode: 'period',
+        dateFrom: '',
+        dateTo: ''
+    },
     messages: {
         rangeMode: 'all',
         xAxisMode: 'weeks',
@@ -12873,6 +12880,75 @@ function getFilteredAnalyticsSubscriptions() {
     return result;
 }
 
+function getFilteredAnalyticsRevenue() {
+    const data = window.__adminKpiData;
+    if (!data) return { pkgS: [], pkgM: [], pkgL: [], direct: [] };
+
+    const planPrices = { S: 17.99, M: 29.99, L: 49.99 };
+    const normalizePlanCode = (raw) => {
+        const s = String(raw || '').trim().toUpperCase();
+        if (s === 'S' || s.startsWith('S_')) return 'S';
+        if (s === 'M' || s.startsWith('M_')) return 'M';
+        if (s === 'L' || s.startsWith('L_')) return 'L';
+        return '';
+    };
+
+    const allRevItems = [];
+
+    // 1. Musiker-Kontaktvermittlungsservice Pakete (S, M, L)
+    (data.realMusicians || []).forEach(m => {
+        if (!m || !(m.autopilotActive === true || m.autopilotPlan)) return;
+        const planCode = normalizePlanCode(m.autopilotPlan);
+        if (!planCode) return;
+        const amountEur = Number(m.autopilotPriceCents)
+            ? Number(m.autopilotPriceCents) / 100
+            : (planPrices[planCode] || 0);
+        if (amountEur <= 0) return;
+        const tsVal = m.autopilotStartedAt || m.autopilotPaidAt || m.updatedAt || m.createdAt;
+        allRevItems.push({
+            id: m.id || '',
+            sourceKey: planCode === 'S' ? 'pkgS' : (planCode === 'M' ? 'pkgM' : 'pkgL'),
+            sourceLabel: `Paket ${planCode} (Musiker-Kontaktvermittlungsservice)`,
+            amountEur: amountEur,
+            name: m.name || m.title || 'Musiker',
+            eventName: '',
+            email: m.email || '',
+            status: m.autopilotActive === true ? 'Aktiv' : 'Beendet',
+            createdAt: tsVal,
+            _analyticsTs: tsVal
+        });
+    });
+
+    // 2. Direkte Anfragen / Einzel-Kontaktvermittlungen (6,99 €)
+    (data.mediations || []).forEach(med => {
+        if (!med) return;
+        const isPaidSingle = med.paymentStatus === 'paid' && !med.unlockedViaAutopilot;
+        if (!isPaidSingle) return;
+        const cents = Number(med.feeAmountCents) || Number(med.amountCents) || 0;
+        const amountEur = cents > 0 ? cents / 100 : 6.99;
+        const tsVal = med.paidAt || med.completedAt || med.updatedAt || med.createdAt;
+        allRevItems.push({
+            id: med.id || '',
+            sourceKey: 'direct',
+            sourceLabel: 'Direkte Anfrage (Einzel-Freischaltung)',
+            amountEur: amountEur,
+            name: med.musicianName || 'Musiker',
+            eventName: med.eventName || '',
+            email: med.musicianEmail || med.organizerEmail || '',
+            status: 'Bezahlt',
+            createdAt: tsVal,
+            _analyticsTs: tsVal
+        });
+    });
+
+    const filtered = filterItemsBySectionState(allRevItems, 'revenue');
+    const grouped = { pkgS: [], pkgM: [], pkgL: [], direct: [] };
+    filtered.forEach(item => {
+        if (grouped[item.sourceKey]) grouped[item.sourceKey].push(item);
+    });
+    return grouped;
+}
+
 function getIsoWeekInfo(dateObj) {
     const d = new Date(Date.UTC(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate()));
     const dayNum = d.getUTCDay() || 7;
@@ -13043,11 +13119,11 @@ function buildGenericTimeBuckets(groupedItemsMap, seriesKeys, xAxisMode, section
 }
 
 window.setAnalyticsActiveTab = function(tabKey) {
-    const validTabs = ['users', 'profiles', 'mediations', 'subscriptions', 'messages'];
+    const validTabs = ['users', 'profiles', 'revenue', 'mediations', 'vermittlungsservice', 'subscriptions', 'messages'];
     if (!validTabs.includes(tabKey)) return;
     const prevTab = window.__analyticsFilterState.activeTab || 'users';
     const prevSt = window.__analyticsFilterState[prevTab];
-    if (prevSt && window.__analyticsFilterState[tabKey]) {
+    if (prevSt && window.__analyticsFilterState[tabKey] && prevSt.rangeMode !== undefined && window.__analyticsFilterState[tabKey].rangeMode !== undefined) {
         window.__analyticsFilterState[tabKey].rangeMode = prevSt.rangeMode;
         window.__analyticsFilterState[tabKey].xAxisMode = prevSt.xAxisMode;
         window.__analyticsFilterState[tabKey].viewMode = prevSt.viewMode;
@@ -13060,7 +13136,7 @@ window.setAnalyticsActiveTab = function(tabKey) {
 };
 
 window.setAnalyticsTimeFilter = function(sectionKey, mode) {
-    const validKeys = ['users', 'profiles', 'mediations', 'messages', 'subscriptions'];
+    const validKeys = ['users', 'profiles', 'revenue', 'mediations', 'messages', 'subscriptions'];
     const defaultTo = new Date().toISOString().slice(0, 10);
     validKeys.forEach(k => {
         const s = window.__analyticsFilterState[k];
@@ -13073,7 +13149,7 @@ window.setAnalyticsTimeFilter = function(sectionKey, mode) {
 };
 
 window.setAnalyticsXAxisMode = function(sectionKey, mode) {
-    const validKeys = ['users', 'profiles', 'mediations', 'messages', 'subscriptions'];
+    const validKeys = ['users', 'profiles', 'revenue', 'mediations', 'messages', 'subscriptions'];
     validKeys.forEach(k => {
         if (window.__analyticsFilterState[k]) {
             window.__analyticsFilterState[k].xAxisMode = mode;
@@ -13084,7 +13160,7 @@ window.setAnalyticsXAxisMode = function(sectionKey, mode) {
 };
 
 window.setAnalyticsViewMode = function(sectionKey, mode) {
-    const validKeys = ['users', 'profiles', 'mediations', 'messages', 'subscriptions'];
+    const validKeys = ['users', 'profiles', 'revenue', 'mediations', 'messages', 'subscriptions'];
     const normalized = (mode === 'cumulative') ? 'cumulative' : 'period';
     validKeys.forEach(k => {
         if (window.__analyticsFilterState[k]) {
@@ -13119,7 +13195,7 @@ function matchesAnalyticsBucketForCsv(item, bucketKey, sectionState) {
 }
 
 window.updateAnalyticsCustomDates = function(sectionKey) {
-    const validKeys = ['users', 'profiles', 'mediations', 'messages', 'subscriptions'];
+    const validKeys = ['users', 'profiles', 'revenue', 'mediations', 'messages', 'subscriptions'];
     const targetKey = validKeys.includes(sectionKey) ? sectionKey : (window.__analyticsFilterState.activeTab || 'users');
     const fromEl = document.getElementById(`analytics-date-from-${targetKey}`);
     const toEl = document.getElementById(`analytics-date-to-${targetKey}`);
@@ -13138,6 +13214,7 @@ window.downloadAdminCsvForActiveTab = function() {
     const map = {
         users: '',
         profiles: 'profiles',
+        revenue: 'revenue',
         mediations: 'mediations',
         subscriptions: 'subscriptions',
         messages: 'messages'
@@ -13459,6 +13536,65 @@ window.downloadAdminCsv = function(type, bucketKey) {
                 formatDateStr(u.createdAt || m.createdAt)
             ];
         });
+
+        const suffix = bucketKey ? `${bucketKey}_${dateStr}` : dateStr;
+        triggerDownload(`${filePrefix}_${suffix}`, headers, rows);
+        return;
+    }
+
+    // Exporte für Einnahmen (€) nach Paket / Direkte Anfrage
+    if (type === 'revenue' || type === 'rev_pkgS' || type === 'rev_pkgM' || type === 'rev_pkgL' || type === 'rev_direct') {
+        const stRev = window.__analyticsFilterState.revenue;
+        const groupedRev = getFilteredAnalyticsRevenue();
+        let targetList = [];
+        let filePrefix = 'GigConnAct_Einnahmen_Gesamt';
+
+        if (type === 'rev_pkgS') {
+            targetList = groupedRev.pkgS;
+            filePrefix = 'GigConnAct_Einnahmen_Paket_S';
+        } else if (type === 'rev_pkgM') {
+            targetList = groupedRev.pkgM;
+            filePrefix = 'GigConnAct_Einnahmen_Paket_M';
+        } else if (type === 'rev_pkgL') {
+            targetList = groupedRev.pkgL;
+            filePrefix = 'GigConnAct_Einnahmen_Paket_L';
+        } else if (type === 'rev_direct') {
+            targetList = groupedRev.direct;
+            filePrefix = 'GigConnAct_Einnahmen_Direkte_Anfrage';
+        } else {
+            targetList = [
+                ...groupedRev.pkgS,
+                ...groupedRev.pkgM,
+                ...groupedRev.pkgL,
+                ...groupedRev.direct
+            ];
+        }
+
+        if (bucketKey) {
+            targetList = targetList.filter(r => matchesAnalyticsBucketForCsv(r, bucketKey, stRev));
+        }
+
+        const headers = [
+            'Einnahmequelle',
+            'Betrag (€)',
+            'Datum',
+            'Musiker / Act',
+            'Event',
+            'E-Mail',
+            'Status',
+            'Referenz-ID'
+        ];
+
+        const rows = targetList.map(r => [
+            r.sourceLabel || '',
+            (Number(r.amountEur) || 0).toFixed(2).replace('.', ','),
+            formatDateStr(r.createdAt),
+            r.name || '',
+            r.eventName || '',
+            r.email || '',
+            r.status || '',
+            r.id || ''
+        ]);
 
         const suffix = bucketKey ? `${bucketKey}_${dateStr}` : dateStr;
         triggerDownload(`${filePrefix}_${suffix}`, headers, rows);
@@ -14090,9 +14226,9 @@ function renderAdminKpiCards(contentEl, statsInput) {
     const tabs = [
         { key: 'users', label: 'User' },
         { key: 'profiles', label: 'Profile' },
+        { key: 'revenue', label: 'Einnahmen (€)' },
         { key: 'mediations', label: 'Kontaktvermittlungen' },
         { key: 'vermittlungsservice', label: 'Kontaktvermittlungsservice-Monitor' },
-        { key: 'subscriptions', label: 'Abonnements' },
         { key: 'messages', label: 'Nachrichten' }
     ];
 
@@ -14103,6 +14239,18 @@ function renderAdminKpiCards(contentEl, statsInput) {
 
     let buckets = [];
     let seriesDefs = [];
+    let isCurrencyMode = false;
+    let revenueSummaryHtml = '';
+
+    const formatEur = (val) => {
+        const num = Number(val) || 0;
+        return num.toLocaleString('de-DE', { minimumFractionDigits: num % 1 === 0 ? 0 : 2, maximumFractionDigits: 2 }) + ' €';
+    };
+    const getSeriesMetric = (items) => {
+        const arr = Array.isArray(items) ? items : [];
+        if (!isCurrencyMode) return arr.length;
+        return arr.reduce((sum, it) => sum + (Number(it.amountEur) || 0), 0);
+    };
 
     if (activeTab === 'users') {
         const filteredUsers = getFilteredAnalyticsAccounts();
@@ -14120,6 +14268,44 @@ function renderAdminKpiCards(contentEl, statsInput) {
             { key: 'directEventProfiles', label: 'Event-Profile', color: '#2563eb', textColor: '#ffffff', csvType: 'prof_event' },
             { key: 'mediationEventProfiles', label: 'Event-Profile (Vermittlung)', color: '#60a5fa', textColor: '#ffffff', csvType: 'prof_event_mediation' }
         ];
+    } else if (activeTab === 'revenue') {
+        isCurrencyMode = true;
+        const filteredRevenue = getFilteredAnalyticsRevenue();
+        buckets = buildGenericTimeBuckets(filteredRevenue, ['pkgS', 'pkgM', 'pkgL', 'direct'], xAxisMode, st);
+        seriesDefs = [
+            { key: 'pkgS', label: 'Paket S (17,99 €)', color: '#a855f7', textColor: '#ffffff', csvType: 'rev_pkgS' },
+            { key: 'pkgM', label: 'Paket M (29,99 €)', color: '#7c3aed', textColor: '#ffffff', csvType: 'rev_pkgM' },
+            { key: 'pkgL', label: 'Paket L (49,99 €)', color: '#4c1d95', textColor: '#ffffff', csvType: 'rev_pkgL' },
+            { key: 'direct', label: 'Direkte Anfrage (6,99 €)', color: '#10b981', textColor: '#ffffff', csvType: 'rev_direct' }
+        ];
+
+        const sumItems = (arr) => (arr || []).reduce((s, x) => s + (Number(x.amountEur) || 0), 0);
+        const sSum = sumItems(filteredRevenue.pkgS);
+        const mSum = sumItems(filteredRevenue.pkgM);
+        const lSum = sumItems(filteredRevenue.pkgL);
+        const dSum = sumItems(filteredRevenue.direct);
+        const totalEur = sSum + mSum + lSum + dSum;
+        const totalCount = filteredRevenue.pkgS.length + filteredRevenue.pkgM.length + filteredRevenue.pkgL.length + filteredRevenue.direct.length;
+
+        const summaryCards = [
+            { label: 'Gesamt-Einnahmen', eur: totalEur, count: totalCount, color: '#0f172a', bg: 'rgba(15, 23, 42, 0.04)', border: 'rgba(15, 23, 42, 0.16)', csv: 'revenue' },
+            { label: 'Paket S (3 Mon.)', eur: sSum, count: filteredRevenue.pkgS.length, color: '#a855f7', bg: 'rgba(168, 85, 247, 0.07)', border: 'rgba(168, 85, 247, 0.25)', csv: 'rev_pkgS' },
+            { label: 'Paket M (6 Mon.)', eur: mSum, count: filteredRevenue.pkgM.length, color: '#7c3aed', bg: 'rgba(124, 58, 237, 0.07)', border: 'rgba(124, 58, 237, 0.25)', csv: 'rev_pkgM' },
+            { label: 'Paket L (12 Mon.)', eur: lSum, count: filteredRevenue.pkgL.length, color: '#4c1d95', bg: 'rgba(76, 29, 149, 0.07)', border: 'rgba(76, 29, 149, 0.25)', csv: 'rev_pkgL' },
+            { label: 'Direkte Anfrage', eur: dSum, count: filteredRevenue.direct.length, color: '#10b981', bg: 'rgba(16, 185, 129, 0.07)', border: 'rgba(16, 185, 129, 0.25)', csv: 'rev_direct' }
+        ];
+
+        revenueSummaryHtml = `
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 0.55rem; margin-bottom: 0.85rem;">
+                ${summaryCards.map(c => `
+                    <div onclick="window.downloadAdminCsv('${c.csv}')" title="Excel-Export für ${c.label}" style="background: ${c.bg}; border: 1.5px solid ${c.border}; border-radius: 11px; padding: 0.65rem 0.75rem; cursor: pointer; transition: transform 0.15s ease;">
+                        <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${c.label}</div>
+                        <div style="font-size: 1.05rem; font-weight: 900; color: ${c.color}; line-height: 1.2;">${formatEur(c.eur)}</div>
+                        <div style="font-size: 0.72rem; font-weight: 600; color: var(--text-muted); margin-top: 0.12rem;">${c.count} ${c.count === 1 ? 'Buchung' : 'Buchungen'}</div>
+                    </div>
+                `).join('')}
+            </div>
+        `;
     } else if (activeTab === 'mediations') {
         const filteredMeds = getFilteredAnalyticsMediations();
         buckets = buildGenericTimeBuckets(filteredMeds, ['submitted', 'open', 'successful', 'unsuccessful'], xAxisMode, st);
@@ -14149,18 +14335,20 @@ function renderAdminKpiCards(contentEl, statsInput) {
     }
 
     const maxBucketTotal = buckets.reduce((max, b) => {
-        const sum = seriesDefs.reduce((acc, s) => acc + (b.series[s.key]?.length || 0), 0);
+        const sum = seriesDefs.reduce((acc, s) => acc + getSeriesMetric(b.series[s.key]), 0);
         return sum > max ? sum : max;
     }, 0);
 
-    const yMax = Math.max(100, Math.ceil(maxBucketTotal / 20) * 20);
+    const yMax = isCurrencyMode
+        ? (maxBucketTotal <= 50 ? 50 : (maxBucketTotal <= 100 ? 100 : Math.ceil(maxBucketTotal / 50) * 50))
+        : Math.max(100, Math.ceil(maxBucketTotal / 20) * 20);
     const yTicks = [
-        { val: yMax, topPct: 0 },
-        { val: Math.round(yMax * 0.8), topPct: 20 },
-        { val: Math.round(yMax * 0.6), topPct: 40 },
-        { val: Math.round(yMax * 0.4), topPct: 60 },
-        { val: Math.round(yMax * 0.2), topPct: 80 },
-        { val: 0, topPct: 100 }
+        { val: isCurrencyMode ? `${yMax} €` : yMax, topPct: 0 },
+        { val: isCurrencyMode ? `${Math.round(yMax * 0.8)} €` : Math.round(yMax * 0.8), topPct: 20 },
+        { val: isCurrencyMode ? `${Math.round(yMax * 0.6)} €` : Math.round(yMax * 0.6), topPct: 40 },
+        { val: isCurrencyMode ? `${Math.round(yMax * 0.4)} €` : Math.round(yMax * 0.4), topPct: 60 },
+        { val: isCurrencyMode ? `${Math.round(yMax * 0.2)} €` : Math.round(yMax * 0.2), topPct: 80 },
+        { val: isCurrencyMode ? '0 €' : 0, topPct: 100 }
     ];
 
     const chartHeightPx = 360;
@@ -14244,13 +14432,15 @@ function renderAdminKpiCards(contentEl, statsInput) {
             </div>
             ` : ''}
 
+            ${revenueSummaryHtml}
+
             <!-- Vertikales gestapeltes Säulendiagramm -->
             <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 14px; padding: 1.4rem 1rem 1rem 0.75rem; box-sizing: border-box;">
                 <div style="display: flex; align-items: stretch; gap: 0.5rem;">
                     <!-- Y-Achse -->
-                    <div style="position: relative; height: ${chartHeightPx}px; min-width: 32px; user-select: none; box-sizing: border-box;">
+                    <div style="position: relative; height: ${chartHeightPx}px; min-width: ${isCurrencyMode ? '54px' : '32px'}; user-select: none; box-sizing: border-box;">
                         ${yTicks.map(t => `
-                            <span style="position: absolute; right: 4px; top: ${t.topPct}%; transform: translateY(-50%); font-size: 0.76rem; font-weight: 700; color: var(--text-muted); line-height: 1;">${t.val}</span>
+                            <span style="position: absolute; right: 4px; top: ${t.topPct}%; transform: translateY(-50%); font-size: 0.76rem; font-weight: 700; color: var(--text-muted); line-height: 1; white-space: nowrap;">${t.val}</span>
                         `).join('')}
                     </div>
 
@@ -14263,9 +14453,10 @@ function renderAdminKpiCards(contentEl, statsInput) {
                             `).join('')}
 
                             ${buckets.map(b => {
-                                const bTotal = seriesDefs.reduce((acc, s) => acc + (b.series[s.key]?.length || 0), 0);
+                                const bTotal = seriesDefs.reduce((acc, s) => acc + getSeriesMetric(b.series[s.key]), 0);
                                 const colHeightPx = (bTotal / yMax) * chartHeightPx;
-                                const activeSeriesTopDown = [...seriesDefs].reverse().filter(s => (b.series[s.key]?.length || 0) > 0);
+                                const activeSeriesTopDown = [...seriesDefs].reverse().filter(s => getSeriesMetric(b.series[s.key]) > 0);
+                                const totalLabel = isCurrencyMode ? formatEur(bTotal) : bTotal;
 
                                 return `
                                     <div style="position: relative; z-index: 2; flex: 1; max-width: 110px; min-width: 56px; height: 100%; display: flex; flex-direction: column; align-items: stretch; justify-content: flex-end; overflow: visible;">
@@ -14273,19 +14464,25 @@ function renderAdminKpiCards(contentEl, statsInput) {
                                             <div style="height: 2px; background: rgba(148, 163, 184, 0.2); width: 100%;"></div>
                                         ` : `
                                             <!-- Aggregierte Zahl direkt über der gesamten Säule -->
-                                            <div style="text-align: center; font-size: 0.82rem; font-weight: 900; color: var(--text-main); line-height: 1; margin-bottom: 5px; user-select: none; pointer-events: none;">
-                                                ${bTotal}
+                                            <div style="text-align: center; font-size: ${isCurrencyMode ? '0.76rem' : '0.82rem'}; font-weight: 900; color: var(--text-main); line-height: 1; margin-bottom: 5px; user-select: none; pointer-events: none; white-space: nowrap;">
+                                                ${totalLabel}
                                             </div>
                                             <div style="display: flex; flex-direction: column; width: 100%; height: ${colHeightPx}px; max-height: ${colHeightPx}px; flex-shrink: 0; border-radius: 8px 8px 0 0; overflow: visible; box-shadow: 0 4px 12px rgba(0,0,0,0.18);">
                                                 ${activeSeriesTopDown.map((s, idx) => {
-                                                    const count = b.series[s.key].length;
+                                                    const segItems = b.series[s.key] || [];
+                                                    const segVal = getSeriesMetric(segItems);
+                                                    const segCount = segItems.length;
+                                                    const segDisplay = isCurrencyMode ? formatEur(segVal) : segVal;
+                                                    const segTitle = isCurrencyMode
+                                                        ? `${s.label}: ${formatEur(segVal)} (${segCount}×) – Klicken für Excel-Liste`
+                                                        : `${s.label}: ${segCount} – Klicken für Excel-Liste`;
                                                     const txtColor = s.textColor || '#ffffff';
                                                     const isTopSeg = idx === 0;
                                                     const borderRadiusStyle = isTopSeg ? 'border-radius: 8px 8px 0 0;' : '';
                                                     return `
-                                                        <div onclick="window.downloadAdminCsv('${s.csvType}', '${b.key}')" title="${s.label}: ${count} – Klicken für Excel-Liste" style="position: relative; flex: ${count} 1 0%; min-height: 0; background: ${s.color}; color: ${txtColor}; ${borderRadiusStyle} display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; overflow: visible; transition: filter 0.15s;" onmouseenter="this.style.filter='brightness(1.1)'; this.style.zIndex='10'; const sp=this.querySelector('.seg-hover-val'); if(sp) sp.style.opacity='1';" onmouseleave="this.style.filter='none'; this.style.zIndex='1'; const sp=this.querySelector('.seg-hover-val'); if(sp) sp.style.opacity='0';">
-                                                            <span class="seg-hover-val" style="opacity: 0; transition: opacity 0.15s ease; font-size: 0.78rem; font-weight: 900; line-height: 1; background: ${s.color}; color: ${txtColor}; padding: 2px 6px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.28); pointer-events: none; white-space: nowrap;">
-                                                                ${count}
+                                                        <div onclick="window.downloadAdminCsv('${s.csvType}', '${b.key}')" title="${segTitle}" style="position: relative; flex: ${segVal} 1 0%; min-height: 0; background: ${s.color}; color: ${txtColor}; ${borderRadiusStyle} display: flex; align-items: center; justify-content: center; cursor: pointer; user-select: none; overflow: visible; transition: filter 0.15s;" onmouseenter="this.style.filter='brightness(1.1)'; this.style.zIndex='10'; const sp=this.querySelector('.seg-hover-val'); if(sp) sp.style.opacity='1';" onmouseleave="this.style.filter='none'; this.style.zIndex='1'; const sp=this.querySelector('.seg-hover-val'); if(sp) sp.style.opacity='0';">
+                                                            <span class="seg-hover-val" style="opacity: 0; transition: opacity 0.15s ease; font-size: 0.76rem; font-weight: 900; line-height: 1; background: ${s.color}; color: ${txtColor}; padding: 2px 6px; border-radius: 4px; box-shadow: 0 2px 6px rgba(0,0,0,0.28); pointer-events: none; white-space: nowrap;">
+                                                                ${segDisplay}
                                                             </span>
                                                         </div>
                                                     `;
