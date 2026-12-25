@@ -26609,7 +26609,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         pill: 'Willkommen',
                         icon: 'fa-solid fa-handshake',
                         title: 'Willkommen beim Kontaktvermittlungsservice',
-                        desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln euch direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
+                        desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln dir direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf.'
                     },
                     {
                         pill: 'Garantiert',
@@ -26628,13 +26628,13 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         pill: 'Schritt 2 von 3',
                         icon: 'fa-solid fa-paper-plane',
                         title: 'Sofortige Anfragen',
-                        desc: 'GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.'
+                        desc: 'Nach deiner E-Mail-Bestätigung erstellen wir automatisch dein kostenloses Event-Profil auf GigConnAct und schicken unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.'
                     },
                     {
                         pill: 'Schritt 3 von 3',
                         icon: 'fa-solid fa-handshake',
-                        title: 'Schnelle Rückmeldung',
-                        desc: 'Bei beidseitigem Interesse melden sich passende Musiker zeitnah bei dir.'
+                        title: 'Kontaktvermittlung',
+                        desc: 'Bei Interesse eines Musikers werden die Kontaktdaten für beide sichtbar und du erhältst schnell eine Rückmeldung.'
                     }
                 ]
             });
@@ -31405,25 +31405,25 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         pill: 'Willkommen',
                                         icon: 'fa-solid fa-handshake',
                                         title: 'Willkommen beim Kontaktvermittlungsservice',
-                                        desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte. Auf den nächsten Seiten siehst du kurz den Ablauf – oder du überspringst die Erklärung direkt.'
+                                        desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte. Auf den nächsten Seiten siehst du kurz den Ablauf.'
                                     },
                                     {
                                         pill: 'Schritt 1 von 3',
                                         icon: 'fa-solid fa-pen-to-square',
-                                        title: 'Infos übermitteln &amp; Profil',
-                                        desc: 'Musiker-Informationen, Genres, Region &amp; Medien kurz angeben – nach deiner E-Mail-Bestätigung erstellen und veröffentlichen wir automatisch dein kostenloses Benutzerkonto samt Musiker-Profil auf GigConnAct.'
+                                        title: 'Infos übermitteln',
+                                        desc: 'Kurz deine Musiker-Informationen, Genres, Region &amp; Medien angeben – dauert nur 2 Minuten.'
                                     },
                                     {
                                         pill: 'Schritt 2 von 3',
                                         icon: 'fa-solid fa-paper-plane',
                                         title: 'Sofortige Anfragen',
-                                        desc: 'GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.'
+                                        desc: 'Nach deiner E-Mail-Bestätigung erstellen wir automatisch dein kostenloses Musiker-Profil auf GigConnAct und schicken unmittelbar Anfragen an die bestpassendsten Veranstalter.'
                                     },
                                     {
                                         pill: 'Schritt 3 von 3',
                                         icon: 'fa-solid fa-handshake',
-                                        title: 'Kontaktdaten erhalten',
-                                        desc: 'Bei Interesse des Veranstalters erhalten beide direkt die entsprechenden Kontaktdaten zugeschickt.'
+                                        title: 'Kontaktvermittlung',
+                                        desc: 'Bei Interesse des Veranstalters werden die Kontaktdaten für beide sichtbar und du erhältst schnell eine Rückmeldung.'
                                     },
                                     {
                                         pill: 'Garantie',
