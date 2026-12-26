@@ -4337,7 +4337,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 <div style="text-align: center; margin-bottom: 20px;">
                     <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 64px; height: 64px; object-fit: contain;">
                 </div>
-                <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.4rem; text-align: center;">Vermittlung freigeschaltet! 🎉</h2>
+                <h2 style="color: #7c3aed; margin-top: 0; font-size: 1.4rem; text-align: center;">Kontakt freigeschaltet</h2>
                 <p>Hallo ${musContact.name},</p>
                 ${musIntroParagraph}
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
@@ -4813,7 +4813,7 @@ exports.respondToPlatformInquiry = functions
                                 <p>beide Seiten haben Interesse für das Event <strong>"${med.eventName}"</strong> bestätigt. <strong>Der Ball liegt jetzt bei dir!</strong></p>
                                 <p>Sobald du die Kontaktdaten für einmalig <strong>${MEDIATION_FEE_DISPLAY}</strong> freischaltest, werden die Kontaktdaten beider Parteien sowie der Chat sofort freigegeben und du kannst direkt Kontakt aufnehmen.</p>
                                 <p style="text-align: center; margin-top: 24px;">
-                                    <a href="${matchesLink}" style="background: #eab308; color: #1e293b; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Kontaktdaten freischalten</a>
+                                    <a href="${matchesLink}" style="background: #fef9c3; color: #854d0e; border: 1.5px solid #eab308; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">Kontaktdaten freischalten</a>
                                 </p>
                             </div>
                         `
