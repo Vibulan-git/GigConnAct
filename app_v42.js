@@ -33835,10 +33835,28 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const renderFullMarketCardsForMediations = (medList, mode) => {
             if (!medList || medList.length === 0) return '';
 
+            window.__mediationTargetCache = window.__mediationTargetCache || {};
+            window.__mediationTargetFetching = window.__mediationTargetFetching || {};
+
             const itemsHtml = medList.map(m => {
                 const sourceList = isTargetEvent ? (state.events || []) : (state.musicians || []);
                 const targetId = isTargetEvent ? m.eventId : m.musicianId;
-                const foundItem = sourceList.find(x => x && x.id === targetId);
+                const targetCol = isTargetEvent ? 'events' : 'musicians';
+                const cacheKey = `${targetCol}:${targetId}`;
+                const foundItem = sourceList.find(x => x && x.id === targetId) || window.__mediationTargetCache[cacheKey] || null;
+
+                if (!foundItem && targetId && typeof db !== 'undefined' && !window.__mediationTargetFetching[cacheKey]) {
+                    window.__mediationTargetFetching[cacheKey] = true;
+                    db.collection(targetCol).doc(targetId).get().then(doc => {
+                        if (doc && doc.exists) {
+                            window.__mediationTargetCache[cacheKey] = { id: doc.id, ...doc.data() };
+                            const main = document.getElementById('app-main');
+                            if (main && (window.location.hash || '').startsWith('#/vermittlungen') && typeof window.renderVermittlungenPage === 'function') {
+                                window.renderVermittlungenPage(main, true);
+                            }
+                        }
+                    }).catch(() => {});
+                }
 
                 const itemObj = foundItem ? { ...foundItem } : (isTargetEvent ? {
                     id: m.eventId || m.id,
