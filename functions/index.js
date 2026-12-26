@@ -7973,7 +7973,11 @@ exports.confirmOnboardingHttp = functions
  */
 exports.getSignedMediaUploadUrl = functions
     .region('europe-west3')
+    .runWith({ memory: '512MB', timeoutSeconds: 30 })
     .https.onCall(async (data, context) => {
+        if (data && data.warmUp === true) {
+            return { warmed: true };
+        }
         const mediaType = data && data.mediaType === 'audio' ? 'audio' : 'video';
         const rawFileName = (data && data.fileName) ? String(data.fileName) : (mediaType === 'audio' ? 'audio.mp3' : 'video.mp4');
         const cleanFileName = rawFileName.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 120) || (mediaType === 'audio' ? 'audio.mp3' : 'video.mp4');

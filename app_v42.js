@@ -269,6 +269,7 @@ function validateAndProcessAudio(file, callback, errorCallback, onProgress) {
         };
 
         try {
+            if (typeof onProgress === 'function') onProgress(2, 0, file.size);
             const getSignedUrlFn = firebase.app().functions('europe-west3').httpsCallable('getSignedMediaUploadUrl');
             const signedRes = await getSignedUrlFn({
                 mediaType: 'audio',
@@ -341,7 +342,44 @@ function validateAndProcessAudio(file, callback, errorCallback, onProgress) {
     return { task: uploadTask, promise: uploadPromise };
 }
 
+window.uploadBase64PhotosToStorageClient = async function(photos, folderPrefix = 'profiles') {
+    if (!Array.isArray(photos) || photos.length === 0) return [];
+    const hasBase64 = photos.some(p => typeof p === 'string' && p.startsWith('data:image/'));
+    if (!hasBase64 || typeof firebase === 'undefined' || !firebase.storage) return photos;
+    const storageRef = firebase.storage().ref();
+    const safePrefix = String(folderPrefix || 'profiles').replace(/[^a-zA-Z0-9/_-]/g, '_');
+    const results = await Promise.all(photos.map(async (photo, idx) => {
+        if (typeof photo !== 'string' || !photo.startsWith('data:image/')) return photo;
+        try {
+            const rand = Math.random().toString(36).slice(2, 8);
+            const path = `photos/${safePrefix}/${Date.now()}_${idx}_${rand}.jpg`;
+            const ref = storageRef.child(path);
+            await ref.putString(photo, 'data_url', { contentType: 'image/jpeg' });
+            return await ref.getDownloadURL();
+        } catch (err) {
+            console.warn('Client photo offload to Storage failed, keeping inline photo:', err);
+            return photo;
+        }
+    }));
+    return results;
+};
+
+window.warmUpMediaUploadEndpoint = function() {
+    try {
+        const now = Date.now();
+        if (window._lastMediaUploadWarmUp && (now - window._lastMediaUploadWarmUp) < 240000) return;
+        window._lastMediaUploadWarmUp = now;
+        if (typeof firebase !== 'undefined' && firebase.app) {
+            const fn = firebase.app().functions('europe-west3').httpsCallable('getSignedMediaUploadUrl');
+            fn({ warmUp: true }).catch(() => {});
+        }
+    } catch (_) {}
+};
+
 window.addRegMedia = function(role, type) {
+    if (type === 'video' || type === 'audio') {
+        window.warmUpMediaUploadEndpoint();
+    }
     const listKey = type === 'photo' ? 'photos' : type === 'video' ? 'videos' : 'audios';
     const list = window.registrationMedia[role][listKey];
     const limit = type === 'photo' ? 5 : 3;
@@ -690,14 +728,15 @@ window.handleSelectAllPill = function(pillInput) {
 
 window.syncSelectAllPill = function(grid) {
     if (!grid) return;
-    const selectAllCb = grid.querySelector('input[data-select-all="true"]');
-    if (!selectAllCb) return;
     const normalCbs = grid.querySelectorAll('input[type="checkbox"]:not([data-select-all="true"])');
     if (normalCbs.length === 0) return;
     const allChecked = Array.from(normalCbs).every(cb => cb.checked);
-    selectAllCb.checked = allChecked;
-    const pill = selectAllCb.closest('.tag-pill-checkbox') || selectAllCb.parentElement;
-    if (pill) pill.classList.toggle('active', allChecked);
+    const selectAllCb = grid.querySelector('input[data-select-all="true"]');
+    if (selectAllCb) {
+        selectAllCb.checked = allChecked;
+        const pill = selectAllCb.closest('.tag-pill-checkbox') || selectAllCb.parentElement;
+        if (pill) pill.classList.toggle('active', allChecked);
+    }
 
     let section = grid.parentElement;
     while (section && !section.querySelector('[onclick*="toggleSelectAll"], [onclick*="toggleAllFilterCheckboxes"]')) {
@@ -5834,8 +5873,13 @@ class StateManager {
                 };
             }
 
+            const safePhotos = typeof window.uploadBase64PhotosToStorageClient === 'function'
+                ? await window.uploadBase64PhotosToStorageClient(payload.photos || [], 'pending')
+                : (payload.photos || []);
+
             const pendingPayload = {
                 ...payload,
+                photos: safePhotos,
                 _addToExistingAccount: isExistingAccount
             };
 
@@ -9826,10 +9870,6 @@ function renderMarket(container, type, onNavigate) {
                                     </div>
                                 </div>
                                 <div class="checkbox-tag-grid" id="filter-genres-grid">
-                                    <label class="tag-pill-checkbox tag-pill-select-all ${prefillGenres.length === ALL_FILTER_GENRES.length ? 'active' : ''}" data-role="select-all">
-                                        <input type="checkbox" data-select-all="true" ${prefillGenres.length === ALL_FILTER_GENRES.length ? 'checked' : ''} onchange="window.handleSelectAllPill(this)">
-                                        <span>Beliebig</span>
-                                    </label>
                                     ${ALL_FILTER_GENRES.map(g => `
                                         <label class="tag-pill-checkbox ${prefillGenres.includes(g) ? 'active' : ''}">
                                             <input type="checkbox" name="filterGenres" value="${g}" ${prefillGenres.includes(g) ? 'checked' : ''}>
@@ -9848,10 +9888,6 @@ function renderMarket(container, type, onNavigate) {
                                     </div>
                                 </div>
                                 <div class="checkbox-tag-grid" id="filter-instruments-grid">
-                                    <label class="tag-pill-checkbox tag-pill-select-all ${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'active' : ''}" data-role="select-all">
-                                        <input type="checkbox" data-select-all="true" ${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'checked' : ''} onchange="window.handleSelectAllPill(this)">
-                                        <span>Beliebig</span>
-                                    </label>
                                     ${ALL_FILTER_INSTRUMENTS.map(ins => {
                                         const isChecked = prefillInstruments.some(pi => pi === ins || (ins === 'Sonstiges' && (pi === 'Sonstige' || pi === 'Sonstiges')) || (ins === 'Sonstige' && (pi === 'Sonstige' || pi === 'Sonstiges')));
                                         return `
@@ -9866,7 +9902,7 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 8. Spieldauer (Std.) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Spieldauer (Std.)</label>
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Spieldauer</label>
                                     <span id="val-filter-duration" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">0,5 - 10,0 Std.</span>
                                 </div>
                                 <div class="dual-range-slider" id="slider-filter-duration-container">
@@ -9880,8 +9916,8 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 9. Gäste (Anzahl) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Gäste (Anzahl)</label>
-                                    <span id="val-filter-publikum" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">0 - 500+</span>
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Gäste</label>
+                                    <span id="val-filter-publikum" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">0 - 500+ Personen</span>
                                 </div>
                                 <div class="dual-range-slider" id="slider-filter-publikum-container">
                                     <div class="dual-range-track"></div>
@@ -9912,7 +9948,7 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 11. Budget (€) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Budget (€)</label>
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Budget</label>
                                     <span id="val-filter-budget" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">0 - 5.000+ €</span>
                                 </div>
                                 <div class="dual-range-slider" id="slider-filter-budget-container">
@@ -10010,10 +10046,6 @@ function renderMarket(container, type, onNavigate) {
                                     </div>
                                 </div>
                                 <div class="checkbox-tag-grid" id="filter-genres-grid-m">
-                                    <label class="tag-pill-checkbox tag-pill-select-all ${prefillGenres.length === ALL_FILTER_GENRES.length ? 'active' : ''}" data-role="select-all">
-                                        <input type="checkbox" data-select-all="true" ${prefillGenres.length === ALL_FILTER_GENRES.length ? 'checked' : ''} onchange="window.handleSelectAllPill(this)">
-                                        <span>Beliebig</span>
-                                    </label>
                                     ${ALL_FILTER_GENRES.map(g => `
                                         <label class="tag-pill-checkbox ${prefillGenres.includes(g) ? 'active' : ''}">
                                             <input type="checkbox" name="filterGenresM" value="${g}" ${prefillGenres.includes(g) ? 'checked' : ''}>
@@ -10032,10 +10064,6 @@ function renderMarket(container, type, onNavigate) {
                                     </div>
                                 </div>
                                 <div class="checkbox-tag-grid" id="filter-instruments-grid-m">
-                                    <label class="tag-pill-checkbox tag-pill-select-all ${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'active' : ''}" data-role="select-all">
-                                        <input type="checkbox" data-select-all="true" ${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'checked' : ''} onchange="window.handleSelectAllPill(this)">
-                                        <span>Beliebig</span>
-                                    </label>
                                     ${ALL_FILTER_INSTRUMENTS.map(ins => {
                                         const isChecked = prefillInstruments.some(pi => pi === ins || (ins === 'Sonstiges' && (pi === 'Sonstige' || pi === 'Sonstiges')) || (ins === 'Sonstige' && (pi === 'Sonstige' || pi === 'Sonstiges')));
                                         return `
@@ -10050,7 +10078,7 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 8. Spieldauer (Std.) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Spieldauer (Std.)</label>
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Spieldauer</label>
                                     <span id="val-filter-duration-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb;">0,5 - 10,0 Std.</span>
                                 </div>
                                 <div class="dual-range-slider" id="slider-filter-duration-m-container">
@@ -10064,8 +10092,8 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 9. Publikum (Anzahl) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Publikum (Anzahl)</label>
-                                    <span id="val-filter-publikum-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb;">0 - 500+</span>
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Publikum</label>
+                                    <span id="val-filter-publikum-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb;">0 - 500+ Personen</span>
                                 </div>
                                 <div class="dual-range-slider" id="slider-filter-publikum-m-container">
                                     <div class="dual-range-track"></div>
@@ -10096,7 +10124,7 @@ function renderMarket(container, type, onNavigate) {
                             <!-- 11. Gage (€) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
                                 <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Gage (€)</label>
+                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Gage</label>
                                     <span id="val-filter-gage-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb;">0 - 5.000+ €</span>
                                 </div>
                                 <div class="dual-range-slider" id="slider-filter-gage-m-container">
@@ -17682,8 +17710,8 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
 
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Umkreis (km)</label>
-                            <span id="val-radius">${musicianObj?.radius !== undefined ? musicianObj.radius : 150}</span>
+                            <label>Umkreis</label>
+                            <span id="val-radius">${(musicianObj?.radius !== undefined ? musicianObj.radius : 150) >= 500 ? '500+ km' : (musicianObj?.radius !== undefined ? musicianObj.radius : 150) + ' km'}</span>
                         </div>
                         <input type="range" name="radius" min="0" max="500" step="50" value="${musicianObj?.radius !== undefined ? musicianObj.radius : 150}" class="input-field" style="padding:0; height:auto; accent-color:#a855f7;">
                     </div>
@@ -17758,10 +17786,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-genres', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-genres">
-                            <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                <span>Beliebig</span>
-                            </label>
                             ${['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'].map(g => {
                                 const isChecked = cleanGenres.includes(g.toLowerCase());
                                 return `
@@ -17781,10 +17805,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-instruments', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-instruments">
-                            <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                <span>Beliebig</span>
-                            </label>
                             ${['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'].map(ins => {
                                 const isChecked = cleanInstruments.some(i => i === ins.toLowerCase() || (ins.toLowerCase().startsWith('sonstig') && i.startsWith('sonstig')));
                                 return `
@@ -17800,7 +17820,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- 8. Spieldauer (Std.) -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Spieldauer (Std.)</label>
+                            <label>Spieldauer</label>
                             <span id="edit-val-spieldauer">${String(musicianObj?.minDuration !== undefined ? musicianObj.minDuration : 0.5).replace('.', ',')} - ${String(musicianObj?.maxDuration !== undefined ? musicianObj.maxDuration : 2.0).replace('.', ',')} Std.</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-spieldauer-container">
@@ -17814,7 +17834,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- 9. Publikum (Anzahl) -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Publikum (Anzahl)</label>
+                            <label>Publikum</label>
                             <span id="edit-val-publikum">${musicianObj?.minPublikum || 0} - ${(musicianObj?.maxPublikum !== undefined && musicianObj?.maxPublikum !== null) ? (parseInt(musicianObj.maxPublikum, 10) >= 500 ? '500+' : musicianObj.maxPublikum) : '500+'}</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-publikum-container">
@@ -17847,7 +17867,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- 11. Gage (€) -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Gage (€)</label>
+                            <label>Gage</label>
                             <span id="edit-val-gage">${musicianObj?.minBudget || 0} - ${musicianObj?.maxBudget || 5000} €</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-gage-container">
@@ -17860,7 +17880,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
 
                     <!-- 12. Beschreibung -->
                     <div class="form-group">
-                        <label>Erzähle etwas über dich</label>
+                        <label>Beschreibung</label>
                         <textarea name="description" class="input-field" rows="3" style="resize:vertical;" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe." required>${musicianObj?.description || ''}</textarea>
                     </div>
 
@@ -17991,7 +18011,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     const radiusDisplay = modalWrapper.querySelector('#val-radius');
     if (radiusInput && radiusDisplay) {
         radiusInput.addEventListener('input', () => {
-            radiusDisplay.textContent = radiusInput.value;
+            radiusDisplay.textContent = parseInt(radiusInput.value, 10) >= 500 ? '500+ km' : radiusInput.value + ' km';
         });
     }
 
@@ -18769,10 +18789,6 @@ function showEventModal(eventObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-org-genres', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-genres">
-                            <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                <span>Beliebig</span>
-                            </label>
                             ${['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'].map(g => {
                                 const isChecked = eventObj?.genres?.includes(g);
                                 return `
@@ -18792,10 +18808,6 @@ function showEventModal(eventObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-org-instruments', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-instruments">
-                            <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                <span>Beliebig</span>
-                            </label>
                             ${['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'].map(ins => {
                                 const isChecked = (eventObj?.instruments || []).some(i => i === ins || (ins === 'Sonstiges' && (i === 'Sonstige' || i === 'Sonstiges')) || (ins === 'Sonstige' && (i === 'Sonstige' || i === 'Sonstiges')));
                                 return `
@@ -18811,8 +18823,8 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <!-- 8. Spieldauer (Std.) -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Spieldauer (Std.)</label>
-                            <span id="edit-val-org-spieldauer">${String(eventObj?.minDuration !== undefined ? eventObj.minDuration : 0.5).replace('.', ',')} - ${String(eventObj?.maxDuration !== undefined ? eventObj.maxDuration : 2.0).replace('.', ',')}</span>
+                            <label>Spieldauer</label>
+                            <span id="edit-val-org-spieldauer">${String(eventObj?.minDuration !== undefined ? eventObj.minDuration : 0.5).replace('.', ',')} - ${String(eventObj?.maxDuration !== undefined ? eventObj.maxDuration : 2.0).replace('.', ',')} Std.</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-org-spieldauer-container">
                             <div class="dual-range-track"></div>
@@ -18825,7 +18837,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <!-- 9. Gäste (Anzahl) -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Gäste (Anzahl)</label>
+                            <label>Gäste</label>
                             <span id="edit-val-org-publikum">${eventObj?.minPublikum || 0} - ${(eventObj?.maxPublikum !== undefined && eventObj?.maxPublikum !== null) ? (parseInt(eventObj.maxPublikum, 10) >= 500 ? '500+' : eventObj.maxPublikum) : '500+'}</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-org-publikum-container">
@@ -18860,7 +18872,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <!-- 11. Budget (€) -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Budget (€)</label>
+                            <label>Budget</label>
                             <span id="edit-val-org-gage">${eventObj?.minBudget || eventObj?.budget || 0} - ${eventObj?.maxBudget || eventObj?.budget || 5000}+ €</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-org-gage-container">
@@ -19060,7 +19072,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
     }
 
     // Dual sliders initialization (scoped to modalWrapper to avoid duplicate ID issues)
-    initDualSlider('edit-slider-org-spieldauer-container', 'edit-input-org-spieldauer-min', 'edit-input-org-spieldauer-max', 'edit-track-org-spieldauer', 'edit-val-org-spieldauer', '', false, modalWrapper);
+    initDualSlider('edit-slider-org-spieldauer-container', 'edit-input-org-spieldauer-min', 'edit-input-org-spieldauer-max', 'edit-track-org-spieldauer', 'edit-val-org-spieldauer', 'Std.', false, modalWrapper);
     initDualSlider('edit-slider-org-publikum-container', 'edit-input-org-publikum-min', 'edit-input-org-publikum-max', 'edit-track-org-publikum', 'edit-val-org-publikum', 'Personen', false, modalWrapper);
     initDualSlider('edit-slider-org-gage-container', 'edit-input-org-gage-min', 'edit-input-org-gage-max', 'edit-track-org-gage', 'edit-val-org-gage', '€', true, modalWrapper);
 
@@ -19791,6 +19803,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         </svg>
                         <span id="btn-google-login-text">Mit Google</span>
                     </button>
+                    <div id="google-auth-inline-error" class="text-red" style="display: none; font-size: 0.8rem; margin-top: 0.55rem; padding: 0.55rem 0.7rem; border-radius: 8px; background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.28); line-height: 1.4;"></div>
                     
                     <div style="display: flex; align-items: center; text-align: center; margin: 1rem 0 0.5rem; color: var(--text-muted); font-size: 0.8rem;">
                         <div style="flex: 1; height: 1px; background: rgba(255,255,255,0.15);"></div>
@@ -19852,8 +19865,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Umkreis (km)</label>
-                                <span id="val-radius">150</span>
+                                <label>Umkreis</label>
+                                <span id="val-radius">150 km</span>
                             </div>
                             <input type="range" name="radius" min="0" max="500" step="50" value="150" class="input-field" style="padding:0; height:auto; accent-color:#a855f7;">
                         </div>
@@ -19922,10 +19935,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-genres', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-genres">
-                                <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                    <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                    <span>Beliebig</span>
-                                </label>
                                 ${['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'].map(g => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="genres" value="${g}">
@@ -19942,10 +19951,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-instruments', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-instruments">
-                                <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                    <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                    <span>Beliebig</span>
-                                </label>
                                 ${['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'].map(ins => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="instruments" value="${ins}">
@@ -19958,7 +19963,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 8. Spieldauer (Std.) -->
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Spieldauer (Std.)</label>
+                                <label>Spieldauer</label>
                                 <span id="val-spieldauer">0,5 - 2,0 Std.</span>
                             </div>
                             <div class="dual-range-slider" id="slider-spieldauer-container">
@@ -19972,8 +19977,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 9. Publikum (Anzahl) -->
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Publikum (Anzahl)</label>
-                                <span id="val-publikum">0 - 500+</span>
+                                <label>Publikum</label>
+                                <span id="val-publikum">0 - 500+ Personen</span>
                             </div>
                             <div class="dual-range-slider" id="slider-publikum-container">
                                 <div class="dual-range-track"></div>
@@ -20002,7 +20007,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 11. Gage (€) -->
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Gage (€)</label>
+                                <label>Gage</label>
                                 <span id="val-gage">0 - 5.000+ €</span>
                             </div>
                             <div class="dual-range-slider" id="slider-gage-container">
@@ -20016,7 +20021,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 12. Beschreibung -->
                         <div class="form-group">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <label>Erzähle etwas über dich</label>
+                                <label>Beschreibung</label>
                                 <span id="desc-char-counter" style="font-size:0.75rem; color:var(--text-muted);">0 / 500</span>
                             </div>
                             <textarea name="musDescription" id="textarea-mus-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Wir sind eine 4-köpfige Live-Band mit Pop, Funk und 90er-Klassikern für Hochzeiten und Firmenfeiern..."></textarea>
@@ -20188,10 +20193,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-org-genres', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-org-genres">
-                                <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                    <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                    <span>Beliebig</span>
-                                </label>
                                 ${['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'].map(g => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="orgGenres" value="${g}">
@@ -20208,10 +20209,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-org-instruments', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-org-instruments">
-                                <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                    <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                    <span>Beliebig</span>
-                                </label>
                                 ${['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'].map(ins => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="orgInstruments" value="${ins}">
@@ -20224,8 +20221,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 8. Spieldauer (Std.) -->
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Spieldauer (Std.)</label>
-                                <span id="val-org-spieldauer">0,5 - 2,0</span>
+                                <label>Spieldauer</label>
+                                <span id="val-org-spieldauer">0,5 - 2,0 Std.</span>
                             </div>
                             <div class="dual-range-slider" id="slider-org-spieldauer-container">
                                 <div class="dual-range-track"></div>
@@ -20238,8 +20235,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 9. Gäste (Anzahl) -->
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Gäste (Anzahl)</label>
-                                <span id="val-org-publikum">0 - 500+</span>
+                                <label>Gäste</label>
+                                <span id="val-org-publikum">0 - 500+ Personen</span>
                             </div>
                             <div class="dual-range-slider" id="slider-org-publikum-container">
                                 <div class="dual-range-track"></div>
@@ -20268,7 +20265,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 11. Budget (€) -->
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Budget (€)</label>
+                                <label>Budget</label>
                                 <span id="val-org-gage">0 - 5.000+ €</span>
                             </div>
                             <div class="dual-range-slider" id="slider-org-gage-container">
@@ -20818,7 +20815,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     if (radiusInput) {
         radiusInput.addEventListener('input', (e) => {
             const display = document.getElementById('val-radius');
-            if (display) display.textContent = e.target.value;
+            if (display) display.textContent = parseInt(e.target.value, 10) >= 500 ? '500+ km' : e.target.value + ' km';
         });
     }
 
@@ -20876,7 +20873,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     initDualSlider('slider-publikum-container', 'input-publikum-min', 'input-publikum-max', 'track-publikum', 'val-publikum', 'Personen', false);
 
     // Initialize Organizer Dual Sliders
-    initDualSlider('slider-org-spieldauer-container', 'input-org-spieldauer-min', 'input-org-spieldauer-max', 'track-org-spieldauer', 'val-org-spieldauer', '', false);
+    initDualSlider('slider-org-spieldauer-container', 'input-org-spieldauer-min', 'input-org-spieldauer-max', 'track-org-spieldauer', 'val-org-spieldauer', 'Std.', false);
     initDualSlider('slider-org-publikum-container', 'input-org-publikum-min', 'input-org-publikum-max', 'track-org-publikum', 'val-org-publikum', 'Personen', false);
     initDualSlider('slider-org-gage-container', 'input-org-gage-min', 'input-org-gage-max', 'track-org-gage', 'val-org-gage', '€', true);
 
@@ -21681,11 +21678,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             submitBtn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Registrierung läuft...`;
         }
 
+        const normalizedPayloadEmail = (payload.email || '').toLowerCase().trim();
         let googleUser = window.googleRegistrationUser || (
-            typeof auth !== 'undefined' && auth.currentUser && (
-                auth.currentUser.providerData.some(p => p.providerId === 'google.com') ||
-                (auth.currentUser.email && payload.email && auth.currentUser.email.toLowerCase() === payload.email.toLowerCase())
-            ) ? auth.currentUser : null
+            typeof auth !== 'undefined' && auth.currentUser &&
+            auth.currentUser.email && normalizedPayloadEmail &&
+            auth.currentUser.email.toLowerCase().trim() === normalizedPayloadEmail
+                ? auth.currentUser
+                : null
         );
 
         if (!googleUser) {
@@ -21693,8 +21692,13 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (savedGoogle) {
                 try {
                     const parsed = JSON.parse(savedGoogle);
-                    if (parsed && parsed.email && parsed.email.toLowerCase() === (payload.email || '').toLowerCase().trim()) {
-                        googleUser = (typeof auth !== 'undefined' && auth.currentUser && auth.currentUser.uid === parsed.uid) ? auth.currentUser : parsed;
+                    if (parsed && parsed.email && parsed.email.toLowerCase().trim() === normalizedPayloadEmail) {
+                        if (typeof auth !== 'undefined' && auth.currentUser && auth.currentUser.uid === parsed.uid) {
+                            googleUser = auth.currentUser;
+                        } else {
+                            // Stale sessionStorage entry without active Firebase Auth session -> discard so we don't fail with permission-denied
+                            sessionStorage.removeItem('gigconnact_google_user');
+                        }
                     }
                 } catch (e) {}
             }
@@ -21703,9 +21707,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         if (googleUser) {
             try {
                 let activeAuthUser = (typeof auth !== 'undefined' && auth.currentUser) ? auth.currentUser : null;
-                if (!activeAuthUser && googleUser && googleUser.uid) {
-                    activeAuthUser = googleUser;
-                }
                 if (!activeAuthUser || !activeAuthUser.uid) {
                     const provider = new firebase.auth.GoogleAuthProvider();
                     provider.setCustomParameters({ prompt: 'select_account', login_hint: payload.email });
@@ -21715,6 +21716,10 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 const user = activeAuthUser;
                 const isOrg = payload.role === 'organizer';
                 const isMusician = payload.role === 'musician' || !isOrg;
+                const uploadedPhotos = typeof window.uploadBase64PhotosToStorageClient === 'function'
+                    ? await window.uploadBase64PhotosToStorageClient(payload.photos || [], `${isMusician ? 'musicians' : 'events'}/${user.uid}`)
+                    : (payload.photos || []);
+                payload.photos = uploadedPhotos;
                 const existingGoogleUserDoc = await db.collection('users').doc(user.uid).get().catch(() => null);
                 const existingGoogleUserData = (existingGoogleUserDoc && existingGoogleUserDoc.exists) ? existingGoogleUserDoc.data() : null;
                 const isAddingToExistingGoogle = Boolean(existingGoogleUserData);
@@ -22056,7 +22061,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste spielst du?');
             makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Erzähle etwas über dich');
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Wie würdest du dich beschreiben?');
 
             makeStep('mus-media', 'musician', [
                 fgOf('#reg-musician-photos-preview'),
@@ -22501,8 +22506,28 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
     const googleBtn = document.getElementById('btn-google-login');
     if (googleBtn) {
+        const showGoogleEarlyError = (msg) => {
+            const cleanMsg = msg || 'Es gab ein Problem bei der Google-Anmeldung. Bitte versuche es erneut oder nutze deine E-Mail-Adresse.';
+            window.googleRegistrationUser = null;
+            try { sessionStorage.removeItem('gigconnact_google_user'); } catch (_) {}
+            const inlineErr = document.getElementById('google-auth-inline-error');
+            if (inlineErr) {
+                inlineErr.textContent = 'Google-Registrierung fehlgeschlagen: ' + cleanMsg;
+                inlineErr.style.display = 'block';
+            }
+            showToast({
+                title: "Google-Registrierung fehlgeschlagen",
+                message: cleanMsg
+            });
+        };
+
         googleBtn.addEventListener('click', (e) => {
             e.preventDefault();
+            const inlineErr = document.getElementById('google-auth-inline-error');
+            if (inlineErr) {
+                inlineErr.style.display = 'none';
+                inlineErr.textContent = '';
+            }
             const provider = new firebase.auth.GoogleAuthProvider();
             provider.setCustomParameters({ prompt: 'select_account' });
             
@@ -22516,11 +22541,30 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     googleBtn.disabled = false;
                     googleBtn.innerHTML = originalHtml;
                     
-                    if (result && result.user) {
-                        const user = result.user;
-                        console.log("Google popup sign-in successful:", user.email);
-                        
-                        let userDoc = await db.collection('users').doc(user.uid).get();
+                    if (!result || !result.user || !result.user.uid) {
+                        showGoogleEarlyError('Kein gültiger Google-Account erhalten.');
+                        return;
+                    }
+                    const user = result.user;
+                    if (!user.email) {
+                        showGoogleEarlyError('Dein Google-Account liefert keine E-Mail-Adresse. Bitte registriere dich per E-Mail.');
+                        return;
+                    }
+                    // Verify fresh Firebase Auth ID token immediately at the start (before user fills out the wizard)
+                    try {
+                        await user.getIdToken(true);
+                    } catch (tokenErr) {
+                        showGoogleEarlyError(tokenErr.message || 'Google-Sitzung konnte nicht bestätigt werden.');
+                        return;
+                    }
+                    if (!auth.currentUser || auth.currentUser.uid !== user.uid) {
+                        showGoogleEarlyError('Die Google-Sitzung konnte im Browser nicht gespeichert werden (z. B. durch Cookie-Blocker). Bitte nutze die E-Mail-Registrierung.');
+                        return;
+                    }
+
+                    console.log("Google popup sign-in successful:", user.email);
+                    
+                    let userDoc = await db.collection('users').doc(user.uid).get();
                         let foundUserData = null;
                         if (userDoc.exists) {
                             foundUserData = { id: userDoc.id, ...userDoc.data() };
@@ -22592,7 +22636,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 message: `Willkommen zurück, ${state.currentUser.firstName || user.displayName || user.email}!`
                             });
                         }
-                    }
                 })
                 .catch((err) => {
                     console.error("Google Popup Error:", err);
@@ -22614,18 +22657,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 console.error("Google Redirect Fallback Error:", redirectErr);
                                 googleBtn.disabled = false;
                                 googleBtn.innerHTML = originalHtml;
-                                showToast({
-                                    title: "Google-Anmeldung fehlgeschlagen",
-                                    message: redirectErr.message || "Es gab ein Problem bei der Anmeldung."
-                                });
+                                showGoogleEarlyError(redirectErr.message || "Es gab ein Problem bei der Anmeldung.");
                             });
                     } else {
                         googleBtn.disabled = false;
                         googleBtn.innerHTML = originalHtml;
-                        showToast({
-                            title: "Google-Anmeldung fehlgeschlagen",
-                            message: err.message || "Es gab ein Problem bei der Anmeldung."
-                        });
+                        showGoogleEarlyError(err.message || "Es gab ein Problem bei der Anmeldung.");
                     }
                 });
         });
@@ -26160,10 +26197,6 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <span onclick="window.toggleSelectAll('grid-org-genres', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-genres">
-                            <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                <span>Beliebig</span>
-                            </label>
                             ${['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'].map(g => `
                                 <label class="tag-pill-checkbox">
                                     <input type="checkbox" name="orgGenres" value="${g}" ${filterGenres.includes(g) ? 'checked' : ''}>
@@ -26180,10 +26213,6 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <span onclick="window.toggleSelectAll('grid-org-instruments', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-instruments">
-                            <label class="tag-pill-checkbox tag-pill-select-all" data-role="select-all">
-                                <input type="checkbox" data-select-all="true" onchange="window.handleSelectAllPill(this)">
-                                <span>Beliebig</span>
-                            </label>
                             ${['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'].map(ins => {
                                 const isChecked = (filterInstruments || []).some(fi => fi === ins || (ins === 'Sonstiges' && (fi === 'Sonstige' || fi === 'Sonstiges')) || (ins === 'Sonstige' && (fi === 'Sonstige' || fi === 'Sonstiges')));
                                 return `
@@ -26198,8 +26227,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <!-- 8. Spieldauer -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Spieldauer (Std.)</label>
-                            <span id="val-org-spieldauer">${filterDurationMin.toFixed(1).replace('.', ',')} - ${filterDurationMax.toFixed(1).replace('.', ',')}</span>
+                            <label>Spieldauer</label>
+                            <span id="val-org-spieldauer">${filterDurationMin.toFixed(1).replace('.', ',')} - ${filterDurationMax.toFixed(1).replace('.', ',')} Std.</span>
                         </div>
                         <div class="dual-range-slider" id="slider-org-spieldauer-container">
                             <div class="dual-range-track"></div>
@@ -26212,8 +26241,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <!-- 9. Gäste -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Gäste (Anzahl)</label>
-                            <span id="val-org-publikum">0 - 500+</span>
+                            <label>Gäste</label>
+                            <span id="val-org-publikum">0 - 500+ Personen</span>
                         </div>
                         <div class="dual-range-slider" id="slider-org-publikum-container">
                             <div class="dual-range-track"></div>
@@ -26242,8 +26271,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <!-- 11. Budget -->
                     <div class="form-group">
                         <div class="slider-value-display">
-                            <label>Budget (€)</label>
-                            <span id="val-org-gage">${filterGageMin.toLocaleString('de-DE')} - ${filterGageMax >= 5000 ? '5.000+' : filterGageMax.toLocaleString('de-DE')}</span>
+                            <label>Budget</label>
+                            <span id="val-org-gage">${filterGageMin.toLocaleString('de-DE')} - ${filterGageMax >= 5000 ? '5.000+' : filterGageMax.toLocaleString('de-DE')} €</span>
                         </div>
                         <div class="dual-range-slider" id="slider-org-gage-container">
                             <div class="dual-range-track"></div>
@@ -26381,9 +26410,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
     initAllLocationAutocompletes();
 
     // 3. Sliders Init
-    initDualSlider('slider-org-spieldauer-container', 'input-org-spieldauer-min', 'input-org-spieldauer-max', 'track-org-spieldauer', 'val-org-spieldauer', '', false, modalWrapper);
+    initDualSlider('slider-org-spieldauer-container', 'input-org-spieldauer-min', 'input-org-spieldauer-max', 'track-org-spieldauer', 'val-org-spieldauer', 'Std.', false, modalWrapper);
     initDualSlider('slider-org-publikum-container', 'input-org-publikum-min', 'input-org-publikum-max', 'track-org-publikum', 'val-org-publikum', 'Personen', false, modalWrapper);
-    initDualSlider('slider-org-gage-container', 'input-org-gage-min', 'input-org-gage-max', 'track-org-gage', 'val-org-gage', '', true, modalWrapper);
+    initDualSlider('slider-org-gage-container', 'input-org-gage-min', 'input-org-gage-max', 'track-org-gage', 'val-org-gage', '€', true, modalWrapper);
 
     // 4. Calendar Widget rendering inside Modal
     const calendarDaysGrid = modalWrapper.querySelector('#org-calendar-days-grid');
@@ -28686,12 +28715,10 @@ function validateAndProcessPhoto(file, callback, errorCallback) {
         return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-        const rawSrc = e.target.result;
-        const img = new Image();
-        img.onload = () => {
-            if (Math.max(img.width, img.height) < 300) {
+    const processDecodedSource = (srcObj, srcWidth, srcHeight, releaseFn) => {
+        try {
+            if (Math.max(srcWidth, srcHeight) < 300) {
+                if (releaseFn) releaseFn();
                 showToast({
                     title: "Auflösung zu gering 📷",
                     message: "Das Foto muss eine Auflösung von mindestens 300 px auf der längeren Seite haben."
@@ -28702,8 +28729,8 @@ function validateAndProcessPhoto(file, callback, errorCallback) {
 
             // Foto direkt skalieren & komprimieren (ohne Cropper-Abfrage beim Upload; Ausschnitt kann später im Profil angepasst werden)
             const maxDim = 1200;
-            let w = img.width;
-            let h = img.height;
+            let w = srcWidth;
+            let h = srcHeight;
             if (w > maxDim || h > maxDim) {
                 if (w >= h) {
                     h = Math.round((h * maxDim) / w);
@@ -28717,23 +28744,52 @@ function validateAndProcessPhoto(file, callback, errorCallback) {
             canvas.width = w;
             canvas.height = h;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+            ctx.drawImage(srcObj, 0, 0, w, h);
+            if (releaseFn) releaseFn();
+            const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.80);
             callback(compressedDataUrl);
+        } catch (err) {
+            if (releaseFn) releaseFn();
+            showToast({
+                title: "Fehler beim Laden ❌",
+                message: "Das Bild konnte nicht verarbeitet werden."
+            });
+            if (errorCallback) errorCallback();
+        }
+    };
+
+    const loadViaObjectUrlFallback = () => {
+        const objectUrl = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+            processDecodedSource(img, img.naturalWidth || img.width, img.naturalHeight || img.height, () => {
+                URL.revokeObjectURL(objectUrl);
+            });
         };
         img.onerror = () => {
+            URL.revokeObjectURL(objectUrl);
             showToast({
                 title: "Fehler beim Laden ❌",
                 message: "Das Bild konnte nicht geladen werden."
             });
             if (errorCallback) errorCallback();
         };
-        img.src = rawSrc;
+        img.src = objectUrl;
     };
-    reader.onerror = () => {
-        if (errorCallback) errorCallback();
-    };
-    reader.readAsDataURL(file);
+
+    if (typeof createImageBitmap === 'function') {
+        createImageBitmap(file, { imageOrientation: 'from-image' })
+            .then((bitmap) => {
+                processDecodedSource(bitmap, bitmap.width, bitmap.height, () => {
+                    if (typeof bitmap.close === 'function') bitmap.close();
+                });
+            })
+            .catch(() => {
+                loadViaObjectUrlFallback();
+            });
+    } else {
+        loadViaObjectUrlFallback();
+    }
 }
 
 function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
@@ -28771,6 +28827,7 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
             const filePath = `videos/${userId}/${Date.now()}_${cleanFileName}`;
             const bucket = "gigconnact.firebasestorage.app";
 
+            if (typeof onProgress === 'function') onProgress(2, 0, file.size);
             const getSignedUrlFn = firebase.app().functions('europe-west3').httpsCallable('getSignedMediaUploadUrl');
             const signedRes = await getSignedUrlFn({
                 mediaType: 'video',
@@ -31603,7 +31660,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <h4 class="reg-wizard-question-title">Wo liegt deine Gage?</h4>
                         <div class="form-group">
                             <div class="slider-value-display">
-                                <label>Gage (€)</label>
+                                <label>Gage</label>
                                 <span id="val-mus-inq-gage">200 - 1.500 €</span>
                             </div>
                             <div class="dual-range-slider" id="slider-mus-inq-gage-container" style="--market-primary: #7c3aed; --market-primary-rgb: 124, 58, 237;">
@@ -31617,7 +31674,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8: Beschreibung -->
                     <div class="reg-wizard-step" data-step-key="desc">
-                        <h4 class="reg-wizard-question-title">Erzähle etwas über dich</h4>
+                        <h4 class="reg-wizard-question-title">Wie würdest du dich beschreiben?</h4>
                         <div class="form-group">
                             <label>Beschreibung</label>
                             <textarea name="musDescription" id="textarea-mus-inq-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe."></textarea>
@@ -31869,7 +31926,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'technik': 'Bringst du Technik mit?',
         'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
-        'desc': 'Erzähle etwas über dich',
+        'desc': 'Wie würdest du dich beschreiben?',
         'media': 'Möchtest du Medien hochladen?',
         'social': 'Möchtest du Seiten verlinken?',
         'contact': 'Wie lauten deine Kontaktdaten?',
@@ -34033,7 +34090,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste spielst du?');
             makeStep('mus-technik', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Erzähle etwas über dich');
+            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Wie würdest du dich beschreiben?');
             makeStep('mus-media', [
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
