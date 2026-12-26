@@ -344,21 +344,40 @@ function validateAndProcessAudio(file, callback, errorCallback, onProgress) {
 window.uploadBase64PhotosToStorageClient = async function(photos, folderPrefix = 'profiles') {
     if (!Array.isArray(photos) || photos.length === 0) return [];
     const hasBase64 = photos.some(p => typeof p === 'string' && p.startsWith('data:image/'));
-    if (!hasBase64 || typeof firebase === 'undefined' || !firebase.storage) return photos;
-    const storageRef = firebase.storage().ref();
+    if (!hasBase64) return photos;
     const safePrefix = String(folderPrefix || 'profiles').replace(/[^a-zA-Z0-9/_-]/g, '_');
     const results = await Promise.all(photos.map(async (photo, idx) => {
         if (typeof photo !== 'string' || !photo.startsWith('data:image/')) return photo;
+        const rand = Math.random().toString(36).slice(2, 8);
+        const path = `photos/${safePrefix}/${Date.now()}_${idx}_${rand}.jpg`;
         try {
-            const rand = Math.random().toString(36).slice(2, 8);
-            const path = `photos/${safePrefix}/${Date.now()}_${idx}_${rand}.jpg`;
-            const ref = storageRef.child(path);
-            await ref.putString(photo, 'data_url', { contentType: 'image/jpeg' });
-            return await ref.getDownloadURL();
+            if (typeof firebase !== 'undefined' && firebase.storage) {
+                const ref = firebase.storage().ref().child(path);
+                await ref.putString(photo, 'data_url', { contentType: 'image/jpeg' });
+                return await ref.getDownloadURL();
+            }
         } catch (err) {
-            console.warn('Client photo offload to Storage failed, keeping inline photo:', err);
-            return photo;
+            console.warn('SDK photo upload failed, trying REST upload:', err);
         }
+        try {
+            const blob = await fetch(photo).then(r => r.blob());
+            const bucket = (typeof firebase !== 'undefined' && firebase.app && firebase.app().options?.storageBucket) || 'gigconnact.firebasestorage.app';
+            const uploadUrl = `https://firebasestorage.googleapis.com/v0/b/${bucket}/o?uploadType=media&name=${encodeURIComponent(path)}`;
+            const headers = { 'Content-Type': 'image/jpeg' };
+            if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
+                const idToken = await firebase.auth().currentUser.getIdToken().catch(() => null);
+                if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+            }
+            const resp = await fetch(uploadUrl, { method: 'POST', headers, body: blob });
+            if (resp.ok) {
+                const d = await resp.json();
+                const token = d.downloadTokens ? `&token=${d.downloadTokens}` : '';
+                return `https://firebasestorage.googleapis.com/v0/b/${bucket}/o/${encodeURIComponent(path)}?alt=media${token}`;
+            }
+        } catch (restErr) {
+            console.warn('REST photo offload to Storage failed, keeping inline photo:', restErr);
+        }
+        return photo;
     }));
     return results;
 };
@@ -18742,6 +18761,27 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             }
         };
 
+        const saveBtn = form.querySelector('button[type="submit"]');
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Speichere...';
+        }
+        if (typeof window.uploadBase64PhotosToStorageClient === 'function') {
+            if (Array.isArray(data.photos) && data.photos.some(p => typeof p === 'string' && p.startsWith('data:image/'))) {
+                data.photos = await window.uploadBase64PhotosToStorageClient(data.photos, 'musicians');
+                if (data.photos.length > 0) {
+                    data.profilePic = data.photos[0];
+                    data.image = data.photos[0];
+                }
+            } else if (typeof data.profilePic === 'string' && data.profilePic.startsWith('data:image/')) {
+                const uploaded = await window.uploadBase64PhotosToStorageClient([data.profilePic], 'musicians');
+                if (uploaded && uploaded[0]) {
+                    data.profilePic = uploaded[0];
+                    data.image = uploaded[0];
+                }
+            }
+        }
+
         if (isEdit) {
             Object.assign(musicianObj, data);
             state.updateMusician(musicianObj.id, data);
@@ -18757,7 +18797,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     message: "In deinem Musiker-Account können maximal 5 Musiker-Profile erstellt werden. Bitte lösche oder bearbeite ein bestehendes Profil.",
                     type: "warning"
                 });
-                const saveBtn = form.querySelector('button[type="submit"]');
                 if (saveBtn) {
                     saveBtn.disabled = false;
                     saveBtn.innerHTML = 'Profil veröffentlichen';
@@ -19722,6 +19761,21 @@ function showEventModal(eventObj = null, isDuplication = false) {
             email: state.currentUser?.email || ''
         };
 
+        const saveBtn = form.querySelector('button[type="submit"]');
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Speichere...';
+        }
+        if (typeof window.uploadBase64PhotosToStorageClient === 'function') {
+            if (Array.isArray(data.photos) && data.photos.some(p => typeof p === 'string' && p.startsWith('data:image/'))) {
+                data.photos = await window.uploadBase64PhotosToStorageClient(data.photos, 'events');
+                if (data.photos.length > 0) {
+                    data.profilePic = data.photos[0];
+                    data.image = data.photos[0];
+                }
+            }
+        }
+
         if (isEdit) {
             state.updateEvent(eventObj.id, data);
             showToast({
@@ -19736,7 +19790,6 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     message: "In deinem Veranstalter-Account können maximal 200 Events erstellt werden. Bitte beende oder lösche ein bestehendes Event.",
                     type: "warning"
                 });
-                const saveBtn = form.querySelector('button[type="submit"]');
                 if (saveBtn) {
                     saveBtn.disabled = false;
                     saveBtn.innerHTML = 'Event veröffentlichen';
