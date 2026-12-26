@@ -26484,11 +26484,11 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
     modalWrapper.innerHTML = `
         <div class="modal-content">
-            <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
-                <h3 id="agency-wizard-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
+            <div class="modal-header" style="position: relative; display: flex; align-items: center; justify-content: center; padding: 1.15rem 2.2rem 0.7rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
+                <h3 id="agency-wizard-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a; padding: 0 0.6rem;">
                     ${musicianId ? 'Eventname' : ''}
                 </h3>
-                <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
+                <button class="close-modal-btn" id="btn-close-modal" style="position: absolute; top: 0.45rem; right: 0.6rem; transform: none; font-size: 1.5rem; line-height: 1; padding: 0.2rem; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
             
             <div class="modal-body" style="padding: 1.25rem 1.5rem 1.5rem; max-height: 75vh; overflow-y: auto;">
@@ -31964,11 +31964,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
     modalWrapper.innerHTML = `
         <div class="modal-content">
-            <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between; padding: 0.95rem 1.25rem 0.65rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
-                <h3 id="mus-inq-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">
+            <div class="modal-header" style="position: relative; display: flex; align-items: center; justify-content: center; padding: 1.15rem 2.2rem 0.7rem; border-bottom: 1px solid rgba(15,23,42,0.08);">
+                <h3 id="mus-inq-modal-title" style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a; padding: 0 0.6rem;">
                     ${isAutopilotMode ? '' : 'Wie ist dein Musikername?'}
                 </h3>
-                <button class="close-modal-btn" id="btn-close-modal" style="position: static; transform: none; font-size: 1.65rem; line-height: 1; padding: 0; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
+                <button class="close-modal-btn" id="btn-close-modal" style="position: absolute; top: 0.45rem; right: 0.6rem; transform: none; font-size: 1.5rem; line-height: 1; padding: 0.2rem; border: none; background: transparent; cursor: pointer; color: #64748b;">&times;</button>
             </div>
             <div class="modal-body" style="padding: 1.25rem 1.5rem 1.5rem; max-height: 75vh; overflow-y: auto;">
                 <form id="mus-inquiry-form" class="role-musician-active" novalidate>
