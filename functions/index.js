@@ -8219,6 +8219,64 @@ exports.getSignedMediaUploadUrl = functions
         }
     });
 
+exports.fetchImageAsDataUrl = functions
+    .region('europe-west3')
+    .runWith({ memory: '512MB', timeoutSeconds: 30 })
+    .https.onCall(async (data) => {
+        const rawUrl = data && data.imageUrl ? String(data.imageUrl).trim() : '';
+        if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+            throw new functions.https.HttpsError('invalid-argument', 'Ungültige Bild-URL.');
+        }
+
+        try {
+            // Fast path: Firebase Storage URL -> read directly from bucket (zero CORS issues)
+            const fbMatch = rawUrl.match(/^https:\/\/firebasestorage\.googleapis\.com\/v0\/b\/([^/]+)\/o\/([^?]+)/i);
+            if (fbMatch) {
+                const bucketName = decodeURIComponent(fbMatch[1]);
+                const filePath = decodeURIComponent(fbMatch[2]);
+                const allowedBuckets = new Set([
+                    'gigconnact.firebasestorage.app',
+                    'gigconnact.appspot.com',
+                    admin.storage().bucket().name
+                ]);
+                if (allowedBuckets.has(bucketName)) {
+                    const file = admin.storage().bucket(bucketName).file(filePath);
+                    const [meta] = await file.getMetadata().catch(() => [{}]);
+                    const [buffer] = await file.download();
+                    if (!buffer || buffer.length === 0) {
+                        throw new Error('Leere Bilddatei.');
+                    }
+                    if (buffer.length > 15 * 1024 * 1024) {
+                        throw new Error('Bilddatei zu groß.');
+                    }
+                    const ct = (meta && meta.contentType && meta.contentType.startsWith('image/'))
+                        ? meta.contentType
+                        : (filePath.toLowerCase().endsWith('.png') ? 'image/png' : (filePath.toLowerCase().endsWith('.webp') ? 'image/webp' : 'image/jpeg'));
+                    return { dataUrl: `data:${ct};base64,${buffer.toString('base64')}` };
+                }
+            }
+
+            // Fallback: fetch public HTTPS image server-side
+            const resp = await fetch(rawUrl);
+            if (!resp.ok) {
+                throw new Error(`HTTP ${resp.status}`);
+            }
+            const ct = String(resp.headers.get('content-type') || 'image/jpeg').split(';')[0].trim();
+            if (!ct.startsWith('image/')) {
+                throw new Error('URL liefert kein Bild.');
+            }
+            const arrayBuf = await resp.arrayBuffer();
+            const buffer = Buffer.from(arrayBuf);
+            if (buffer.length > 15 * 1024 * 1024) {
+                throw new Error('Bilddatei zu groß.');
+            }
+            return { dataUrl: `data:${ct};base64,${buffer.toString('base64')}` };
+        } catch (err) {
+            console.error('[fetchImageAsDataUrl] Error:', err);
+            throw new functions.https.HttpsError('internal', err.message || 'Bild konnte nicht geladen werden.');
+        }
+    });
+
 
 
 

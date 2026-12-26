@@ -28875,13 +28875,32 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
         });
     };
 
-    let cropperTriedCacheBust = false;
+    let cropperTriedServerProxy = false;
+    const loadViaServerProxy = () => {
+        if (cropperTriedServerProxy) return Promise.reject(new Error('already tried'));
+        cropperTriedServerProxy = true;
+        if (typeof firebase === 'undefined' || !firebase.app) return Promise.reject(new Error('no firebase'));
+        const fn = firebase.app().functions('europe-west3').httpsCallable('fetchImageAsDataUrl');
+        return fn({ imageUrl: imageSrc }).then(res => {
+            if (res && res.data && res.data.dataUrl) {
+                img.removeAttribute('crossorigin');
+                img.src = res.data.dataUrl;
+                return;
+            }
+            throw new Error('No dataUrl returned');
+        });
+    };
+
     img.onerror = () => {
-        if (!cropperTriedCacheBust && typeof imageSrc === 'string' && /^https?:\/\//i.test(imageSrc)) {
-            cropperTriedCacheBust = true;
-            img.crossOrigin = 'anonymous';
-            const sep = imageSrc.includes('?') ? '&' : '?';
-            img.src = `${imageSrc}${sep}_cb=${Date.now()}`;
+        if (!cropperTriedServerProxy && typeof imageSrc === 'string' && /^https?:\/\//i.test(imageSrc)) {
+            loadViaServerProxy().catch(() => {
+                showToast({
+                    title: "Fehler beim Laden ❌",
+                    message: "Das Bild konnte für den Zuschnitt nicht geladen werden."
+                });
+                cleanup();
+                if (onCancel) onCancel();
+            });
             return;
         }
         showToast({
@@ -28893,22 +28912,47 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
     };
 
     if (typeof imageSrc === 'string' && /^https?:\/\//i.test(imageSrc)) {
-        // Fetch via CORS with cache: 'no-store' to avoid Chrome's non-CORS image cache tainting
-        fetch(imageSrc, { mode: 'cors', cache: 'no-store' })
-            .then(resp => {
-                if (!resp.ok) throw new Error('HTTP ' + resp.status);
-                return resp.blob();
-            })
-            .then(blob => {
-                createdBlobUrl = URL.createObjectURL(blob);
-                img.src = createdBlobUrl;
-            })
-            .catch(() => {
-                cropperTriedCacheBust = true;
-                img.crossOrigin = 'anonymous';
-                const sep = imageSrc.includes('?') ? '&' : '?';
-                img.src = `${imageSrc}${sep}_cb=${Date.now()}`;
+        // Show lightweight loading state immediately while image is fetched
+        modalOverlay.innerHTML = `
+            <div style="background: rgba(15, 23, 42, 0.92); color: #f8fafc; padding: 1.25rem 1.75rem; border-radius: 16px; border: 1px solid rgba(255,255,255,0.14); display: flex; align-items: center; gap: 0.75rem; font-size: 0.92rem; font-weight: 600;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.15rem;"></i>
+                <span>Bild wird geladen...</span>
+            </div>
+        `;
+        document.body.appendChild(modalOverlay);
+
+        const isFirebaseStorageUrl = /^https:\/\/firebasestorage\.googleapis\.com\//i.test(imageSrc);
+        if (isFirebaseStorageUrl) {
+            loadViaServerProxy().catch(() => {
+                fetch(imageSrc, { mode: 'cors', cache: 'no-store' })
+                    .then(resp => {
+                        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                        return resp.blob();
+                    })
+                    .then(blob => {
+                        createdBlobUrl = URL.createObjectURL(blob);
+                        img.src = createdBlobUrl;
+                    })
+                    .catch(() => {
+                        img.onerror();
+                    });
             });
+        } else {
+            fetch(imageSrc, { mode: 'cors', cache: 'no-store' })
+                .then(resp => {
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    return resp.blob();
+                })
+                .then(blob => {
+                    createdBlobUrl = URL.createObjectURL(blob);
+                    img.src = createdBlobUrl;
+                })
+                .catch(() => {
+                    loadViaServerProxy().catch(() => {
+                        img.onerror();
+                    });
+                });
+        }
     } else {
         img.src = imageSrc;
     }
