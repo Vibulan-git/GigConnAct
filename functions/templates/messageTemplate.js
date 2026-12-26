@@ -3,7 +3,7 @@
  */
 module.exports = function getMessageEmailHtml({ senderName, messageText, role, senderProfile, isSenderMusician, chatId }) {
     const isOrganizer = role === 'organizer';
-    const brandColor = isOrganizer ? '#0ea5e9' : '#7c3aed';
+    const brandColor = isOrganizer ? '#2563eb' : '#7c3aed';
 
     let cardHtml = '';
     if (senderProfile) {
@@ -109,18 +109,9 @@ module.exports = function getMessageEmailHtml({ senderName, messageText, role, s
                     <!-- Card Body -->
                     <div style="padding: 16px 20px;">
                         <!-- Title -->
-                        <table style="width: 100%; border-collapse: collapse; margin-bottom: 10px;">
-                            <tr>
-                                <td style="font-weight: 800; font-size: 1.15rem; color: #0f172a; line-height: 1.3; font-family: Arial, sans-serif;">
-                                    ${title}
-                                </td>
-                                <td style="text-align: right; width: 85px;">
-                                    <span style="background: ${isSenderMusician ? '#7c3aed' : '#2563eb'}; color: #ffffff; padding: 4px 8px; border-radius: 20px; font-size: 0.72rem; font-weight: bold; display: inline-block; white-space: nowrap; font-family: Arial, sans-serif;">
-                                        ${isSenderMusician ? 'Musiker' : 'Event'}
-                                    </span>
-                                </td>
-                            </tr>
-                        </table>
+                        <div style="font-weight: 800; font-size: 1.15rem; color: #0f172a; line-height: 1.3; font-family: Arial, sans-serif; margin-bottom: 10px;">
+                            ${title}
+                        </div>
                         
                         <!-- Details List -->
                         <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; color: #334155; margin-bottom: 12px; line-height: 1.5;">
