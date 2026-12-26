@@ -71,9 +71,6 @@ module.exports = function getNrwAprilCountdownEmailHtml({
                 </tr>
                 <tr>
                     <td style="padding: 0 26px 18px;">
-                        <h2 style="margin: 0 0 12px; font-size: 20px; line-height: 1.3; color: #0f172a; text-align: center;">
-                            ${cfg.headline}
-                        </h2>
                         <p style="margin: 0 0 10px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${safeName},</p>
                         <p style="margin: 0 0 18px; font-size: 15px; line-height: 1.6; color: #334155;">${cfg.intro}</p>
 

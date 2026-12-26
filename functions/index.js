@@ -4009,7 +4009,7 @@ exports.releaseOrganizerInquiryContacts = functions
                         <p>Hallo ${orgName},</p>
                         <p>du hast die Anfrage für dein Event <strong>"${eventName}"</strong> bestätigt. Hier sind die Kontaktdaten des Musikers, damit ihr alle Details direkt klären könnt:</p>
                         <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.6;">
-                            <div><strong>Act / Band:</strong> ${musName}</div>
+                            <div><strong>Act:</strong> ${musName}</div>
                             <div><strong>Ansprechpartner:</strong> ${musContact}</div>
                             <div><strong>E-Mail:</strong> <a href="mailto:${musEmail}" style="color: #2563eb;">${musEmail}</a></div>
                             <div><strong>Telefon:</strong> ${musPhone}</div>
@@ -4374,7 +4374,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 <p>Hallo ${orgContact.name},</p>
                 <p>die Vermittlung mit <strong>${musContact.actName}</strong> für dein Event <strong>"${eventName}"</strong> ist abgeschlossen. Hier sind die Kontaktdaten für eure direkte Abstimmung:</p>
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
-                    <div><strong>Act / Band:</strong> ${musContact.actName}</div>
+                    <div><strong>Act:</strong> ${musContact.actName}</div>
                     <div><strong>Ansprechpartner:</strong> ${musContact.name}</div>
                     <div><strong>E-Mail:</strong> <a href="mailto:${musContact.email}" style="color: #2563eb;">${musContact.email}</a></div>
                     <div><strong>Telefon:</strong> ${musContact.phone}</div>
