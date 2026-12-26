@@ -15908,13 +15908,9 @@ function renderProfilePage(container) {
                     ${u.role === 'organizer' ? `
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
                         <div class="form-group">
-                            <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Name der Organisation</label>
-                            <input type="text" id="prof-company" class="input-field" value="${u.company || ''}" style="margin:0;">
-                        </div>
-                        <div class="form-group">
                             <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Veranstalter-Typ</label>
                             <select id="prof-orgtype" class="input-field" style="margin:0; height:42px;">
-                                <option value="Privater Veranstalter" ${u.organizerType === 'Privater Veranstalter' ? 'selected' : ''}>Privater Veranstalter</option>
+                                <option value="Privater Veranstalter" ${(!u.organizerType || u.organizerType === 'Privater Veranstalter') ? 'selected' : ''}>Privater Veranstalter</option>
                                 <option value="Event-Agentur" ${u.organizerType === 'Event-Agentur' ? 'selected' : ''}>Event-Agentur</option>
                                 <option value="Hochzeitsplaner" ${u.organizerType === 'Hochzeitsplaner' ? 'selected' : ''}>Hochzeitsplaner</option>
                                 <option value="Eventlocation" ${u.organizerType === 'Eventlocation' ? 'selected' : ''}>Eventlocation</option>
@@ -15925,6 +15921,10 @@ function renderProfilePage(container) {
                                 <option value="Verein" ${u.organizerType === 'Verein' ? 'selected' : ''}>Verein</option>
                                 <option value="Sonstige" ${u.organizerType === 'Sonstige' ? 'selected' : ''}>Sonstige</option>
                             </select>
+                        </div>
+                        <div class="form-group">
+                            <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Name der Organisation</label>
+                            <input type="text" id="prof-company" class="input-field" value="${u.company || ((!u.organizerType || u.organizerType === 'Privater Veranstalter') ? 'Privatperson' : '')}" placeholder="z. B. Nordlicht Events GmbH" ${u.organizerType && u.organizerType !== 'Privater Veranstalter' ? 'required' : ''} style="margin:0;">
                         </div>
                     </div>` : ''}
 
@@ -16036,6 +16036,30 @@ function renderProfilePage(container) {
             });
         }
 
+        const profOrgTypeSelect = document.getElementById('prof-orgtype');
+        const profCompanyInput = document.getElementById('prof-company');
+        if (profOrgTypeSelect && profCompanyInput) {
+            profOrgTypeSelect.addEventListener('change', () => {
+                const selectedType = profOrgTypeSelect.value;
+                const currentCompLower = (profCompanyInput.value || '').trim().toLowerCase();
+                if (selectedType === 'Privater Veranstalter') {
+                    profCompanyInput.removeAttribute('required');
+                    if (!currentCompLower || currentCompLower === 'private person') {
+                        profCompanyInput.value = 'Privatperson';
+                    }
+                    const fg = profCompanyInput.closest('.form-group');
+                    if (fg) fg.querySelectorAll('.field-error-message').forEach(el => el.remove());
+                    profCompanyInput.classList.remove('input-error');
+                } else {
+                    profCompanyInput.setAttribute('required', '');
+                    if (currentCompLower === 'privatperson' || currentCompLower === 'private person') {
+                        profCompanyInput.value = '';
+                    }
+                    profCompanyInput.focus();
+                }
+            });
+        }
+
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             clearAllValidationErrors(form);
@@ -16105,8 +16129,16 @@ function renderProfilePage(container) {
             u.hidePhone = hidePhone;
 
             if (u.role === 'organizer') {
-                u.company = document.getElementById('prof-company').value.trim();
-                u.organizerType = document.getElementById('prof-orgtype').value;
+                const orgTypeVal = document.getElementById('prof-orgtype').value;
+                const companyEl = document.getElementById('prof-company');
+                const companyVal = (companyEl ? companyEl.value : '').trim();
+                const companyLower = companyVal.toLowerCase();
+                if (orgTypeVal !== 'Privater Veranstalter' && (!companyVal || companyLower === 'privatperson' || companyLower === 'private person')) {
+                    showValidationError(companyEl, null, 'Bitte gib den Namen deiner Organisation an.');
+                    return;
+                }
+                u.organizerType = orgTypeVal;
+                u.company = (orgTypeVal === 'Privater Veranstalter' && !companyVal) ? 'Privatperson' : companyVal;
                 const startEl = document.getElementById("prof-event-starttime"); const endEl = document.getElementById("prof-event-endtime"); if (startEl) u.eventStartTime = startEl.value; if (endEl) u.eventEndTime = endEl.value;
                 
                 // Update primary event start and end time
