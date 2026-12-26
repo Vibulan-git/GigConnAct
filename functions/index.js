@@ -746,18 +746,21 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
 
     // 10. Weitere Kriterien (5 %)
     let matchesCount = 0;
-    const musTech = Array.isArray(musician.technik) ? musician.technik : [musician.technik || "Technik ist noch unklar"];
-    const evTech = Array.isArray(event.technik) ? event.technik : [event.technik || "Technik ist noch unklar"];
-    if (musTech.includes("Technik vorhanden") && evTech.includes("Technik vorhanden")) {
+    const normTech = (arr) => (Array.isArray(arr) ? arr : [arr || "Technik ist noch unklar"]).map(t =>
+        t === "Technik vorhanden" ? "Technik ist vorhanden" : (t === "Technik nicht vorhanden" ? "Technik ist nicht vorhanden" : t)
+    );
+    const musTech = normTech(musician.technik);
+    const evTech = normTech(event.technik);
+    if (musTech.includes("Technik ist vorhanden") && evTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
     if (musTech.includes("Technik ist noch unklar") && evTech.includes("Technik ist noch unklar")) {
         matchesCount++;
     }
-    if (evTech.includes("Technik nicht vorhanden") && musTech.includes("Technik vorhanden")) {
+    if (evTech.includes("Technik ist nicht vorhanden") && musTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
-    if (musTech.includes("Technik nicht vorhanden") && evTech.includes("Technik vorhanden")) {
+    if (musTech.includes("Technik ist nicht vorhanden") && evTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
     let extraScore = (matchesCount / 3) * 5;

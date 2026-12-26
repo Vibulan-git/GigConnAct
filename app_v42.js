@@ -1487,7 +1487,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik vorhanden"],
+        technik: ["Technik ist vorhanden"],
         applications: [
             { eventId: "evt_1", status: "booked" },
             { eventId: "evt_2", status: "contacted" },
@@ -1532,7 +1532,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik nicht vorhanden"]
+        technik: ["Technik ist nicht vorhanden"]
     },
     {
         id: "mus_3",
@@ -1577,7 +1577,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_4",
@@ -1617,7 +1617,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_5",
@@ -1657,7 +1657,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik nicht vorhanden"]
+        technik: ["Technik ist nicht vorhanden"]
     },
     {
         id: "mus_6",
@@ -1696,7 +1696,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_zero",
@@ -1732,7 +1732,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_five",
@@ -1768,7 +1768,7 @@ const initialMusicians = [
         ],
         videos: [],
         audio: [],
-        technik: ["Technik nicht vorhanden"]
+        technik: ["Technik ist nicht vorhanden"]
     },
     {
         id: "mus_7",
@@ -1810,7 +1810,7 @@ const initialMusicians = [
             { title: "Fly Me To The Moon (Demo)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
             { title: "Take Five (Instrumental)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_8",
@@ -1852,7 +1852,7 @@ const initialMusicians = [
             { title: "Perfect - Acoustic Cover", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
             { title: "Chasing Cars - Cello Version", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_9",
@@ -1893,7 +1893,7 @@ const initialMusicians = [
         audio: [
             { title: "Cyber Classical (Original Mix)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_10",
@@ -1935,7 +1935,7 @@ const initialMusicians = [
             { title: "Deep House Warmup Set", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
             { title: "90s vs 2000s Party Mix", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_11",
@@ -1977,7 +1977,7 @@ const initialMusicians = [
             { title: "Johnny B. Goode (Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" },
             { title: "Jailhouse Rock (Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_12",
@@ -2018,7 +2018,7 @@ const initialMusicians = [
             { title: "You Are The Reason (Live)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3" },
             { title: "Hallelujah (Trauungs-Version)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_13",
@@ -2060,7 +2060,7 @@ const initialMusicians = [
             { title: "Uptown Funk (Brass Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
             { title: "Septembers Horns (Instrumental)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" }
         ],
-        technik: ["Technik nicht vorhanden"]
+        technik: ["Technik ist nicht vorhanden"]
     },
     {
         id: "mus_14",
@@ -2101,7 +2101,7 @@ const initialMusicians = [
             { title: "Canon in D (Harp Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
             { title: "River Flows In You (Harp Version)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" }
         ],
-        technik: ["Technik nicht vorhanden"]
+        technik: ["Technik ist nicht vorhanden"]
     },
     {
         id: "mus_15",
@@ -2141,7 +2141,7 @@ const initialMusicians = [
         audio: [
             { title: "Sweet Home Chicago (Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     },
     {
         id: "mus_16",
@@ -2183,7 +2183,7 @@ const initialMusicians = [
             { title: "Ho Hey (Folk Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3" },
             { title: "Wagon Wheel (Cover)", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3" }
         ],
-        technik: ["Technik vorhanden"]
+        technik: ["Technik ist vorhanden"]
     }
 ];
 
@@ -2218,7 +2218,7 @@ const initialEvents = [
         email: "julia.michael.wedding2026@gmail.com",
         isOnline: true,
         creatorId: "org_1",
-        technik: ["Technik vorhanden"],
+        technik: ["Technik ist vorhanden"],
         photos: [
             "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80",
             "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80",
@@ -2259,7 +2259,7 @@ const initialEvents = [
         email: "info@gigconnact.de",
         isOnline: true,
         creatorId: "info-gigconnact-admin",
-        technik: ["Technik vorhanden"],
+        technik: ["Technik ist vorhanden"],
         photos: [
             "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80",
             "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=80",
@@ -2297,7 +2297,7 @@ const initialEvents = [
         email: "s.meier@techcorp.de",
         isOnline: true,
         creatorId: "org_3",
-        technik: ["Technik nicht vorhanden"],
+        technik: ["Technik ist nicht vorhanden"],
         photos: [
             "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80",
             "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=800&q=80",
@@ -2338,7 +2338,7 @@ const initialEvents = [
         email: "info@gigconnact.de",
         isOnline: true,
         creatorId: "info-gigconnact-admin",
-        technik: ["Technik vorhanden"],
+        technik: ["Technik ist vorhanden"],
         photos: [
             "https://images.unsplash.com/photo-1484755560693-a4074577af3a?auto=format&fit=crop&w=800&q=80",
             "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80",
@@ -2376,7 +2376,7 @@ const initialEvents = [
         email: "thomas.wagner50@web.de",
         isOnline: true,
         creatorId: "org_5",
-        technik: ["Technik nicht vorhanden"],
+        technik: ["Technik ist nicht vorhanden"],
         photos: [
             "https://images.unsplash.com/photo-1465847899084-d164df4dedc6?auto=format&fit=crop&w=800&q=80",
             "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=800&q=80",
@@ -2410,7 +2410,7 @@ function generateRemainingMusicians(existing) {
     const typesPool = ["Band", "Solo", "DJ", "Duo"];
     const daysPool = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
     const eventTypesPool = ['Geburtstag', 'Firmenfeier', 'Hochzeit – Trauung', 'Hochzeit - Sektempfang', 'Hochzeit – Party', 'Polterabend', 'Sommerfest', 'Öffentliches Event', 'Stadtfest', 'Kirmes', 'Karnevalsparty', 'Oktoberfest', 'Schützenfest', 'Vereinsfest', 'Sportveranstaltung', 'Jubiläum', 'Festival', 'Konzert', 'Bar/Kneipe/Club', 'Sonstige'];
-    const techPool = ["Technik vorhanden", "Technik ist noch unklar", "Technik nicht vorhanden"];
+    const techPool = ["Technik ist vorhanden", "Technik ist noch unklar", "Technik ist nicht vorhanden"];
 
     for (let i = existing.length; i < targetCount; i++) {
         const type = typesPool[Math.floor(Math.random() * typesPool.length)];
@@ -2526,7 +2526,7 @@ function generateRemainingEvents(existing) {
     const instrumentsPool = ["E-Gitarre", "Akustikgitarre", "Klavier", "Keyboard", "Schlagzeug", "Gesang"];
     const musicianTypesPool = ["Band", "DJ", "Solo", "Duo"];
     const orgTypesPool = ["Privater Veranstalter", "Firma", "Künstlermanager", "Verein", "Event-Agentur", "Festivalveranstalter"];
-    const techPool = ["Technik vorhanden", "Technik ist noch unklar", "Technik nicht vorhanden"];
+    const techPool = ["Technik ist vorhanden", "Technik ist noch unklar", "Technik ist nicht vorhanden"];
 
     for (let i = existing.length; i < targetCount; i++) {
         const location = locationsPool[Math.floor(Math.random() * locationsPool.length)];
@@ -4424,7 +4424,7 @@ class StateManager {
             }
         });
         
-        const techOptions = ["Technik vorhanden", "Technik ist noch unklar", "Technik nicht vorhanden"];
+        const techOptions = ["Technik ist vorhanden", "Technik ist noch unklar", "Technik ist nicht vorhanden"];
         this.musicians.forEach(m => {
             if (!m.company) m.company = "Privatperson";
             if (!m.technik) m.technik = techOptions[Math.floor(Math.random() * techOptions.length)];
@@ -6514,18 +6514,21 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
 
     // 10. Weitere Kriterien (5 %)
     let matchesCount = 0;
-    const musTech = Array.isArray(musician.technik) ? musician.technik : [musician.technik || "Technik ist noch unklar"];
-    const evTech = Array.isArray(event.technik) ? event.technik : [event.technik || "Technik ist noch unklar"];
-    if (musTech.includes("Technik vorhanden") && evTech.includes("Technik vorhanden")) {
+    const normTechArr = (arr) => (Array.isArray(arr) ? arr : [arr || "Technik ist noch unklar"]).map(t =>
+        t === "Technik vorhanden" ? "Technik ist vorhanden" : (t === "Technik nicht vorhanden" ? "Technik ist nicht vorhanden" : t)
+    );
+    const musTech = normTechArr(musician.technik);
+    const evTech = normTechArr(event.technik);
+    if (musTech.includes("Technik ist vorhanden") && evTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
     if (musTech.includes("Technik ist noch unklar") && evTech.includes("Technik ist noch unklar")) {
         matchesCount++;
     }
-    if (evTech.includes("Technik nicht vorhanden") && musTech.includes("Technik vorhanden")) {
+    if (evTech.includes("Technik ist nicht vorhanden") && musTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
-    if (musTech.includes("Technik nicht vorhanden") && evTech.includes("Technik vorhanden")) {
+    if (musTech.includes("Technik ist nicht vorhanden") && evTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
     
@@ -9700,7 +9703,7 @@ function renderMarket(container, type, onNavigate) {
         'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'
     ];
     const ALL_FILTER_TECHNIK = [
-        'Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'
+        'Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'
     ];
 
     // Prefill data based on logged-in user profile (or ALL selected by default when logged out / empty)
@@ -12134,8 +12137,9 @@ window.openItemDetailModal = function(id, isEvents) {
     }
 
     // Technology formatting
-    const techDisplay = (isEvents ? (item.technik || 'Technik vorhanden') : (item.technik || 'Technik vorhanden'));
-    const techDisplayStr = Array.isArray(techDisplay) ? techDisplay.join(', ') : String(techDisplay);
+    const techDisplay = (isEvents ? (item.technik || 'Technik ist vorhanden') : (item.technik || 'Technik ist vorhanden'));
+    const normTechDisplay = (t) => t === 'Technik vorhanden' ? 'Technik ist vorhanden' : (t === 'Technik nicht vorhanden' ? 'Technik ist nicht vorhanden' : t);
+    const techDisplayStr = Array.isArray(techDisplay) ? techDisplay.map(normTechDisplay).join(', ') : normTechDisplay(String(techDisplay));
 
     const detailPhotos = (item.photos && item.photos.length > 0) ? item.photos : [photo];
     const detailMediaJson = JSON.stringify(detailPhotos.map(p => ({ type: 'image', url: p, title: item.name || item.title || '' }))).replace(/"/g, '&quot;');
@@ -17870,7 +17874,12 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     } else if (typeof rawTechSource === 'string' && rawTechSource.trim()) {
         currentTechnik = rawTechSource.split(',').map(s => s.trim()).filter(Boolean);
     }
-    const cleanTechnik = currentTechnik.map(t => t.toLowerCase());
+    const cleanTechnik = currentTechnik.map(t => {
+        const tl = t.toLowerCase();
+        if (tl === 'technik vorhanden') return 'technik ist vorhanden';
+        if (tl === 'technik nicht vorhanden') return 'technik ist nicht vorhanden';
+        return tl;
+    });
 
     modalWrapper.innerHTML = `
         <div class="modal-content" style="max-width: 650px; max-height: 85vh; overflow-y: auto; text-align: left;">
@@ -18037,7 +18046,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-technik', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-technik">
-                            ${['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'].map(t => {
+                            ${['Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'].map(t => {
                                 const isChecked = cleanTechnik.includes(t.toLowerCase());
                                 return `
                                     <label class="tag-pill-checkbox ${isChecked ? 'active' : ''}">
@@ -19025,12 +19034,16 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <!-- 0. Veranstalter-Typ (zuerst, vor Eventname) -->
                     <div class="form-group">
                         <label>Was für ein Veranstalter bist du?</label>
-                        <select name="organizerType" class="input-field" required>
+                        <select name="organizerType" id="event-modal-org-type-select" class="input-field" required>
                             ${['Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation', 'Firma', 'Gastronomie', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter', 'Verein', 'Sonstige'].map(ot => {
                                 const curOt = eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter';
                                 return `<option value="${ot}" ${curOt === ot ? 'selected' : ''}>${ot}</option>`;
                             }).join('')}
                         </select>
+                    </div>
+                    <div class="form-group ${((eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter') === 'Privater Veranstalter') ? 'hidden' : ''}" id="event-modal-org-company-container">
+                        <label id="event-modal-org-company-label">Name der Organisation</label>
+                        <input type="text" name="organizerCompany" id="event-modal-org-company-input" class="input-field" value="${(eventObj?.company || (state && state.currentUser && state.currentUser.company && state.currentUser.company !== 'Privatperson' ? state.currentUser.company : '') || '').replace(/"/g, '&quot;')}" placeholder="z. B. Nordlicht Events GmbH / Bar Name" maxlength="60" ${((eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter') !== 'Privater Veranstalter') ? 'required' : ''}>
                     </div>
                     
                     <!-- 1. Eventname -->
@@ -19190,10 +19203,11 @@ function showEventModal(eventObj = null, isDuplication = false) {
                             <span onclick="window.toggleSelectAll('grid-org-technik', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-technik">
-                            ${['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'].map(t => {
+                            ${['Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'].map(t => {
+                                const normEvtTech = (v) => v === 'Technik vorhanden' ? 'Technik ist vorhanden' : (v === 'Technik nicht vorhanden' ? 'Technik ist nicht vorhanden' : v);
                                 const isChecked = Array.isArray(eventObj?.technik) 
-                                    ? eventObj.technik.includes(t) 
-                                    : (eventObj?.technik === t);
+                                    ? eventObj.technik.map(normEvtTech).includes(t) 
+                                    : (normEvtTech(eventObj?.technik) === t);
                                 return `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="orgTechnik" value="${t}" ${isChecked ? 'checked' : ''}>
@@ -19687,9 +19701,44 @@ function showEventModal(eventObj = null, isDuplication = false) {
     updateLocalEventMediaPreview();
 
     const form = document.getElementById('event-editor-form');
+    const evtOrgTypeSelect = form.querySelector('#event-modal-org-type-select');
+    const evtOrgCompContainer = form.querySelector('#event-modal-org-company-container');
+    const evtOrgCompInput = form.querySelector('#event-modal-org-company-input');
+    const evtOrgCompLabel = form.querySelector('#event-modal-org-company-label');
+    if (evtOrgTypeSelect && evtOrgCompContainer && evtOrgCompInput) {
+        const syncEvtOrgCompanyField = () => {
+            const val = evtOrgTypeSelect.value;
+            if (val && val !== 'Privater Veranstalter') {
+                evtOrgCompContainer.classList.remove('hidden');
+                evtOrgCompInput.setAttribute('required', '');
+                if (evtOrgCompLabel) evtOrgCompLabel.textContent = 'Name der Organisation';
+                if (val === 'Gastronomie') {
+                    evtOrgCompInput.placeholder = 'z. B. Bar, Restaurant oder Café Name';
+                } else if (val === 'Verein') {
+                    evtOrgCompInput.placeholder = 'z. B. Musikverein e.V.';
+                } else {
+                    evtOrgCompInput.placeholder = 'z. B. Nordlicht Events GmbH';
+                }
+            } else {
+                evtOrgCompContainer.classList.add('hidden');
+                evtOrgCompInput.removeAttribute('required');
+            }
+        };
+        evtOrgTypeSelect.addEventListener('change', syncEvtOrgCompanyField);
+        syncEvtOrgCompanyField();
+    }
+
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
+
+        const selectedOrgType = formData.get('organizerType') || state.currentUser?.organizerType || 'Privater Veranstalter';
+        const enteredOrgCompany = (formData.get('organizerCompany') || '').trim();
+        if (selectedOrgType !== 'Privater Veranstalter' && !enteredOrgCompany) {
+            showToast({ title: "Validierungsfehler ⚠️", message: "Bitte gib den Namen deiner Organisation an." });
+            if (evtOrgCompInput) markInvalid(evtOrgCompInput);
+            return;
+        }
 
         const checkedEventTypes = form.querySelectorAll('input[name="orgEventTypes"]:checked');
         if (checkedEventTypes.length === 0) {
@@ -19740,7 +19789,8 @@ function showEventModal(eventObj = null, isDuplication = false) {
         }
 
         const data = {
-            organizerType: formData.get('organizerType') || state.currentUser?.organizerType || 'Privater Veranstalter',
+            organizerType: selectedOrgType,
+            company: selectedOrgType === 'Privater Veranstalter' ? 'Privatperson' : enteredOrgCompany,
             name: formData.get('eventName'),
             type: Array.from(form.querySelectorAll('input[name="orgEventTypes"]:checked')).map(el => el.value).join(', ') || 'Sonstige',
             location: window.normalizeCityName((orgLocationInput?.value || '').trim() || 'München'),
@@ -20344,7 +20394,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-technik', this)" style="font-size: 0.72rem; color: var(--color-purple); cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-technik">
-                                ${['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'].map(t => `
+                                ${['Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'].map(t => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="musTechnik" value="${t}">
                                         <span>${t}</span>
@@ -20602,7 +20652,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                                 <span onclick="window.toggleSelectAll('grid-org-technik', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                             </div>
                             <div class="checkbox-tag-grid" id="grid-org-technik">
-                                ${['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'].map(t => `
+                                ${['Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'].map(t => `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="orgTechnik" value="${t}">
                                         <span>${t}</span>
@@ -26751,7 +26801,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <span onclick="window.toggleSelectAll('grid-org-technik', this)" style="font-size: 0.72rem; color: #2563eb; cursor: pointer; font-weight: 600; text-decoration: underline;">Alle auswählen</span>
                         </div>
                         <div class="checkbox-tag-grid" id="grid-org-technik">
-                            ${['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'].map(t => `
+                            ${['Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'].map(t => `
                                 <label class="tag-pill-checkbox">
                                     <input type="checkbox" name="orgTechnik" value="${t}">
                                     <span>${t}</span>
@@ -32019,7 +32069,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     const musTypes = ['Sänger', 'Solokünstler', 'Duo', 'Trio', 'Band', 'Coverband', 'Big Band', 'Ensemble', 'Chor', 'Orchester', 'DJ', 'Alleinunterhalter', 'Showkünstler', 'Tänzer', 'Sonstige'];
     const musGenres = ['Pop', 'Rock', 'Schlager', 'Karneval', 'Funk', 'Charts', 'Evergreens', 'Dance', 'Elektronisch', 'Techno', 'House', 'Jazz', 'Latin', 'R&B', 'Soul', 'Hip Hop', 'Rap', 'Punk', 'Metal', 'Alternative', 'Indie', '60er', '70er', '80er', '90er', '2000er', '2010er', 'Afrobeat', 'Blues', 'Gospel', 'Country', 'Folk', 'K-Pop', 'Klassisch', 'Sonstige'];
     const musInstruments = ['Akustik', 'Gesang', 'Gitarre', 'Klavier', 'Bass', 'Schlagzeug', 'Percussion', 'Saxophon', 'Trompete', 'Geige', 'Cello', 'Harfe', 'DJ Controller', 'Sonstiges'];
-    const musTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
+    const musTechnik = ['Technik ist vorhanden', 'Technik ist noch unklar', 'Technik ist nicht vorhanden'];
     window.registrationMedia = window.registrationMedia || { musician: { photos: [], videos: [], audios: [] }, organizer: { photos: [], videos: [], audios: [] } };
     window.registrationMedia.musician = { photos: [], videos: [], audios: [] };
     const autopilotPlans = [
@@ -34750,7 +34800,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos hochladen?', {
                 optional: true
             });
-            makeStep('org-type', [fgOf('select[name="organizerType"]')], 'Welcher Veranstalter-Typ bist du?');
+            makeStep('org-type', [fgOf('select[name="organizerType"]'), fgOf('#event-modal-org-company-input')], 'Welcher Veranstalter-Typ bist du?');
         }
 
         if (stepEls.length <= 1) return;
