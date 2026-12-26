@@ -32805,6 +32805,16 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             `;
         }
 
+        if (med && med.status === 'declined') {
+            const isReceived = (isMusician && med.initiatedBy === 'organizer') || (!isMusician && med.initiatedBy === 'musician');
+            const declineLabel = isReceived ? 'Absage gesendet' : 'Absage erhalten';
+            return `
+                <div style="width: 100%; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); font-weight: 700; padding: 0.75rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.86rem; box-sizing: border-box;">
+                    <i class="fa-solid fa-xmark"></i> <span>${declineLabel}</span>
+                </div>
+            `;
+        }
+
         if (isLimitReached) {
             return `
                 <button type="button" class="btn" disabled
@@ -33196,7 +33206,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const matches = all.filter(m => m.status === 'matched');
         const unlocked = all.filter(m => m.status === 'unlocked');
 
-        const receivedRequests = requests.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
+        const receivedOpenRequests = requests.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
+        const receivedDeclinedRequests = declined.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
+        const receivedRequests = [...receivedOpenRequests, ...receivedDeclinedRequests];
         const sentOpenRequests = requests.filter(m => (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer'));
         const sentDeclinedRequests = declined.filter(m => (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer'));
         const sentRequests = [...sentOpenRequests, ...sentDeclinedRequests];
@@ -33282,6 +33294,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         ? (((isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician')) ? 'received' : 'sent')
                         : mode;
                     if (effectiveMode === 'received') {
+                        if (m.status === 'declined') {
+                            return `
+                                <div style="width: 100%; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); font-weight: 700; padding: 0.72rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.86rem; box-sizing: border-box;">
+                                    <i class="fa-solid fa-xmark"></i> <span>Absage gesendet</span>
+                                </div>
+                            `;
+                        }
                         return `
                             <div style="display: flex; gap: 0.55rem; width: 100%;">
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.respondToPlatformInquiryUI('${escapeHtmlSafe(m.id)}', 'accept', this)" style="flex: 1; width: 50%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: #ffffff !important; border: none !important; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.36) !important; padding: 0.78rem 0.65rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem;">
@@ -33297,7 +33316,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         if (m.status === 'declined') {
                             return `
                                 <div style="width: 100%; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); font-weight: 700; padding: 0.72rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.86rem; box-sizing: border-box;">
-                                    <i class="fa-solid fa-xmark"></i> <span>Abgelehnt</span>
+                                    <i class="fa-solid fa-xmark"></i> <span>Absage erhalten</span>
                                 </div>
                             `;
                         }
