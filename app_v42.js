@@ -24063,9 +24063,9 @@ window.updateHeaderActionPills = function() {
 
         authArea.innerHTML = `
             <div class="header-action-pills ${themeClass}" style="position: relative;">
-                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.35rem !important; max-width: 155px !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.28rem 0.65rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 700 !important;">
-                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 118px; display: inline-block; font-size: 0.78rem !important; line-height: 1.2;">${shortActiveProfileName}</span>
-                    <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; opacity: 0.9; display: inline-block !important; flex-shrink: 0;"></i>
+                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.38rem !important; max-width: 165px !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.32rem 0.7rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 700 !important;">
+                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 126px; display: inline-block; font-size: 0.85rem !important; line-height: 1.25;">${shortActiveProfileName}</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.68rem; opacity: 0.9; display: inline-block !important; flex-shrink: 0;"></i>
                 </button>
                 <div id="header-profile-dropdown-menu" class="header-profile-dropdown-menu" style="display: none;">
                     <div class="header-profile-dropdown-list">
