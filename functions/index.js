@@ -4829,8 +4829,7 @@ exports.respondToPlatformInquiry = functions
                         musicianId: med.musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                <h2 style="color: #2563eb; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
-                                <p>Hallo ${orgContact.name},</p>
+                                <p style="margin-top: 0;">Hallo ${orgContact.name},</p>
                                 <p>du und <strong>${musContact.actName}</strong> habt ein Match für dein Event <strong>"${med.eventName}"</strong>.</p>
                                 <p><strong>Der Ball liegt jetzt beim Musiker:</strong> Wir haben ${musContact.actName} bereits informiert. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und der Musiker kann sich direkt bei dir melden.</p>
                                 <p style="text-align: center; margin-top: 24px;">

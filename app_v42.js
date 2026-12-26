@@ -33436,10 +33436,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (med && med.status === 'matched') {
             if (isMusician) {
                 return `
-                    <button type="button" class="btn btn-primary"
+                    <button type="button" class="btn"
                         onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=matches';"
-                        style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #ffffff !important; border: 1px solid #d97706 !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42) !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
-                        <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
+                        style="width: 100%; background: rgba(250, 204, 21, 0.16) !important; color: #854d0e !important; border: 1.5px solid #eab308 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25) !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.88rem; cursor: pointer;">
+                        <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                     </button>
                 `;
             }
@@ -34031,14 +34031,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (mode === 'matches') {
                         if (isMusician) {
                             return `
-                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #ffffff !important; border: 1px solid #d97706 !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
+                                <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: rgba(250, 204, 21, 0.16) !important; color: #854d0e !important; border: 1.5px solid #eab308 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25) !important; padding: 0.82rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
+                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                                 </button>
                             `;
                         }
                         return `
-                            <div style="background: rgba(250, 204, 21, 0.14); border: 1.5px solid rgba(234, 179, 8, 0.4); border-radius: 10px; padding: 0.8rem; font-size: 0.82rem; color: var(--text-main); line-height: 1.42; text-align: left;">
-                                Wir haben <strong>${escapeHtmlSafe(m.musicianName || 'den Musiker')}</strong> benachrichtigt. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und ihr könnt direkt schreiben.
+                            <div style="width: 100%; background: rgba(250, 204, 21, 0.16); color: #854d0e; border: 1.5px solid #eab308; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25); font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.88rem; box-sizing: border-box;">
+                                <i class="fa-solid fa-handshake"></i> <span>Match – Musiker schaltet frei</span>
                             </div>
                         `;
                     }
