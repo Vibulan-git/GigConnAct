@@ -4814,17 +4814,57 @@ exports.respondToPlatformInquiry = functions
                     updatedAt: now
                 });
 
-                const recipientEmail = med.initiatedBy === 'musician' ? musContact.email : orgContact.email;
-                const recipientName = med.initiatedBy === 'musician' ? musContact.name : orgContact.name;
+                const isRecipientMusician = med.initiatedBy === 'musician';
+                const recipientEmail = isRecipientMusician ? musContact.email : orgContact.email;
+                const recipientName = isRecipientMusician ? musContact.name : orgContact.name;
+                const isAutoServiceDecline = Boolean(med.autoDispatched || med.autoDispatchedByMusician);
+                const marketBtnLabel = isRecipientMusician ? 'Zum Gig-Markt' : 'Zum Act-Markt';
+                const marketBtnUrl = isRecipientMusician ? `${cleanBaseUrl}/#/events` : `${cleanBaseUrl}/#/musicians`;
+                const serviceBtnLabel = isAutoServiceDecline ? 'Status des Kontaktvermittlungsservices' : 'Zum Kontaktvermittlungsservice';
+                const serviceBtnUrl = (isRecipientMusician && !isAutoServiceDecline)
+                    ? `${cleanBaseUrl}/#/vermittlungen?openAutopilot=1`
+                    : `${cleanBaseUrl}/#/vermittlungen`;
+                const primaryBg = isRecipientMusician ? '#7c3aed' : '#2563eb';
+                const secBg = isRecipientMusician ? '#f5f3ff' : '#eff6ff';
+                const secColor = isRecipientMusician ? '#6d28d9' : '#1d4ed8';
+                const secBorder = isRecipientMusician ? '#c4b5fd' : '#93c5fd';
+
                 if (recipientEmail) {
                     await sendEmail({
                         to: recipientEmail,
                         subject: `Update zu deiner Anfrage: ${med.eventName}`,
                         html: `
-                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                <h2 style="color: #64748b; margin-top: 0;">Anfrage abgelehnt</h2>
-                                <p>Hallo ${recipientName},</p>
-                                <p>deine Anfrage für <strong>"${med.eventName}"</strong> wurde leider abgelehnt. Schau gerne weiter auf dem Markt vorbei!</p>
+                            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                    <tr>
+                                        <td style="height: 5px; background-color: ${primaryBg};"></td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 28px 28px 24px;">
+                                            <div style="text-align: center; margin-bottom: 16px;">
+                                                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                            </div>
+                                            <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">Anfrage abgelehnt</h2>
+                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${recipientName},</p>
+                                            <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">
+                                                deine Anfrage für <strong>„${med.eventName}“</strong> wurde leider abgelehnt. Schau gerne weiter auf dem Markt vorbei oder prüfe deinen Kontaktvermittlungsservice!
+                                            </p>
+                                            <div style="text-align: center;">
+                                                <div style="margin-bottom: 10px;">
+                                                    <a href="${marketBtnUrl}" style="background-color: ${primaryBg}; color: #ffffff; padding: 13px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">${marketBtnLabel}</a>
+                                                </div>
+                                                <div>
+                                                    <a href="${serviceBtnUrl}" style="background-color: ${secBg}; color: ${secColor}; border: 1.5px solid ${secBorder}; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">${serviceBtnLabel}</a>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
+                                            GigConnAct<br>Deine Kontakte für Live-Musik und Events
+                                        </td>
+                                    </tr>
+                                </table>
                             </div>
                         `
                     });
