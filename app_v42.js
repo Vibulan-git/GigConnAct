@@ -17034,7 +17034,8 @@ function renderMyEventsContent(container) {
                 });
                 return;
             }
-            showEventModal(null);
+            if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('event');
+            else showEventModal(null);
         });
     }
 
@@ -17639,7 +17640,8 @@ function renderMyMusiciansContent(container) {
                 });
                 return;
             }
-            showMusicianModal(null);
+            if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('musician');
+            else showMusicianModal(null);
         });
     }
 
@@ -18789,6 +18791,134 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     }
 }
 
+window.openCreateOrDuplicateModal = function(roleType) {
+    const isMusician = roleType === 'musician';
+    const u = (typeof state !== 'undefined' && state && state.currentUser) ? state.currentUser : null;
+    if (!u) {
+        if (isMusician && typeof showMusicianModal === 'function') showMusicianModal(null);
+        else if (!isMusician && typeof showEventModal === 'function') showEventModal(null);
+        return;
+    }
+
+    let existingList = [];
+    if (isMusician) {
+        existingList = (state.musicians || []).filter(m => m && !m.isDemo && !m.isDeleted && !m.deleted && m.status !== 'deleted' && (
+            m.creatorId === u.id || (u.profileId && m.id === u.profileId) || (u.email && m.email === u.email)
+        ));
+    } else {
+        const isAdmin = ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(u.email);
+        existingList = (state.events || []).filter(e => e && !e.isDemo && !e.isDeleted && !e.deleted && e.status !== 'deleted' &&
+            (!state.deletedEventIds || !state.deletedEventIds.has(e.id)) && (
+                e.creatorId === u.id || (u.profileId && e.id === u.profileId) || (u.email && (e.email === u.email || e.clientEmail === u.email)) ||
+                (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.isAgencyRequest === true))
+            )
+        );
+    }
+
+    if (existingList.length === 0) {
+        if (isMusician && typeof showMusicianModal === 'function') showMusicianModal(null);
+        else if (!isMusician && typeof showEventModal === 'function') showEventModal(null);
+        return;
+    }
+
+    const modalWrapper = document.getElementById('modal-container');
+    if (!modalWrapper) {
+        if (isMusician && typeof showMusicianModal === 'function') showMusicianModal(null);
+        else if (!isMusician && typeof showEventModal === 'function') showEventModal(null);
+        return;
+    }
+
+    const accent = isMusician ? '#7c3aed' : '#2563eb';
+    const accentBgSoft = isMusician ? 'rgba(124, 58, 237, 0.08)' : 'rgba(37, 99, 235, 0.08)';
+    const accentBorder = isMusician ? 'rgba(124, 58, 237, 0.28)' : 'rgba(37, 99, 235, 0.28)';
+    const accentGrad = isMusician
+        ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
+        : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+    const formatShortDate = (d) => {
+        if (!d) return '';
+        const parts = String(d).split('-');
+        return parts.length === 3 ? `${parts[2]}.${parts[1]}.${parts[0]}` : String(d);
+    };
+
+    const listHtml = existingList.map(item => {
+        const itemName = item.name || item.title || (isMusician ? 'Musiker-Profil' : 'Event');
+        const subParts = [];
+        if (item.location) subParts.push(item.location);
+        if (!isMusician && item.date) subParts.push(formatShortDate(item.date));
+        if (isMusician && item.type) subParts.push(Array.isArray(item.type) ? item.type.join(', ') : item.type);
+        const subText = subParts.join(' · ');
+        return `
+            <button type="button" class="duplicate-template-item-btn" data-template-id="${esc(item.id)}" style="width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.78rem 0.9rem; border-radius: 12px; border: 1.5px solid var(--border-glass); background: var(--bg-card); color: var(--text-main); cursor: pointer; text-align: left; transition: all 0.16s ease;">
+                <div style="min-width: 0; flex: 1;">
+                    <div style="font-weight: 800; font-size: 0.9rem; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${esc(itemName)}</div>
+                    ${subText ? `<div style="font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;">${esc(subText)}</div>` : ''}
+                </div>
+                <span style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.76rem; font-weight: 800; color: ${accent}; background: ${accentBgSoft}; border: 1px solid ${accentBorder}; padding: 0.32rem 0.62rem; border-radius: 999px; flex-shrink: 0;">
+                    <i class="fa-regular fa-copy"></i> Duplizieren
+                </span>
+            </button>
+        `;
+    }).join('');
+
+    modalWrapper.classList.remove('hidden');
+    modalWrapper.innerHTML = `
+        <div class="modal-content ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="max-width: 480px; width: 94%; max-height: 85vh; overflow-y: auto; text-align: left; border-radius: 20px;">
+            <div class="modal-header" style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 style="margin: 0; font-size: 1.15rem;">${isMusician ? 'Neues Musiker-Profil' : 'Neues Event erstellen'}</h3>
+                <button class="close-modal-btn" id="btn-close-create-choice-modal">&times;</button>
+            </div>
+            <div class="modal-body" style="display: flex; flex-direction: column; gap: 1rem;">
+                <button type="button" id="btn-create-choice-fresh" style="width: 100%; display: flex; align-items: center; gap: 0.85rem; padding: 0.95rem 1rem; border-radius: 14px; border: none; background: ${accentGrad}; color: #ffffff; cursor: pointer; text-align: left; box-shadow: 0 4px 14px ${accentBorder};">
+                    <div style="width: 38px; height: 38px; border-radius: 11px; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 1.05rem; flex-shrink: 0;">
+                        <i class="fa-solid fa-plus"></i>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 800; font-size: 0.95rem;">Neu &amp; leer starten</div>
+                        <div style="font-size: 0.78rem; opacity: 0.9; margin-top: 2px;">${isMusician ? 'Neues Musiker-Profil von Grund auf anlegen' : 'Neues Event von Grund auf erstellen'}</div>
+                    </div>
+                    <i class="fa-solid fa-chevron-right" style="opacity: 0.85; font-size: 0.85rem;"></i>
+                </button>
+
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin: 0.1rem 0;">
+                    <div style="flex: 1; height: 1px; background: var(--border-glass);"></div>
+                    <span style="font-size: 0.76rem; font-weight: 700; color: var(--text-muted); white-space: nowrap;">${isMusician ? 'Oder bestehendes Profil duplizieren' : 'Oder bestehendes Event duplizieren'}</span>
+                    <div style="flex: 1; height: 1px; background: var(--border-glass);"></div>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 0.55rem; max-height: 44vh; overflow-y: auto; padding-right: 2px;">
+                    ${listHtml}
+                </div>
+            </div>
+        </div>
+    `;
+
+    const closeBtn = document.getElementById('btn-close-create-choice-modal');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+
+    const freshBtn = document.getElementById('btn-create-choice-fresh');
+    if (freshBtn) {
+        freshBtn.addEventListener('click', () => {
+            if (isMusician && typeof showMusicianModal === 'function') showMusicianModal(null, false);
+            else if (!isMusician && typeof showEventModal === 'function') showEventModal(null, false);
+        });
+    }
+
+    modalWrapper.querySelectorAll('.duplicate-template-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const tplId = btn.getAttribute('data-template-id');
+            const found = existingList.find(x => x && x.id === tplId);
+            if (!found) return;
+            if (isMusician && typeof showMusicianModal === 'function') {
+                showMusicianModal(found, true);
+            } else if (!isMusician && typeof showEventModal === 'function') {
+                showEventModal(found, true);
+            }
+        });
+    });
+};
+
 function showEventModal(eventObj = null, isDuplication = false) {
     const modalWrapper = document.getElementById('modal-container');
     if (!modalWrapper) return;
@@ -18807,7 +18937,9 @@ function showEventModal(eventObj = null, isDuplication = false) {
     };
 
     let selectedEventDates = [];
-    if (eventObj?.dates && Array.isArray(eventObj.dates) && eventObj.dates.length > 0) {
+    if (isDuplication) {
+        selectedEventDates = [];
+    } else if (eventObj?.dates && Array.isArray(eventObj.dates) && eventObj.dates.length > 0) {
         selectedEventDates = [...eventObj.dates];
     } else if (eventObj?.date) {
         if (typeof eventObj.date === 'string' && eventObj.date.startsWith('[')) {
@@ -18867,7 +18999,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <div class="form-group">
                         <label>Datum</label>
                         <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom: 0.5rem; line-height: 1.3;">
-                            An welchem Tag bzw. an welchen Tagen findet dein Event statt?
+                            An welchem Tag findet dein Event statt?
                         </p>
                         <div class="organizer-calendar-widget" id="modal-org-calendar-widget">
                             <div class="org-calendar-header">
@@ -24010,7 +24142,8 @@ window.updateHeaderActionPills = function() {
                             });
                             return;
                         }
-                        if (typeof showMusicianModal === 'function') showMusicianModal(null);
+                        if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('musician');
+                        else if (typeof showMusicianModal === 'function') showMusicianModal(null);
                     } else {
                         if (userProfiles.length >= 200) {
                             showToast({
@@ -24020,7 +24153,8 @@ window.updateHeaderActionPills = function() {
                             });
                             return;
                         }
-                        if (typeof showEventModal === 'function') showEventModal(null);
+                        if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('event');
+                        else if (typeof showEventModal === 'function') showEventModal(null);
                     }
                 });
             }
@@ -26317,7 +26451,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <div class="form-group">
                         <label>Datum</label>
                         <p style="font-size:0.7rem; color:var(--text-muted); margin-bottom: 0.5rem; line-height: 1.3;">
-                            An welchem Tag bzw. an welchen Tagen findet dein Event statt?
+                            An welchem Tag findet dein Event statt?
                         </p>
                         <div class="organizer-calendar-widget" id="org-calendar-widget">
                             <div class="org-calendar-header">
