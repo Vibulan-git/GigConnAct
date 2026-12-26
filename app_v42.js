@@ -4699,6 +4699,19 @@ class StateManager {
                 messages = Object.values(chat.messages);
             }
 
+            // Scope official GigConnAct chat messages to the active profile's lifetime (ignore messages from previously deleted profiles)
+            const isOfficialGcaChat = Boolean(chat.isGigConnActOfficial || participants.includes('gigconnact-official') || (chat.id && String(chat.id).startsWith('chat_gigconnact_')));
+            if (isOfficialGcaChat && this.currentUser && !['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
+                const activeObj = this.currentUser.role === 'musician'
+                    ? (this.musicians || []).find(m => m && m.id === this.activeMusicianId)
+                    : (this.events || []).find(e => e && e.id === this.activeEventId);
+                const createdMs = activeObj && activeObj.createdAt ? new Date(activeObj.createdAt).getTime() : 0;
+                if (createdMs > 0) {
+                    const cutoffMs = createdMs - 120000;
+                    messages = messages.filter(m => m && m.timestamp && new Date(m.timestamp).getTime() >= cutoffMs);
+                }
+            }
+
             if (!messages || messages.length === 0) {
                 return false;
             }
@@ -25291,13 +25304,32 @@ function renderPostbox(container) {
                 if (!myUserIds.includes('gigconnact@gmail.com')) myUserIds.push('gigconnact@gmail.com');
             }
 
-            const rawFilteredChats = (state.chats || []).filter(c =>
-                c && c.participants && Array.isArray(c.participants) && (
-                    typeof state.chatBelongsToActiveProfile === 'function'
-                        ? state.chatBelongsToActiveProfile(c)
-                        : c.participants.some(pid => myUserIds.includes(pid))
-                )
-            );
+            const activeProfileObj = (userProfiles || []).find(p => p && p.id === activeProfileId) || null;
+            const activeProfileCreatedMs = activeProfileObj && activeProfileObj.createdAt ? new Date(activeProfileObj.createdAt).getTime() : 0;
+            const officialCutoffMs = (!isAdmin && activeProfileCreatedMs > 0) ? (activeProfileCreatedMs - 120000) : 0;
+
+            const rawFilteredChats = (state.chats || []).reduce((acc, c) => {
+                if (!c || !c.participants || !Array.isArray(c.participants)) return acc;
+                const belongs = typeof state.chatBelongsToActiveProfile === 'function'
+                    ? state.chatBelongsToActiveProfile(c)
+                    : c.participants.some(pid => myUserIds.includes(pid));
+                if (!belongs) return acc;
+
+                const isOfficial = Boolean(c.isGigConnActOfficial || c.participants.includes('gigconnact-official') || (c.id && String(c.id).startsWith('chat_gigconnact_')));
+                if (isOfficial && officialCutoffMs > 0) {
+                    const origMsgs = Array.isArray(c.messages) ? c.messages : [];
+                    const scopedMsgs = origMsgs.filter(m => m && m.timestamp && new Date(m.timestamp).getTime() >= officialCutoffMs);
+                    if (scopedMsgs.length === 0) return acc;
+                    acc.push({
+                        ...c,
+                        messages: scopedMsgs,
+                        updatedAt: scopedMsgs[scopedMsgs.length - 1]?.timestamp || c.updatedAt
+                    });
+                    return acc;
+                }
+                acc.push(c);
+                return acc;
+            }, []);
 
             // Deduplicate by chat ID and by conversation partner/event (keeps the chat with real messages / latest activity)
             const dedupByKey = new Map();
@@ -25618,11 +25650,15 @@ function renderPostbox(container) {
 
                                                  const formatOfficialLineMobile = (line) => {
                                                      const safe = escapeHtml(line);
-                                                     const withLabeledLinks = safe.replace(
-                                                         /([^\n(]{2,60}?)\s*\((https?:\/\/[^\s)]+)\)/g,
+                                                     let out = safe.replace(
+                                                         /(AGB\s*(?:&amp;|&)\s*Teilnahmebedingungen|Status des Kontaktvermittlungsservices|Zum Kontaktvermittlungsservice|Direkt zum Chat|Zum Gig-Markt|Zum Act-Markt|Jetzt antworten|Jetzt ansehen|Zur Anfrage|Zum Match|Kontaktdaten freischalten|Profil ansehen|AGB|Datenschutz|Impressum)\s*\((https?:\/\/[^\s)]+)\)/gi,
                                                          (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${officialLinkColor}; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
                                                      );
-                                                     return withLabeledLinks.replace(
+                                                     out = out.replace(
+                                                         /([^\n(|·•.:;!?]{2,50}?)\s*\((https?:\/\/[^\s)]+)\)/g,
+                                                         (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${officialLinkColor}; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
+                                                     );
+                                                     return out.replace(
                                                          /(^|[\s>])(https?:\/\/[^\s<)]+)/g,
                                                          (match, prefix, url) => `${prefix}<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${officialLinkColor}; font-weight: 600; text-decoration: underline; word-break: break-all;">${url}</a>`
                                                      );
@@ -25902,15 +25938,21 @@ function renderPostbox(container) {
 
                                         const formatOfficialLine = (line) => {
                                             const safe = escapeHtml(line);
-                                            // Format "Label (https://...)" as a clean clickable link
-                                            const withLabeledLinks = safe.replace(
-                                                /([^\n(]{2,60}?)\s*\((https?:\/\/[^\s)]+)\)/g,
-                                                (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #6d28d9; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
+                                            const linkColor = isMusician ? '#6d28d9' : '#2563eb';
+                                            // Specific known CTA labels first (never swallow preceding slogan/text)
+                                            let out = safe.replace(
+                                                /(AGB\s*(?:&amp;|&)\s*Teilnahmebedingungen|Status des Kontaktvermittlungsservices|Zum Kontaktvermittlungsservice|Direkt zum Chat|Zum Gig-Markt|Zum Act-Markt|Jetzt antworten|Jetzt ansehen|Zur Anfrage|Zum Match|Kontaktdaten freischalten|Profil ansehen|AGB|Datenschutz|Impressum)\s*\((https?:\/\/[^\s)]+)\)/gi,
+                                                (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${linkColor}; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
+                                            );
+                                            // Format remaining "Label (https://...)" stopping at punctuation/separators
+                                            out = out.replace(
+                                                /([^\n(|·•.:;!?]{2,50}?)\s*\((https?:\/\/[^\s)]+)\)/g,
+                                                (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${linkColor}; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
                                             );
                                             // Format remaining bare URLs
-                                            return withLabeledLinks.replace(
+                                            return out.replace(
                                                 /(^|[\s>])(https?:\/\/[^\s<)]+)/g,
-                                                (match, prefix, url) => `${prefix}<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #6d28d9; font-weight: 600; text-decoration: underline; word-break: break-all;">${url}</a>`
+                                                (match, prefix, url) => `${prefix}<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${linkColor}; font-weight: 600; text-decoration: underline; word-break: break-all;">${url}</a>`
                                             );
                                         };
 
