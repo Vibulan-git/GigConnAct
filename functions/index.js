@@ -92,7 +92,7 @@ async function mirrorEmailToUserChat({ to, subject, html }) {
 
         const recipients = (Array.isArray(to) ? to : [to])
             .map(r => String(r || '').trim().toLowerCase())
-            .filter(r => r && r.includes('@') && !isAdminEmail(r));
+            .filter(r => r && r.includes('@') && r !== 'info@gigconnact.de');
 
         if (recipients.length === 0) return;
 
@@ -4139,6 +4139,7 @@ async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
     let email = evt.clientEmail || evt.email || '';
     let name = evt.clientName || evt.contactName || '';
     let phone = evt.clientPhone || evt.phone || '';
+    let hidePhone = Boolean(evt.hidePhone === true);
     const creatorId = evt.creatorId || fallbackCreatorId || null;
 
     if (creatorId) {
@@ -4150,12 +4151,14 @@ async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
                 name = `${uData.firstName || ''} ${uData.lastName || ''}`.trim() || uData.name || name;
             }
             if (!phone) phone = uData.phone || '';
+            if (uData.hidePhone === true) hidePhone = true;
         }
     }
     return {
         name: name || 'Veranstalter',
         email: email || '',
-        phone: phone || 'Nicht angegeben'
+        phone: hidePhone ? 'Vom Nutzer ausgeblendet' : (phone || 'Nicht angegeben'),
+        hidePhone
     };
 }
 
@@ -4163,6 +4166,7 @@ async function resolveMusicianContactInfo(db, mus, fallbackCreatorId) {
     let email = mus.email || '';
     let name = mus.contactName || mus.name || mus.title || '';
     let phone = mus.phone || '';
+    let hidePhone = Boolean(mus.hidePhone === true);
     const creatorId = mus.creatorId || fallbackCreatorId || null;
 
     if (creatorId) {
@@ -4172,13 +4176,15 @@ async function resolveMusicianContactInfo(db, mus, fallbackCreatorId) {
             if (!email) email = uData.email || '';
             if (!name) name = `${uData.firstName || ''} ${uData.lastName || ''}`.trim() || uData.name || '';
             if (!phone) phone = uData.phone || '';
+            if (uData.hidePhone === true) hidePhone = true;
         }
     }
     return {
         actName: mus.name || mus.title || 'Musiker',
         name: name || mus.name || 'Musiker',
         email: email || '',
-        phone: phone || 'Nicht angegeben'
+        phone: hidePhone ? 'Vom Nutzer ausgeblendet' : (phone || 'Nicht angegeben'),
+        hidePhone
     };
 }
 

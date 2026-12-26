@@ -4604,8 +4604,12 @@ class StateManager {
                 return false;
             }
 
-            // If the last message was sent by the current user or system, chat is not unread
-            if (lastMsg.senderId && (userParticipantIds.includes(lastMsg.senderId) || lastMsg.senderId === 'system')) {
+            // If the last message was sent by the current user, chat is not unread.
+            // System unlock notices on newly unlocked mediation chats SHOULD count as unread until opened.
+            if (lastMsg.senderId && userParticipantIds.includes(lastMsg.senderId)) {
+                return false;
+            }
+            if (lastMsg.senderId === 'system' && !chat.unlockedByPayment) {
                 return false;
             }
 
@@ -25146,7 +25150,9 @@ function renderPostbox(container) {
                             } else if (!isSys) {
                                 const counterMus = (state.musicians || []).find(m => m && ((c.musicianId && m.id === c.musicianId) || m.id === counterpartyId || m.creatorId === counterpartyId));
                                 const counterOrg = (state.events || []).find(e => e && ((c.eventId && e.id === c.eventId) || e.id === counterpartyId || e.creatorId === counterpartyId));
-                                if (counterMus) {
+                                const showOrgCard = isMusician ? Boolean(counterOrg) : Boolean(!counterMus && counterOrg);
+                                const showMusCard = !showOrgCard && Boolean(counterMus);
+                                if (showMusCard) {
                                     name = counterMus.name;
                                     avatar = (counterMus.photos && counterMus.photos.length > 0 && counterMus.photos[0])
                                         || counterMus.profilePic
@@ -25155,7 +25161,7 @@ function renderPostbox(container) {
                                     const musType = counterMus.type || counterMus.musicianType || "Musiker";
                                     const musLoc = counterMus.location || (Array.isArray(counterMus.locations) && counterMus.locations.length > 0 ? counterMus.locations.join(', ') : "");
                                     subtitle = [musType, musLoc].filter(Boolean).join(' • ');
-                                } else if (counterOrg) {
+                                } else if (showOrgCard) {
                                     name = counterOrg.name || counterOrg.contactName || "Veranstalter";
                                     avatar = (counterOrg.photos && counterOrg.photos.length > 0 && counterOrg.photos[0])
                                         || counterOrg.profilePic
@@ -25356,7 +25362,9 @@ function renderPostbox(container) {
                         } else if (!isSys) {
                             const counterMus = (state.musicians || []).find(m => m && ((activeChat.musicianId && m.id === activeChat.musicianId) || m.id === counterpartyId || m.creatorId === counterpartyId));
                             const counterOrg = (state.events || []).find(e => e && ((activeChat.eventId && e.id === activeChat.eventId) || e.id === counterpartyId || e.creatorId === counterpartyId));
-                            if (counterMus) {
+                            const showOrgHeader = isMusician ? Boolean(counterOrg) : Boolean(!counterMus && counterOrg);
+                            const showMusHeader = !showOrgHeader && Boolean(counterMus);
+                            if (showMusHeader) {
                                 name = counterMus.name;
                                 avatar = (counterMus.photos && counterMus.photos.length > 0 && counterMus.photos[0])
                                     || counterMus.profilePic
@@ -25365,7 +25373,7 @@ function renderPostbox(container) {
                                 const musType = counterMus.type || counterMus.musicianType || "Musiker";
                                 const musLoc = counterMus.location || (Array.isArray(counterMus.locations) && counterMus.locations.length > 0 ? counterMus.locations.join(', ') : "");
                                 headerSubtitle = [musType, musLoc].filter(Boolean).join(' • ');
-                            } else if (counterOrg) {
+                            } else if (showOrgHeader) {
                                 name = counterOrg.name || counterOrg.contactName || "Veranstalter";
                                 avatar = (counterOrg.photos && counterOrg.photos.length > 0 && counterOrg.photos[0])
                                     || counterOrg.profilePic
@@ -27607,6 +27615,9 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
         return `
             <div class="market-tile-card ${isEvents ? 'event-card' : 'musician-card'}" style="cursor: default; background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); will-change: transform; transform: translateZ(0);">
                 
+                <!-- Optionales Herkunfts-Banner ganz oben (überdeckt weder Foto noch Beschreibung) -->
+                ${window.__anfragenCardTopLeftBadge || ''}
+
                 <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
                 <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 235px; background: #0f172a; overflow: hidden;">
                     
@@ -27616,9 +27627,6 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                             📷 1 / ${photos.length}
                         </span>
                     </div>
-
-                    <!-- Optionales Herkunfts-Badge oben links im Anfragen-Bereich -->
-                    ${window.__anfragenCardTopLeftBadge || ''}
 
                     <div id="combo-slider-${item.id}" data-idx="0" style="display: flex; width: 100%; height: 100%; transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);">
                         
@@ -33215,13 +33223,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 const isReceivedDir = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
                 const topLeftBadgeBg = isAutoService
                     ? (isMusician ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)')
-                    : 'rgba(15, 23, 42, 0.78)';
+                    : '#1e293b';
+                const topLeftBadgeIcon = isAutoService ? 'fa-solid fa-bolt' : (isReceivedDir ? 'fa-solid fa-inbox' : 'fa-solid fa-paper-plane');
                 const topLeftBadgeText = isAutoService
                     ? (isReceivedDir ? 'Vermittlungsanfrage erhalten' : 'Vermittlungsanfrage gesendet')
                     : (isReceivedDir ? 'Direkte Anfrage erhalten' : 'Direkte Anfrage gesendet');
                 window.__anfragenCardTopLeftBadge = `
-                    <div class="tile-source-flag" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${topLeftBadgeBg}; color: #ffffff; font-family: var(--font-heading); font-size: 0.68rem; font-weight: 800; letter-spacing: 0.2px; padding: 0.3rem 0.62rem; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 4px 10px rgba(0,0,0,0.35); backdrop-filter: blur(4px);">
-                        ${topLeftBadgeText}
+                    <div class="tile-source-flag" style="width: 100%; box-sizing: border-box; background: ${topLeftBadgeBg}; color: #ffffff; font-family: var(--font-heading); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.2px; padding: 0.44rem 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <i class="${topLeftBadgeIcon}" style="font-size: 0.72rem; opacity: 0.92;"></i>
+                        <span>${topLeftBadgeText}</span>
                     </div>
                 `;
 
@@ -33281,7 +33291,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div style="background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.28); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.65rem; font-size: 0.83rem; color: var(--text-main); text-align: left; display: flex; flex-direction: column; gap: 0.35rem;">
                             <div><i class="fa-solid fa-user" style="width: 18px; color: #10b981;"></i> <strong>${escapeHtmlSafe(counterpart.name || 'Kontakt')}</strong></div>
                             <div><i class="fa-solid fa-envelope" style="width: 18px; color: #10b981;"></i> ${counterpart.email ? `<a href="mailto:${escapeHtmlSafe(counterpart.email)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.email)}</a>` : 'Nicht angegeben'}</div>
-                            <div><i class="fa-solid fa-phone" style="width: 18px; color: #10b981;"></i> ${counterpart.phone && counterpart.phone !== 'Nicht angegeben' ? `<a href="tel:${escapeHtmlSafe(counterpart.phone)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.phone)}</a>` : 'Nicht angegeben'}</div>
+                            <div><i class="fa-solid fa-phone" style="width: 18px; color: #10b981;"></i> ${counterpart.phone && counterpart.phone !== 'Nicht angegeben' && counterpart.phone !== 'Vom Nutzer ausgeblendet' ? `<a href="tel:${escapeHtmlSafe(counterpart.phone)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.phone)}</a>` : escapeHtmlSafe(counterpart.phone || 'Nicht angegeben')}</div>
                         </div>
                         ${m.chatId ? `
                             <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.location.hash='#/postbox?chatId=${escapeHtmlSafe(m.chatId)}'" style="width: 100%; background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; border: none !important; box-shadow: 0 4px 14px rgba(16, 185, 129, 0.42) !important; padding: 0.8rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
