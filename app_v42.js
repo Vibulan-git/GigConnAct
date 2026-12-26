@@ -33874,7 +33874,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         if (isMusician) {
                             return `
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #ffffff !important; border: 1px solid #d97706 !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
+                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
                                 </button>
                             `;
                         }

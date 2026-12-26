@@ -139,11 +139,10 @@ async function mirrorEmailToUserChat({ to, subject, html }) {
                 const nowMs = Date.now();
                 const isDuplicate = existingMsgs.slice(-5).some(m => {
                     if (!m || m.senderId !== 'gigconnact-official') return false;
-                    const sameContent = (String(m.text || '').trim() === String(newMsg.text || '').trim()) ||
-                        (newMsg.subject && m.subject && String(m.subject).trim() === String(newMsg.subject).trim());
-                    if (!sameContent) return false;
+                    const sameExactText = String(m.text || '').trim() === String(newMsg.text || '').trim();
+                    if (!sameExactText) return false;
                     const mTime = m.timestamp ? new Date(m.timestamp).getTime() : 0;
-                    return Math.abs(nowMs - mTime) < 10 * 60 * 1000;
+                    return Math.abs(nowMs - mTime) < 2 * 60 * 1000;
                 });
                 if (isDuplicate) continue;
                 const existingParts = Array.isArray(existing.participants) ? existing.participants : [];
