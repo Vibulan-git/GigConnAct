@@ -4610,6 +4610,25 @@ exports.createPlatformInquiry = functions
                 }
             }
 
+            // Admin-Info an info@gigconnact.de bei jeder neuen direkten Anfrage
+            const directionLabel = initiatedBy === 'musician' ? 'Musiker → Veranstalter' : 'Veranstalter → Musiker';
+            await sendEmail({
+                to: 'info@gigconnact.de',
+                skipMirror: true,
+                subject: `[NEUE ANFRAGE – ${directionLabel}] ${musContact.actName} ↔ ${eventName}`,
+                html: `
+                    <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                        <h2 style="color: #7c3aed; margin-top: 0;">Neue direkte Anfrage gesendet 📩</h2>
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+                            <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 160px;"><strong>Richtung:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>${directionLabel}</strong></td></tr>
+                            <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Musiker:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${musContact.actName} (${musContact.email || '—'})</td></tr>
+                            <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Veranstalter / Event:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${orgContact.name} – „${eventName}“${eventLocation ? ` (${eventLocation})` : ''} (${orgContact.email || '—'})</td></tr>
+                            <tr><td style="padding: 8px 0; color: #64748b;"><strong>Mediation ID:</strong></td><td style="padding: 8px 0;">${mediationId}</td></tr>
+                        </table>
+                    </div>
+                `
+            });
+
             return { success: true, mediationId, status: 'requested', alreadyExists: false };
         } catch (error) {
             if (error instanceof functions.https.HttpsError) throw error;
@@ -4804,6 +4823,31 @@ exports.respondToPlatformInquiry = functions
                         `
                     });
                 }
+
+                // Admin-Info an info@gigconnact.de bei jeder abgelehnten Anfrage
+                const declineSourceLabel = (med.autoDispatched || med.autoDispatchedByMusician) ? 'Kontaktvermittlungsservice' : 'Direkte Anfrage';
+                const declinerLabel = med.initiatedBy === 'musician'
+                    ? `Veranstalter: ${orgContact.name} (${orgContact.email || '—'})`
+                    : `Musiker: ${musContact.actName} (${musContact.email || '—'})`;
+                const senderDeclinedLabel = med.initiatedBy === 'musician'
+                    ? `Musiker: ${musContact.actName} (${musContact.email || '—'})`
+                    : `Veranstalter: ${orgContact.name} (${orgContact.email || '—'})`;
+                await sendEmail({
+                    to: 'info@gigconnact.de',
+                    skipMirror: true,
+                    subject: `[ANFRAGE ABGELEHNT – ${declineSourceLabel.toUpperCase()}] ${musContact.actName} ↔ ${med.eventName || evt.name || 'Event'}`,
+                    html: `
+                        <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                            <h2 style="color: #dc2626; margin-top: 0;">Anfrage abgelehnt ❌</h2>
+                            <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+                                <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 170px;"><strong>Herkunft:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>${declineSourceLabel}</strong></td></tr>
+                                <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Anfrage von:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${senderDeclinedLabel}</td></tr>
+                                <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Abgelehnt von:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${declinerLabel}</td></tr>
+                                <tr><td style="padding: 8px 0; color: #64748b;"><strong>Event:</strong></td><td style="padding: 8px 0;">${med.eventName || evt.name || '—'}${med.eventDate ? ` (${med.eventDate})` : ''}</td></tr>
+                            </table>
+                        </div>
+                    `
+                });
 
                 return { success: true, status: 'declined' };
             }
@@ -5432,6 +5476,21 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
                                 `
                             });
                         }
+
+                        await sendEmail({
+                            to: 'info@gigconnact.de',
+                            skipMirror: true,
+                            subject: `[NEUE ANFRAGE – VERANSTALTER → MUSIKER (PASSWORTLOS)] ${nameRaw} → ${musContact.actName}`,
+                            html: `
+                                <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                                    <h2 style="color: #2563eb; margin-top: 0;">Neue direkte Anfrage (passwortlos) 📩</h2>
+                                    <p><strong>Veranstalter:</strong> ${nameRaw} (${emailRaw})</p>
+                                    <p><strong>Event:</strong> ${eventTitle} (${eventRecord.location || '—'})</p>
+                                    <p><strong>Angefragter Musiker:</strong> ${musContact.actName} (${musContact.email || '—'})</p>
+                                    <p><strong>Mediation ID:</strong> ${createdMediationId}</p>
+                                </div>
+                            `
+                        });
                     }
                 }
             }
@@ -5591,6 +5650,26 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
         } catch (mailErr) {
             console.warn(`Auto-dispatch email failed for musician ${mus.id}:`, mailErr.message);
         }
+    }
+
+    if (dispatchedMusicianIds.length > 0) {
+        const dispatchedSummary = selected
+            .filter(item => dispatchedMusicianIds.includes(item.mus.id))
+            .map(item => `<li><strong>${item.mus.name || item.mus.title || item.mus.id}</strong> (${item.score}% Score)</li>`)
+            .join('');
+        await sendEmail({
+            to: 'info@gigconnact.de',
+            skipMirror: true,
+            subject: `[VERMITTLUNGSANFRAGEN GESENDET – WELLE ${waveNumber}] ${eventTitle} → ${dispatchedMusicianIds.length} Musiker`,
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                    <h2 style="color: #2563eb; margin-top: 0;">Kontaktvermittlungsservice für Veranstalter – Welle ${waveNumber} 📩</h2>
+                    <p><strong>Event:</strong> ${eventTitle}${eventRecord.location ? ` (${eventRecord.location})` : ''}</p>
+                    <p><strong>Automatisch angefragte Musiker (${dispatchedMusicianIds.length}):</strong></p>
+                    <ul>${dispatchedSummary}</ul>
+                </div>
+            `
+        }).catch(() => {});
     }
 
     return {
@@ -6060,6 +6139,26 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
         } catch (mailErr) {
             console.warn(`Musician autopilot email failed for event ${evt.id}:`, mailErr.message);
         }
+    }
+
+    if (dispatchedEventIds.length > 0) {
+        const dispatchedSummary = selected
+            .filter(item => dispatchedEventIds.includes(item.evt.id))
+            .map(item => `<li><strong>${item.evt.name || item.evt.title || item.evt.id}</strong>${item.evt.location ? ` (${item.evt.location})` : ''} – ${item.score}% Score</li>`)
+            .join('');
+        await sendEmail({
+            to: 'info@gigconnact.de',
+            skipMirror: true,
+            subject: `[VERMITTLUNGSANFRAGEN GESENDET – MUSIKER] ${musicianName} → ${dispatchedEventIds.length} Events`,
+            html: `
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                    <h2 style="color: #7c3aed; margin-top: 0;">Kontaktvermittlungsservice für Musiker – Anfragen gesendet 📩</h2>
+                    <p><strong>Musiker:</strong> ${musicianName}</p>
+                    <p><strong>Automatisch angefragte Events (${dispatchedEventIds.length}):</strong></p>
+                    <ul>${dispatchedSummary}</ul>
+                </div>
+            `
+        }).catch(() => {});
     }
 
     return {

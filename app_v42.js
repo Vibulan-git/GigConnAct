@@ -50,16 +50,12 @@ window.regMediaActiveUploads = window.regMediaActiveUploads || [];
 
 window.registrationMedia = window.registrationMedia || {
     musician: {
-        photos: [
-            'https://picsum.photos/id/453/400/300'
-        ],
+        photos: [],
         videos: [],
         audios: []
     },
     organizer: {
-        photos: [
-            'https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80'
-        ],
+        photos: [],
         videos: [],
         audios: []
     }
@@ -143,6 +139,9 @@ window.updateRegMediaPreview = function(role) {
                     </div>
                 `;
             }).join('');
+    }
+    if (typeof window.__regWizardSyncMediaNextLabel === 'function') {
+        window.__regWizardSyncMediaNextLabel();
     }
 };
 
@@ -9014,12 +9013,12 @@ function initDualSlider(containerId, minInputId, maxInputId, trackId, displayId,
                 display.textContent = `${minVal.toFixed(1).replace('.', ',')} - ${maxVal.toFixed(1).replace('.', ',')} Std.`;
             } else if (unit === 'Personen') {
                 if (maxVal >= 500) {
-                    display.textContent = `${minVal} - 500+`;
+                    display.textContent = `${minVal} - 500+ Personen`;
                 } else {
-                    display.textContent = `${minVal} - ${maxVal}`;
+                    display.textContent = `${minVal} - ${maxVal} Personen`;
                 }
             } else {
-                display.textContent = `${minVal} - ${maxVal} ${unit}`;
+                display.textContent = `${minVal} - ${maxVal}${unit ? ' ' + unit : ''}`;
             }
         }
     }
@@ -18896,7 +18895,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
 
                     <!-- 12. Beschreibung -->
                     <div class="form-group">
-                        <label>Erzähle kurz etwas über das Event</label>
+                        <label>Beschreibung des Events</label>
                         <textarea name="orgDescription" class="input-field" rows="3" style="resize:vertical;" maxlength="500" required>${eventObj?.description || ''}</textarea>
                     </div>
 
@@ -19784,12 +19783,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
     if (!window.registrationMedia) {
         window.registrationMedia = {
             musician: {
-                photos: ['https://picsum.photos/id/453/400/300'],
+                photos: [],
                 videos: [],
                 audios: []
             },
             organizer: {
-                photos: ['https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80'],
+                photos: [],
                 videos: [],
                 audios: []
             }
@@ -20291,7 +20290,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 12. Beschreibung -->
                         <div class="form-group">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <label>Erzähle kurz etwas über das Event</label>
+                                <label>Beschreibung des Events</label>
                                 <span id="org-desc-char-counter" style="font-size:0.75rem; color:var(--text-muted);">0 / 500</span>
                             </div>
                             <textarea name="orgDescription" id="textarea-org-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Wir feiern unsere Hochzeit im Sommer mit ca. 100 Gästen und suchen eine Live-Band für die Party am Abend..."></textarea>
@@ -20326,8 +20325,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     <div class="form-group hidden" id="reg-organizer-type-container">
                         <label>Veranstalter-Typ</label>
                         <select name="organizerType" id="reg-org-type-select" class="input-field" style="width: 100%; box-sizing: border-box; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
-                            <option value="" disabled selected>Veranstalter-Typ auswählen</option>
-                            <option value="Privater Veranstalter">Privater Veranstalter</option>
+                            <option value="Privater Veranstalter" selected>Privater Veranstalter</option>
                             <option value="Event-Agentur">Event-Agentur</option>
                             <option value="Hochzeitsplaner">Hochzeitsplaner</option>
                             <option value="Eventlocation">Eventlocation</option>
@@ -20503,12 +20501,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (!window.registrationMedia) {
                 window.registrationMedia = {
                     musician: {
-                        photos: ['https://picsum.photos/id/453/400/300'],
+                        photos: [],
                         videos: [],
                         audios: []
                     },
                     organizer: {
-                        photos: ['https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80'],
+                        photos: [],
                         videos: [],
                         audios: []
                     }
@@ -22109,7 +22107,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
             makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
-            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Worum geht es beim Event?');
+            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Was ist dir wichtig beim Event?');
 
             makeStep('org-media', 'organizer', [
                 fgOf('#reg-organizer-photos-preview')
@@ -22146,6 +22144,22 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 return r === 'common' || r === selectedRole;
             });
         }
+
+        function updateMediaNextLabel(stepEl) {
+            if (!stepEl || (stepEl.dataset.stepKey !== 'mus-media' && stepEl.dataset.stepKey !== 'org-media')) return;
+            const roleKey = stepEl.dataset.stepKey === 'org-media' ? 'organizer' : 'musician';
+            const mediaBucket = (window.registrationMedia && window.registrationMedia[roleKey]) || {};
+            const anyMedia = Boolean(
+                (Array.isArray(mediaBucket.photos) && mediaBucket.photos.length > 0) ||
+                (Array.isArray(mediaBucket.videos) && mediaBucket.videos.length > 0) ||
+                (Array.isArray(mediaBucket.audios) && mediaBucket.audios.length > 0)
+            );
+            btnNext.innerHTML = anyMedia ? 'Weiter' : 'Überspringen';
+        }
+        window.__regWizardSyncMediaNextLabel = () => {
+            const steps = getActiveSteps();
+            updateMediaNextLabel(steps[currentStepIdx]);
+        };
 
         function updateSocialNextLabel(stepEl) {
             if (!stepEl || stepEl.dataset.stepKey !== 'mus-social') return;
@@ -22218,6 +22232,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             if (!isLast) {
                 if (activeStep && activeStep.dataset.stepKey === 'mus-social') {
                     updateSocialNextLabel(activeStep);
+                } else if (activeStep && (activeStep.dataset.stepKey === 'mus-media' || activeStep.dataset.stepKey === 'org-media')) {
+                    updateMediaNextLabel(activeStep);
                 } else {
                     btnNext.innerHTML = 'Weiter';
                 }
@@ -26299,7 +26315,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <!-- 12. Beschreibung -->
                     <div class="form-group">
                         <div style="display:flex; justify-content:space-between; align-items:center;">
-                            <label>Erzähle kurz etwas über das Event</label>
+                            <label>Beschreibung des Events</label>
                             <span id="org-desc-char-counter" style="font-size:0.75rem; color:var(--text-muted);">0 / 500</span>
                         </div>
                         <textarea name="orgDescription" id="textarea-org-desc" class="input-field" rows="3" maxlength="500" placeholder="Erzähle kurz etwas über das Event..." required></textarea>
@@ -26333,8 +26349,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <div class="form-group" id="reg-organizer-type-container">
                         <label>Veranstalter-Typ</label>
                         <select name="organizerType" id="reg-org-type-select" class="input-field" style="width: 100%; box-sizing: border-box; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;" required>
-                            <option value="" disabled selected>Veranstalter-Typ auswählen</option>
-                            <option value="Privater Veranstalter">Privater Veranstalter</option>
+                            <option value="Privater Veranstalter" selected>Privater Veranstalter</option>
                             <option value="Event-Agentur">Event-Agentur</option>
                             <option value="Hochzeitsplaner">Hochzeitsplaner</option>
                             <option value="Eventlocation">Eventlocation</option>
@@ -26694,7 +26709,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-audience': 'Wie viele Gäste erwartest du?',
             'agency-technik': 'Ist Technik vorhanden?',
             'agency-budget': 'Wo liegt dein Budget?',
-            'agency-desc': 'Worum geht es beim Event?',
+            'agency-desc': 'Was ist dir wichtig beim Event?',
             'agency-media': 'Möchtest du Fotos hochladen?',
             'agency-type': 'Welcher Veranstalter-Typ bist du?',
             'agency-target-offers': 'Wie viele Acts dürfen dich kontaktieren?',
@@ -26762,7 +26777,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
         makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
         makeStep('agency-budget', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
-        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Worum geht es beim Event?');
+        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Was ist dir wichtig beim Event?');
         makeStep('agency-media', [fgOf('#reg-organizer-photos-preview')], 'Möchtest du Fotos hochladen?', {
             optional: true
         });
@@ -28336,9 +28351,13 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
     `;
 
     const img = new Image();
-    img.crossOrigin = 'anonymous';
+    let createdBlobUrl = null;
 
     const cleanup = () => {
+        if (createdBlobUrl) {
+            try { URL.revokeObjectURL(createdBlobUrl); } catch (_) {}
+            createdBlobUrl = null;
+        }
         if (modalOverlay.parentElement) {
             modalOverlay.remove();
         }
@@ -28694,7 +28713,15 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
         });
     };
 
+    let cropperTriedCacheBust = false;
     img.onerror = () => {
+        if (!cropperTriedCacheBust && typeof imageSrc === 'string' && /^https?:\/\//i.test(imageSrc)) {
+            cropperTriedCacheBust = true;
+            img.crossOrigin = 'anonymous';
+            const sep = imageSrc.includes('?') ? '&' : '?';
+            img.src = `${imageSrc}${sep}_cb=${Date.now()}`;
+            return;
+        }
         showToast({
             title: "Fehler beim Laden ❌",
             message: "Das Bild konnte für den Zuschnitt nicht geladen werden."
@@ -28703,7 +28730,26 @@ window.openImageCropperModal = function(imageSrc, onCrop, onCancel) {
         if (onCancel) onCancel();
     };
 
-    img.src = imageSrc;
+    if (typeof imageSrc === 'string' && /^https?:\/\//i.test(imageSrc)) {
+        // Fetch via CORS with cache: 'no-store' to avoid Chrome's non-CORS image cache tainting
+        fetch(imageSrc, { mode: 'cors', cache: 'no-store' })
+            .then(resp => {
+                if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                return resp.blob();
+            })
+            .then(blob => {
+                createdBlobUrl = URL.createObjectURL(blob);
+                img.src = createdBlobUrl;
+            })
+            .catch(() => {
+                cropperTriedCacheBust = true;
+                img.crossOrigin = 'anonymous';
+                const sep = imageSrc.includes('?') ? '&' : '?';
+                img.src = `${imageSrc}${sep}_cb=${Date.now()}`;
+            });
+    } else {
+        img.src = imageSrc;
+    }
 };
 
 function validateAndProcessPhoto(file, callback, errorCallback) {
@@ -33213,21 +33259,17 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (mode === 'matches') {
                         if (isMusician) {
                             return `
-                                <div style="font-size: 0.8rem; color: #a16207; background: rgba(250, 204, 21, 0.14); border: 1px solid rgba(234, 179, 8, 0.35); border-radius: 10px; padding: 0.6rem 0.75rem; font-weight: 700; margin-bottom: 0.55rem; text-align: left; line-height: 1.38;">
-                                    <i class="fa-solid fa-handshake"></i> <strong>Match! Der Ball liegt jetzt bei Dir:</strong> Schalte die Kontaktdaten frei (einmalig 6,99 €), um direkt Kontakt aufzunehmen.
-                                </div>
                                 <label onclick="event.stopPropagation();" style="display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem; cursor: pointer; line-height: 1.35; text-align: left;">
                                     <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">
                                     <span>Ich stimme der sofortigen Freischaltung der Kontaktdaten &amp; Chatfunktion zu (Widerrufsrecht erlischt bei Ausführung).</span>
                                 </label>
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #1e293b !important; border: 1px solid #eab308 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
+                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                                 </button>
                             `;
                         }
                         return `
                             <div style="background: rgba(250, 204, 21, 0.14); border: 1.5px solid rgba(234, 179, 8, 0.4); border-radius: 10px; padding: 0.8rem; font-size: 0.82rem; color: var(--text-main); line-height: 1.42; text-align: left;">
-                                <strong style="color: #a16207;"><i class="fa-solid fa-handshake"></i> Match! Der Ball liegt jetzt beim Musiker.</strong><br>
                                 Wir haben <strong>${escapeHtmlSafe(m.musicianName || 'den Musiker')}</strong> benachrichtigt. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und ihr könnt direkt schreiben.
                             </div>
                         `;
@@ -33271,7 +33313,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-paper-plane" style="font-size: 2.2rem; color: ${accentColor}; opacity: 0.7; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine Anfragen</h3>
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Keine Anfragen</h3>
                         <p style="margin: 0 0 1.25rem; color: var(--text-muted); font-size: 0.92rem;">Hier erscheinen alle erhaltenen und gesendeten Anfragen – direkt oder über den Kontaktvermittlungsservice.</p>
                         <button type="button" class="btn btn-primary" onclick="window.location.hash='${marketHash}'" style="background: ${accentGradient}; border: none; padding: 0.75rem 1.4rem; border-radius: 10px; font-weight: 700; cursor: pointer;">${marketLabel}</button>
                     </div>
@@ -33284,7 +33326,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-handshake" style="font-size: 2.2rem; color: #f59e0b; opacity: 0.8; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine offenen Matches</h3>
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Keine Matches</h3>
                         <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Sobald eine Anfrage angenommen wird, erscheint euer Match hier.</p>
                     </div>
                 `;
@@ -33296,7 +33338,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 tabContentHtml = `
                     <div style="text-align: center; padding: 3rem 1.5rem; background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 16px;">
                         <i class="fa-solid fa-unlock-keyhole" style="font-size: 2.2rem; color: #10b981; opacity: 0.8; margin-bottom: 1rem;"></i>
-                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Noch keine abgeschlossenen Kontaktvermittlungen</h3>
+                        <h3 style="margin: 0 0 0.5rem; color: var(--text-main);">Keine Kontakte</h3>
                         <p style="margin: 0; color: var(--text-muted); font-size: 0.92rem;">Nach Freischaltung eines Matches findest du hier alle Kontaktdaten und den Button „Nachricht schreiben“.</p>
                     </div>
                 `;
@@ -34135,7 +34177,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
             makeStep('org-budget', [fgOf('#edit-slider-org-gage-container')], 'Wo liegt dein Budget?');
-            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Worum geht es beim Event?');
+            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Was ist dir wichtig beim Event?');
             makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos hochladen?', {
                 optional: true,
                 hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
