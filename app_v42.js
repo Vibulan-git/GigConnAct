@@ -17838,9 +17838,6 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     } else if (typeof rawTechSource === 'string' && rawTechSource.trim()) {
         currentTechnik = rawTechSource.split(',').map(s => s.trim()).filter(Boolean);
     }
-    if (!musicianObj && currentTechnik.length === 0) {
-        currentTechnik = ['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'];
-    }
     const cleanTechnik = currentTechnik.map(t => t.toLowerCase());
 
     modalWrapper.innerHTML = `
@@ -22432,6 +22429,15 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const steps = getActiveSteps();
             updateMediaNextLabel(steps[currentStepIdx]);
         };
+        allSteps.filter(s => s && (s.dataset.stepKey === 'mus-media' || s.dataset.stepKey === 'org-media')).forEach(mediaStepEl => {
+            try {
+                const mo = new MutationObserver(() => {
+                    const steps = getActiveSteps();
+                    updateMediaNextLabel(steps[currentStepIdx]);
+                });
+                mo.observe(mediaStepEl, { childList: true, subtree: true });
+            } catch (_) {}
+        });
 
         function updateSocialNextLabel(stepEl) {
             if (!stepEl || stepEl.dataset.stepKey !== 'mus-social') return;
@@ -32460,6 +32466,21 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         });
     });
 
+    const musInqMediaStep = steps.find(s => s && s.dataset && s.dataset.stepKey === 'media');
+    if (musInqMediaStep) {
+        try {
+            const mo = new MutationObserver(() => {
+                if (steps[idx]?.dataset?.stepKey === 'media') {
+                    const mMedia = (window.registrationMedia && window.registrationMedia.musician) || {};
+                    const hasDomMedia = musInqMediaStep.querySelectorAll('#reg-mus-photos-preview > *, #reg-mus-videos-preview > *, #reg-mus-audios-preview > *, img, video, audio').length > 0;
+                    const anyMedia = Boolean(hasDomMedia || (mMedia.photos && mMedia.photos.length) || (mMedia.videos && mMedia.videos.length) || (mMedia.audios && mMedia.audios.length));
+                    btnNext.innerHTML = anyMedia ? 'Weiter' : 'Überspringen';
+                }
+            });
+            mo.observe(musInqMediaStep, { childList: true, subtree: true });
+        } catch (_) {}
+    }
+
     const hidePhoneChk = form.querySelector('#chk-mus-inq-hide-phone');
     if (hidePhoneChk && form.elements.phone) {
         hidePhoneChk.addEventListener('change', () => {
@@ -34678,12 +34699,25 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (isEditMode && hasEdits) {
                 btnNext.innerHTML = 'Speichern';
             } else if (!isEditMode && (stepKey === 'org-media' || stepKey === 'mus-media')) {
-                const previewEl = activeStep ? activeStep.querySelector('#event-modal-photos-preview, #modal-photos-preview') : null;
-                const hasAnyMedia = previewEl ? previewEl.querySelectorAll('img, video, audio').length > 0 : false;
+                const mediaItems = activeStep
+                    ? activeStep.querySelectorAll('#event-modal-photos-preview > *, #modal-photos-preview > *, #modal-videos-preview > *, #modal-audios-preview > *, img, video, audio')
+                    : [];
+                const hasAnyMedia = mediaItems.length > 0;
                 btnNext.innerHTML = hasAnyMedia ? 'Weiter' : 'Überspringen';
             } else {
                 btnNext.innerHTML = 'Weiter';
             }
+        }
+
+        if (!isEditMode) {
+            stepEls.filter(s => s && (s.dataset.stepKey === 'org-media' || s.dataset.stepKey === 'mus-media')).forEach(mediaStepEl => {
+                try {
+                    const mo = new MutationObserver(() => {
+                        syncNextButtonLabel();
+                    });
+                    mo.observe(mediaStepEl, { childList: true, subtree: true });
+                } catch (_) {}
+            });
         }
 
         function markFormDirty() {
