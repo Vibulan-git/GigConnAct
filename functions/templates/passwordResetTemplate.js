@@ -25,7 +25,7 @@ module.exports = function getPasswordResetEmailHtml({ link, name, role }) {
                 Falls du diese Anfrage nicht gestellt hast, kannst du diese E-Mail einfach ignorieren. Dein Passwort bleibt unverändert.
             </p>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-            <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
+            <p style="font-size: 0.8rem; color: #a0aec0; text-align: center;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</p>
         </div>
     `;
 };

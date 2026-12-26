@@ -3536,6 +3536,11 @@ class StateManager {
                             this.authInitialized = true;
                             this.notify();
                         } else {
+                            if (this.currentUser && this.currentUser.id) {
+                                this.authInitialized = true;
+                                this.notify();
+                                return;
+                            }
                             if (window.isSignInLinkProcessing || window.isRegisteringRedirecting || window.isPaymentSuccessPending || window.location.hash.includes('payment=success') || window.location.search.includes('payment=success')) {
                                 console.log("Auth redirect or payment success pending: waiting to finalize user document.");
                                 this.authInitialized = true;
@@ -3566,6 +3571,7 @@ class StateManager {
                             } else {
                                 setTimeout(() => {
                                     if (typeof auth !== 'undefined' && !auth.currentUser) return;
+                                    if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) return;
                                     if (window.isSignInLinkProcessing || window.isRegisteringRedirecting || window.isPaymentSuccessPending || window.location.hash.includes('payment=success') || window.location.search.includes('payment=success')) {
                                         return;
                                     }
@@ -3666,6 +3672,11 @@ class StateManager {
                                 this.authInitialized = true;
                                 this.notify();
                             } else {
+                                if ((this.currentUser && this.currentUser.id) || window.isSignInLinkProcessing || window.isRegisteringRedirecting || window.isPaymentSuccessPending) {
+                                    this.authInitialized = true;
+                                    this.notify();
+                                    return;
+                                }
                                 window.googleRegistrationUser = firebaseUser;
                                 const registerForm = document.getElementById('auth-register-form');
                                 const modalWrapper = document.getElementById('modal-container');
@@ -10374,20 +10385,20 @@ function renderMarket(container, type, onNavigate) {
             if (display) {
                 if (isPrice) {
                     if (maxVal >= 5000) {
-                        display.textContent = `${minVal.toLocaleString('de-DE')} - 5.000+`;
+                        display.textContent = `${minVal.toLocaleString('de-DE')} - 5.000+ €`;
                     } else {
-                        display.textContent = `${minVal.toLocaleString('de-DE')} - ${maxVal.toLocaleString('de-DE')}`;
+                        display.textContent = `${minVal.toLocaleString('de-DE')} - ${maxVal.toLocaleString('de-DE')} €`;
                     }
                 } else if (unit === 'Std.') {
-                    display.textContent = `${minVal.toFixed(1).replace('.', ',')} - ${maxVal.toFixed(1).replace('.', ',')}`;
+                    display.textContent = `${minVal.toFixed(1).replace('.', ',')} - ${maxVal.toFixed(1).replace('.', ',')} Std.`;
                 } else if (unit === 'Personen') {
                     if (maxVal >= 500) {
-                        display.textContent = `${minVal} - 500+`;
+                        display.textContent = `${minVal} - 500+ Personen`;
                     } else {
-                        display.textContent = `${minVal} - ${maxVal}`;
+                        display.textContent = `${minVal} - ${maxVal} Personen`;
                     }
                 } else {
-                    display.textContent = `${minVal} - ${maxVal} ${unit}`;
+                    display.textContent = `${minVal} - ${maxVal}${unit ? ' ' + unit : ''}`;
                 }
             }
         }
@@ -12999,7 +13010,7 @@ function getFilteredAnalyticsRevenue() {
 
     const allRevItems = [];
 
-    // 1. Musiker-Kontaktvermittlungsservice Pakete (S, M, L)
+    // 1. Kontaktvermittlungsservice für Musiker Pakete (S, M, L)
     (data.realMusicians || []).forEach(m => {
         if (!m || !(m.autopilotActive === true || m.autopilotPlan)) return;
         const planCode = normalizePlanCode(m.autopilotPlan);
@@ -13012,7 +13023,7 @@ function getFilteredAnalyticsRevenue() {
         allRevItems.push({
             id: m.id || '',
             sourceKey: planCode === 'S' ? 'pkgS' : (planCode === 'M' ? 'pkgM' : 'pkgL'),
-            sourceLabel: `Paket ${planCode} (Musiker-Kontaktvermittlungsservice)`,
+            sourceLabel: `Paket ${planCode} (Kontaktvermittlungsservice für Musiker)`,
             amountEur: amountEur,
             name: m.name || m.title || 'Musiker',
             eventName: '',
@@ -14035,7 +14046,7 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
 
     const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-    // 1. Musiker-Kontaktvermittlungsservice (Autopilot)
+    // 1. Kontaktvermittlungsservice für Musiker (Autopilot)
     const musicianItems = (data.realMusicians || [])
         .filter(m => m && (m.autopilotActive === true || m.autopilotPlan || m.autopilotValidUntil || m.autopilotStatus))
         .map(m => {
@@ -14113,7 +14124,7 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
             };
         });
 
-    // 2. Veranstalter-Kontaktvermittlungsservice (Auto-Dispatch / Vermittlungs-Events)
+    // 2. Kontaktvermittlungsservice für Veranstalter (Auto-Dispatch / Vermittlungs-Events)
     const organizerItems = (data.events || [])
         .filter(e => e && !e.isDeleted && !e.deleted && (e.autoDispatchEnabled === true || e.autoDispatchStatus || e.isAgencyRequest === true || e.isMediation === true))
         .map(e => {
@@ -17880,7 +17891,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
 
                     <!-- 12. Beschreibung -->
                     <div class="form-group">
-                        <label>Beschreibung</label>
+                        <label>Vorstellung</label>
                         <textarea name="description" class="input-field" rows="3" style="resize:vertical;" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe." required>${musicianObj?.description || ''}</textarea>
                     </div>
 
@@ -17921,37 +17932,37 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     <!-- Social Media & Web Links (Webseite, Instagram, Facebook, YouTube, Spotify, SoundCloud) -->
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite
                         </label>
                         <input type="text" inputmode="url" name="website" data-optional="true" class="input-field" placeholder="https://www.deineband.de" value="${musicianObj?.website || musicianObj?.socialLinks?.website || ''}">
                     </div>
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-brands fa-instagram" style="color: #e1306c; font-size: 1.05rem;"></i> Instagram-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-brands fa-instagram" style="color: #e1306c; font-size: 1.05rem;"></i> Instagram-Seite
                         </label>
                         <input type="text" inputmode="url" name="instagram" data-optional="true" class="input-field" placeholder="https://www.instagram.com/deineband" value="${musicianObj?.instagram || musicianObj?.socialLinks?.instagram || ''}">
                     </div>
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite
                         </label>
                         <input type="text" inputmode="url" name="facebook" data-optional="true" class="input-field" placeholder="https://www.facebook.com/deineband" value="${musicianObj?.facebook || musicianObj?.socialLinks?.facebook || ''}">
                     </div>
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link
                         </label>
                         <input type="text" inputmode="url" name="youtube" data-optional="true" class="input-field" placeholder="https://www.youtube.com/..." value="${musicianObj?.youtube || musicianObj?.socialLinks?.youtube || ''}">
                     </div>
                     <div class="form-group" style="margin-bottom: 1rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-brands fa-spotify" style="color: #1db954; font-size: 1.05rem;"></i> Spotify-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-brands fa-spotify" style="color: #1db954; font-size: 1.05rem;"></i> Spotify-Link
                         </label>
                         <input type="text" inputmode="url" name="spotify" data-optional="true" class="input-field" placeholder="https://open.spotify.com/..." value="${musicianObj?.spotify || musicianObj?.socialLinks?.spotify || ''}">
                     </div>
                     <div class="form-group" style="margin-bottom: 1.2rem;">
                         <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                            <i class="fa-brands fa-soundcloud" style="color: #ff5500; font-size: 1.05rem;"></i> SoundCloud-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                            <i class="fa-brands fa-soundcloud" style="color: #ff5500; font-size: 1.05rem;"></i> SoundCloud-Link
                         </label>
                         <input type="text" inputmode="url" name="soundcloud" data-optional="true" class="input-field" placeholder="https://soundcloud.com/..." value="${musicianObj?.soundcloud || musicianObj?.socialLinks?.soundcloud || ''}">
                     </div>
@@ -20021,7 +20032,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- 12. Beschreibung -->
                         <div class="form-group">
                             <div style="display:flex; justify-content:space-between; align-items:center;">
-                                <label>Beschreibung</label>
+                                <label>Vorstellung</label>
                                 <span id="desc-char-counter" style="font-size:0.75rem; color:var(--text-muted);">0 / 500</span>
                             </div>
                             <textarea name="musDescription" id="textarea-mus-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Wir sind eine 4-köpfige Live-Band mit Pop, Funk und 90er-Klassikern für Hochzeiten und Firmenfeiern..."></textarea>
@@ -20064,37 +20075,37 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         <!-- Social Media & Web Links (Webseite, Instagram, Facebook, YouTube, Spotify, SoundCloud) -->
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-solid fa-globe" style="color: #2563eb; font-size: 1.05rem;"></i> Webseite
                             </label>
                             <input type="text" inputmode="url" name="musWebsite" data-optional="true" class="input-field" placeholder="z. B. https://www.deineband.de">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-brands fa-instagram" style="color: #e1306c; font-size: 1.05rem;"></i> Instagram-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-brands fa-instagram" style="color: #e1306c; font-size: 1.05rem;"></i> Instagram-Seite
                             </label>
                             <input type="text" inputmode="url" name="musInstagram" data-optional="true" class="input-field" placeholder="z. B. https://www.instagram.com/deineband">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-brands fa-youtube" style="color: #ff0000; font-size: 1.05rem;"></i> YouTube-Link
                             </label>
                             <input type="text" inputmode="url" name="musYoutube" data-optional="true" class="input-field" placeholder="z. B. https://www.youtube.com/@deineband">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-brands fa-facebook" style="color: #1877f2; font-size: 1.05rem;"></i> Facebook-Seite
                             </label>
                             <input type="text" inputmode="url" name="musFacebook" data-optional="true" class="input-field" placeholder="z. B. https://www.facebook.com/deineband">
                         </div>
                         <div class="form-group" style="margin-bottom: 1rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-brands fa-spotify" style="color: #1db954; font-size: 1.05rem;"></i> Spotify-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-brands fa-spotify" style="color: #1db954; font-size: 1.05rem;"></i> Spotify-Link
                             </label>
                             <input type="text" inputmode="url" name="musSpotify" data-optional="true" class="input-field" placeholder="z. B. https://open.spotify.com/artist/...">
                         </div>
                         <div class="form-group" style="margin-bottom: 1.2rem;">
                             <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem; margin-bottom: 0.3rem;">
-                                <i class="fa-brands fa-soundcloud" style="color: #ff5500; font-size: 1.05rem;"></i> SoundCloud-Link <span style="font-weight: 400; font-size: 0.75rem; color: var(--text-muted);">(optional)</span>
+                                <i class="fa-brands fa-soundcloud" style="color: #ff5500; font-size: 1.05rem;"></i> SoundCloud-Link
                             </label>
                             <input type="text" inputmode="url" name="musSoundcloud" data-optional="true" class="input-field" placeholder="z. B. https://soundcloud.com/deineband">
                         </div>
@@ -20846,20 +20857,20 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
             if (isPrice) {
                 if (maxVal >= 5000) {
-                    display.textContent = `${minVal.toLocaleString('de-DE')} - 5.000+`;
+                    display.textContent = `${minVal.toLocaleString('de-DE')} - 5.000+ €`;
                 } else {
-                    display.textContent = `${minVal.toLocaleString('de-DE')} - ${maxVal.toLocaleString('de-DE')}`;
+                    display.textContent = `${minVal.toLocaleString('de-DE')} - ${maxVal.toLocaleString('de-DE')} €`;
                 }
             } else if (unit === 'Std.') {
-                display.textContent = `${minVal.toFixed(1).replace('.', ',')} - ${maxVal.toFixed(1).replace('.', ',')}`;
+                display.textContent = `${minVal.toFixed(1).replace('.', ',')} - ${maxVal.toFixed(1).replace('.', ',')} Std.`;
             } else if (unit === 'Personen') {
                 if (maxVal >= 500) {
-                    display.textContent = `${minVal} - 500+`;
+                    display.textContent = `${minVal} - 500+ Personen`;
                 } else {
-                    display.textContent = `${minVal} - ${maxVal}`;
+                    display.textContent = `${minVal} - ${maxVal} Personen`;
                 }
             } else {
-                display.textContent = `${minVal} - ${maxVal} ${unit}`;
+                display.textContent = `${minVal} - ${maxVal}${unit ? ' ' + unit : ''}`;
             }
         }
 
@@ -22017,13 +22028,6 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 h4.textContent = questionTitle;
                 stepEl.appendChild(h4);
             }
-            if (opts && opts.optional) {
-                const optWrap = document.createElement('div');
-                optWrap.style.marginBottom = '0.5rem';
-                const pillClass = role === 'organizer' ? 'reg-wizard-optional-pill role-organizer' : 'reg-wizard-optional-pill';
-                optWrap.innerHTML = `<span class="${pillClass}">Optional</span>`;
-                stepEl.appendChild(optWrap);
-            }
             if (opts && opts.hint) {
                 const p = document.createElement('p');
                 p.className = 'reg-wizard-step-hint';
@@ -22061,7 +22065,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-audience', 'musician', [fgOf('#slider-publikum-container')], 'Für wie viele Gäste spielst du?');
             makeStep('mus-technik', 'musician', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', 'musician', [fgOf('#slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Wie würdest du dich beschreiben?');
+            makeStep('mus-desc', 'musician', [fgOf('#textarea-mus-desc')], 'Wie würdest du dich vorstellen?');
 
             makeStep('mus-media', 'musician', [
                 fgOf('#reg-musician-photos-preview'),
@@ -24182,7 +24186,7 @@ function clearAllValidationErrors(form) {
 
 function showValidationError(element, parentSelector, message) {
     if (!element) return;
-    const formGroup = element.closest('.form-group') || element.parentElement;
+    const formGroup = element.closest('.form-group, #reg-privacy-consent-container') || element.parentElement;
     if (!formGroup) return;
     
     // Clear any previous error in this form-group
@@ -25231,7 +25235,7 @@ function renderPostbox(container) {
                                                      <div style="max-width: 85%; padding: 0.55rem 0.75rem; border-radius: 12px; font-size: 0.78rem; line-height: 1.35; ${bubbleStyle} ${radiusStyle}">
                                                          <div style="white-space: pre-wrap; word-break: break-word;">${escapeHtml(m.text)}</div>
                                                          <div style="font-size: 0.6rem; opacity: 0.7; text-align: right; margin-top: 0.25rem;">
-                                                             ${new Date(m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
+                                                             ${m.timestamp ? new Date(m.timestamp).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
                                                          </div>
                                                      </div>
                                                  </div>
@@ -25394,7 +25398,17 @@ function renderPostbox(container) {
                                         <i class="fa-regular fa-paper-plane" style="font-size: 2.5rem; color: var(--border-glass); margin-bottom: 0.8rem;"></i>
                                         <p style="font-size: 0.85rem; margin: 0;">Keine Nachrichten vorhanden. Schreibe eine Nachricht, um das Gespräch zu beginnen!</p>
                                     </div>
-                                ` : (activeChat.messages || []).map(m => {
+                                ` : (activeChat.messages || []).filter((m, idx, arr) => {
+                                    if (!m || idx === 0) return true;
+                                    const prev = arr[idx - 1];
+                                    if (!prev) return true;
+                                    if (m.senderId === 'gigconnact-official' && prev.senderId === 'gigconnact-official' && String(m.text || '').trim() === String(prev.text || '').trim()) {
+                                        const t1 = prev.timestamp ? new Date(prev.timestamp).getTime() : 0;
+                                        const t2 = m.timestamp ? new Date(m.timestamp).getTime() : 0;
+                                        if (Math.abs(t2 - t1) < 10 * 60 * 1000) return false;
+                                    }
+                                    return true;
+                                }).map(m => {
                                     const isSysMsg = m.senderId === 'system';
                                     const isOfficialMsg = m.senderId === 'gigconnact-official';
                                     const isCounterparty = !isSysMsg && !isOfficialMsg && counterpartyId && (m.senderId === counterpartyId);
@@ -25403,7 +25417,7 @@ function renderPostbox(container) {
                                         ? (state.currentUser ? state.currentUser.role : 'musician')
                                         : ((state.currentUser && state.currentUser.role === 'musician') ? 'organizer' : 'musician');
                                     
-                                    const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : '';
+                                    const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
                                     if (isOfficialMsg) {
                                         const rawLines = String(m.text || '')
@@ -27066,7 +27080,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 radius: 500
             };
 
-            // NEU: Vollautomatischer Veranstalter-Kontaktvermittlungsservice (Top-N Auto-Dispatch + 4 Wochen Laufzeit + 7-Tage-Nachrücker)
+            // NEU: Vollautomatischer Kontaktvermittlungsservice für Veranstalter (Top-N Auto-Dispatch + 4 Wochen Laufzeit + 7-Tage-Nachrücker)
             if (!musicianId) {
                 const selectedTargetCount = parseInt(form.querySelector('input[name="targetOfferCount"]:checked')?.value, 10) || 10;
                 const autoFn = firebase.app().functions('europe-west3').httpsCallable('createAutoMatchEventRequest');
@@ -29460,7 +29474,7 @@ function renderDatenschutzPage(container) {
                     Um den Datenschutz unserer Nutzer zu maximieren, gilt folgendes Sichtbarkeits- und Freigabekonzept:
                     <ul style="padding-left: 1.5rem; margin-top: 0.5rem; line-height: 1.6;">
                         <li><strong>Marktplätze (Gig-Markt &amp; Act-Markt):</strong> Auf den Marktplätzen werden ausschließlich die zur Vermittlung erforderlichen Profil- bzw. Eventinformationen (z. B. Künstlername, Fotos, Videos, Hörproben, Beschreibung, Standort/Umkreis, Genres, Gagen-/Budgetrahmen) angezeigt. Private Kontaktdaten (Klarnamen, E-Mail-Adresse, Telefonnummer) werden <strong>nicht</strong> öffentlich angezeigt.</li>
-                        <li><strong>Weitergabe von Kontaktdaten erst nach Freischaltung / Vermittlung:</strong> Die vollständigen Kontaktdaten (Name, E-Mail-Adresse und – sofern vom Nutzer freigegeben – Telefonnummer) werden erst nach beidseitigem Interesse (Match) und erfolgreicher Kontaktfreischaltung durch den Musiker bzw. im Rahmen eines aktiven Musiker-Kontaktvermittlungsservice-Pakets gegenseitig freigegeben und per E-Mail sowie in der Plattform übermittelt.</li>
+                        <li><strong>Weitergabe von Kontaktdaten erst nach Freischaltung / Vermittlung:</strong> Die vollständigen Kontaktdaten (Name, E-Mail-Adresse und – sofern vom Nutzer freigegeben – Telefonnummer) werden erst nach beidseitigem Interesse (Match) und erfolgreicher Kontaktfreischaltung durch den Musiker bzw. im Rahmen eines aktiven Pakets des Kontaktvermittlungsservices für Musiker gegenseitig freigegeben und per E-Mail sowie in der Plattform übermittelt.</li>
                         <li><strong>Kommunikation (Nachrichten):</strong> Die über den Bereich „Nachrichten“ geführten Chatverläufe sind vertraulich und nur für die jeweiligen beiden Kommunikationspartner einsehbar (bei direkten Antworten an den offiziellen GigConnAct-Support-Chat werden diese zur Bearbeitung an den Plattformbetreiber weitergeleitet).</li>
                     </ul>
                 </p>
@@ -29493,7 +29507,7 @@ function renderDatenschutzPage(container) {
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Zahlungsabwicklung (Stripe)</h3>
                 <p>
-                    Für die Abwicklung kostenpflichtiger Leistungen (z. B. einzelne Kontaktfreischaltungen und Musiker-Kontaktvermittlungsservice-Pakete) sowie etwaiger Rückerstattungen nutzen wir den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland; Muttergesellschaft: Stripe, Inc., USA).
+                    Für die Abwicklung kostenpflichtiger Leistungen (z. B. einzelne Kontaktfreischaltungen und Pakete des Kontaktvermittlungsservices für Musiker) sowie etwaiger Rückerstattungen nutzen wir den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland; Muttergesellschaft: Stripe, Inc., USA).
                     Im Rahmen des Bezahlvorgangs werden die von Ihnen angegebenen Zahlungs- und Rechnungsdaten (z. B. Name, E-Mail-Adresse, gewählte Zahlungsmethode, Transaktionsbetrag) direkt an Stripe übermittelt. GigConnAct selbst speichert keine vollständigen Kreditkarten- oder Bankdaten. Die Verarbeitung erfolgt zur Vertragserfüllung gemäß Art. 6 Abs. 1 lit. b DSGVO. Soweit Daten in die USA übertragen werden, ist dies über EU-Standardvertragsklauseln sowie die Zertifizierung nach dem EU-US Data Privacy Framework abgesichert. Weitere Informationen finden Sie in der Datenschutzerklärung von Stripe unter <a href="https://stripe.com/de/privacy" target="_blank" rel="noopener noreferrer" style="color: var(--color-purple); text-decoration: underline;">https://stripe.com/de/privacy</a>.
                 </p>
 
@@ -29584,7 +29598,7 @@ function renderAgbPage(container) {
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Nutzung, Kontaktvermittlungsgebühren &amp; Kontaktvermittlungsservice-Pakete</h2>
                 <p>
-                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des automatischen Veranstalter-Kontaktvermittlungsservices sind für <strong>Veranstalter vollständig kostenlos</strong>.
+                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des automatischen Kontaktvermittlungsservices für Veranstalter sind für <strong>Veranstalter vollständig kostenlos</strong>.
                 </p>
                 <p>
                     (2) <strong>Kostenlose Grundfunktionen für Musiker:</strong> Für Musiker sind die Registrierung, das Erstellen eines Musiker-Profils, das Stöbern auf dem Gig-Markt sowie das Senden und Empfangen von Anfragen bis zum Zustandekommen eines gegenseitigen Matches kostenlos.
@@ -29593,7 +29607,7 @@ function renderAgbPage(container) {
                     (3) <strong>Einzelne Kontaktfreischaltung nach Match (6,99 €):</strong> Entsteht durch beidseitiges Interesse ein Match, kann der Musiker entscheiden, ob er die vollständigen Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) sowie die direkte Chatfunktion gegen eine einmalige Kontaktvermittlungsgebühr von <strong>6,99 €</strong> (inkl. etwaiger gesetzlicher Abgaben, sofern anwendbar) freischalten möchte. Erst mit erfolgreicher Zahlung werden die Kontaktdaten beider Parteien gegenseitig freigegeben.
                 </p>
                 <p>
-                    (4) <strong>Optionaler Musiker-Kontaktvermittlungsservice (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Kontaktvermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
+                    (4) <strong>Optionaler Kontaktvermittlungsservice für Musiker (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Kontaktvermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
                 </p>
                 <ul style="padding-left: 1.25rem; margin: 0.5rem 0 1rem; line-height: 1.75;">
                     <li><strong>Paket S (3 Monate):</strong> <strong>17,99 €</strong> – inklusive bis zu <strong>3</strong> kostenlosen Kontaktvermittlungen.</li>
@@ -29615,7 +29629,7 @@ function renderAgbPage(container) {
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Ablauf der Vermittlung, Anfragen-Limits &amp; Geld-zurück-Garantie</h2>
                 <p>
-                    (1) <strong>Veranstalter-Kontaktvermittlungsservice:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage automatisch an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Kontaktvermittlungsservice in seinem Profil stoppt.
+                    (1) <strong>Kontaktvermittlungsservice für Veranstalter:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage automatisch an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Kontaktvermittlungsservice in seinem Profil stoppt.
                 </p>
                 <p>
                     (2) <strong>Anfragen-Limits:</strong> Zum Schutz vor Überflutung und zur Sicherung der Qualität gelten auf der Plattform Obergrenzen für erhaltene Anfragen (Standard: maximal <strong>100 Anfragen</strong> pro Musiker-Profil und maximal <strong>10 Anfragen</strong> pro Event, sofern vom Veranstalter keine andere Anzahl gewählt wurde).
@@ -29624,7 +29638,7 @@ function renderAgbPage(container) {
                     (3) <strong>Gleichzeitige Marktplatz-Nutzung:</strong> Nutzer des Kontaktvermittlungsservices (sowohl Musiker als auch Veranstalter) können sich jederzeit einloggen, den Status ihrer Anfragen verfolgen und zusätzlich frei auf dem Gig- bzw. Act-Markt stöbern.
                 </p>
                 <p>
-                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entstehen während der gesamten Laufzeit eines gebuchten Musiker-Kontaktvermittlungsservice-Pakets <strong>nicht mindestens eine (1) erfolgreiche Kontaktvermittlung im Paket S, zwei (2) erfolgreiche Kontaktvermittlungen im Paket M bzw. drei (3) erfolgreiche Kontaktvermittlungen im Paket L</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
+                    (4) <strong>Geld-zurück-Garantie für Musiker-Pakete:</strong> Entstehen während der gesamten Laufzeit eines gebuchten Pakets des Kontaktvermittlungsservices für Musiker <strong>nicht mindestens eine (1) erfolgreiche Kontaktvermittlung im Paket S, zwei (2) erfolgreiche Kontaktvermittlungen im Paket M bzw. drei (3) erfolgreiche Kontaktvermittlungen im Paket L</strong>, erstattet GigConnAct den vollen Paketpreis zurück (oder bietet wahlweise eine kostenlose Verlängerung an). Voraussetzung ist, dass das Musiker-Profil während der Laufzeit aktiv, vollständig ausgefüllt und nicht vom Nutzer gelöscht, gesperrt oder vorzeitig eigenständig gestoppt wurde.
                 </p>
                 <p>
                     (5) <strong>Keine Auftrittsgarantie:</strong> Die Kontaktvermittlungsgebühr bzw. der Paketpreis vergütet die technische Vermittlungs- und Kontaktfreischaltungsleistung von GigConnAct. Ein Anspruch auf das Zustandekommen eines konkreten Auftrittsvertrags zwischen Musiker und Veranstalter besteht nicht.
@@ -29660,7 +29674,7 @@ function renderAgbPage(container) {
                     (1) GigConnAct erhebt, speichert und verarbeitet personenbezogene Daten der Nutzer (insbesondere Registrierungs-, Profil-, Event-, Medien-, Kommunikations- und Zahlungsdaten) ausschließlich im Einklang mit den gesetzlichen Datenschutzbestimmungen (insbesondere DSGVO und BDSG) sowie unserer <a href="#/datenschutz" style="color: var(--color-purple); text-decoration: underline;">Datenschutzerklärung</a>.
                 </p>
                 <p>
-                    (2) <strong>Zweckgebundene Weitergabe von Kontaktdaten:</strong> Private Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) werden nicht öffentlich angezeigt. Eine gegenseitige Weitergabe zwischen Musiker und Veranstalter erfolgt ausschließlich zur Vertrags- und Vermittlungsdurchführung, sobald ein gegenseitiges Match vorliegt und die Kontaktfreischaltung durch den Musiker bezahlt wurde bzw. im Rahmen eines aktiven Musiker-Kontaktvermittlungsservice-Pakets erfolgt.
+                    (2) <strong>Zweckgebundene Weitergabe von Kontaktdaten:</strong> Private Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) werden nicht öffentlich angezeigt. Eine gegenseitige Weitergabe zwischen Musiker und Veranstalter erfolgt ausschließlich zur Vertrags- und Vermittlungsdurchführung, sobald ein gegenseitiges Match vorliegt und die Kontaktfreischaltung durch den Musiker bezahlt wurde bzw. im Rahmen eines aktiven Pakets des Kontaktvermittlungsservices für Musiker erfolgt.
                 </p>
                 <p>
                     (3) Nähere Informationen zu Art, Umfang, Speicherdauer, eingesetzten technischen Dienstleistern (wie Google Firebase, Resend und Stripe) sowie Ihren Betroffenenrechten (Auskunft, Löschung, Widerruf) finden Sie jederzeit in unserer <a href="#/datenschutz" style="color: var(--color-purple); text-decoration: underline;">Datenschutzerklärung</a>.
@@ -31674,9 +31688,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8: Beschreibung -->
                     <div class="reg-wizard-step" data-step-key="desc">
-                        <h4 class="reg-wizard-question-title">Wie würdest du dich beschreiben?</h4>
+                        <h4 class="reg-wizard-question-title">Wie würdest du dich vorstellen?</h4>
                         <div class="form-group">
-                            <label>Beschreibung</label>
+                            <label>Vorstellung</label>
                             <textarea name="musDescription" id="textarea-mus-inq-desc" class="input-field" rows="3" maxlength="500" placeholder="z. B. Mit echter Spielfreude, charmanten Moderationen und spontanen Songwünschen sorgen wir für Gänsehaut-Momente und eine volle Tanzfläche – zuverlässig und professionell von der ersten Absprache bis zur Zugabe."></textarea>
                         </div>
                     </div>
@@ -31684,7 +31698,6 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <!-- Step 8b: Fotos, Videos & Hörproben (Optional) -->
                     <div class="reg-wizard-step" data-step-key="media">
                         <h4 class="reg-wizard-question-title">Möchtest du Medien hochladen?</h4>
-                        <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 0.9rem; line-height: 1.4;">
                             Füge Fotos, Videos oder Hörproben hinzu, damit Veranstalter direkt einen Eindruck von dir bekommen. Du kannst Medien auch jederzeit später im Profil ergänzen.
                         </p>
@@ -31720,7 +31733,6 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     <!-- Step 9: Social Media & Webseite (Optional) -->
                     <div class="reg-wizard-step" data-step-key="social">
                         <h4 class="reg-wizard-question-title">Möchtest du Seiten verlinken?</h4>
-                        <div style="margin-bottom: 0.5rem;"><span class="reg-wizard-optional-pill">Optional</span></div>
                         <div class="form-group">
                             <label><i class="fa-solid fa-globe" style="color: #7c3aed;"></i> Webseite</label>
                             <input type="text" inputmode="url" name="musWebsite" class="input-field" placeholder="z. B. https://www.deineband.de">
@@ -31926,7 +31938,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'technik': 'Bringst du Technik mit?',
         'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
-        'desc': 'Wie würdest du dich beschreiben?',
+        'desc': 'Wie würdest du dich vorstellen?',
         'media': 'Möchtest du Medien hochladen?',
         'social': 'Möchtest du Seiten verlinken?',
         'contact': 'Wie lauten deine Kontaktdaten?',
@@ -33659,7 +33671,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         modalContainer.classList.remove('hidden');
     };
 
-    // Musiker-Kontaktvermittlungsservice Modal (S: 3M / 19,99€, M: 6M / 34,99€, L: 12M / 59,99€ + Geld-zurück-Garantie)
+    // Kontaktvermittlungsservice für Musiker Modal (S: 3M / 19,99€, M: 6M / 34,99€, L: 12M / 59,99€ + Geld-zurück-Garantie)
     window.openMusicianAutopilotModal = function() {
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer) return;
@@ -33686,7 +33698,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div style="width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 0.75rem; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);">
                         <i class="fa-solid fa-handshake"></i>
                     </div>
-                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Musiker-Kontaktvermittlungsservice</h2>
+                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Kontaktvermittlungsservice für Musiker</h2>
                     <div style="margin-bottom: 0.45rem;">
                         <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Nicht aktiv</span>
                     </div>
@@ -33786,7 +33798,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 ` : (!isMusician ? `
                     <div style="text-align: center; font-size: 0.86rem; color: #dc2626; font-weight: 600; padding: 0.7rem; background: rgba(239,68,68,0.08); border-radius: 10px;">
-                        Der Musiker-Kontaktvermittlungsservice ist nur für Musiker-Accounts verfügbar.
+                        Der Kontaktvermittlungsservice für Musiker ist nur für Musiker-Accounts verfügbar.
                     </div>
                 ` : (!activeMus ? `
                     <button type="button" id="btn-autopilot-create-profile" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">
@@ -34090,7 +34102,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('mus-audience', [fgOf('#edit-slider-publikum-container')], 'Für wie viele Gäste spielst du?');
             makeStep('mus-technik', [fgOf('#grid-technik')], 'Hast du eigene Technik?');
             makeStep('mus-budget', [fgOf('#edit-slider-gage-container')], 'Wo liegt deine Gage?');
-            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Wie würdest du dich beschreiben?');
+            makeStep('mus-desc', [fgOf('textarea[name="description"]')], 'Wie würdest du dich vorstellen?');
             makeStep('mus-media', [
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
@@ -34109,7 +34121,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 optional: true
             });
         } else {
-            // Exakte Reihenfolge & Fragen wie beim Veranstalter-Kontaktvermittlungsservice
+            // Exakte Reihenfolge & Fragen wie beim Kontaktvermittlungsservice für Veranstalter
             const timeRowEl = form.querySelector('input[name="eventStartTime"]')?.closest('.form-group')?.parentElement || null;
             makeStep('org-name', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', [fgOf('#modal-input-org-location-search')], 'Wo findet dein Event statt?');

@@ -9643,16 +9643,7 @@ body.theme-organizer .tile-type-flag span[style*="color"],
 }
 
 .reg-wizard-optional-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.18rem 0.55rem;
-    border-radius: 999px;
-    background: rgba(124, 58, 237, 0.1);
-    color: #7c3aed;
-    font-size: 0.7rem;
-    font-weight: 700;
-    margin-left: 0.45rem;
-    vertical-align: middle;
+    display: none !important;
 }
 
 .reg-wizard-optional-pill.role-organizer {
@@ -9804,6 +9795,33 @@ form:has(.reg-wizard-step[data-step-key="contact"].is-active) .reg-wizard-nav .b
 form:has(.reg-wizard-step[data-step-key="contact"].is-active) .reg-wizard-nav .btn-wizard-prev {
     padding: 0.54rem 1rem !important;
     font-size: 0.84rem !important;
+}
+
+/* Role-based checkbox accent color (lila für Musiker, blau für Veranstalter) */
+#auth-register-form.role-musician-active input[type="checkbox"],
+.role-musician-active input[type="checkbox"] {
+    accent-color: #7c3aed !important;
+}
+
+#auth-register-form.role-organizer-active input[type="checkbox"],
+.role-organizer-active input[type="checkbox"] {
+    accent-color: #2563eb !important;
+}
+
+#auth-register-form.role-organizer-active #reg-privacy-consent-container a {
+    color: #2563eb !important;
+}
+
+#reg-privacy-consent-container .field-error-message {
+    display: block !important;
+    width: 100% !important;
+    margin-top: 0.45rem !important;
+    padding: 0.45rem 0.65rem !important;
+    border-radius: 8px !important;
+    background: rgba(239, 68, 68, 0.08) !important;
+    border: 1px solid rgba(239, 68, 68, 0.28) !important;
+    line-height: 1.35 !important;
+    font-size: 0.76rem !important;
 }
 
 .auth-tabs.auth-tabs-with-close .auth-tab-btn {

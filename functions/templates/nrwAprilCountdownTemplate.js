@@ -96,7 +96,7 @@ module.exports = function getNrwAprilCountdownEmailHtml({
                 </tr>
                 <tr>
                     <td style="padding: 14px 26px 20px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">
-                        GigConnAct – Deine Kontakte für Live-Musik und Events · <a href="https://www.gigconnact.de/#/agb" style="color: #94a3b8; text-decoration: underline;">AGB &amp; Teilnahmebedingungen</a>
+                        GigConnAct<br>Deine Kontakte für Live-Musik und Events · <a href="https://www.gigconnact.de/#/agb" style="color: #94a3b8; text-decoration: underline;">AGB &amp; Teilnahmebedingungen</a>
                     </td>
                 </tr>
             </table>

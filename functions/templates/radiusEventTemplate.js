@@ -184,7 +184,7 @@ module.exports = function getRadiusEventEmailHtml({ userName, matches }) {
             </div>
             
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-            <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
+            <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</p>
         </div>
     `;
 };

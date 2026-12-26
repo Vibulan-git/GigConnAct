@@ -242,7 +242,7 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
                 ${listHtml}
             </div>
             <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-            <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">GigConnAct – Deine Kontakte für Live-Musik und Events</p>
+            <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</p>
             <p data-gigconnact-unsub="true" style="font-size: 0.72rem; color: #94a3b8; text-align: center; margin-top: 10px; font-family: Arial, sans-serif; line-height: 1.6;">
                 Du möchtest diese täglichen Updates nicht mehr erhalten?
                 <a href="${unsubscribeUrl || 'https://gigconnact.de/#/settings'}" style="color: ${themeColor}; text-decoration: underline;">Mit 1 Klick abbestellen</a>
