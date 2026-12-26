@@ -8448,11 +8448,67 @@ window.closeMarketWelcomeOverlay = function() {
     }
 };
 
+window.isUserLoggedInForRaffleGuard = function() {
+    if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) {
+        return true;
+    }
+    try {
+        if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
+            return true;
+        }
+    } catch (_) {}
+    return false;
+};
+
+window.isBlockingModalOpenForRaffle = function() {
+    const modalContainer = document.getElementById('modal-container');
+    if (modalContainer && !modalContainer.classList.contains('hidden')) {
+        const style = window.getComputedStyle ? window.getComputedStyle(modalContainer) : null;
+        if (!style || style.display !== 'none') return true;
+    }
+    if (document.getElementById('modal-item-detail')) return true;
+    if (document.getElementById('image-cropper-modal-overlay')) return true;
+    if (document.querySelector('.custom-video-modal-overlay')) return true;
+
+    const activeOverlays = document.querySelectorAll('.modal-overlay:not(.hidden), [role="dialog"]');
+    for (let i = 0; i < activeOverlays.length; i++) {
+        const el = activeOverlays[i];
+        if (!el || el.id === 'market-welcome-overlay') continue;
+        if (el.classList.contains('hidden')) continue;
+        const style = window.getComputedStyle ? window.getComputedStyle(el) : null;
+        if (!style || (style.display !== 'none' && style.visibility !== 'hidden')) {
+            return true;
+        }
+    }
+    return false;
+};
+
 window.isCurrentlyOnGigMarket = function() {
+    if (window.isUserLoggedInForRaffleGuard()) return false;
     const hash = window.location.hash || '';
     const isEventsHash = hash.startsWith('#/events') || hash.startsWith('#events');
     const isFav = hash.includes('fav=true');
-    return Boolean(isEventsHash && !isFav && document.getElementById('market-items-grid'));
+    if (!isEventsHash || isFav) return false;
+    if (!document.getElementById('market-items-grid')) return false;
+    if (window.isBlockingModalOpenForRaffle()) return false;
+    return true;
+};
+
+window.ensureGigMarketRaffleModalObserver = function() {
+    if (window._gigMarketRaffleModalObserver || typeof MutationObserver === 'undefined') return;
+    const modalContainer = document.getElementById('modal-container');
+    if (!modalContainer) return;
+    window._gigMarketRaffleModalObserver = new MutationObserver(() => {
+        if (!modalContainer.classList.contains('hidden')) {
+            window.cancelGigMarketRaffleTimer();
+        } else if (window.isCurrentlyOnGigMarket()) {
+            window.scheduleGigMarketRaffleTimer();
+        }
+    });
+    window._gigMarketRaffleModalObserver.observe(modalContainer, {
+        attributes: true,
+        attributeFilter: ['class']
+    });
 };
 
 window.cancelGigMarketRaffleTimer = function() {
@@ -8464,7 +8520,8 @@ window.cancelGigMarketRaffleTimer = function() {
 };
 
 window.scheduleGigMarketRaffleTimer = function() {
-    if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) {
+    window.ensureGigMarketRaffleModalObserver();
+    if (!window.isCurrentlyOnGigMarket()) {
         window.cancelGigMarketRaffleTimer();
         return;
     }
@@ -8474,7 +8531,6 @@ window.scheduleGigMarketRaffleTimer = function() {
     if (window._gigMarketRaffleTimer) return;
     window._gigMarketRaffleTimer = setTimeout(() => {
         window._gigMarketRaffleTimer = null;
-        if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) return;
         if (!window.isCurrentlyOnGigMarket()) return;
         const welcomeOpen = document.getElementById('market-welcome-overlay');
         if (welcomeOpen) {
@@ -8486,7 +8542,7 @@ window.scheduleGigMarketRaffleTimer = function() {
 };
 
 window.showGigMarketRaffleOverlay = function() {
-    if (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.id) return;
+    if (!window.isCurrentlyOnGigMarket()) return;
     try {
         if (sessionStorage.getItem('gigconnact_gig_raffle_shown') === '1') return;
         sessionStorage.setItem('gigconnact_gig_raffle_shown', '1');
@@ -19572,6 +19628,9 @@ function formatAvailability(availability) {
 
 // Modal Controllers
 function showModal(type, onSuccessCallback, defaultRole) {
+    if (typeof window.cancelGigMarketRaffleTimer === 'function') {
+        window.cancelGigMarketRaffleTimer();
+    }
     const modalWrapper = document.getElementById('modal-container');
     if (!modalWrapper) return;
 
@@ -19592,6 +19651,9 @@ function closeModal() {
     if (modalWrapper) {
         modalWrapper.classList.add('hidden');
         modalWrapper.innerHTML = '';
+    }
+    if (typeof window.scheduleGigMarketRaffleTimer === 'function' && typeof window.isCurrentlyOnGigMarket === 'function' && window.isCurrentlyOnGigMarket()) {
+        window.scheduleGigMarketRaffleTimer();
     }
 }
 
