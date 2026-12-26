@@ -2736,10 +2736,11 @@ class StateManager {
                 const parsedMus = JSON.parse(storedMusicians);
                 this.musicians = (Array.isArray(parsedMus) ? parsedMus : []).filter(m => m && (!this.deletedMusicianIds || !this.deletedMusicianIds.has(m.id)));
             }
-            const userKey = 'gyg_read_chats_' + (this.currentUser ? this.currentUser.id : 'anon');
-            const storedRead = localStorage.getItem(userKey) || localStorage.getItem('GigConnAct_read_chats');
+            const userKey = this.currentUser && this.currentUser.id ? ('gyg_read_chats_' + this.currentUser.id) : null;
+            const storedRead = userKey ? localStorage.getItem(userKey) : null;
             const parsed = storedRead ? JSON.parse(storedRead) : {};
             this.readChats = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            this._readChatsOwnerId = this.currentUser ? this.currentUser.id : null;
         } catch (e) {
             console.warn("Failed to hydrate StateManager from localStorage cache:", e);
             this.readChats = {};
@@ -4326,10 +4327,11 @@ class StateManager {
         }
 
         try {
-            const userKey = 'gyg_read_chats_' + (this.currentUser ? this.currentUser.id : 'anon');
-            const storedRead = localStorage.getItem(userKey) || localStorage.getItem('GigConnAct_read_chats');
+            const userKey = this.currentUser && this.currentUser.id ? ('gyg_read_chats_' + this.currentUser.id) : null;
+            const storedRead = userKey ? localStorage.getItem(userKey) : null;
             const parsed = storedRead ? JSON.parse(storedRead) : {};
             this.readChats = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            this._readChatsOwnerId = this.currentUser ? this.currentUser.id : null;
         } catch (e) {
             this.readChats = {};
         }
@@ -4491,8 +4493,13 @@ class StateManager {
             localStorage.setItem('GigConnAct_musicians', JSON.stringify(this.musicians));
             localStorage.setItem('GigConnAct_events', JSON.stringify(this.events));
             localStorage.setItem('GigConnAct_chats', JSON.stringify(this.chats));
-            localStorage.setItem('GigConnAct_read_chats', JSON.stringify(this.readChats));
-            if (this.currentUser) {
+            if (this.currentUser && this.currentUser.id) {
+                if (this._readChatsOwnerId !== this.currentUser.id) {
+                    const userStoredRead = localStorage.getItem('gyg_read_chats_' + this.currentUser.id);
+                    const parsedUserRead = userStoredRead ? JSON.parse(userStoredRead) : {};
+                    this.readChats = (parsedUserRead && typeof parsedUserRead === 'object' && !Array.isArray(parsedUserRead)) ? parsedUserRead : {};
+                    this._readChatsOwnerId = this.currentUser.id;
+                }
                 localStorage.setItem('gyg_read_chats_' + this.currentUser.id, JSON.stringify(this.readChats));
             }
             localStorage.setItem('GigConnAct_interests', JSON.stringify(this.interests || []));
@@ -5343,10 +5350,13 @@ class StateManager {
         this.currentUser = null;
         this.activeEventId = null;
         this.activeMusicianId = null;
+        this.readChats = {};
+        this._readChatsOwnerId = null;
         try {
             localStorage.removeItem('GigConnAct_current_user');
             localStorage.removeItem('GigConnAct_active_event_id');
             localStorage.removeItem('GigConnAct_active_musician_id');
+            localStorage.removeItem('GigConnAct_read_chats');
         } catch (e) {}
         this.saveState();
         this.notify();
