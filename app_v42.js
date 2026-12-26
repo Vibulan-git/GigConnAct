@@ -33082,7 +33082,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const origHtml = btnEl ? btnEl.innerHTML : '';
         if (btnEl) {
             btnEl.disabled = true;
-            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung zu Stripe...';
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung zur Bezahlung...';
         }
 
         try {
