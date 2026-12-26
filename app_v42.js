@@ -33954,7 +33954,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 }
                 return;
             }
-            if (typeof showMusicianModal === 'function') showMusicianModal(null);
+            if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('musician');
+            else if (typeof showMusicianModal === 'function') showMusicianModal(null);
         } else {
             if (u.role !== 'organizer') {
                 if (typeof showToast === 'function') {
@@ -33962,7 +33963,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 }
                 return;
             }
-            if (typeof showEventModal === 'function') showEventModal(null);
+            if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('event');
+            else if (typeof showEventModal === 'function') showEventModal(null);
         }
     };
 
