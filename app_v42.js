@@ -4664,13 +4664,66 @@ class StateManager {
         }
     }
 
-    isChatUnread(chat) {
-        try {
-            if (!this.currentUser) return false;
-            if (!chat || typeof chat !== 'object') return false;
-            if (chat.deleted || chat.isDeleted) return false;
+    getScopedMessagesForChat(chat) {
+        let messages = [];
+        if (Array.isArray(chat.messages)) {
+            messages = chat.messages;
+        } else if (chat.messages && typeof chat.messages === 'object') {
+            messages = Object.values(chat.messages);
+        }
+        const participants = Array.isArray(chat.participants)
+            ? chat.participants
+            : (chat.participants && typeof chat.participants === 'object' ? Object.keys(chat.participants) : []);
+        const isOfficialGcaChat = Boolean(chat.isGigConnActOfficial || participants.includes('gigconnact-official') || (chat.id && String(chat.id).startsWith('chat_gigconnact_')));
+        if (!isOfficialGcaChat || !this.currentUser || ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
+            return messages;
+        }
 
-            // Normalize participants to array
+        const u = this.currentUser;
+        const isMusician = u.role === 'musician';
+        const ownProfiles = isMusician
+            ? (this.musicians || []).filter(m => m && !m.isDemo && !m.isDeleted && (m.creatorId === u.id || (u.profileId && m.id === u.profileId) || (u.email && m.email === u.email)))
+            : (this.events || []).filter(e => e && !e.isDemo && !e.isDeleted && (e.creatorId === u.id || (u.profileId && e.id === u.profileId) || (u.email && (e.email === u.email || e.clientEmail === u.email))));
+        const activeId = isMusician
+            ? (this.activeMusicianId || (ownProfiles[0] ? ownProfiles[0].id : u.profileId))
+            : (this.activeEventId || (ownProfiles[0] ? ownProfiles[0].id : u.profileId));
+        const activeObj = ownProfiles.find(p => p && p.id === activeId) || null;
+        const activeNameLower = activeObj && (activeObj.name || activeObj.title) ? String(activeObj.name || activeObj.title).trim().toLowerCase() : '';
+        const otherNamesLower = ownProfiles
+            .filter(p => p && p.id !== activeId)
+            .map(p => String(p.name || p.title || '').trim().toLowerCase())
+            .filter(n => n.length >= 3 && n !== activeNameLower);
+        const createdMs = activeObj && activeObj.createdAt ? new Date(activeObj.createdAt).getTime() : 0;
+        const cutoffMs = createdMs > 0 ? (createdMs - 120000) : 0;
+
+        return messages.filter(m => {
+            if (!m) return false;
+            if (cutoffMs > 0 && m.timestamp && new Date(m.timestamp).getTime() < cutoffMs) {
+                return false;
+            }
+            if (isMusician) {
+                if (m.musicianId) return Boolean(activeId && m.musicianId === activeId);
+            } else {
+                if (m.eventId) return Boolean(activeId && m.eventId === activeId);
+            }
+            // Fallback for older untagged messages: exclude if it mentions another of the user's profiles/events and not the active one
+            if (otherNamesLower.length > 0) {
+                const haystack = `${String(m.subject || '')} ${String(m.text || '')}`.toLowerCase();
+                const mentionsActive = activeNameLower && activeNameLower.length >= 3 && haystack.includes(activeNameLower);
+                if (!mentionsActive && otherNamesLower.some(on => haystack.includes(on))) {
+                    return false;
+                }
+            }
+            return true;
+        });
+    }
+
+    getUnreadMessageCountForChat(chat) {
+        try {
+            if (!this.currentUser) return 0;
+            if (!chat || typeof chat !== 'object') return 0;
+            if (chat.deleted || chat.isDeleted) return 0;
+
             let participants = [];
             if (Array.isArray(chat.participants)) {
                 participants = chat.participants;
@@ -4678,95 +4731,61 @@ class StateManager {
                 participants = Object.keys(chat.participants);
             }
 
-            // System notifications are not direct chat conversations in the postbox
-            if (participants.includes('system')) {
-                return false;
-            }
+            if (participants.includes('system')) return 0;
+            if (chat.id && chat.id.startsWith('chat_demo_')) return 0;
+            if (!this.chatBelongsToActiveProfile(chat)) return 0;
 
-            // Demo chat: do not count demo chat as unread unless user interacted with it
-            if (chat.id && chat.id.startsWith('chat_demo_')) {
-                return false;
-            }
-
-            // Only count chats that belong to the currently active profile
-            if (!this.chatBelongsToActiveProfile(chat)) {
-                return false;
-            }
-
-            // Gather all participant IDs of the current user (for sender check)
             const userParticipantIds = (typeof this.getUserProfileAndEventIds === 'function')
                 ? this.getUserProfileAndEventIds()
                 : [this.currentUser.id];
 
-            // Normalize messages to array
-            let messages = [];
-            if (Array.isArray(chat.messages)) {
-                messages = chat.messages;
-            } else if (chat.messages && typeof chat.messages === 'object') {
-                messages = Object.values(chat.messages);
-            }
+            const messages = this.getScopedMessagesForChat(chat);
+            if (!messages || messages.length === 0) return 0;
 
-            // Scope official GigConnAct chat messages to the active profile's lifetime (ignore messages from previously deleted profiles)
-            const isOfficialGcaChat = Boolean(chat.isGigConnActOfficial || participants.includes('gigconnact-official') || (chat.id && String(chat.id).startsWith('chat_gigconnact_')));
-            if (isOfficialGcaChat && this.currentUser && !['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
-                const activeObj = this.currentUser.role === 'musician'
-                    ? (this.musicians || []).find(m => m && m.id === this.activeMusicianId)
-                    : (this.events || []).find(e => e && e.id === this.activeEventId);
-                const createdMs = activeObj && activeObj.createdAt ? new Date(activeObj.createdAt).getTime() : 0;
-                if (createdMs > 0) {
-                    const cutoffMs = createdMs - 120000;
-                    messages = messages.filter(m => m && m.timestamp && new Date(m.timestamp).getTime() >= cutoffMs);
-                }
-            }
-
-            if (!messages || messages.length === 0) {
-                return false;
-            }
-
-            const lastMsg = messages[messages.length - 1];
-            if (!lastMsg || typeof lastMsg !== 'object') {
-                return false;
-            }
-
-            // If the last message was sent by the current user, chat is not unread.
-            // System unlock notices on newly unlocked mediation chats SHOULD count as unread until opened.
-            if (lastMsg.senderId && userParticipantIds.includes(lastMsg.senderId)) {
-                return false;
-            }
-            if (lastMsg.senderId === 'system' && !chat.unlockedByPayment) {
-                return false;
-            }
-
-            // Check if the chat is read based on the last read message timestamp
+            let lastReadMs = 0;
             if (this.readChats && typeof this.readChats === 'object') {
                 if (Array.isArray(this.readChats)) {
-                    return !this.readChats.includes(chat.id);
+                    if (this.readChats.includes(chat.id)) return 0;
+                } else {
+                    const lastReadTime = this.readChats[chat.id];
+                    if (lastReadTime) {
+                        lastReadMs = new Date(lastReadTime).getTime() || 0;
+                    }
                 }
-                const lastReadTime = this.readChats[chat.id];
-                if (!lastReadTime) return true; // Never read
-                if (lastMsg.timestamp) {
-                    return new Date(lastMsg.timestamp) > new Date(lastReadTime);
-                }
-                return false;
             }
-            return true;
+
+            let count = 0;
+            for (const msg of messages) {
+                if (!msg || typeof msg !== 'object') continue;
+                if (msg.senderId && userParticipantIds.includes(msg.senderId)) continue;
+                if (msg.senderId === 'system' && !chat.unlockedByPayment) continue;
+                const msgMs = msg.timestamp ? (new Date(msg.timestamp).getTime() || 0) : 0;
+                if (lastReadMs === 0 || (msgMs > 0 && msgMs > lastReadMs)) {
+                    count++;
+                }
+            }
+            return count;
         } catch (e) {
-            console.warn("isChatUnread error:", e);
-            return false;
+            console.warn("getUnreadMessageCountForChat error:", e);
+            return 0;
         }
+    }
+
+    isChatUnread(chat) {
+        return this.getUnreadMessageCountForChat(chat) > 0;
     }
 
     getUnreadCount() {
         try {
             if (!this.currentUser) return 0;
             const chatsList = Array.isArray(this.chats) ? this.chats : [];
-            return chatsList.filter(c => {
+            return chatsList.reduce((sum, c) => {
                 try {
-                    return this.isChatUnread(c);
+                    return sum + this.getUnreadMessageCountForChat(c);
                 } catch (e) {
-                    return false;
+                    return sum;
                 }
-            }).length;
+            }, 0);
         } catch (err) {
             console.warn("getUnreadCount error:", err);
             return 0;
@@ -5101,8 +5120,17 @@ class StateManager {
         };
 
         if (!this.musicians.some(m => m.id === id)) {
-            this.musicians.push(newMusician);
+            this.musicians.unshift(newMusician);
         }
+
+        // Direkt auf das neu angelegte Musiker-Profil wechseln
+        this.activeMusicianId = id;
+        if (this.currentUser) {
+            this.currentUser.profileId = id;
+        }
+        window.lastActiveProfileId = id;
+        window.marketFilterExplicitlyReset = false;
+        window.postboxActiveChatId = null;
 
         try {
             db.collection('musicians').doc(id).set(newMusician)
@@ -5131,8 +5159,9 @@ class StateManager {
             });
         }
 
+        this.saveState();
         this.notify();
-        return { success: true };
+        return { success: true, id: id };
     }
 
     updateMusician(musicianId, updatedData) {
@@ -18866,6 +18895,8 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         }
 
         closeModal();
+        if (typeof window.updateHeaderActionPills === 'function') window.updateHeaderActionPills();
+        if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
         const mainContainer = document.getElementById('app-main');
         if (window.location.hash.includes('profile')) {
             renderProfilePage(mainContainer);
@@ -18873,7 +18904,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             if (typeof window.matchesUpdate === 'function') window.matchesUpdate();
             else if (typeof handleRouting === 'function') handleRouting();
         } else {
-            renderMyMusicians(mainContainer);
+            renderProfilePage(mainContainer);
         }
     });
 
@@ -25386,10 +25417,6 @@ function renderPostbox(container) {
                 if (!myUserIds.includes('gigconnact@gmail.com')) myUserIds.push('gigconnact@gmail.com');
             }
 
-            const activeProfileObj = (userProfiles || []).find(p => p && p.id === activeProfileId) || null;
-            const activeProfileCreatedMs = activeProfileObj && activeProfileObj.createdAt ? new Date(activeProfileObj.createdAt).getTime() : 0;
-            const officialCutoffMs = (!isAdmin && activeProfileCreatedMs > 0) ? (activeProfileCreatedMs - 120000) : 0;
-
             const rawFilteredChats = (state.chats || []).reduce((acc, c) => {
                 if (!c || !c.participants || !Array.isArray(c.participants)) return acc;
                 const belongs = typeof state.chatBelongsToActiveProfile === 'function'
@@ -25398,9 +25425,8 @@ function renderPostbox(container) {
                 if (!belongs) return acc;
 
                 const isOfficial = Boolean(c.isGigConnActOfficial || c.participants.includes('gigconnact-official') || (c.id && String(c.id).startsWith('chat_gigconnact_')));
-                if (isOfficial && officialCutoffMs > 0) {
-                    const origMsgs = Array.isArray(c.messages) ? c.messages : [];
-                    const scopedMsgs = origMsgs.filter(m => m && m.timestamp && new Date(m.timestamp).getTime() >= officialCutoffMs);
+                if (isOfficial && !isAdmin && typeof state.getScopedMessagesForChat === 'function') {
+                    const scopedMsgs = state.getScopedMessagesForChat(c);
                     if (scopedMsgs.length === 0) return acc;
                     acc.push({
                         ...c,

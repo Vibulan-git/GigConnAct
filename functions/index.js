@@ -82,7 +82,7 @@ function htmlToReadableChatText(subject, html) {
 }
 
 // Helper: Jede ausgehende GigConnAct-Mail automatisch als Nachricht im GigConnAct-Chat des Nutzers spiegeln
-async function mirrorEmailToUserChat({ to, subject, html }) {
+async function mirrorEmailToUserChat({ to, subject, html, eventId = null, musicianId = null }) {
     try {
         // Schutz gegen Endlosschleifen: Niemals Chat-Benachrichtigungs-Mails erneut in den Chat spiegeln!
         const subLower = String(subject || '').toLowerCase();
@@ -127,7 +127,9 @@ async function mirrorEmailToUserChat({ to, subject, html }) {
                 senderId: 'gigconnact-official',
                 text: chatText,
                 subject: String(subject || ''),
-                timestamp: now
+                timestamp: now,
+                ...(eventId ? { eventId: String(eventId) } : {}),
+                ...(musicianId ? { musicianId: String(musicianId) } : {})
             };
 
             const partsSet = new Set(['gigconnact-official', uid]);
@@ -312,7 +314,7 @@ function appendUnsubscribeFooter(html, email, category) {
 }
 
 // Helper to send email via Resend (+ automatische Spiegelung in den Nachrichten-Tab des Nutzers)
-async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, category = 'transactional', throwOnError = false }) {
+async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, category = 'transactional', throwOnError = false, eventId = null, musicianId = null }) {
     try {
         if (!to) {
             console.warn("sendEmail: No recipient specified.");
@@ -396,7 +398,7 @@ async function sendEmail({ to, subject, html, headers = {}, skipMirror = false, 
         console.log("Email sent successfully to", finalTo, data);
 
         if (!skipMirror) {
-            await mirrorEmailToUserChat({ to: finalTo, subject, html: finalHtml });
+            await mirrorEmailToUserChat({ to: finalTo, subject, html: finalHtml, eventId, musicianId });
         }
     } catch (error) {
         console.error("Failed to send email to", to, error);
@@ -4355,7 +4357,9 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
         await sendEmail({
             to: musContact.email,
             subject: `Kontaktdaten & Chat freigeschaltet: ${eventName} 🎉`,
-            html: musHtml
+            html: musHtml,
+            eventId: med.eventId,
+            musicianId: med.musicianId
         });
     }
 
@@ -4385,7 +4389,9 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
         await sendEmail({
             to: orgContact.email,
             subject: `Kontaktdaten von ${musContact.actName} für dein Event: ${eventName} 🎉`,
-            html: orgHtml
+            html: orgHtml,
+            eventId: med.eventId,
+            musicianId: med.musicianId
         });
     }
 
@@ -4568,6 +4574,8 @@ exports.createPlatformInquiry = functions
                     await sendEmail({
                         to: orgContact.email,
                         subject: `Neue Anfrage von ${musicianName} für dein Event: ${eventName} 🎵`,
+                        eventId,
+                        musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <h2 style="color: #2563eb; margin-top: 0;">Neue Musiker-Anfrage erhalten 🎵</h2>
@@ -4585,10 +4593,11 @@ exports.createPlatformInquiry = functions
                     await sendEmail({
                         to: musContact.email,
                         subject: `Deine Anfrage für "${eventName}" wurde gesendet 🎵`,
+                        eventId,
+                        musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                <h2 style="color: #7c3aed; margin-top: 0;">Anfrage erfolgreich gesendet 🎵</h2>
-                                <p>Hallo ${musContact.name},</p>
+                                <p style="margin-top: 0;">Hallo ${musContact.name},</p>
                                 <p>deine Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} wurde erfolgreich an den Veranstalter übermittelt.</p>
                                 <p>Sobald der Veranstalter deine Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
                                 <p style="text-align: center; margin-top: 24px;">
@@ -4603,6 +4612,8 @@ exports.createPlatformInquiry = functions
                     await sendEmail({
                         to: musContact.email,
                         subject: `Neue Event-Anfrage erhalten: ${eventName} 🎸`,
+                        eventId,
+                        musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
@@ -4620,10 +4631,11 @@ exports.createPlatformInquiry = functions
                     await sendEmail({
                         to: orgContact.email,
                         subject: `Deine Anfrage an ${musicianName} wurde gesendet 🎸`,
+                        eventId,
+                        musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                <h2 style="color: #2563eb; margin-top: 0;">Anfrage erfolgreich gesendet 🎸</h2>
-                                <p>Hallo ${orgContact.name},</p>
+                                <p style="margin-top: 0;">Hallo ${orgContact.name},</p>
                                 <p>deine Anfrage an <strong>${musicianName}</strong> für dein Event <strong>"${eventName}"</strong> wurde erfolgreich übermittelt.</p>
                                 <p>Sobald der Musiker deine Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
                                 <p style="text-align: center; margin-top: 24px;">
@@ -4792,6 +4804,8 @@ exports.respondToPlatformInquiry = functions
                     await sendEmail({
                         to: musContact.email,
                         subject: `Match! Jetzt Kontaktdaten für "${med.eventName}" freischalten 🎉`,
+                        eventId: med.eventId,
+                        musicianId: med.musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <h2 style="color: #7c3aed; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
@@ -4811,6 +4825,8 @@ exports.respondToPlatformInquiry = functions
                     await sendEmail({
                         to: orgContact.email,
                         subject: `Match mit ${musContact.actName} für dein Event: ${med.eventName} 🎉`,
+                        eventId: med.eventId,
+                        musicianId: med.musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <h2 style="color: #2563eb; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
@@ -4852,6 +4868,8 @@ exports.respondToPlatformInquiry = functions
                     await sendEmail({
                         to: recipientEmail,
                         subject: `Update zu deiner Anfrage: ${med.eventName}`,
+                        eventId: med.eventId,
+                        musicianId: med.musicianId,
                         html: `
                             <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
                                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
