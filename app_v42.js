@@ -8136,7 +8136,7 @@ function renderLandingPage(container, onNavigate) {
 
         const HERO_ORGANIZER_TYPES = [
             'Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation',
-            'Firma', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter',
+            'Firma', 'Gastronomie', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter',
             'Verein', 'Sonstige'
         ];
 
@@ -16005,6 +16005,7 @@ function renderProfilePage(container) {
                                 <option value="Hochzeitsplaner" ${u.organizerType === 'Hochzeitsplaner' ? 'selected' : ''}>Hochzeitsplaner</option>
                                 <option value="Eventlocation" ${u.organizerType === 'Eventlocation' ? 'selected' : ''}>Eventlocation</option>
                                 <option value="Firma" ${u.organizerType === 'Firma' ? 'selected' : ''}>Firma</option>
+                                <option value="Gastronomie" ${u.organizerType === 'Gastronomie' ? 'selected' : ''}>Gastronomie</option>
                                 <option value="Künstlermanager" ${u.organizerType === 'Künstlermanager' ? 'selected' : ''}>Künstlermanager</option>
                                 <option value="Stadtmarketing" ${u.organizerType === 'Stadtmarketing' ? 'selected' : ''}>Stadtmarketing</option>
                                 <option value="Festivalveranstalter" ${u.organizerType === 'Festivalveranstalter' ? 'selected' : ''}>Festivalveranstalter</option>
@@ -18976,7 +18977,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <div class="form-group">
                         <label>Was für ein Veranstalter bist du?</label>
                         <select name="organizerType" class="input-field" required>
-                            ${['Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation', 'Firma', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter', 'Verein', 'Sonstige'].map(ot => {
+                            ${['Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation', 'Firma', 'Gastronomie', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter', 'Verein', 'Sonstige'].map(ot => {
                                 const curOt = eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter';
                                 return `<option value="${ot}" ${curOt === ot ? 'selected' : ''}>${ot}</option>`;
                             }).join('')}
@@ -20601,6 +20602,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <option value="Hochzeitsplaner">Hochzeitsplaner</option>
                             <option value="Eventlocation">Eventlocation</option>
                             <option value="Firma">Firma</option>
+                            <option value="Gastronomie">Gastronomie</option>
                             <option value="Künstlermanager">Künstlermanager</option>
                             <option value="Stadtmarketing">Stadtmarketing</option>
                             <option value="Festivalveranstalter">Festivalveranstalter</option>
@@ -24029,12 +24031,11 @@ window.updateHeaderActionPills = function() {
             return trimmed.length > maxLen ? trimmed.substring(0, maxLen - 2).trim() + '...' : trimmed;
         };
 
-        const organizerEventFallback = (u && u.eventName) || (state && state.events && state.events.find(e => e && (e.creatorId === (u ? u.id : null) || e.id === (u ? u.profileId : null)))?.name) || 'Mein Event';
-        const fallbackProfileTitle = isMusicianRole ? ((u && u.bandName) || 'Mein Profil') : organizerEventFallback;
+        const fallbackProfileTitle = isMusicianRole ? 'Kein Profil' : 'Kein Event';
         const currentActiveProfile = userProfiles.find(p => p.id === activeProfileId);
         let activeProfileName = fallbackProfileTitle;
         if (currentActiveProfile) {
-            activeProfileName = currentActiveProfile.name || currentActiveProfile.title || currentActiveProfile.contactName || fallbackProfileTitle;
+            activeProfileName = currentActiveProfile.name || currentActiveProfile.title || currentActiveProfile.contactName || (isMusicianRole ? 'Mein Profil' : 'Mein Event');
         }
         const shortActiveProfileName = truncateProfileLabel(activeProfileName, 36);
 
@@ -24042,10 +24043,9 @@ window.updateHeaderActionPills = function() {
         let profileItemsHtml = '';
         if (userProfiles.length === 0) {
             profileItemsHtml = `
-                <button type="button" class="header-profile-dropdown-item active" data-profile-id="none">
+                <div class="header-profile-dropdown-item" style="color: var(--text-muted); font-size: 0.82rem; cursor: default; pointer-events: none;">
                     <span class="header-profile-item-name">${fallbackProfileTitle}</span>
-                    <i class="fa-solid fa-check" style="color: ${themeColor}; font-size: 0.85rem;"></i>
-                </button>
+                </div>
             `;
         } else {
             profileItemsHtml = userProfiles.map(p => {
@@ -24063,9 +24063,9 @@ window.updateHeaderActionPills = function() {
 
         authArea.innerHTML = `
             <div class="header-action-pills ${themeClass}" style="position: relative;">
-                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.4rem !important; max-width: 145px !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.35rem 0.75rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 800 !important;">
-                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 105px; display: inline-block;">${shortActiveProfileName}</span>
-                    <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; opacity: 0.9; display: inline-block !important; flex-shrink: 0;"></i>
+                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.35rem !important; max-width: 155px !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.28rem 0.65rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 700 !important;">
+                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 118px; display: inline-block; font-size: 0.78rem !important; line-height: 1.2;">${shortActiveProfileName}</span>
+                    <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; opacity: 0.9; display: inline-block !important; flex-shrink: 0;"></i>
                 </button>
                 <div id="header-profile-dropdown-menu" class="header-profile-dropdown-menu" style="display: none;">
                     <div class="header-profile-dropdown-list">
@@ -25521,8 +25521,73 @@ function renderPostbox(container) {
                                             </div>
                                         ` : threadMsgs.map(m => {
                                              const isSysMsg = m.senderId === 'system';
-                                             const isCounterparty = !isSysMsg && counterpartyId && (m.senderId === counterpartyId);
-                                             const isMe = !isSysMsg && (myUserIds.includes(m.senderId) || m.senderId === currentUserId || (!isCounterparty && Boolean(counterpartyId)));
+                                             const isOfficialMsg = Boolean(isOfficialGca && m.senderId === 'gigconnact-official');
+                                             const isCounterparty = !isSysMsg && !isOfficialMsg && counterpartyId && (m.senderId === counterpartyId);
+                                             const isMe = !isSysMsg && !isOfficialMsg && (myUserIds.includes(m.senderId) || m.senderId === currentUserId || (!isCounterparty && Boolean(counterpartyId)));
+                                             const timeStrMobile = m.timestamp ? new Date(m.timestamp).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+
+                                             if (isOfficialMsg) {
+                                                 const officialLinkColor = isMusician ? '#6d28d9' : '#2563eb';
+                                                 const officialBorderColor = isMusician ? '#7c3aed' : '#2563eb';
+                                                 const rawLines = String(m.text || '').split('\n');
+                                                 const cleanedLines = [];
+                                                 for (let i = 0; i < rawLines.length; i++) {
+                                                     const trimmed = rawLines[i].trim();
+                                                     if (/^mit 1 klick abbestellen/i.test(trimmed)) break;
+                                                     if (/^alle optionalen mails abbestellen/i.test(trimmed)) break;
+                                                     if (/^e-mail-einstellungen verwalten/i.test(trimmed)) break;
+                                                     if (/^du möchtest diese art von e-mails nicht mehr erhalten/i.test(trimmed)) break;
+                                                     if (/^gigconnact\s*[–-]\s*dein musik/i.test(trimmed)) continue;
+                                                     if (/^deine kontakte für live-musik und events$/i.test(trimmed)) continue;
+                                                     if (/^gigconnact$/i.test(trimmed)) continue;
+                                                     cleanedLines.push(trimmed);
+                                                 }
+                                                 while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1] === '') {
+                                                     cleanedLines.pop();
+                                                 }
+
+                                                 let titleText = String(m.subject || '').trim();
+                                                 let bodyLines = cleanedLines;
+                                                 if (titleText && bodyLines.length > 0 && bodyLines[0].toLowerCase() === titleText.toLowerCase()) {
+                                                     bodyLines = bodyLines.slice(1);
+                                                     while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
+                                                 } else if (!titleText && bodyLines.length > 1) {
+                                                     titleText = bodyLines[0];
+                                                     bodyLines = bodyLines.slice(1);
+                                                     while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
+                                                 }
+
+                                                 const formatOfficialLineMobile = (line) => {
+                                                     const safe = escapeHtml(line);
+                                                     const withLabeledLinks = safe.replace(
+                                                         /([^\n(]{2,60}?)\s*\((https?:\/\/[^\s)]+)\)/g,
+                                                         (_, lbl, url) => `<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${officialLinkColor}; font-weight: 700; text-decoration: underline;">${lbl.trim()}</a>`
+                                                     );
+                                                     return withLabeledLinks.replace(
+                                                         /(^|[\s>])(https?:\/\/[^\s<)]+)/g,
+                                                         (match, prefix, url) => `${prefix}<a href="${url}" target="_blank" rel="noopener noreferrer" style="color: ${officialLinkColor}; font-weight: 600; text-decoration: underline; word-break: break-all;">${url}</a>`
+                                                     );
+                                                 };
+
+                                                 const bodyHtml = bodyLines.map(line => {
+                                                     if (!line) return '<div style="height: 0.35rem;"></div>';
+                                                     if (line.startsWith('• ') || line.startsWith('- ')) {
+                                                         return `<div style="display: flex; gap: 0.4rem; align-items: flex-start; margin: 0.12rem 0;"><span style="color: ${officialBorderColor}; font-weight: 900;">•</span><span>${formatOfficialLineMobile(line.slice(2))}</span></div>`;
+                                                     }
+                                                     return `<div style="margin: 0.1rem 0;">${formatOfficialLineMobile(line)}</div>`;
+                                                 }).join('');
+
+                                                 return `
+                                                     <div style="display: flex; justify-content: flex-start;">
+                                                         <div style="max-width: 92%; padding: 0.72rem 0.85rem; border-radius: 12px; border-bottom-left-radius: 3px; background: #ffffff; color: #1e293b; border: 1px solid rgba(15, 23, 42, 0.1); border-left: 3.5px solid ${officialBorderColor}; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.05); font-size: 0.78rem; line-height: 1.45; word-break: break-word;">
+                                                             ${titleText ? `<div style="font-family: var(--font-heading); font-weight: 800; font-size: 0.84rem; color: #0f172a; margin-bottom: 0.38rem; padding-bottom: 0.32rem; border-bottom: 1px solid rgba(15, 23, 42, 0.08);">${escapeHtml(titleText)}</div>` : ''}
+                                                             <div style="color: #334155;">${bodyHtml}</div>
+                                                             <div style="font-size: 0.62rem; color: #94a3b8; text-align: right; margin-top: 0.38rem;">${timeStrMobile}</div>
+                                                         </div>
+                                                     </div>
+                                                 `;
+                                             }
+
                                              const senderRole = isMe
                                                  ? (state.currentUser ? state.currentUser.role : 'musician')
                                                  : ((state.currentUser && state.currentUser.role === 'musician') ? 'organizer' : 'musician');
@@ -25542,7 +25607,7 @@ function renderPostbox(container) {
                                                      <div style="max-width: 85%; padding: 0.55rem 0.75rem; border-radius: 12px; font-size: 0.78rem; line-height: 1.35; ${bubbleStyle} ${radiusStyle}">
                                                          <div style="white-space: pre-wrap; word-break: break-word;">${escapeHtml(m.text)}</div>
                                                          <div style="font-size: 0.6rem; opacity: 0.7; text-align: right; margin-top: 0.25rem;">
-                                                             ${m.timestamp ? new Date(m.timestamp).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : ''}
+                                                             ${timeStrMobile}
                                                          </div>
                                                      </div>
                                                  </div>
@@ -26650,6 +26715,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <option value="Hochzeitsplaner">Hochzeitsplaner</option>
                             <option value="Eventlocation">Eventlocation</option>
                             <option value="Firma">Firma</option>
+                            <option value="Gastronomie">Gastronomie</option>
                             <option value="Künstlermanager">Künstlermanager</option>
                             <option value="Stadtmarketing">Stadtmarketing</option>
                             <option value="Festivalveranstalter">Festivalveranstalter</option>
