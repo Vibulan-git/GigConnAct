@@ -6504,7 +6504,24 @@ function showToast(options) {
     const container = document.getElementById('toast-container');
     if (!container) return;
 
-    const isOrg = (state && state.currentUser && state.currentUser.role === 'organizer');
+    let isOrg = Boolean(
+        (options && options.role === 'organizer') ||
+        (state && state.currentUser && state.currentUser.role === 'organizer')
+    );
+    if (!isOrg && !(state && state.currentUser && state.currentUser.role === 'musician')) {
+        try {
+            const urlRole = new URLSearchParams(window.location.search).get('role');
+            if (urlRole === 'organizer') {
+                isOrg = true;
+            } else {
+                const pendStr = localStorage.getItem('GigConnAct_pending_registration');
+                if (pendStr) {
+                    const pend = JSON.parse(pendStr);
+                    if (pend && pend.role === 'organizer') isOrg = true;
+                }
+            }
+        } catch (_) {}
+    }
     const bellColor = isOrg ? '#2563eb' : 'var(--color-purple)';
 
     const toast = document.createElement('div');
@@ -9663,7 +9680,7 @@ function renderMarket(container, type, onNavigate) {
                 if (Array.isArray(myProfile.instruments) && myProfile.instruments.length > 0) {
                     prefillInstruments = myProfile.instruments;
                 }
-                prefillMinBudget = myProfile.minBudget || myProfile.budget || 0;
+                prefillMinBudget = (myProfile.minBudget !== undefined && myProfile.minBudget !== null) ? Number(myProfile.minBudget) : ((myProfile.budget !== undefined && myProfile.budget !== null) ? Number(myProfile.budget) : 0);
                 prefillMaxBudget = myProfile.maxBudget || myProfile.budget || 5000;
                 prefillMinDuration = myProfile.minDuration || myProfile.duration || 0.5;
                 prefillMaxDuration = myProfile.maxDuration || myProfile.duration || 10.0;
@@ -16575,7 +16592,7 @@ function renderOrganizerEventItem(e, isActive) {
     const photos = (e.photos && e.photos.length > 0)
         ? e.photos.slice(0, 5)
         : [
-            e.profilePic || (e.type && (e.type.toLowerCase().includes('hochzeit') || e.type.toLowerCase().includes('wedding')) ? 'https://picsum.photos/id/111/300/300' : 'https://picsum.photos/id/1025/300/300')
+            e.profilePic || 'unsplash_concert_1.jpg'
           ];
 
     const videoSources = e.videos && e.videos.length > 0 ? e.videos : [];
@@ -17906,7 +17923,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                     </p>
                     <div class="form-group" style="margin-bottom: 1.2rem;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 10 MB&#10;Auflösung: mind. 1200 x 1200 px"></i></label>
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 20 MB&#10;Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden."></i></label>
                             <button type="button" id="btn-modal-add-photo" class="btn btn-sm btn-glass" style="margin:0; padding:0.2rem 0.6rem; font-size:0.7rem; border-color: rgba(124, 58, 237, 0.3); color:#7c3aed;">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
@@ -18715,7 +18732,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <!-- 1. Eventname -->
                     <div class="form-group">
                         <label>Eventname</label>
-                        <input type="text" name="eventName" class="input-field" value="${eventObj?.name || ''}" placeholder="Name des Events" maxlength="50" required>
+                        <input type="text" name="eventName" class="input-field" value="${eventObj?.name || ''}" placeholder="z. B. Hochzeit von Sarah &amp; Tom" maxlength="50" required>
                     </div>
 
                     <!-- 2. Ort -->
@@ -18872,7 +18889,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                             ${['Technik vorhanden', 'Technik ist noch unklar', 'Technik nicht vorhanden'].map(t => {
                                 const isChecked = Array.isArray(eventObj?.technik) 
                                     ? eventObj.technik.includes(t) 
-                                    : (eventObj?.technik === t || (t === 'Technik ist noch unklar' && !eventObj?.technik));
+                                    : (eventObj?.technik === t);
                                 return `
                                     <label class="tag-pill-checkbox">
                                         <input type="checkbox" name="orgTechnik" value="${t}" ${isChecked ? 'checked' : ''}>
@@ -18887,13 +18904,13 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     <div class="form-group">
                         <div class="slider-value-display">
                             <label>Budget</label>
-                            <span id="edit-val-org-gage">${eventObj?.minBudget || eventObj?.budget || 0} - ${eventObj?.maxBudget || eventObj?.budget || 5000}+ €</span>
+                        <span id="edit-val-org-gage">${((eventObj?.minBudget !== undefined && eventObj?.minBudget !== null) ? Number(eventObj.minBudget) : ((eventObj?.budget !== undefined && eventObj?.budget !== null) ? Number(eventObj.budget) : 0)).toLocaleString('de-DE')} - ${((eventObj?.maxBudget !== undefined && eventObj?.maxBudget !== null) ? Number(eventObj.maxBudget) : ((eventObj?.budget !== undefined && eventObj?.budget !== null) ? Number(eventObj.budget) : 5000)) >= 5000 ? '5.000+' : ((eventObj?.maxBudget !== undefined && eventObj?.maxBudget !== null) ? Number(eventObj.maxBudget) : ((eventObj?.budget !== undefined && eventObj?.budget !== null) ? Number(eventObj.budget) : 5000)).toLocaleString('de-DE')} €</span>
                         </div>
                         <div class="dual-range-slider" id="edit-slider-org-gage-container">
                             <div class="dual-range-track"></div>
                             <div class="dual-range-active-track" id="edit-track-org-gage"></div>
-                            <input type="range" id="edit-input-org-gage-min" name="orgMinBudget" min="0" max="5000" step="100" value="${eventObj?.minBudget || eventObj?.budget || 0}">
-                            <input type="range" id="edit-input-org-gage-max" name="orgMaxBudget" min="0" max="5000" step="100" value="${eventObj?.maxBudget || eventObj?.budget || 5000}">
+                            <input type="range" id="edit-input-org-gage-min" name="orgMinBudget" min="0" max="5000" step="100" value="${(eventObj?.minBudget !== undefined && eventObj?.minBudget !== null) ? Number(eventObj.minBudget) : ((eventObj?.budget !== undefined && eventObj?.budget !== null) ? Number(eventObj.budget) : 0)}">
+                            <input type="range" id="edit-input-org-gage-max" name="orgMaxBudget" min="0" max="5000" step="100" value="${(eventObj?.maxBudget !== undefined && eventObj?.maxBudget !== null) ? Number(eventObj.maxBudget) : ((eventObj?.budget !== undefined && eventObj?.budget !== null) ? Number(eventObj.budget) : 5000)}">
                         </div>
                     </div>
 
@@ -18911,7 +18928,7 @@ function showEventModal(eventObj = null, isDuplication = false) {
                     </p>
                     <div class="form-group" style="margin-bottom: 1.2rem;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 10 MB&#10;Auflösung: mind. 1200 x 1200 px"></i></label>
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 20 MB&#10;Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden."></i></label>
                             <button type="button" id="btn-event-modal-add-photo" class="btn btn-sm btn-glass" style="margin:0; padding:0.2rem 0.6rem; font-size:0.7rem; border-color: rgba(37, 99, 235, 0.3); color:#2563eb;">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
@@ -20049,7 +20066,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                         </p>
                         <div class="form-group" style="margin-bottom: 1.2rem;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 10 MB&#10;Auflösung: mind. 1200 x 1200 px"></i></label>
+                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 20 MB&#10;Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden."></i></label>
                                 <button type="button" onclick="window.addRegMedia('musician', 'photo')" class="btn btn-sm btn-glass" style="margin:0; padding:0.2rem 0.6rem; font-size:0.7rem; border-color: rgba(124, 58, 237, 0.3); color:#7c3aed;">
                                     <i class="fa-solid fa-plus"></i>
                                 </button>
@@ -20309,16 +20326,12 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
                         <div class="form-group" style="margin-bottom: 1.2rem;">
                             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 10 MB&#10;Auflösung: mind. 1200 x 1200 px"></i></label>
+                                <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 20 MB&#10;Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden."></i></label>
                                 <button type="button" onclick="window.addRegMedia('organizer', 'photo')" class="btn btn-sm btn-glass" style="margin:0; padding:0.2rem 0.6rem; font-size:0.7rem; border-color: rgba(37, 99, 235, 0.3); color:#2563eb;">
                                     <i class="fa-solid fa-plus"></i>
                                 </button>
                             </div>
                             <div id="reg-organizer-photos-preview" style="display: flex; gap: 0.5rem; flex-wrap: wrap;"></div>
-                        </div>
-                        <div style="background: rgba(37, 99, 235, 0.05); border: 1px solid rgba(37, 99, 235, 0.15); padding: 0.8rem; border-radius: 8px; font-size:0.75rem; color: var(--text-main); margin-top:0.5rem; margin-bottom: 1.5rem; display: flex; gap: 0.5rem; align-items: flex-start;">
-                            <i class="fa-solid fa-circle-info" style="color: #2563eb; margin-top: 2px;"></i>
-                            <span>Fotos können auch zu einem späteren Zeitpunkt im Profil hinzugefügt und geändert werden.</span>
                         </div>
                     </div>
 
@@ -21914,9 +21927,9 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                     minPublikum: parseInt(payload.orgMinPublikum, 10) || 50,
                     maxPublikum: parseInt(payload.orgMaxPublikum, 10) || 150,
                     publikum: `${payload.orgMinPublikum || 50} - ${payload.orgMaxPublikum || 150}`,
-                    minBudget: parseFloat(payload.orgMinBudget) || 300,
-                    maxBudget: parseFloat(payload.orgMaxBudget) || 800,
-                    budget: parseFloat(payload.orgMinBudget) || 300,
+                    minBudget: (payload.orgMinBudget !== undefined && payload.orgMinBudget !== null && payload.orgMinBudget !== '' && !isNaN(parseFloat(payload.orgMinBudget))) ? parseFloat(payload.orgMinBudget) : 0,
+                    maxBudget: (payload.orgMaxBudget !== undefined && payload.orgMaxBudget !== null && payload.orgMaxBudget !== '' && !isNaN(parseFloat(payload.orgMaxBudget))) ? parseFloat(payload.orgMaxBudget) : 5000,
+                    budget: (payload.orgMaxBudget !== undefined && payload.orgMaxBudget !== null && payload.orgMaxBudget !== '' && !isNaN(parseFloat(payload.orgMaxBudget))) ? parseFloat(payload.orgMaxBudget) : 5000,
                     description: payload.orgDescription || "",
                     technik: (payload.technik && payload.technik.length > 0) ? payload.technik : ["Technik ist noch unklar"],
                     company: newUser.company || "Privatperson",
@@ -22116,8 +22129,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-media', 'organizer', [
                 fgOf('#reg-organizer-photos-preview')
             ], 'Möchtest du Fotos hochladen?', {
-                optional: true,
-                hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
+                optional: true
             });
 
             orgFieldsRoot.style.display = 'none';
@@ -25116,7 +25128,7 @@ function renderPostbox(container) {
                             const counterpartyId = participants.find(id => !myUserIds.includes(id)) || participants.find(id => id !== currentUserId) || participants[0] || '';
 
                             let name = "System";
-                            let avatar = "https://picsum.photos/id/1025/100/100";
+                            let avatar = "unsplash_concert_1.jpg";
                             let subtitle = isSys ? "Offizielle Mitteilung" : "";
 
                             const formatEventDateLabel = (evt) => {
@@ -25166,7 +25178,7 @@ function renderPostbox(container) {
                                     avatar = (counterOrg.photos && counterOrg.photos.length > 0 && counterOrg.photos[0])
                                         || counterOrg.profilePic
                                         || counterOrg.image
-                                        || "https://picsum.photos/id/111/100/100";
+                                        || "unsplash_concert_1.jpg";
                                     const evtType = (Array.isArray(counterOrg.eventTypes) && counterOrg.eventTypes.length > 0)
                                         ? counterOrg.eventTypes.join(', ')
                                         : (counterOrg.type || counterOrg.organizerType || "Event");
@@ -25175,7 +25187,7 @@ function renderPostbox(container) {
                                 } else {
                                     const fallbackChatName = (isMusician ? (c.eventName || c.organizerName) : (c.musicianName || c.eventName)) || c.otherPartyName || '';
                                     name = fallbackChatName ? `${fallbackChatName} (Archiviert)` : "Gelöschter Nutzer";
-                                    avatar = "https://picsum.photos/id/1025/100/100";
+                                    avatar = "unsplash_concert_1.jpg";
                                 }
                             }
 
@@ -25328,7 +25340,7 @@ function renderPostbox(container) {
                         const isSys = participants.includes('system');
                         const counterpartyId = participants.find(id => !myUserIds.includes(id)) || participants.find(id => id !== currentUserId) || participants[0] || '';
                         let name = "System";
-                        let avatar = "https://picsum.photos/id/1025/100/100";
+                        let avatar = "unsplash_concert_1.jpg";
                         let headerSubtitle = isSys ? "Offizielle Mitteilung" : (isMusician ? "Veranstalter" : "Musiker");
 
                         const formatHeaderEventDate = (evt) => {
@@ -25378,7 +25390,7 @@ function renderPostbox(container) {
                                 avatar = (counterOrg.photos && counterOrg.photos.length > 0 && counterOrg.photos[0])
                                     || counterOrg.profilePic
                                     || counterOrg.image
-                                    || "https://picsum.photos/id/111/100/100";
+                                    || "unsplash_concert_1.jpg";
                                 const evtType = (Array.isArray(counterOrg.eventTypes) && counterOrg.eventTypes.length > 0)
                                     ? counterOrg.eventTypes.join(', ')
                                     : (counterOrg.type || counterOrg.organizerType || "Event");
@@ -25387,7 +25399,7 @@ function renderPostbox(container) {
                             } else {
                                 const fallbackChatName = (isMusician ? (activeChat.eventName || activeChat.organizerName) : (activeChat.musicianName || activeChat.eventName)) || activeChat.otherPartyName || '';
                                 name = fallbackChatName ? `${fallbackChatName} (Archiviert)` : "Gelöschter Nutzer";
-                                avatar = "https://picsum.photos/id/1025/100/100";
+                                avatar = "unsplash_concert_1.jpg";
                             }
                         }
 
@@ -26338,7 +26350,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
                     <div class="form-group" style="margin-bottom: 1.2rem;">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 0.5rem;">
-                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 10 MB&#10;Auflösung: mind. 1200 x 1200 px"></i></label>
+                            <label style="font-weight: 700; font-size: 0.85rem; display: inline-flex; align-items: center; gap: 0.3rem;">Fotos (max. 5) <i class="fa-solid fa-circle-info" style="cursor: pointer; color: var(--text-muted); font-size: 0.75rem;" title="Erlaubte Formate: JPG, JPEG, PNG, WebP&#10;Maximale Größe: 20 MB&#10;Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden."></i></label>
                             <button type="button" onclick="window.addRegMedia('organizer', 'photo')" class="btn btn-sm btn-glass" style="margin:0; padding:0.2rem 0.6rem; font-size:0.7rem; border-color: rgba(37, 99, 235, 0.3); color:#2563eb;">
                                 <i class="fa-solid fa-plus"></i>
                             </button>
@@ -27416,7 +27428,7 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
         const isFavTab = isFavorites === true || (window.currentMarketShowFavorites === true && (window.location.hash.includes('fav') || window.location.hash.includes('showOnlyFavorites') || document.querySelector('.market-page')?.classList.contains('favorites-mode')));
         if (isFavTab) {
             return `
-                <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);">
+                <div class="market-empty-state-card" style="grid-column: 1 / -1; width: 100%; box-sizing: border-box; text-align: center; padding: 4rem 1.5rem; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);">
                     <i class="fa-regular fa-heart" style="font-size: 3rem; color: #ef4444; margin-bottom: 1rem; opacity: 0.85;"></i>
                     <h3 style="margin-bottom: 0.5rem; color: #0f172a;">Noch keine Favoriten gespeichert</h3>
                     <p style="color: #64748b; max-width: 420px; margin: 0 auto;">Klicke bei den Profilen auf dem Markt auf das Herz-Symbol, um sie als Favoriten zu speichern.</p>
@@ -27424,7 +27436,7 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
             `;
         }
         return `
-            <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1rem; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);">
+            <div class="market-empty-state-card" style="grid-column: 1 / -1; width: 100%; box-sizing: border-box; text-align: center; padding: 4rem 1.5rem; background: #ffffff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.22);">
                 <i class="fa-solid fa-folder-open" style="font-size: 3rem; color: #64748b; margin-bottom: 1rem;"></i>
                 <h3 style="margin-bottom: 0.5rem; color: #0f172a;">Keine Ergebnisse gefunden</h3>
                 <p style="color: #64748b;">Versuche deine Filterkriterien anzupassen.</p>
@@ -32647,17 +32659,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (isTargetEvent) {
             const activeMus = getActiveMusicianProfile(u);
             if (activeMus) {
-                const exact = window.platformMediations.find(m => m.eventId === itemId && m.musicianId === activeMus.id);
-                if (exact) return exact;
+                return window.platformMediations.find(m => m.eventId === itemId && m.musicianId === activeMus.id) || null;
             }
-            return window.platformMediations.find(m => m.eventId === itemId) || null;
+            return null;
         } else {
             const activeEvt = getActiveOrganizerEvent(u);
             if (activeEvt) {
-                const exact = window.platformMediations.find(m => m.musicianId === itemId && m.eventId === activeEvt.id);
-                if (exact) return exact;
+                return window.platformMediations.find(m => m.musicianId === itemId && m.eventId === activeEvt.id) || null;
             }
-            return window.platformMediations.find(m => m.musicianId === itemId) || null;
+            return null;
         }
     };
 
@@ -34189,8 +34199,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-budget', [fgOf('#edit-slider-org-gage-container')], 'Wo liegt dein Budget?');
             makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Was ist dir wichtig beim Event?');
             makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos hochladen?', {
-                optional: true,
-                hint: 'Fotos können auch jederzeit später im Profil hinzugefügt und geändert werden.'
+                optional: true
             });
             makeStep('org-type', [fgOf('select[name="organizerType"]')], 'Welcher Veranstalter-Typ bist du?');
         }
@@ -34233,8 +34242,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         setTimeout(() => { readyForDirty = true; }, 180);
 
         function syncNextButtonLabel() {
+            const activeStep = stepEls[currentIdx];
+            const stepKey = activeStep ? activeStep.dataset.stepKey : '';
             if (isEditMode && hasEdits) {
                 btnNext.innerHTML = 'Speichern';
+            } else if (!isEditMode && (stepKey === 'org-media' || stepKey === 'mus-media')) {
+                const previewEl = activeStep ? activeStep.querySelector('#event-modal-photos-preview, #modal-photos-preview') : null;
+                const hasAnyMedia = previewEl ? previewEl.querySelectorAll('img, video, audio').length > 0 : false;
+                btnNext.innerHTML = hasAnyMedia ? 'Weiter' : 'Überspringen';
             } else {
                 btnNext.innerHTML = 'Weiter';
             }

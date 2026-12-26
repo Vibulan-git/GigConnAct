@@ -6217,6 +6217,11 @@ body[data-page="favorites"] #btn-market-bottom-reset {
     width: 100% !important;
 }
 
+.market-page.favorites-mode #market-items-grid:has(.market-empty-state-card),
+#market-items-grid:has(.market-empty-state-card) {
+    grid-template-columns: 1fr !important;
+}
+
 .market-page.favorites-mode #market-items-grid .market-tile-card {
     width: 100% !important;
     min-width: 0 !important;
