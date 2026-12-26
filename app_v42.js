@@ -4554,6 +4554,72 @@ class StateManager {
         if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
     }
 
+    chatBelongsToActiveProfile(chat) {
+        try {
+            if (!chat || !this.currentUser) return false;
+            const u = this.currentUser;
+            const isAdmin = ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(u.email);
+            const participants = Array.isArray(chat.participants)
+                ? chat.participants
+                : (chat.participants && typeof chat.participants === 'object' ? Object.keys(chat.participants) : []);
+
+            if (isAdmin) {
+                const allIds = (typeof this.getUserProfileAndEventIds === 'function')
+                    ? this.getUserProfileAndEventIds()
+                    : [u.id];
+                return participants.some(pid => allIds.includes(pid));
+            }
+
+            const isMusician = u.role === 'musician';
+            if (isMusician) {
+                const ownMus = (this.musicians || []).filter(m => m && !m.isDemo && !m.isDeleted && (
+                    m.creatorId === u.id || (u.profileId && m.id === u.profileId) || (u.email && m.email === u.email)
+                ));
+                const allOwnIds = ownMus.map(m => m.id);
+                const activeProfileId = this.activeMusicianId || (ownMus[0] ? ownMus[0].id : u.profileId) || null;
+
+                if (chat.musicianId) {
+                    return Boolean(activeProfileId && chat.musicianId === activeProfileId);
+                }
+                if (activeProfileId && participants.includes(activeProfileId)) {
+                    return true;
+                }
+                const otherOwnIds = allOwnIds.filter(id => id && id !== activeProfileId);
+                if (otherOwnIds.some(id => participants.includes(id))) {
+                    return false;
+                }
+                if (chat.isGigConnActOfficial || participants.includes('gigconnact-official') || participants.includes('system')) {
+                    return participants.includes(u.id) || (activeProfileId && participants.includes(activeProfileId));
+                }
+                return participants.includes(u.id) && allOwnIds.length <= 1;
+            } else {
+                const ownEvts = (this.events || []).filter(e => e && !e.isDemo && !e.isDeleted && (
+                    e.creatorId === u.id || (u.profileId && e.id === u.profileId) || (u.email && (e.email === u.email || e.clientEmail === u.email))
+                ));
+                const allOwnIds = ownEvts.map(e => e.id);
+                const activeProfileId = this.activeEventId || (ownEvts[0] ? ownEvts[0].id : u.profileId) || null;
+
+                if (chat.eventId) {
+                    return Boolean(activeProfileId && chat.eventId === activeProfileId);
+                }
+                if (activeProfileId && participants.includes(activeProfileId)) {
+                    return true;
+                }
+                const otherOwnIds = allOwnIds.filter(id => id && id !== activeProfileId);
+                if (otherOwnIds.some(id => participants.includes(id))) {
+                    return false;
+                }
+                if (chat.isGigConnActOfficial || participants.includes('gigconnact-official') || participants.includes('system')) {
+                    return participants.includes(u.id) || (activeProfileId && participants.includes(activeProfileId));
+                }
+                return participants.includes(u.id) && allOwnIds.length <= 1;
+            }
+        } catch (e) {
+            console.warn("chatBelongsToActiveProfile error:", e);
+            return false;
+        }
+    }
+
     isChatUnread(chat) {
         try {
             if (!this.currentUser) return false;
@@ -4578,14 +4644,15 @@ class StateManager {
                 return false;
             }
 
-            // Gather all participant IDs of the current user
+            // Only count chats that belong to the currently active profile
+            if (!this.chatBelongsToActiveProfile(chat)) {
+                return false;
+            }
+
+            // Gather all participant IDs of the current user (for sender check)
             const userParticipantIds = (typeof this.getUserProfileAndEventIds === 'function')
                 ? this.getUserProfileAndEventIds()
                 : [this.currentUser.id];
-
-            if (!participants || !participants.some(pid => userParticipantIds.includes(pid))) {
-                return false;
-            }
 
             // Normalize messages to array
             let messages = [];
@@ -10351,13 +10418,17 @@ function renderMarket(container, type, onNavigate) {
                 window.marketFilterExplicitlyReset = false;
                 window.lastActiveProfileId = null;
                 window.selectedFilterDates = null;
+                window.postboxActiveChatId = null;
                 if (state.currentUser.role === 'musician') {
                     state.activeMusicianId = val;
                 } else {
                     state.activeEventId = val;
                 }
+                if (typeof state.saveState === 'function') state.saveState();
                 state.notify();
                 document.dispatchEvent(new CustomEvent('user-state-changed'));
+                if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
+                if (typeof window.updateHeaderActionPills === 'function') window.updateHeaderActionPills();
             }
         });
     }
@@ -23886,6 +23957,7 @@ window.updateHeaderActionPills = function() {
                     const val = this.getAttribute('data-profile-id');
                     dropdownMenu.style.display = 'none';
                     if (val && val !== 'none') {
+                        window.postboxActiveChatId = null;
                         if (isMusicianRole) {
                             state.activeMusicianId = val;
                         } else {
@@ -23893,6 +23965,9 @@ window.updateHeaderActionPills = function() {
                         }
                         if (state && typeof state.saveState === 'function') state.saveState();
                         if (state && typeof state.notify === 'function') state.notify();
+                        if (typeof window.updateBottomBar === 'function') {
+                            window.updateBottomBar();
+                        }
                         if (typeof window.updateHeaderActionPills === 'function') {
                             window.updateHeaderActionPills();
                         }
@@ -23993,7 +24068,9 @@ window.updateHeaderActionPills = function() {
             if (t && ['requests', 'matches', 'unlocked'].includes(t)) activeTab = t;
         } catch (e) {}
 
-        const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
+        const allMeds = typeof window.getActivePlatformMediations === 'function'
+            ? window.getActivePlatformMediations()
+            : (Array.isArray(window.platformMediations) ? window.platformMediations : []);
         let headerCount = 0;
         let headerLabel = 'Anfragen';
         if (activeTab === 'matches') {
@@ -24003,7 +24080,7 @@ window.updateHeaderActionPills = function() {
             headerCount = allMeds.filter(m => m.status === 'unlocked').length;
             headerLabel = headerCount === 1 ? 'Kontakt' : 'Kontakte';
         } else {
-            headerCount = allMeds.filter(m => m.status === 'requested').length;
+            headerCount = allMeds.filter(m => m.status === 'requested' || m.status === 'declined').length;
             headerLabel = headerCount === 1 ? 'Anfrage' : 'Anfragen';
         }
 
@@ -25003,8 +25080,12 @@ function renderPostbox(container) {
                 if (!myUserIds.includes('gigconnact@gmail.com')) myUserIds.push('gigconnact@gmail.com');
             }
 
-            const rawFilteredChats = (state.chats || []).filter(c => 
-                c && c.participants && Array.isArray(c.participants) && c.participants.some(pid => myUserIds.includes(pid))
+            const rawFilteredChats = (state.chats || []).filter(c =>
+                c && c.participants && Array.isArray(c.participants) && (
+                    typeof state.chatBelongsToActiveProfile === 'function'
+                        ? state.chatBelongsToActiveProfile(c)
+                        : c.participants.some(pid => myUserIds.includes(pid))
+                )
             );
 
             // Deduplicate by chat ID and by conversation partner/event (keeps the chat with real messages / latest activity)
@@ -25066,8 +25147,15 @@ function renderPostbox(container) {
 
             if (activeChatId && !chats.some(c => c && c.id === activeChatId)) {
                 const fallbackChat = (state.chats || []).find(c => c && c.id === activeChatId);
-                if (fallbackChat && Array.isArray(fallbackChat.participants) && fallbackChat.participants.some(pid => myUserIds.includes(pid))) {
+                if (fallbackChat && Array.isArray(fallbackChat.participants) && (
+                    typeof state.chatBelongsToActiveProfile === 'function'
+                        ? state.chatBelongsToActiveProfile(fallbackChat)
+                        : fallbackChat.participants.some(pid => myUserIds.includes(pid))
+                )) {
                     chats.unshift(fallbackChat);
+                } else {
+                    activeChatId = null;
+                    window.postboxActiveChatId = null;
                 }
             }
 
@@ -25834,12 +25922,15 @@ function renderPostbox(container) {
             postboxProfileSelect.addEventListener('change', function() {
                 const val = this.value;
                 if (state.currentUser) {
+                    window.postboxActiveChatId = null;
                     if (state.currentUser.role === 'musician') {
                         state.activeMusicianId = val;
                     } else {
                         state.activeEventId = val;
                     }
                     state.saveState();
+                    if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
+                    if (typeof window.updateHeaderActionPills === 'function') window.updateHeaderActionPills();
                     renderPostbox(container);
                 }
             });
@@ -32593,6 +32684,20 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         return own.find(e => e.id === state.activeEventId) || own[0];
     }
 
+    window.getActivePlatformMediations = function() {
+        const u = getCurrentUser();
+        if (!u || !Array.isArray(window.platformMediations)) return [];
+        if (u.role === 'musician') {
+            const activeMus = getActiveMusicianProfile(u);
+            if (!activeMus) return [];
+            return window.platformMediations.filter(m => m && m.musicianId === activeMus.id);
+        } else {
+            const activeEvt = getActiveOrganizerEvent(u);
+            if (!activeEvt) return [];
+            return window.platformMediations.filter(m => m && m.eventId === activeEvt.id);
+        }
+    };
+
     function escapeHtmlSafe(str) {
         if (str === null || str === undefined) return '';
         return String(str)
@@ -32674,7 +32779,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const u = getCurrentUser();
         if (!u || !Array.isArray(window.platformMediations)) return 0;
         const isMusician = u.role === 'musician';
-        return window.platformMediations.filter(m => {
+        const scopedMediations = typeof window.getActivePlatformMediations === 'function'
+            ? window.getActivePlatformMediations()
+            : window.platformMediations;
+        return scopedMediations.filter(m => {
             if (m.status === 'requested') {
                 // Received request waiting for my response
                 return (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
@@ -33201,7 +33309,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             vf.sent = false;
         }
 
-        const all = Array.isArray(window.platformMediations) ? window.platformMediations : [];
+        const all = typeof window.getActivePlatformMediations === 'function'
+            ? window.getActivePlatformMediations()
+            : (Array.isArray(window.platformMediations) ? window.platformMediations : []);
         const requests = all.filter(m => m.status === 'requested');
         const declined = all.filter(m => m.status === 'declined');
         const matches = all.filter(m => m.status === 'matched');
