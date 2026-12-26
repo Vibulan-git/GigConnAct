@@ -18286,11 +18286,12 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         videosContainer.innerHTML = localMedia.videos.length === 0
             ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Videos hinzugefügt</span>`
             : localMedia.videos.map((v, idx) => `
-                <div style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;" title="${v.title || (typeof v === 'string' ? v : 'Video')}">
+                <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;" title="${v.title || (typeof v === 'string' ? v : 'Video')}">
                     ${v.url === 'loading' ? `
-                        <i class="fa-solid fa-spinner fa-spin" style="color: #a855f7; font-size: 1.1rem;"></i>
+                        <i class="fa-solid fa-spinner fa-spin" style="color: #a855f7; font-size: 0.95rem;"></i>
+                        <span class="modal-video-progress-pct" data-idx="${idx}" style="font-size: 0.68rem; font-weight: 800; color: #e9d5ff; line-height: 1;">${typeof v.progress === 'number' ? v.progress + '%' : '0%'}</span>
                     ` : `
-                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.1rem;"></i>
+                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.15rem;"></i>
                     `}
                     <button type="button" class="btn-delete-modal-video" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
                 </div>
@@ -18300,11 +18301,12 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             audiosContainer.innerHTML = localMedia.audios.length === 0
                 ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Audios hinzugefügt</span>`
                 : localMedia.audios.map((a, idx) => `
-                    <div style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #1e1b4b; display:flex; align-items:center; justify-content:center;" title="${a.title || (typeof a === 'string' ? a : 'Audio')}">
+                    <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #1e1b4b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;" title="${a.title || (typeof a === 'string' ? a : 'Audio')}">
                         ${a.url === 'loading' ? `
-                            <i class="fa-solid fa-spinner fa-spin" style="color: #06b6d4; font-size: 1.1rem;"></i>
+                            <i class="fa-solid fa-spinner fa-spin" style="color: #06b6d4; font-size: 0.95rem;"></i>
+                            <span class="modal-audio-progress-pct" data-idx="${idx}" style="font-size: 0.68rem; font-weight: 800; color: #cffafe; line-height: 1;">${typeof a.progress === 'number' ? a.progress + '%' : '0%'}</span>
                         ` : `
-                            <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.1rem;"></i>
+                            <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.15rem;"></i>
                         `}
                         <button type="button" class="btn-delete-modal-audio" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
                     </div>
@@ -18486,7 +18488,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                         });
                     }
                     filesToProcess.forEach(file => {
-                        const placeholderObj = { url: 'loading', title: file.name };
+                        const placeholderObj = { url: 'loading', title: file.name, progress: 0 };
                         localMedia.videos.push(placeholderObj);
                         updateLocalMediaPreview();
 
@@ -18509,7 +18511,17 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                                 return;
                             }
                             placeholderObj.url = videoUrl;
+                            placeholderObj.progress = 100;
                             updateLocalMediaPreview();
+                        }, () => {
+                            const pIdx = localMedia.videos.indexOf(placeholderObj);
+                            if (pIdx !== -1) localMedia.videos.splice(pIdx, 1);
+                            updateLocalMediaPreview();
+                        }, (pct) => {
+                            placeholderObj.progress = pct;
+                            const pIdx = localMedia.videos.indexOf(placeholderObj);
+                            const pctEl = document.querySelector(`#modal-videos-preview .modal-video-progress-pct[data-idx="${pIdx}"]`);
+                            if (pctEl) pctEl.textContent = `${pct}%`;
                         });
                     });
                 }
@@ -18572,7 +18584,7 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                         });
                     }
                     filesToProcess.forEach(file => {
-                        const placeholderObj = { url: 'loading', title: file.name };
+                        const placeholderObj = { url: 'loading', title: file.name, progress: 0 };
                         localMedia.audios.push(placeholderObj);
                         updateLocalMediaPreview();
 
@@ -18596,7 +18608,17 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
                             }
                             placeholderObj.url = audioObj.url;
                             placeholderObj.title = audioObj.title || file.name;
+                            placeholderObj.progress = 100;
                             updateLocalMediaPreview();
+                        }, () => {
+                            const pIdx = localMedia.audios.indexOf(placeholderObj);
+                            if (pIdx !== -1) localMedia.audios.splice(pIdx, 1);
+                            updateLocalMediaPreview();
+                        }, (pct) => {
+                            placeholderObj.progress = pct;
+                            const pIdx = localMedia.audios.indexOf(placeholderObj);
+                            const pctEl = document.querySelector(`#modal-audios-preview .modal-audio-progress-pct[data-idx="${pIdx}"]`);
+                            if (pctEl) pctEl.textContent = `${pct}%`;
                         });
                     });
                 }
@@ -29454,7 +29476,57 @@ function validateAndProcessVideo(file, callback, errorCallback, onProgress) {
             const filePath = `videos/${userId}/${Date.now()}_${cleanFileName}`;
             const bucket = "gigconnact.firebasestorage.app";
 
-            if (typeof onProgress === 'function') onProgress(2, 0, file.size);
+            if (typeof onProgress === 'function') onProgress(1, 0, file.size);
+
+            // Fast path for logged-in users: upload directly via Firebase Storage SDK (0ms cold-start!)
+            if (auth && auth.currentUser && typeof firebase !== 'undefined' && firebase.storage) {
+                try {
+                    const storage = firebase.storage();
+                    if (typeof storage.setMaxUploadRetryTime === 'function') storage.setMaxUploadRetryTime(45000);
+                    const storageRef = storage.ref(filePath);
+                    const directTask = storageRef.put(file, { contentType: file.type || 'video/mp4' });
+                    const directUrl = await new Promise((resDirect, rejDirect) => {
+                        directTask.on('state_changed',
+                            (snapshot) => {
+                                if (uploadCancelled) {
+                                    try { directTask.cancel(); } catch (_) {}
+                                    rejDirect(new Error('Cancelled'));
+                                    return;
+                                }
+                                if (snapshot.totalBytes > 0) {
+                                    const progress = Math.max(1, Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100));
+                                    if (typeof onProgress === 'function') {
+                                        onProgress(progress, snapshot.bytesTransferred, snapshot.totalBytes);
+                                    }
+                                }
+                            },
+                            (sdkErr) => rejDirect(sdkErr),
+                            async () => {
+                                try {
+                                    const dlUrl = await directTask.snapshot.ref.getDownloadURL();
+                                    resDirect(dlUrl);
+                                } catch (e) {
+                                    rejDirect(e);
+                                }
+                            }
+                        );
+                    });
+                    showToast({
+                        title: "Video hochgeladen ✅",
+                        message: "Das Video wurde erfolgreich gespeichert."
+                    });
+                    if (callback) callback(directUrl);
+                    resolve(directUrl);
+                    return;
+                } catch (directErr) {
+                    if (uploadCancelled || (directErr && directErr.message === 'Cancelled')) {
+                        reject(new Error('Cancelled'));
+                        return;
+                    }
+                    console.warn("Direct Firebase Storage SDK video upload failed, falling back to signed URL:", directErr);
+                }
+            }
+
             const getSignedUrlFn = firebase.app().functions('europe-west3').httpsCallable('getSignedMediaUploadUrl');
             const signedRes = await getSignedUrlFn({
                 mediaType: 'video',
