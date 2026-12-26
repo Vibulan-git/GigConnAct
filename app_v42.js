@@ -4429,15 +4429,23 @@ class StateManager {
                 (this.currentUser.email && (e.email === this.currentUser.email || e.clientEmail === this.currentUser.email)) ||
                 (isAgencyAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.clientEmail === 'gigconnact@gmail.com' || e.isAgencyRequest === true || e.isMediation === true))
             );
+            let savedMusicianId = null;
+            let savedEventId = null;
+            try {
+                savedMusicianId = localStorage.getItem('GigConnAct_active_musician_id');
+                savedEventId = localStorage.getItem('GigConnAct_active_event_id');
+            } catch (e) {}
             if (this.currentUser.role === 'musician') {
                 this.activeEventId = null;
-                this.activeMusicianId = (this.activeMusicianId && this.musicians.some(m => m.id === this.activeMusicianId && m.creatorId === this.currentUser.id))
-                    ? this.activeMusicianId
+                const preferredMusicianId = this.activeMusicianId || savedMusicianId;
+                this.activeMusicianId = (preferredMusicianId && this.musicians.some(m => m.id === preferredMusicianId && m.creatorId === this.currentUser.id))
+                    ? preferredMusicianId
                     : (this.musicians.find(m => m.creatorId === this.currentUser.id)?.id || this.currentUser.profileId || null);
             } else if (this.currentUser.role === 'organizer') {
                 this.activeMusicianId = null;
-                this.activeEventId = (this.activeEventId && this.events.some(e => e.id === this.activeEventId && isUserEvent(e)))
-                    ? this.activeEventId
+                const preferredEventId = this.activeEventId || savedEventId;
+                this.activeEventId = (preferredEventId && this.events.some(e => e.id === preferredEventId && isUserEvent(e)))
+                    ? preferredEventId
                     : (this.events.find(isUserEvent)?.id || null);
             }
             this.runDailyMatchCheck();
@@ -4450,6 +4458,16 @@ class StateManager {
                 localStorage.setItem('GigConnAct_current_user', JSON.stringify(this.currentUser));
             } else {
                 localStorage.removeItem('GigConnAct_current_user');
+            }
+            if (this.activeMusicianId) {
+                localStorage.setItem('GigConnAct_active_musician_id', this.activeMusicianId);
+            } else {
+                localStorage.removeItem('GigConnAct_active_musician_id');
+            }
+            if (this.activeEventId) {
+                localStorage.setItem('GigConnAct_active_event_id', this.activeEventId);
+            } else {
+                localStorage.removeItem('GigConnAct_active_event_id');
             }
             localStorage.setItem('GigConnAct_musicians', JSON.stringify(this.musicians));
             localStorage.setItem('GigConnAct_events', JSON.stringify(this.events));
@@ -33068,15 +33086,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
     };
 
     window.startMediationStripeCheckout = async function(mediationId, btnEl) {
-        const cb = document.getElementById(`waiver-cb-${mediationId}`);
-        if (cb && !cb.checked) {
-            if (typeof showToast === 'function') {
-                showToast({
-                    title: 'Bestätigung erforderlich',
-                    message: 'Bitte bestätige zuerst den Hinweis zur sofortigen Freischaltung.'
-                });
-            }
-            return;
+        if (typeof state !== 'undefined' && state && typeof state.saveState === 'function') {
+            state.saveState();
         }
 
         const origHtml = btnEl ? btnEl.innerHTML : '';
@@ -33122,7 +33133,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const autopilot = params.get('autopilot');
         const openAutopilot = params.get('openAutopilot');
         const mediationId = params.get('mediationId');
+        const musicianIdParam = params.get('musicianId');
         const sessionId = params.get('session_id');
+
+        if (musicianIdParam && typeof state !== 'undefined' && state && state.currentUser && state.currentUser.role === 'musician') {
+            state.activeMusicianId = musicianIdParam;
+            if (typeof state.saveState === 'function') state.saveState();
+        }
 
         if (openAutopilot === '1' && !window.__openedAutopilotFromLink) {
             window.__openedAutopilotFromLink = true;
@@ -33284,6 +33301,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const hash = window.location.hash || '';
         const queryStr = hash.includes('?') ? hash.split('?')[1] : '';
         const params = new URLSearchParams(queryStr);
+        const urlMusicianId = params.get('musicianId');
+        if (urlMusicianId && isMusician && state) {
+            state.activeMusicianId = urlMusicianId;
+            if (typeof state.saveState === 'function') state.saveState();
+        }
         let activeTab = params.get('tab') || window.vermittlungenActiveTab || 'requests';
         if (!['requests', 'matches', 'unlocked'].includes(activeTab)) activeTab = 'requests';
         window.vermittlungenActiveTab = activeTab;
@@ -33441,10 +33463,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (mode === 'matches') {
                         if (isMusician) {
                             return `
-                                <label onclick="event.stopPropagation();" style="display: flex; align-items: flex-start; gap: 0.45rem; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.65rem; cursor: pointer; line-height: 1.35; text-align: left;">
-                                    <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">
-                                    <span>Ich stimme der sofortigen Freischaltung der Kontaktdaten &amp; Chatfunktion zu (Widerrufsrecht erlischt bei Ausführung).</span>
-                                </label>
                                 <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #ffffff !important; border: 1px solid #d97706 !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                                     <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                                 </button>

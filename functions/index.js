@@ -4969,7 +4969,9 @@ exports.createMediationCheckoutSession = functions
             const Stripe = require('stripe');
             const stripe = Stripe(stripeKey);
 
-            const session = await stripe.checkout.sessions.create({
+            const musicianParam = med.musicianId ? `&musicianId=${encodeURIComponent(med.musicianId)}` : '';
+            const waiverText = `Ich stimme der sofortigen Freischaltung der Kontaktdaten & Chatfunktion zu und nehme zur Kenntnis, dass mein Widerrufsrecht bei Ausführung erlischt ([AGB](${cleanBaseUrl}/#/agb)).`;
+            const baseSessionPayload = {
                 mode: 'payment',
                 locale: 'de',
                 customer_email: userEmail || undefined,
@@ -4992,9 +4994,39 @@ exports.createMediationCheckoutSession = functions
                     musicianId: med.musicianId || '',
                     musicianCreatorId: med.musicianCreatorId || uid
                 },
-                success_url: `${cleanBaseUrl}/#/vermittlungen?tab=unlocked&payment=success&mediationId=${encodeURIComponent(mediationId)}&session_id={CHECKOUT_SESSION_ID}`,
-                cancel_url: `${cleanBaseUrl}/#/vermittlungen?tab=matches&payment=cancelled&mediationId=${encodeURIComponent(mediationId)}`
-            });
+                success_url: `${cleanBaseUrl}/#/vermittlungen?tab=unlocked&payment=success&mediationId=${encodeURIComponent(mediationId)}${musicianParam}&session_id={CHECKOUT_SESSION_ID}`,
+                cancel_url: `${cleanBaseUrl}/#/vermittlungen?tab=matches&payment=cancelled&mediationId=${encodeURIComponent(mediationId)}${musicianParam}`
+            };
+
+            let session;
+            try {
+                session = await stripe.checkout.sessions.create({
+                    ...baseSessionPayload,
+                    consent_collection: {
+                        terms_of_service: 'required'
+                    },
+                    custom_text: {
+                        terms_of_service_acceptance: {
+                            message: waiverText
+                        }
+                    }
+                });
+            } catch (tosErr) {
+                const msg = String((tosErr && tosErr.message) || '');
+                if (msg.toLowerCase().includes('terms of service') || msg.toLowerCase().includes('consent_collection')) {
+                    console.warn('Stripe ToS URL not yet configured in Dashboard; falling back to submit custom_text:', msg);
+                    session = await stripe.checkout.sessions.create({
+                        ...baseSessionPayload,
+                        custom_text: {
+                            submit: {
+                                message: waiverText
+                            }
+                        }
+                    });
+                } else {
+                    throw tosErr;
+                }
+            }
 
             await medRef.update({
                 stripeSessionId: session.id,
