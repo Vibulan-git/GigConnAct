@@ -23844,7 +23844,7 @@ window.updateBottomBar = function() {
     }
 
     const isLanding = !page || page === '' || page === '/';
-        const isExternalPage = page.startsWith('recommendation/') || page.startsWith('mediation-response/') || page === 'feedback' || page === 'admin';
+        const isExternalPage = page.startsWith('recommendation/') || page.startsWith('mediation-response/') || page === 'feedback' || page === 'admin' || page === 'agb' || page === 'datenschutz' || page === 'impressum' || page === 'about';
         const isMarketPage = page === 'events' || page === 'musicians';
         const u = (state && state.currentUser && state.currentUser.id) ? state.currentUser : null;
         const isLoggedIn = !!u;
@@ -33203,10 +33203,39 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
     });
     setTimeout(() => window.initPlatformMediationsListener(), 600);
 
+    function getSeenUnlockedMediationIds(u) {
+        if (!u || !u.id) return [];
+        try {
+            const raw = localStorage.getItem(`GigConnAct_seen_unlocked_${u.id}`);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function markUnlockedMediationsAsSeen(u, ids) {
+        if (!u || !u.id || !Array.isArray(ids) || ids.length === 0) return;
+        try {
+            const existing = new Set(getSeenUnlockedMediationIds(u));
+            let changed = false;
+            ids.forEach(id => {
+                if (id && !existing.has(id)) {
+                    existing.add(id);
+                    changed = true;
+                }
+            });
+            if (changed) {
+                localStorage.setItem(`GigConnAct_seen_unlocked_${u.id}`, JSON.stringify(Array.from(existing)));
+            }
+        } catch (_) {}
+    }
+
     window.getPlatformMediationBadgeCount = function() {
         const u = getCurrentUser();
         if (!u || !Array.isArray(window.platformMediations)) return 0;
         const isMusician = u.role === 'musician';
+        const seenUnlocked = getSeenUnlockedMediationIds(u);
         const scopedMediations = typeof window.getActivePlatformMediations === 'function'
             ? window.getActivePlatformMediations()
             : window.platformMediations;
@@ -33216,6 +33245,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 return (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
             }
             if (m.status === 'matched' && isMusician && m.paymentStatus !== 'paid') {
+                return true;
+            }
+            if (m.status === 'unlocked' && !seenUnlocked.includes(m.id)) {
                 return true;
             }
             return false;
@@ -33887,8 +33919,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     // mode === 'unlocked'
                     const contacts = m.unlockedContacts || {};
                     const counterpart = isMusician ? (contacts.organizer || {}) : (contacts.musician || {});
+                    const orgCompanyDisplay = isMusician
+                        ? (counterpart.company || (foundItem && foundItem.company) || 'Privatperson')
+                        : '';
                     return `
                         <div style="background: rgba(16,185,129,0.09); border: 1px solid rgba(16,185,129,0.28); border-radius: 10px; padding: 0.75rem; margin-bottom: 0.65rem; font-size: 0.83rem; color: var(--text-main); text-align: left; display: flex; flex-direction: column; gap: 0.35rem;">
+                            ${orgCompanyDisplay ? `<div><i class="fa-solid fa-building" style="width: 18px; color: #10b981;"></i> <strong>${escapeHtmlSafe(orgCompanyDisplay)}</strong></div>` : ''}
                             <div><i class="fa-solid fa-user" style="width: 18px; color: #10b981;"></i> <strong>${escapeHtmlSafe(counterpart.name || 'Kontakt')}</strong></div>
                             <div><i class="fa-solid fa-envelope" style="width: 18px; color: #10b981;"></i> ${counterpart.email ? `<a href="mailto:${escapeHtmlSafe(counterpart.email)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.email)}</a>` : 'Nicht angegeben'}</div>
                             <div><i class="fa-solid fa-phone" style="width: 18px; color: #10b981;"></i> ${counterpart.phone && counterpart.phone !== 'Nicht angegeben' && counterpart.phone !== 'Vom Nutzer ausgeblendet' ? `<a href="tel:${escapeHtmlSafe(counterpart.phone)}" onclick="event.stopPropagation();" style="color: ${accentColor}; font-weight: 600;">${escapeHtmlSafe(counterpart.phone)}</a>` : escapeHtmlSafe(counterpart.phone || 'Nicht angegeben')}</div>
@@ -33957,9 +33993,17 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
         }
 
+        const seenUnlockedIds = getSeenUnlockedMediationIds(u);
+        const unseenUnlocked = unlocked.filter(m => m && m.id && !seenUnlockedIds.includes(m.id));
+        if (activeTab === 'unlocked' && unseenUnlocked.length > 0) {
+            markUnlockedMediationsAsSeen(u, unseenUnlocked.map(m => m.id));
+            if (typeof window.updateBottomBar === 'function') {
+                setTimeout(() => window.updateBottomBar(), 50);
+            }
+        }
         const requestsBadgeCount = receivedOpenRequests.length;
         const matchesBadgeCount = isMusician ? matches.filter(m => m.paymentStatus !== 'paid').length : 0;
-        const contactsBadgeCount = 0;
+        const contactsBadgeCount = activeTab === 'unlocked' ? 0 : unseenUnlocked.length;
         const renderTabRedBadge = (count) => count > 0
             ? `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.74rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);">${count}</span>`
             : '';

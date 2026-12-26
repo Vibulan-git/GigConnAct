@@ -4141,6 +4141,8 @@ async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
     let email = evt.clientEmail || evt.email || '';
     let name = evt.clientName || evt.contactName || '';
     let phone = evt.clientPhone || evt.phone || '';
+    let company = evt.company || '';
+    let organizerType = evt.organizerType || '';
     let hidePhone = Boolean(evt.hidePhone === true);
     const creatorId = evt.creatorId || fallbackCreatorId || null;
 
@@ -4153,11 +4155,23 @@ async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
                 name = `${uData.firstName || ''} ${uData.lastName || ''}`.trim() || uData.name || name;
             }
             if (!phone) phone = uData.phone || '';
+            if (!organizerType) organizerType = uData.organizerType || '';
+            if (!company || company === 'Privatperson') {
+                if (uData.company && uData.company !== 'Privatperson') {
+                    company = uData.company;
+                } else if (!company) {
+                    company = uData.company || '';
+                }
+            }
             if (uData.hidePhone === true) hidePhone = true;
         }
     }
+    const resolvedOrgType = organizerType || 'Privater Veranstalter';
+    const resolvedCompany = company || (resolvedOrgType === 'Privater Veranstalter' ? 'Privatperson' : 'Nicht angegeben');
     return {
         name: name || 'Veranstalter',
+        company: resolvedCompany,
+        organizerType: resolvedOrgType,
         email: email || '',
         phone: hidePhone ? 'Vom Nutzer ausgeblendet' : (phone || 'Nicht angegeben'),
         hidePhone
@@ -4278,6 +4292,8 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
     const unlockedContacts = {
         organizer: {
             name: orgContact.name,
+            company: orgContact.company,
+            organizerType: orgContact.organizerType,
             email: orgContact.email,
             phone: orgContact.phone
         },
@@ -4324,6 +4340,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 ${musIntroParagraph}
                 <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin: 16px 0; line-height: 1.7;">
                     <div><strong>Event:</strong> ${eventName}</div>
+                    <div><strong>Organisation:</strong> ${orgContact.company}</div>
                     <div><strong>Veranstalter:</strong> ${orgContact.name}</div>
                     <div><strong>E-Mail:</strong> <a href="mailto:${orgContact.email}" style="color: #7c3aed;">${orgContact.email}</a></div>
                     <div><strong>Telefon:</strong> ${orgContact.phone}</div>
