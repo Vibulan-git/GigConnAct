@@ -2774,7 +2774,7 @@ class StateManager {
         try {
             const [musSnap, evtSnap] = await Promise.all([
                 db.collection('musicians').where('isActive', '==', true).limit(50).get(),
-                db.collection('events').where('isOnline', '==', true).limit(50).get()
+                db.collection('events').limit(150).get()
             ]);
 
             // Seed database only if admin is logged in and collections are empty
@@ -2841,7 +2841,7 @@ class StateManager {
             evtSnap.forEach(doc => {
                 if (this.deletedEventIds && this.deletedEventIds.has(doc.id)) return;
                 const d = doc.data();
-                if (d.isDeleted || d.deleted || d.status === 'deleted') return;
+                if (d.isOnline === false || d.isActive === false || d.isDeleted || d.deleted || d.status === 'deleted' || d.status === 'inactive' || d.status === 'paused') return;
                 evtList.push({ id: doc.id, ...d });
             });
             evtList.forEach(item => {
@@ -2927,12 +2927,12 @@ class StateManager {
         this.loadingEvents = true;
         try {
             console.log("[DEBUG] StateManager.fetchEvents() called");
-            const snapshot = await db.collection('events').where('isOnline', '==', true).limit(150).get();
+            const snapshot = await db.collection('events').limit(150).get();
             const list = [];
             snapshot.forEach(doc => {
                 if (this.deletedEventIds && this.deletedEventIds.has(doc.id)) return;
                 const d = doc.data();
-                if (d.isDeleted || d.deleted || d.status === 'deleted') return;
+                if (d.isOnline === false || d.isActive === false || d.isDeleted || d.deleted || d.status === 'deleted' || d.status === 'inactive' || d.status === 'paused') return;
                 list.push({ id: doc.id, ...d });
             });
             
@@ -4683,6 +4683,7 @@ class StateManager {
             creatorId: this.currentUser.id,
             createdAt: new Date().toISOString(),
             isActive: true,
+            isOnline: true,
             favorites: [],
             ...cleanEventData
         };

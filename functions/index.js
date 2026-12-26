@@ -5460,6 +5460,8 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
                 organizerType: eventData.organizerType || 'Privater Veranstalter',
                 inquiryCount: 0,
                 maxInquiries: Number(eventData.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES,
+                isActive: true,
+                isOnline: true,
                 createdAt: now,
                 updatedAt: now
             };
