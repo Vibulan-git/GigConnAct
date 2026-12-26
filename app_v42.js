@@ -22482,7 +22482,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const steps = getActiveSteps();
             updateMediaNextLabel(steps[currentStepIdx]);
         };
-        allSteps.filter(s => s && (s.dataset.stepKey === 'mus-media' || s.dataset.stepKey === 'org-media')).forEach(mediaStepEl => {
+        Array.from(wizardStepsHost.querySelectorAll('.reg-wizard-step')).filter(s => s && (s.dataset.stepKey === 'mus-media' || s.dataset.stepKey === 'org-media')).forEach(mediaStepEl => {
             try {
                 const mo = new MutationObserver(() => {
                     const steps = getActiveSteps();
