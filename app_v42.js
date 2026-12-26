@@ -32870,7 +32870,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 return `
                     <button type="button" class="btn btn-primary"
                         onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=matches';"
-                        style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #1e293b !important; border: 1px solid #eab308 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
+                        style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #ffffff !important; border: 1px solid #d97706 !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42) !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer;">
                         <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten</span>
                     </button>
                 `;
@@ -33445,7 +33445,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                     <input type="checkbox" id="waiver-cb-${escapeHtmlSafe(m.id)}" style="margin-top: 2px; flex-shrink: 0;">
                                     <span>Ich stimme der sofortigen Freischaltung der Kontaktdaten &amp; Chatfunktion zu (Widerrufsrecht erlischt bei Ausführung).</span>
                                 </label>
-                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #1e293b !important; border: 1px solid #eab308 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; color: #ffffff !important; border: 1px solid #d97706 !important; box-shadow: 0 4px 14px rgba(217, 119, 6, 0.42) !important; padding: 0.82rem 0.9rem; border-radius: 10px; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                                     <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                                 </button>
                             `;
@@ -33529,22 +33529,29 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
         }
 
+        const requestsBadgeCount = receivedOpenRequests.length;
+        const matchesBadgeCount = isMusician ? matches.filter(m => m.paymentStatus !== 'paid').length : 0;
+        const contactsBadgeCount = 0;
+        const renderTabRedBadge = (count) => count > 0
+            ? `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.74rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);">${count}</span>`
+            : '';
+
         const tabBtnStyle = (tabKey) => {
             const isActive = activeTab === tabKey;
-            return `flex: 1; padding: 0.8rem 0.6rem; border-radius: 12px; border: 1px solid ${isActive ? accentColor : 'var(--border-glass)'}; background: ${isActive ? accentGradient : 'var(--bg-card)'}; color: ${isActive ? '#ffffff' : 'var(--text-main)'}; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.4rem; transition: all 0.2s;`;
+            return `flex: 1; padding: 0.8rem 0.6rem; border-radius: 12px; border: 1px solid ${isActive ? accentColor : 'var(--border-glass)'}; background: ${isActive ? accentGradient : 'var(--bg-card)'}; color: ${isActive ? '#ffffff' : 'var(--text-main)'}; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; transition: all 0.2s;`;
         };
 
         container.innerHTML = `
             <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem; box-sizing: border-box;">
                 <div style="display: flex; gap: 0.65rem; width: 100%; max-width: 680px; margin: 0 auto 1.25rem; box-sizing: border-box;">
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests'" style="${tabBtnStyle('requests')}">
-                        <span>Anfragen</span>
+                        <span>Anfragen</span>${renderTabRedBadge(requestsBadgeCount)}
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=matches'" style="${tabBtnStyle('matches')}">
-                        <span>Matches</span>
+                        <span>Matches</span>${renderTabRedBadge(matchesBadgeCount)}
                     </button>
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
-                        <span>Kontakte</span>
+                        <span>Kontakte</span>${renderTabRedBadge(contactsBadgeCount)}
                     </button>
                 </div>
 
