@@ -17262,7 +17262,7 @@ function renderMyEventsContent(container) {
                         <button type="button" onclick="event.stopPropagation(); window.activateOrganizerMediationServiceDirect('${primaryEvent.id}', this);" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
                         </button>
-                        <button type="button" onclick="event.stopPropagation(); window.location.hash = '#/info-organizer';" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
@@ -17960,7 +17960,7 @@ function renderMyMusiciansContent(container) {
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-bolt"></i> ${isApExpired ? 'Erneut aktivieren' : 'Jetzt aktivieren'}
                         </button>
-                        <button type="button" onclick="event.stopPropagation(); window.location.hash = '#/info-musician';" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
@@ -34811,6 +34811,118 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             </div>
         `;
         modalContainer.classList.remove('hidden');
+    };
+
+    window.openVermittlungsserviceInfoModal = function(role, targetId) {
+        const modalContainer = document.getElementById('modal-container');
+        if (!modalContainer || typeof window.renderOnboardingCarouselHTML !== 'function') return;
+
+        const isMus = role === 'musician';
+        const slides = isMus ? [
+            {
+                pill: 'Willkommen',
+                icon: 'fa-solid fa-handshake',
+                title: 'Willkommen beim Kontaktvermittlungsservice',
+                desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte. Auf den nächsten Seiten siehst du kurz den Ablauf.'
+            },
+            {
+                pill: 'Schritt 1 von 3',
+                icon: 'fa-solid fa-pen-to-square',
+                title: 'Infos übermitteln',
+                desc: 'Dein bestehendes Musiker-Profil wird direkt für die automatische Kontaktvermittlung genutzt.'
+            },
+            {
+                pill: 'Schritt 2 von 3',
+                icon: 'fa-solid fa-paper-plane',
+                title: 'Sofortige Anfragen',
+                desc: 'Wir schicken unmittelbar Anfragen an die bestpassendsten Veranstalter für dein Profil.'
+            },
+            {
+                pill: 'Schritt 3 von 3',
+                icon: 'fa-solid fa-handshake',
+                title: 'Kontaktvermittlung',
+                desc: 'Bei Interesse des Veranstalters werden die Kontaktdaten für beide sichtbar und du erhältst schnell eine Rückmeldung.'
+            },
+            {
+                pill: 'Garantie',
+                icon: 'fa-solid fa-shield-halved',
+                title: 'Geld-zurück-Garantie',
+                desc: 'Entstehen nach Ende der ausgewählten Laufzeit nicht eine Mindestanzahl an Kontaktvermittlungen, bekommst du dein Geld zurück.',
+                highlight: true
+            }
+        ] : [
+            {
+                pill: 'Willkommen',
+                icon: 'fa-solid fa-handshake',
+                title: 'Willkommen beim Kontaktvermittlungsservice',
+                desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln dir direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf.'
+            },
+            {
+                pill: 'Garantiert',
+                icon: 'fa-solid fa-circle-check',
+                title: '100 % kostenlos',
+                desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
+                highlight: true
+            },
+            {
+                pill: 'Schritt 1 von 3',
+                icon: 'fa-solid fa-pen-to-square',
+                title: 'Infos übermitteln',
+                desc: 'Dein bestehendes Event-Profil wird direkt für die automatische Kontaktvermittlung genutzt.'
+            },
+            {
+                pill: 'Schritt 2 von 3',
+                icon: 'fa-solid fa-paper-plane',
+                title: 'Sofortige Anfragen',
+                desc: 'Wir schicken unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.'
+            },
+            {
+                pill: 'Schritt 3 von 3',
+                icon: 'fa-solid fa-handshake',
+                title: 'Kontaktvermittlung',
+                desc: 'Bei Interesse eines Musikers werden die Kontaktdaten für beide sichtbar und du erhältst schnell eine Rückmeldung.'
+            }
+        ];
+
+        modalContainer.innerHTML = `
+            <div class="modal-content ${isMus ? 'theme-musician' : 'theme-organizer'}" style="max-width: 560px; width: 95%; padding: 1.5rem 1.35rem; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto;">
+                <button type="button" id="btn-close-verm-info-modal" style="position: absolute; top: 0.85rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; z-index: 5;" aria-label="Schließen">&times;</button>
+                <div style="padding-top: 0.4rem;">
+                    ${window.renderOnboardingCarouselHTML({
+                        id: 'profile-verm-info-carousel',
+                        theme: isMus ? 'musician' : 'organizer',
+                        finalLabel: isMus ? 'Pakete ansehen' : 'Jetzt aktivieren',
+                        showControls: true,
+                        slides
+                    })}
+                </div>
+            </div>
+        `;
+        modalContainer.classList.remove('hidden');
+
+        const closeInfo = () => {
+            modalContainer.classList.add('hidden');
+            modalContainer.innerHTML = '';
+        };
+        modalContainer.querySelector('#btn-close-verm-info-modal')?.addEventListener('click', closeInfo);
+
+        if (typeof window.initOnboardingCarousel === 'function') {
+            window.initOnboardingCarousel(modalContainer.querySelector('#profile-verm-info-carousel'), {
+                onSkip: closeInfo,
+                onFinish: () => {
+                    closeInfo();
+                    if (isMus) {
+                        if (typeof window.openMusicianAutopilotModal === 'function') {
+                            window.openMusicianAutopilotModal({ directPackages: true });
+                        }
+                    } else if (targetId) {
+                        if (typeof window.activateOrganizerMediationServiceDirect === 'function') {
+                            window.activateOrganizerMediationServiceDirect(targetId);
+                        }
+                    }
+                }
+            });
+        }
     };
 
     window.activateOrganizerMediationServiceDirect = async function(eventId, btnEl) {
