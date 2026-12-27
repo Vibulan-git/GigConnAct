@@ -645,21 +645,21 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         typeScore = 35;
     }
 
-    // 2. Ort (5 %)
+    // 2. Ort (2,5 %)
     let ortScore = 0;
     const distance = getEstimatedDistance(musician.location, event.location);
     if (searcherRole === 'musician') {
         if (distance <= (musician.radius || 100)) {
-            ortScore = 5;
+            ortScore = 2.5;
         }
     } else { // organizer
         const eventRadius = event.radius || 100;
         if (distance <= eventRadius) {
-            ortScore = 5;
+            ortScore = 2.5;
         }
     }
 
-    // 3. Genres (15 %)
+    // 3. Genres (30 %)
     let genresScore = 0;
     const evGenres = event.genres || [];
     const musGenres = musician.genres || [];
@@ -671,7 +671,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
             if ((mgL === 'electro' && gL === 'elektronisch') || (mgL === 'elektronisch' && gL === 'electro')) return true;
             return false;
         }));
-        genresScore = (commonGenres.length / evGenres.length) * 15;
+        genresScore = (commonGenres.length / evGenres.length) * 30;
     }
 
     // 4. Instrumente (5 %)
@@ -683,7 +683,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         instScore = (commonInst.length / evInst.length) * 5;
     }
 
-    // 5. Spielzeit (5 %)
+    // 5. Spielzeit (2,5 %)
     let durScore = 0;
     const evMinD = event.minDuration !== undefined ? event.minDuration : (event.duration || 0);
     const evMaxD = event.maxDuration !== undefined ? event.maxDuration : (event.duration || 24);
@@ -691,9 +691,9 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     const musMaxD = musician.maxDuration || 24;
     
     if (searcherRole === 'musician') {
-        if (evMaxD >= musMinD && evMinD <= musMaxD) durScore = 5;
+        if (evMaxD >= musMinD && evMinD <= musMaxD) durScore = 2.5;
     } else {
-        if (evMinD >= musMinD && evMaxD <= musMaxD) durScore = 5;
+        if (evMinD >= musMinD && evMaxD <= musMaxD) durScore = 2.5;
     }
 
     // 6. Gage (5 %)
@@ -709,7 +709,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         if (evMinB >= musMinB && evMaxB <= musMaxB) budgetScore = 5;
     }
 
-    // 7. Event-Typ (20 %)
+    // 7. Event-Typ (15 %)
     let eventTypeScore = 0;
     const musEventTypesRaw = musician.eventTypes || [];
     const musEventTypes = Array.isArray(musEventTypesRaw)
@@ -729,23 +729,23 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     }
 
     if (evTypes.some(t => musEventTypes.includes(t.toLowerCase()))) {
-        eventTypeScore = 20;
+        eventTypeScore = 15;
     }
 
     // 8. Verfügbarkeit / Datum (5 %) - Default 5%
     let dateScore = 5; 
 
-    // 9. Publikum (5 %)
+    // 9. Publikum (2,5 %)
     let publikumScore = 0;
     const evMinP = event.minPublikum || 0;
     const evMaxP = event.maxPublikum !== undefined ? event.maxPublikum : (event.minPublikum || 500);
     const musMinP = musician.minPublikum || 0;
     const musMaxP = musician.maxPublikum !== undefined ? musician.maxPublikum : (musician.minPublikum || 500);
     if (evMinP >= musMinP && evMaxP <= musMaxP) {
-        publikumScore = 5;
+        publikumScore = 2.5;
     }
 
-    // 10. Weitere Kriterien (5 %)
+    // 10. Weitere Kriterien (2,5 %)
     let matchesCount = 0;
     const normTech = (arr) => (Array.isArray(arr) ? arr : [arr || "Technik ist noch unklar"]).map(t =>
         t === "Technik vorhanden" ? "Technik ist vorhanden" : (t === "Technik nicht vorhanden" ? "Technik ist nicht vorhanden" : t)
@@ -764,7 +764,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     if (musTech.includes("Technik ist nicht vorhanden") && evTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
-    let extraScore = (matchesCount / 3) * 5;
+    let extraScore = (matchesCount / 3) * 2.5;
 
     const totalScore = typeScore + ortScore + genresScore + instScore + durScore + budgetScore + eventTypeScore + dateScore + publikumScore + extraScore;
     return Math.round(totalScore);

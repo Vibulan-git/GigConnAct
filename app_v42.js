@@ -6503,14 +6503,14 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         typeScore = 35;
     }
 
-    // 2. Ort (5 %)
+    // 2. Ort (2,5 %)
     let ortScore = 0;
     const distance = getEstimatedDistance(musician.location, event.location);
     if (searcherRole === 'musician') {
         if (distance <= (musician.radius || 100)) {
-            ortScore = 5;
-        } else if (distance <= (musician.radius || 100) + 50) {
             ortScore = 2.5;
+        } else if (distance <= (musician.radius || 100) + 50) {
+            ortScore = 1.25;
         }
     } else { // organizer
         let eventRadius = event.radius !== undefined ? event.radius : 100;
@@ -6518,19 +6518,19 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
             eventRadius = 500;
         }
         if (distance <= eventRadius) {
-            ortScore = 5;
-        } else if (distance <= eventRadius + 50) {
             ortScore = 2.5;
+        } else if (distance <= eventRadius + 50) {
+            ortScore = 1.25;
         }
     }
 
-    // 3. Genres (15 %)
+    // 3. Genres (30 %)
     let genresScore = 0;
     const evGenres = expandList(event.genres);
     const musGenres = expandList(musician.genres);
     if (evGenres.length > 0) {
         const commonGenres = evGenres.filter(g => musGenres.includes(g));
-        genresScore = (commonGenres.length / evGenres.length) * 15;
+        genresScore = (commonGenres.length / evGenres.length) * 30;
     }
 
     // 4. Instrumente (5 %)
@@ -6542,7 +6542,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         instScore = (commonInst.length / evInst.length) * 5;
     }
 
-    // 5. Spielzeit (5 %)
+    // 5. Spielzeit (2,5 %)
     let durScore = 0;
     const evMinD = event.minDuration !== undefined ? event.minDuration : (event.duration || 0);
     const evMaxD = event.maxDuration !== undefined ? event.maxDuration : (event.duration || 24);
@@ -6551,11 +6551,11 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     
     if (searcherRole === 'musician') {
         if (evMaxD >= musMinD && evMinD <= musMaxD) {
-            durScore = 5;
+            durScore = 2.5;
         }
     } else { // organizer
         if (evMinD >= musMinD && evMaxD <= musMaxD) {
-            durScore = 5;
+            durScore = 2.5;
         }
     }
 
@@ -6576,7 +6576,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         }
     }
 
-    // 7. Event-Typ (20 %)
+    // 7. Event-Typ (15 %)
     let eventTypeScore = 0;
     const musEventTypesRaw = musician.eventTypes || [];
     const musEventTypes = Array.isArray(musEventTypesRaw)
@@ -6596,7 +6596,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     }
 
     if (evTypes.some(t => musEventTypes.includes(t.toLowerCase()))) {
-        eventTypeScore = 20;
+        eventTypeScore = 15;
     }
 
     // 8. Verfügbarkeit / Datum (5 %)
@@ -6635,17 +6635,17 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         dateScore = 5;
     }
 
-    // 9. Publikum (5 %)
+    // 9. Publikum (2,5 %)
     let publikumScore = 0;
     const evMinP = event.minPublikum || 0;
     const evMaxP = event.maxPublikum !== undefined ? event.maxPublikum : (event.minPublikum || 500);
     const musMinP = musician.minPublikum || 0;
     const musMaxP = musician.maxPublikum !== undefined ? musician.maxPublikum : (musician.minPublikum || 500);
     if (evMinP >= musMinP && evMaxP <= musMaxP) {
-        publikumScore = 5;
+        publikumScore = 2.5;
     }
 
-    // 10. Weitere Kriterien (5 %)
+    // 10. Weitere Kriterien (2,5 %)
     let matchesCount = 0;
     const normTechArr = (arr) => (Array.isArray(arr) ? arr : [arr || "Technik ist noch unklar"]).map(t =>
         t === "Technik vorhanden" ? "Technik ist vorhanden" : (t === "Technik nicht vorhanden" ? "Technik ist nicht vorhanden" : t)
@@ -6665,7 +6665,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         matchesCount++;
     }
     
-    let extraScore = (matchesCount / 3) * 5;
+    let extraScore = (matchesCount / 3) * 2.5;
     const totalScore = Math.round(typeScore + ortScore + genresScore + instScore + durScore + budgetScore + eventTypeScore + dateScore + publikumScore + extraScore);
 
     const finalScore = Math.min(100, Math.max(0, totalScore));
@@ -19201,21 +19201,6 @@ function showEventModal(eventObj = null, isDuplication = false) {
             <div class="modal-body">
                 <form id="event-editor-form">
                     
-                    <!-- 0. Veranstalter-Typ (zuerst, vor Eventname) -->
-                    <div class="form-group">
-                        <label>Was für ein Veranstalter bist du?</label>
-                        <select name="organizerType" id="event-modal-org-type-select" class="input-field" required>
-                            ${['Privater Veranstalter', 'Event-Agentur', 'Hochzeitsplaner', 'Eventlocation', 'Firma', 'Gastronomie', 'Künstlermanager', 'Stadtmarketing', 'Festivalveranstalter', 'Verein', 'Sonstige'].map(ot => {
-                                const curOt = eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter';
-                                return `<option value="${ot}" ${curOt === ot ? 'selected' : ''}>${ot}</option>`;
-                            }).join('')}
-                        </select>
-                    </div>
-                    <div class="form-group ${((eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter') === 'Privater Veranstalter') ? 'hidden' : ''}" id="event-modal-org-company-container">
-                        <label id="event-modal-org-company-label">Name der Organisation</label>
-                        <input type="text" name="organizerCompany" id="event-modal-org-company-input" class="input-field" value="${(eventObj?.company || (state && state.currentUser && state.currentUser.company && state.currentUser.company !== 'Privatperson' ? state.currentUser.company : '') || '').replace(/"/g, '&quot;')}" placeholder="z. B. Nordlicht Events GmbH / Bar Name" maxlength="60" ${((eventObj?.organizerType || (state && state.currentUser ? state.currentUser.organizerType : '') || 'Privater Veranstalter') !== 'Privater Veranstalter') ? 'required' : ''}>
-                    </div>
-                    
                     <!-- 1. Eventname -->
                     <div class="form-group">
                         <label>Eventname</label>
@@ -19871,44 +19856,17 @@ function showEventModal(eventObj = null, isDuplication = false) {
     updateLocalEventMediaPreview();
 
     const form = document.getElementById('event-editor-form');
-    const evtOrgTypeSelect = form.querySelector('#event-modal-org-type-select');
-    const evtOrgCompContainer = form.querySelector('#event-modal-org-company-container');
-    const evtOrgCompInput = form.querySelector('#event-modal-org-company-input');
-    const evtOrgCompLabel = form.querySelector('#event-modal-org-company-label');
-    if (evtOrgTypeSelect && evtOrgCompContainer && evtOrgCompInput) {
-        const syncEvtOrgCompanyField = () => {
-            const val = evtOrgTypeSelect.value;
-            if (val && val !== 'Privater Veranstalter') {
-                evtOrgCompContainer.classList.remove('hidden');
-                evtOrgCompInput.setAttribute('required', '');
-                if (evtOrgCompLabel) evtOrgCompLabel.textContent = 'Name der Organisation';
-                if (val === 'Gastronomie') {
-                    evtOrgCompInput.placeholder = 'z. B. Bar, Restaurant oder Café Name';
-                } else if (val === 'Verein') {
-                    evtOrgCompInput.placeholder = 'z. B. Musikverein e.V.';
-                } else {
-                    evtOrgCompInput.placeholder = 'z. B. Nordlicht Events GmbH';
-                }
-            } else {
-                evtOrgCompContainer.classList.add('hidden');
-                evtOrgCompInput.removeAttribute('required');
-            }
-        };
-        evtOrgTypeSelect.addEventListener('change', syncEvtOrgCompanyField);
-        syncEvtOrgCompanyField();
-    }
 
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const formData = new FormData(form);
 
-        const selectedOrgType = formData.get('organizerType') || state.currentUser?.organizerType || 'Privater Veranstalter';
-        const enteredOrgCompany = (formData.get('organizerCompany') || '').trim();
-        if (selectedOrgType !== 'Privater Veranstalter' && !enteredOrgCompany) {
-            showToast({ title: "Validierungsfehler ⚠️", message: "Bitte gib den Namen deiner Organisation an." });
-            if (evtOrgCompInput) markInvalid(evtOrgCompInput);
-            return;
-        }
+        // Veranstalter-Typ & Organisation immer aus den persönlichen Kontaktdaten des Veranstalters übernehmen
+        const ownExistingEvt = (state.events || []).find(ev => ev && state.currentUser && ev.creatorId === state.currentUser.id && ev.organizerType);
+        const selectedOrgType = (state.currentUser && state.currentUser.organizerType) || ownExistingEvt?.organizerType || eventObj?.organizerType || 'Privater Veranstalter';
+        const enteredOrgCompany = selectedOrgType === 'Privater Veranstalter'
+            ? 'Privatperson'
+            : ((state.currentUser && state.currentUser.company && state.currentUser.company !== 'Privatperson' ? state.currentUser.company : '') || ownExistingEvt?.company || eventObj?.company || 'Privatperson');
 
         const checkedEventTypes = form.querySelectorAll('input[name="orgEventTypes"]:checked');
         if (checkedEventTypes.length === 0) {
@@ -35089,7 +35047,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos hochladen?', {
                 optional: true
             });
-            makeStep('org-type', [fgOf('select[name="organizerType"]'), fgOf('#event-modal-org-company-input')], 'Welcher Veranstalter-Typ bist du?');
         }
 
         if (stepEls.length <= 1) return;
