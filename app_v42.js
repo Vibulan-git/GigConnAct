@@ -16149,7 +16149,7 @@ function renderProfilePage(container) {
 
     container.innerHTML = `
         <div class="profile-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; margin: 0; padding: 0 0 1.15rem; box-sizing: border-box;">
-            <div class="profile-content-wrapper" style="width: 100%; max-width: 1520px; margin: 1.25rem auto 0; padding: 0 1.2rem; box-sizing: border-box;">
+            <div class="profile-content-wrapper" style="width: 100%; max-width: 1520px; margin: 2.5rem auto 0; padding: 0 1.2rem; box-sizing: border-box;">
                 <div class="portal-layout" style="display:flex; flex-direction:column; gap: 0.85rem; max-width: 800px; margin: 0 auto; padding: 0;">
 
                     ${isAdmin ? `
@@ -17235,7 +17235,7 @@ function renderMyEventsContent(container) {
                             <i class="fa-solid fa-handshake"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
-                            <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kontaktvermittlungsservice</h3>
+                            <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Vermittlungsservice</h3>
                         </div>
                     </div>
                     <span style="padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
@@ -17255,12 +17255,15 @@ function renderMyEventsContent(container) {
                         </button>
                     </div>
                 ` : `
-                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
-                        <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            Lass GigConnAct kostenlos und automatisch passende Musiker für dieses Event anfragen.
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
+                            Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event – alles Weitere klärt ihr direkt miteinander.
                         </p>
-                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                        <button type="button" onclick="event.stopPropagation(); window.activateOrganizerMediationServiceDirect('${primaryEvent.id}', this);" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.location.hash = '#/info-organizer';" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
                 `}
@@ -17928,7 +17931,7 @@ function renderMyMusiciansContent(container) {
                             <i class="fa-solid fa-handshake"></i>
                         </div>
                         <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
-                            <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kontaktvermittlungsservice</h3>
+                            <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Vermittlungsservice</h3>
                         </div>
                     </div>
                     <span style="padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
@@ -17948,14 +17951,17 @@ function renderMyMusiciansContent(container) {
                         </button>
                     </div>
                 ` : `
-                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
-                        <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
                             ${isApExpired
-                                ? `Dein vorheriges Paket ist am ${validStr} abgelaufen. Aktiviere den Service erneut, um automatisch passende Veranstalter anfragen zu lassen.`
-                                : 'Lass GigConnAct automatisch passende Veranstalter für dieses Profil anfragen – inkl. Geld-zurück-Garantie.'}
+                                ? `Dein vorheriges Paket ist am ${validStr} abgelaufen. Wir vermitteln dir automatisch die Kontakte passender Veranstalter – alles Weitere klärt ihr direkt miteinander.`
+                                : 'Wir vermitteln dir automatisch die Kontakte passender Veranstalter für dieses Profil – alles Weitere klärt ihr direkt miteinander.'}
                         </p>
-                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-bolt"></i> ${isApExpired ? 'Erneut aktivieren' : 'Jetzt aktivieren'}
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.location.hash = '#/info-musician';" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
                 `}
@@ -34807,8 +34813,52 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         modalContainer.classList.remove('hidden');
     };
 
+    window.activateOrganizerMediationServiceDirect = async function(eventId, btnEl) {
+        const evt = state && Array.isArray(state.events) ? state.events.find(e => e && e.id === eventId) : null;
+        if (!evt) return;
+        const origHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird aktiviert...';
+        }
+        try {
+            const targetOffers = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 10;
+            const nowIso = new Date().toISOString();
+            if (typeof db !== 'undefined' && db) {
+                await db.collection('events').doc(evt.id).set({
+                    autoDispatchEnabled: true,
+                    autoDispatchTargetOffers: targetOffers,
+                    maxInquiries: targetOffers,
+                    autoDispatchStartedAt: nowIso,
+                    updatedAt: nowIso
+                }, { merge: true });
+            }
+            evt.autoDispatchEnabled = true;
+            evt.autoDispatchTargetOffers = targetOffers;
+            evt.maxInquiries = targetOffers;
+            if (typeof showToast === 'function') {
+                showToast({
+                    title: 'Vermittlungsservice aktiviert! 🚀',
+                    message: `Wir vermitteln dir ab sofort kostenlos und automatisch bis zu ${targetOffers} passende Musiker-Kontakte für dein Event.`
+                });
+            }
+            const main = document.getElementById('app-main');
+            if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+        } catch (err) {
+            console.error('activateOrganizerMediationServiceDirect error:', err);
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+            if (typeof showToast === 'function') {
+                showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht aktiviert werden.' });
+            }
+        }
+    };
+
     // Kontaktvermittlungsservice für Musiker Modal (S: 3M / 19,99€, M: 6M / 34,99€, L: 12M / 59,99€ + Geld-zurück-Garantie)
-    window.openMusicianAutopilotModal = function() {
+    window.openMusicianAutopilotModal = function(opts = {}) {
+        const directPackages = Boolean(opts && opts.directPackages);
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer) return;
 
@@ -34834,15 +34884,18 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <div style="width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 0.75rem; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);">
                         <i class="fa-solid fa-handshake"></i>
                     </div>
-                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">Kontaktvermittlungsservice für Musiker</h2>
+                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">${directPackages ? 'Paket für den Vermittlungsservice wählen' : 'Vermittlungsservice für Musiker'}</h2>
+                    ${directPackages ? '' : `
                     <div style="margin-bottom: 0.45rem;">
                         <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Nicht aktiv</span>
                     </div>
+                    `}
                     <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
-                        Lass GigConnAct automatisch passende Veranstalter für dich anfragen – bei Interesse werden die Kontaktdaten direkt kostenlos freigeschaltet!
+                        Wir vermitteln dir automatisch die Kontakte passender Veranstalter – bei beidseitigem Interesse erhaltet ihr direkt eure Kontaktdaten.
                     </p>
                 </div>
 
+                ${directPackages ? '' : `
                 <div class="verm-stepper" style="margin-bottom: 0.9rem;">
                     <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
@@ -34885,6 +34938,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
                 </div>
+                `}
 
                 <div class="wiz-ap-grid" style="margin-bottom: 1.25rem;" id="autopilot-plan-grid">
                     ${plans.map(p => `

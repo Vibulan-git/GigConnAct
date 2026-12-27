@@ -2774,7 +2774,7 @@ body {
 .profile-page .portal-layout {
     display: flex !important;
     flex-direction: column !important;
-    gap: 1.25rem !important;
+    gap: 2.5rem !important;
 }
 
 .filter-sidebar {
