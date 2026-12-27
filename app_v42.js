@@ -6559,7 +6559,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         }
     }
 
-    // 6. Gage (5 %)
+    // 6. Gage (10 %)
     let budgetScore = 0;
     const evMinB = event.minBudget !== undefined ? event.minBudget : (event.budget || 0);
     const evMaxB = event.maxBudget !== undefined ? event.maxBudget : (event.budget || 5000);
@@ -6568,15 +6568,15 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
 
     if (searcherRole === 'musician') {
         if (evMaxB >= musMinB && evMinB <= musMaxB) {
-            budgetScore = 5;
+            budgetScore = 10;
         }
     } else { // organizer
         if (evMinB >= musMinB && evMaxB <= musMaxB) {
-            budgetScore = 5;
+            budgetScore = 10;
         }
     }
 
-    // 7. Event-Typ (15 %)
+    // 7. Event-Typ (10 %)
     let eventTypeScore = 0;
     const musEventTypesRaw = musician.eventTypes || [];
     const musEventTypes = Array.isArray(musEventTypesRaw)
@@ -6596,7 +6596,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     }
 
     if (evTypes.some(t => musEventTypes.includes(t.toLowerCase()))) {
-        eventTypeScore = 15;
+        eventTypeScore = 10;
     }
 
     // 8. Verfügbarkeit / Datum (5 %)
@@ -17914,9 +17914,10 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
     let profilePicUrl = musicianObj?.profilePic || (
         musicianObj?.type === 'DJ' ? 'https://picsum.photos/id/653/300/300' : musicianObj?.type === 'Solo' ? 'https://picsum.photos/id/325/300/300' : 'https://picsum.photos/id/453/300/300'
     );
-    let selectedBase64 = musicianObj?.profilePic || '';
     const localMedia = {
-        photos: musicianObj?.photos ? [...musicianObj.photos] : [],
+        photos: (musicianObj?.photos && Array.isArray(musicianObj.photos) && musicianObj.photos.length > 0)
+            ? [...musicianObj.photos]
+            : (musicianObj?.profilePic ? [musicianObj.profilePic] : (musicianObj?.image ? [musicianObj.image] : [])),
         videos: musicianObj?.videos ? [...musicianObj.videos] : [],
         audios: musicianObj?.audio ? [...musicianObj.audio] : []
     };
@@ -18924,8 +18925,8 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
             eventTypes: Array.from(form.querySelectorAll('input[name="eventTypes"]:checked')).map(el => el.value),
             description: formData.get('description'),
             technik: Array.from(form.querySelectorAll('input[name="musTechnik"]:checked')).map(el => el.value),
-            profilePic: (localMedia.photos.filter(p => p && !(typeof p === 'string' && p.startsWith('loading')))[0]) || selectedBase64 || '',
-            image: (localMedia.photos.filter(p => p && !(typeof p === 'string' && p.startsWith('loading')))[0]) || selectedBase64 || '',
+            profilePic: (localMedia.photos.filter(p => p && !(typeof p === 'string' && p.startsWith('loading')))[0]) || '',
+            image: (localMedia.photos.filter(p => p && !(typeof p === 'string' && p.startsWith('loading')))[0]) || '',
             photos: localMedia.photos.filter(p => p && !(typeof p === 'string' && p.startsWith('loading'))),
             videos: localMedia.videos.filter(v => v.url !== 'loading'),
             audio: (localMedia.audios || []).filter(a => a.url !== 'loading'),
@@ -35093,7 +35094,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 btnNext.innerHTML = 'Speichern';
             } else if (!isEditMode && (stepKey === 'org-media' || stepKey === 'mus-media')) {
                 const mediaItems = activeStep
-                    ? activeStep.querySelectorAll('#event-modal-photos-preview > *, #modal-photos-preview > *, #modal-videos-preview > *, #modal-audios-preview > *, img, video, audio')
+                    ? activeStep.querySelectorAll('img, video, audio, .btn-delete-modal-photo, .btn-delete-modal-video, .btn-delete-modal-audio, .btn-delete-event-modal-photo, .btn-delete-event-modal-video, .btn-delete-event-modal-audio, .fa-spinner')
                     : [];
                 const hasAnyMedia = mediaItems.length > 0;
                 btnNext.innerHTML = hasAnyMedia ? 'Weiter' : 'Überspringen';

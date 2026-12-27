@@ -696,7 +696,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         if (evMinD >= musMinD && evMaxD <= musMaxD) durScore = 2.5;
     }
 
-    // 6. Gage (5 %)
+    // 6. Gage (10 %)
     let budgetScore = 0;
     const evMinB = event.minBudget !== undefined ? event.minBudget : (event.budget || 0);
     const evMaxB = event.maxBudget !== undefined ? event.maxBudget : (event.budget || 5000);
@@ -704,12 +704,12 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     const musMaxB = musician.maxBudget !== undefined ? musician.maxBudget : (musician.minBudget || 5000);
 
     if (searcherRole === 'musician') {
-        if (evMaxB >= musMinB && evMinB <= musMaxB) budgetScore = 5;
+        if (evMaxB >= musMinB && evMinB <= musMaxB) budgetScore = 10;
     } else {
-        if (evMinB >= musMinB && evMaxB <= musMaxB) budgetScore = 5;
+        if (evMinB >= musMinB && evMaxB <= musMaxB) budgetScore = 10;
     }
 
-    // 7. Event-Typ (15 %)
+    // 7. Event-Typ (10 %)
     let eventTypeScore = 0;
     const musEventTypesRaw = musician.eventTypes || [];
     const musEventTypes = Array.isArray(musEventTypesRaw)
@@ -729,7 +729,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     }
 
     if (evTypes.some(t => musEventTypes.includes(t.toLowerCase()))) {
-        eventTypeScore = 15;
+        eventTypeScore = 10;
     }
 
     // 8. Verfügbarkeit / Datum (5 %) - Default 5%
