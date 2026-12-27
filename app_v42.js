@@ -17162,8 +17162,8 @@ function renderOrganizerEventItem(e, isActive) {
 
             <!-- Actions Footer at the Bottom -->
             <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
-                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${e.id}');" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); cursor: pointer;">
-                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Zum Kontaktvermittlungsservice
+                <button type="button" class="btn btn-primary btn-edit-my-event" data-id="${e.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); cursor: pointer;">
+                    <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
             </div>
         </div>
@@ -17203,11 +17203,76 @@ function renderMyEventsContent(container) {
     const primaryIsActive = primaryEvent ? isEventActive(primaryEvent) : false;
     const sectionTitle = displayEvents.length > 1 ? `Meine Events (${displayEvents.length})` : 'Mein Event';
 
+    // Kontaktvermittlungsservice-Status für das aktuell gewählte Event
+    let orgServiceCardHtml = '';
+    if (primaryEvent) {
+        const isServiceActive = primaryEvent.autoDispatchEnabled === true;
+        const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
+        const evtMeds = allMeds.filter(m => m && m.eventId === primaryEvent.id);
+        const targetCnt = Number(primaryEvent.autoDispatchTargetOffers || primaryEvent.maxInquiries) || 10;
+        const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
+        const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
+        const evtDateStr = primaryEvent.date ? new Date(primaryEvent.date).toLocaleDateString('de-DE') : null;
+        const isCompleted = isServiceActive && contactedCnt >= targetCnt;
+        const pct = Math.min(100, Math.round((contactedCnt / Math.max(1, targetCnt)) * 100));
+
+        const badgeBg = isServiceActive
+            ? (isCompleted ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)')
+            : 'rgba(148, 163, 184, 0.16)';
+        const badgeColor = isServiceActive
+            ? (isCompleted ? '#1d4ed8' : '#15803d')
+            : '#64748b';
+        const badgeBorder = isServiceActive
+            ? (isCompleted ? 'rgba(37, 99, 235, 0.3)' : 'rgba(22, 163, 74, 0.35)')
+            : 'rgba(148, 163, 184, 0.35)';
+        const badgeLabel = isServiceActive ? (isCompleted ? 'Abgeschlossen' : 'Aktiv') : 'Nicht aktiv';
+
+        orgServiceCardHtml = `
+            <div class="profile-section-card contact-details">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.85rem;">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                        <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
+                            <i class="fa-solid fa-handshake"></i>
+                        </div>
+                        <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
+                            <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kontaktvermittlungsservice</h3>
+                        </div>
+                    </div>
+                    <span style="padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
+                        ${badgeLabel}
+                    </span>
+                </div>
+                ${isServiceActive ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.45;">
+                            <strong>${contactedCnt} von ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'}${evtDateStr ? ` · Laufzeit bis <strong>${evtDateStr}</strong>` : ''}
+                        </div>
+                        <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); overflow: hidden;">
+                            <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); transition: width 0.3s ease;"></div>
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.68rem 1rem; border-radius: 10px; background: rgba(37, 99, 235, 0.08); color: #1d4ed8; border: 1.5px solid rgba(37, 99, 235, 0.28); font-size: 0.85rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.15rem;">
+                            <i class="fa-solid fa-sliders"></i> Details & Status verwalten
+                        </button>
+                    </div>
+                ` : `
+                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
+                            Lass GigConnAct kostenlos und automatisch passende Musiker für dieses Event anfragen.
+                        </p>
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
+                        </button>
+                    </div>
+                `}
+            </div>
+        `;
+    }
+
     container.innerHTML = `
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Mein Event (aktiv oder pausiert in einer einzigen Kachel) -->
             <div class="profile-section-card contact-details">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: ${primaryEvent ? '0.75rem' : '1.1rem'};">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: ${primaryEvent ? '0.75rem' : '1.1rem'}; position: relative;">
                     <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
                         <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
                             <i class="fa-solid fa-calendar-check"></i>
@@ -17216,6 +17281,22 @@ function renderMyEventsContent(container) {
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">${sectionTitle}</h3>
                         </div>
                     </div>
+                    ${primaryEvent ? `
+                    <div class="profile-card-menu-wrapper" style="position: relative; flex-shrink: 0;">
+                        <button type="button" class="btn-profile-card-menu" aria-label="Weitere Optionen" title="Weitere Optionen" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.1); background: #f8fafc; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem;">
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <div class="profile-card-menu-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 175px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14); padding: 0.35rem; z-index: 60;">
+                            <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" style="width: 100%; padding: 0.6rem 0.75rem; border: none; border-radius: 8px; background: transparent; color: ${primaryIsActive ? '#334155' : '#15803d'}; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; cursor: pointer; text-align: left;">
+                                <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}" style="width: 15px; text-align: center;"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                            </button>
+                            <div style="height: 1px; background: rgba(15, 23, 42, 0.08); margin: 0.25rem 0.3rem;"></div>
+                            <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" style="width: 100%; padding: 0.6rem 0.75rem; border: none; border-radius: 8px; background: transparent; color: #dc2626; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; cursor: pointer; text-align: left;">
+                                <i class="fa-solid fa-trash-can" style="width: 15px; text-align: center;"></i> Löschen
+                            </button>
+                        </div>
+                    </div>
+                    ` : ''}
                 </div>
                 <div class="my-events-list">
                     ${displayEvents.length === 0 ? `
@@ -17224,27 +17305,33 @@ function renderMyEventsContent(container) {
                             <p>Noch kein Event vorhanden.</p>
                         </div>
                     ` : `
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 0.5rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem;">
                             ${displayEvents.map(e => renderOrganizerEventItem(e, isEventActive(e))).join('')}
                         </div>
                     `}
                 </div>
-                ${primaryEvent ? `
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 1rem;">
-                    <button type="button" class="btn-edit-my-event" data-id="${primaryEvent.id}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(37, 99, 235, 0.1); color: #2563eb; border: 1.5px solid rgba(37, 99, 235, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-pen"></i> Bearbeiten
-                    </button>
-                    <button type="button" class="btn-pause-my-event" data-id="${primaryEvent.id}" title="${primaryIsActive ? 'Event pausieren' : 'Event aktivieren'}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                    </button>
-                    <button type="button" class="btn-delete-my-event" data-id="${primaryEvent.id}" title="Event löschen" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-trash-can"></i> Löschen
-                    </button>
-                </div>
-                ` : ''}
             </div>
+            ${orgServiceCardHtml}
         </div>
     `;
+
+    // 3-Punkte-Menü Toggle für Event-Kachel
+    container.querySelectorAll('.btn-profile-card-menu').forEach(menuBtn => {
+        menuBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const dd = menuBtn.parentElement?.querySelector('.profile-card-menu-dropdown');
+            if (!dd) return;
+            const isOpen = dd.style.display === 'block';
+            document.querySelectorAll('.profile-card-menu-dropdown').forEach(el => { el.style.display = 'none'; });
+            dd.style.display = isOpen ? 'none' : 'block';
+        });
+    });
+    if (!window.__profileCardMenuOutsideBound) {
+        window.__profileCardMenuOutsideBound = true;
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.profile-card-menu-dropdown').forEach(el => { el.style.display = 'none'; });
+        });
+    }
 
     const createBtn = document.getElementById('btn-create-event-modal');
     if (createBtn) {
@@ -17778,8 +17865,8 @@ function renderMyMusicianItem(m, isActive) {
 
             <!-- Actions Footer at the Bottom -->
             <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
-                <button type="button" class="btn btn-primary" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${m.id}');" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28); cursor: pointer;">
-                    <i class="fa-solid fa-handshake" style="color: #ffffff;"></i> Zum Kontaktvermittlungsservice
+                <button type="button" class="btn btn-primary btn-edit-my-musician" data-id="${m.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28); cursor: pointer;">
+                    <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
             </div>
         </div>
@@ -17809,11 +17896,78 @@ function renderMyMusiciansContent(container) {
     const primaryIsActive = isMusicianActiveFn(primaryMusician);
     const sectionTitle = displayMusicians.length > 1 ? `Meine Profile (${displayMusicians.length})` : 'Mein Profil';
 
+    // Kontaktvermittlungsservice-Status für das aktuell gewählte Musiker-Profil
+    let musServiceCardHtml = '';
+    if (primaryMusician) {
+        const validUntilDate = primaryMusician.autopilotValidUntil ? new Date(primaryMusician.autopilotValidUntil) : null;
+        const isApActive = Boolean(primaryMusician.autopilotActive === true && validUntilDate && validUntilDate > new Date());
+        const isApExpired = Boolean(!isApActive && validUntilDate && validUntilDate <= new Date());
+        const used = Number(primaryMusician.autopilotUnlocksUsed) || 0;
+        const maxU = Number(primaryMusician.autopilotMaxUnlocks) || 3;
+        const isQuotaReached = isApActive && used >= maxU;
+        const validStr = validUntilDate && !isNaN(validUntilDate.getTime()) ? validUntilDate.toLocaleDateString('de-DE') : '';
+        const planLabel = primaryMusician.autopilotPlanName || (primaryMusician.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (primaryMusician.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
+        const pct = Math.min(100, Math.round((used / Math.max(1, maxU)) * 100));
+
+        const badgeBg = isApActive
+            ? (isQuotaReached ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)')
+            : (isApExpired ? 'rgba(234, 179, 8, 0.16)' : 'rgba(148, 163, 184, 0.16)');
+        const badgeColor = isApActive
+            ? (isQuotaReached ? '#6d28d9' : '#15803d')
+            : (isApExpired ? '#a16207' : '#64748b');
+        const badgeBorder = isApActive
+            ? (isQuotaReached ? 'rgba(124, 58, 237, 0.3)' : 'rgba(22, 163, 74, 0.35)')
+            : (isApExpired ? 'rgba(234, 179, 8, 0.4)' : 'rgba(148, 163, 184, 0.35)');
+        const badgeLabel = isApActive ? (isQuotaReached ? 'Abgeschlossen' : 'Aktiv') : (isApExpired ? 'Abgelaufen' : 'Nicht aktiv');
+
+        musServiceCardHtml = `
+            <div class="profile-section-card musician-profile">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.85rem;">
+                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                        <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
+                            <i class="fa-solid fa-handshake"></i>
+                        </div>
+                        <div class="profile-section-title-group" style="min-width: 0; flex: 1;">
+                            <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Kontaktvermittlungsservice</h3>
+                        </div>
+                    </div>
+                    <span style="padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
+                        ${badgeLabel}
+                    </span>
+                </div>
+                ${isApActive ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.45;">
+                            <strong>${planLabel}</strong> · <strong>${used} von ${maxU}</strong> Kontaktvermittlungen genutzt${validStr ? ` · Aktiv bis <strong>${validStr}</strong>` : ''}
+                        </div>
+                        <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(124, 58, 237, 0.12); overflow: hidden;">
+                            <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed 0%, #9333ea 100%); transition: width 0.3s ease;"></div>
+                        </div>
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.68rem 1rem; border-radius: 10px; background: rgba(124, 58, 237, 0.08); color: #6d28d9; border: 1.5px solid rgba(124, 58, 237, 0.28); font-size: 0.85rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.15rem;">
+                            <i class="fa-solid fa-sliders"></i> Details & Status ansehen
+                        </button>
+                    </div>
+                ` : `
+                    <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+                        <p style="margin: 0; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
+                            ${isApExpired
+                                ? `Dein vorheriges Paket ist am ${validStr} abgelaufen. Aktiviere den Service erneut, um automatisch passende Veranstalter anfragen zu lassen.`
+                                : 'Lass GigConnAct automatisch passende Veranstalter für dieses Profil anfragen – inkl. Geld-zurück-Garantie.'}
+                        </p>
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                            <i class="fa-solid fa-bolt"></i> ${isApExpired ? 'Erneut aktivieren' : 'Jetzt aktivieren'}
+                        </button>
+                    </div>
+                `}
+            </div>
+        `;
+    }
+
     container.innerHTML = `
         <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.5rem; margin-top: 0;">
             <!-- Mein Profil (aktiv oder pausiert in einer einzigen Kachel) -->
             <div class="profile-section-card musician-profile">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: ${primaryMusician ? '0.75rem' : '1.1rem'};">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: ${primaryMusician ? '0.75rem' : '1.1rem'}; position: relative;">
                     <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
                         <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
                             <i class="fa-solid fa-guitar"></i>
@@ -17822,6 +17976,22 @@ function renderMyMusiciansContent(container) {
                             <h3 style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin: 0;">${sectionTitle}</h3>
                         </div>
                     </div>
+                    ${primaryMusician ? `
+                    <div class="profile-card-menu-wrapper" style="position: relative; flex-shrink: 0;">
+                        <button type="button" class="btn-profile-card-menu" aria-label="Weitere Optionen" title="Weitere Optionen" style="width: 34px; height: 34px; border-radius: 10px; border: 1px solid rgba(15, 23, 42, 0.1); background: #f8fafc; color: #475569; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font-size: 1rem;">
+                            <i class="fa-solid fa-ellipsis-vertical"></i>
+                        </button>
+                        <div class="profile-card-menu-dropdown" style="display: none; position: absolute; right: 0; top: calc(100% + 6px); min-width: 175px; background: #ffffff; border: 1px solid rgba(15, 23, 42, 0.12); border-radius: 12px; box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14); padding: 0.35rem; z-index: 60;">
+                            <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" style="width: 100%; padding: 0.6rem 0.75rem; border: none; border-radius: 8px; background: transparent; color: ${primaryIsActive ? '#334155' : '#15803d'}; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; cursor: pointer; text-align: left;">
+                                <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}" style="width: 15px; text-align: center;"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
+                            </button>
+                            <div style="height: 1px; background: rgba(15, 23, 42, 0.08); margin: 0.25rem 0.3rem;"></div>
+                            <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" style="width: 100%; padding: 0.6rem 0.75rem; border: none; border-radius: 8px; background: transparent; color: #dc2626; font-size: 0.84rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; cursor: pointer; text-align: left;">
+                                <i class="fa-solid fa-trash-can" style="width: 15px; text-align: center;"></i> Löschen
+                            </button>
+                        </div>
+                    </div>
+                    ` : ''}
                 </div>
                 <div class="my-musicians-list">
                     ${displayMusicians.length === 0 ? `
@@ -17830,27 +18000,33 @@ function renderMyMusiciansContent(container) {
                             <p>Noch kein Profil vorhanden.</p>
                         </div>
                     ` : `
-                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem; margin-bottom: 0.5rem;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr)); gap: 1.5rem;">
                             ${displayMusicians.map(m => renderMyMusicianItem(m, isMusicianActiveFn(m))).join('')}
                         </div>
                     `}
                 </div>
-                ${primaryMusician ? `
-                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.45rem; margin-top: 1rem;">
-                    <button type="button" class="btn-edit-my-musician" data-id="${primaryMusician.id}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(124, 58, 237, 0.1); color: #7c3aed; border: 1.5px solid rgba(124, 58, 237, 0.3); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-pen"></i> Bearbeiten
-                    </button>
-                    <button type="button" class="btn-pause-my-musician" data-id="${primaryMusician.id}" title="${primaryIsActive ? 'Profil pausieren' : 'Profil aktivieren'}" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: ${primaryIsActive ? 'rgba(100, 116, 139, 0.1)' : 'rgba(22, 163, 74, 0.14)'}; color: ${primaryIsActive ? '#475569' : '#16a34a'}; border: 1.5px solid ${primaryIsActive ? 'rgba(100, 116, 139, 0.3)' : 'rgba(22, 163, 74, 0.4)'}; display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid ${primaryIsActive ? 'fa-pause' : 'fa-play'}"></i> ${primaryIsActive ? 'Pausieren' : 'Aktivieren'}
-                    </button>
-                    <button type="button" class="btn-delete-my-musician" data-id="${primaryMusician.id}" title="Profil löschen" style="padding: 0.52rem 0.5rem; border-radius: 10px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); display: inline-flex; align-items: center; justify-content: center; gap: 0.32rem; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
-                        <i class="fa-solid fa-trash-can"></i> Löschen
-                    </button>
-                </div>
-                ` : ''}
             </div>
+            ${musServiceCardHtml}
         </div>
     `;
+
+    // 3-Punkte-Menü Toggle für Musiker-Kachel
+    container.querySelectorAll('.btn-profile-card-menu').forEach(menuBtn => {
+        menuBtn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            const dd = menuBtn.parentElement?.querySelector('.profile-card-menu-dropdown');
+            if (!dd) return;
+            const isOpen = dd.style.display === 'block';
+            document.querySelectorAll('.profile-card-menu-dropdown').forEach(el => { el.style.display = 'none'; });
+            dd.style.display = isOpen ? 'none' : 'block';
+        });
+    });
+    if (!window.__profileCardMenuOutsideBound) {
+        window.__profileCardMenuOutsideBound = true;
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.profile-card-menu-dropdown').forEach(el => { el.style.display = 'none'; });
+        });
+    }
 
     const createBtn = document.getElementById('btn-create-musician-modal');
     if (createBtn) {
