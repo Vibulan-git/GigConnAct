@@ -17161,7 +17161,7 @@ function renderOrganizerEventItem(e, isActive) {
             </div>
 
             <!-- Actions Footer at the Bottom -->
-            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
+            <div style="padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
                 <button type="button" class="btn btn-primary btn-edit-my-event" data-id="${e.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28); cursor: pointer;">
                     <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
@@ -17867,7 +17867,7 @@ function renderMyMusicianItem(m, isActive) {
             </div>
 
             <!-- Actions Footer at the Bottom -->
-            <div style="border-top: 1px solid rgba(15, 23, 42, 0.06); padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
+            <div style="padding: 0.75rem 0.9rem; display: grid; grid-template-columns: 1fr; gap: 0.5rem; background: #ffffff;">
                 <button type="button" class="btn btn-primary btn-edit-my-musician" data-id="${m.id}" style="font-size: 0.88rem; font-weight: 800; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; color: #ffffff; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28); cursor: pointer;">
                     <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Bearbeiten
                 </button>
