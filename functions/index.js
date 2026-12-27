@@ -629,7 +629,7 @@ function isMusicianActive(m) {
 function calculateMatch(musician, event, searcherRole = 'musician') {
     if (!musician || !event) return 0;
 
-    // 1. Musiker-Typ (35 %)
+    // 1. Musiker-Typ (30 %)
     let typeScore = 0;
     const eventTypesRaw = event.musicianTypes || [];
     const eventTypes = Array.isArray(eventTypesRaw) 
@@ -642,7 +642,7 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         : (typeof musTypesRaw === 'string' ? musTypesRaw.split(',').map(t => t.trim().toLowerCase()) : []);
 
     if (eventTypes.some(t => musTypes.includes(t))) {
-        typeScore = 35;
+        typeScore = 30;
     }
 
     // 2. Ort (2,5 %)
