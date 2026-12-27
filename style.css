@@ -2767,10 +2767,14 @@ body {
     outline: none !important;
 }
 
+.profile-page .profile-section-card {
+    margin-bottom: 0 !important;
+}
+
 .profile-page .portal-layout {
     display: flex !important;
     flex-direction: column !important;
-    gap: 2.5rem !important;
+    gap: 1.25rem !important;
 }
 
 .filter-sidebar {
