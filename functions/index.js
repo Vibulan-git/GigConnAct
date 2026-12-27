@@ -645,22 +645,26 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         typeScore = 30;
     }
 
-    // 2. Ort (2,5 %)
+    // 2. Ort / Entfernung (10 %) – Musiker-Radius als einheitliche Basis
     let ortScore = 0;
+    let isFarOutsideRadius = false;
+    const hasLocations = Boolean(musician.location && event.location);
     const distance = getEstimatedDistance(musician.location, event.location);
-    if (searcherRole === 'musician') {
-        if (distance <= (musician.radius || 100)) {
-            ortScore = 2.5;
-        }
-    } else { // organizer
-        const eventRadius = event.radius || 100;
-        if (distance <= eventRadius) {
-            ortScore = 2.5;
-        }
+    let effectiveRadius = musician.radius || 100;
+    if (event.id && String(event.id).startsWith('evt_agency_')) {
+        effectiveRadius = Math.max(effectiveRadius, 500);
+    }
+    if (distance <= effectiveRadius) {
+        ortScore = 10;
+    } else if (distance <= effectiveRadius + 50) {
+        ortScore = 5;
+    } else if (hasLocations) {
+        isFarOutsideRadius = true;
     }
 
-    // 3. Genres (30 %)
+    // 3. Genres (20 %) – ab 1 Treffer starker Sockel, ab 2+ Treffern volle Punkte; bei 0 Treffern Cap 65 %
     let genresScore = 0;
+    let hasZeroGenreMatch = false;
     const evGenres = event.genres || [];
     const musGenres = musician.genres || [];
     if (evGenres.length > 0) {
@@ -671,7 +675,14 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
             if ((mgL === 'electro' && gL === 'elektronisch') || (mgL === 'elektronisch' && gL === 'electro')) return true;
             return false;
         }));
-        genresScore = (commonGenres.length / evGenres.length) * 30;
+        if (commonGenres.length === 0) {
+            genresScore = 0;
+            hasZeroGenreMatch = true;
+        } else {
+            const targetCount = Math.min(evGenres.length, 2);
+            const ratio = Math.min(1, commonGenres.length / targetCount);
+            genresScore = (0.6 + 0.4 * ratio) * 20;
+        }
     }
 
     // 4. Instrumente (5 %)
@@ -683,33 +694,28 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
         instScore = (commonInst.length / evInst.length) * 5;
     }
 
-    // 5. Spielzeit (2,5 %)
+    // 5. Spielzeit (2 %) – symmetrische Überschneidung
     let durScore = 0;
     const evMinD = event.minDuration !== undefined ? event.minDuration : (event.duration || 0);
     const evMaxD = event.maxDuration !== undefined ? event.maxDuration : (event.duration || 24);
     const musMinD = musician.minDuration !== undefined ? musician.minDuration : 0;
     const musMaxD = musician.maxDuration || 24;
-    
-    if (searcherRole === 'musician') {
-        if (evMaxD >= musMinD && evMinD <= musMaxD) durScore = 2.5;
-    } else {
-        if (evMinD >= musMinD && evMaxD <= musMaxD) durScore = 2.5;
-    }
+    if (evMaxD >= musMinD && evMinD <= musMaxD) durScore = 2;
 
-    // 6. Gage (10 %)
+    // 6. Gage / Budget (10 %) – symmetrische Überschneidung + 20 % Toleranz
     let budgetScore = 0;
     const evMinB = event.minBudget !== undefined ? event.minBudget : (event.budget || 0);
     const evMaxB = event.maxBudget !== undefined ? event.maxBudget : (event.budget || 5000);
     const musMinB = musician.minBudget || 0;
     const musMaxB = musician.maxBudget !== undefined ? musician.maxBudget : (musician.minBudget || 5000);
 
-    if (searcherRole === 'musician') {
-        if (evMaxB >= musMinB && evMinB <= musMaxB) budgetScore = 10;
-    } else {
-        if (evMinB >= musMinB && evMaxB <= musMaxB) budgetScore = 10;
+    if (evMaxB >= musMinB && evMinB <= musMaxB) {
+        budgetScore = 10;
+    } else if (evMaxB * 1.2 >= musMinB && evMinB * 0.8 <= musMaxB) {
+        budgetScore = 5;
     }
 
-    // 7. Event-Typ (10 %)
+    // 7. Event-Typ (5 %)
     let eventTypeScore = 0;
     const musEventTypesRaw = musician.eventTypes || [];
     const musEventTypes = Array.isArray(musEventTypesRaw)
@@ -729,23 +735,50 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     }
 
     if (evTypes.some(t => musEventTypes.includes(t.toLowerCase()))) {
-        eventTypeScore = 10;
+        eventTypeScore = 5;
     }
 
-    // 8. Verfügbarkeit / Datum (5 %) - Default 5%
-    let dateScore = 5; 
+    // 8. Verfügbarkeit / Datum (15 %) – bei Nicht-Verfügbarkeit Cap 65 %
+    let dateScore = 0;
+    let isAvailable = true;
+    const hasAvailabilityCheck = Boolean(musician.availability && event.date);
+    if (hasAvailabilityCheck) {
+        isAvailable = false;
+        const dObj = new Date(event.date);
+        const dayNamesEn = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+        const dayNamesDe = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'];
+        const dayIdx = !isNaN(dObj.getTime()) ? dObj.getDay() : -1;
+        const enLower = dayIdx >= 0 ? dayNamesEn[dayIdx] : '';
+        const deLower = dayIdx >= 0 ? dayNamesDe[dayIdx] : '';
+        if (Array.isArray(musician.availability)) {
+            const lowerAvail = musician.availability.map(d => String(d || '').toLowerCase());
+            if (musician.availability.includes(event.date) || (enLower && lowerAvail.includes(enLower)) || (deLower && lowerAvail.includes(deLower))) {
+                isAvailable = true;
+            }
+        } else if (typeof musician.availability === 'object') {
+            if (enLower && musician.availability[enLower] !== undefined) {
+                isAvailable = !!musician.availability[enLower].available;
+            } else {
+                const isModified = musician.availability.modifiedDates && musician.availability.modifiedDates.includes(event.date);
+                isAvailable = musician.availability.defaultState === 'all-selected' ? !isModified : Boolean(isModified);
+            }
+        }
+    }
+    if (isAvailable) {
+        dateScore = 15;
+    }
 
-    // 9. Publikum (2,5 %)
+    // 9. Publikum (1,5 %) – symmetrische Überschneidung
     let publikumScore = 0;
     const evMinP = event.minPublikum || 0;
     const evMaxP = event.maxPublikum !== undefined ? event.maxPublikum : (event.minPublikum || 500);
     const musMinP = musician.minPublikum || 0;
     const musMaxP = musician.maxPublikum !== undefined ? musician.maxPublikum : (musician.minPublikum || 500);
-    if (evMinP >= musMinP && evMaxP <= musMaxP) {
-        publikumScore = 2.5;
+    if (evMaxP >= musMinP && evMinP <= musMaxP) {
+        publikumScore = 1.5;
     }
 
-    // 10. Weitere Kriterien (2,5 %)
+    // 10. Technik (1,5 %) – volle Punkte bei kompatibler Technik
     let matchesCount = 0;
     const normTech = (arr) => (Array.isArray(arr) ? arr : [arr || "Technik ist noch unklar"]).map(t =>
         t === "Technik vorhanden" ? "Technik ist vorhanden" : (t === "Technik nicht vorhanden" ? "Technik ist nicht vorhanden" : t)
@@ -764,10 +797,13 @@ function calculateMatch(musician, event, searcherRole = 'musician') {
     if (musTech.includes("Technik ist nicht vorhanden") && evTech.includes("Technik ist vorhanden")) {
         matchesCount++;
     }
-    let extraScore = (matchesCount / 3) * 2.5;
+    let extraScore = matchesCount > 0 ? 1.5 : 0;
 
-    const totalScore = typeScore + ortScore + genresScore + instScore + durScore + budgetScore + eventTypeScore + dateScore + publikumScore + extraScore;
-    return Math.round(totalScore);
+    let totalScore = Math.round(typeScore + ortScore + genresScore + instScore + durScore + budgetScore + eventTypeScore + dateScore + publikumScore + extraScore);
+    if ((hasAvailabilityCheck && !isAvailable) || hasZeroGenreMatch || isFarOutsideRadius) {
+        totalScore = Math.min(totalScore, 65);
+    }
+    return Math.min(100, Math.max(0, totalScore));
 }
 
 // ==========================================
