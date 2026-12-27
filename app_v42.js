@@ -3331,7 +3331,12 @@ class StateManager {
 
         if (isMusician) {
             if (this.currentUser.profileId) ids.push(this.currentUser.profileId);
-            (this.musicians || []).filter(m => m && (m.creatorId === uid || m.id === this.currentUser.profileId)).forEach(m => { if (m && m.id) ids.push(m.id); });
+            const userEmailLower = this.currentUser.email ? String(this.currentUser.email).toLowerCase().trim() : '';
+            (this.musicians || []).filter(m => m && (
+                m.creatorId === uid ||
+                m.id === this.currentUser.profileId ||
+                (userEmailLower && m.email && String(m.email).toLowerCase().trim() === userEmailLower)
+            )).forEach(m => { if (m && m.id) ids.push(m.id); });
             if (this.activeMusicianId && (ids.includes(this.activeMusicianId) || (this.musicians || []).some(m => m && m.id === this.activeMusicianId && m.creatorId === uid))) {
                 ids.push(this.activeMusicianId);
             }
@@ -3479,6 +3484,7 @@ class StateManager {
                     if (typeof auth !== 'undefined' && !auth.currentUser) return;
                     if (doc.exists) {
                         this.currentUser = { id: doc.id, ...doc.data() };
+                        this.syncReadChatsForCurrentUser(this.currentUser.readChats);
                         if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                             this.currentUser.role = 'organizer';
                         }
@@ -3531,6 +3537,7 @@ class StateManager {
                         if (existingUserDoc) {
                             console.log("Found existing user document by email:", existingUserDoc.id);
                             this.currentUser = { id: existingUserDoc.id, ...existingUserDoc.data() };
+                            this.syncReadChatsForCurrentUser(this.currentUser.readChats);
                             if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                                 this.currentUser.role = 'organizer';
                             }
@@ -3632,6 +3639,7 @@ class StateManager {
                         if (typeof auth !== 'undefined' && !auth.currentUser) return;
                         if (doc.exists) {
                             this.currentUser = { id: doc.id, ...doc.data() };
+                            this.syncReadChatsForCurrentUser(this.currentUser.readChats);
                             if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                                 this.currentUser.role = 'organizer';
                             }
@@ -3667,6 +3675,7 @@ class StateManager {
                             if (fallbackExistingDoc) {
                                 console.log("Found existing user document by email (fallback):", fallbackExistingDoc.id);
                                 this.currentUser = { id: fallbackExistingDoc.id, ...fallbackExistingDoc.data() };
+                                this.syncReadChatsForCurrentUser(this.currentUser.readChats);
                                 if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                                     this.currentUser.role = 'organizer';
                                 }
@@ -4257,6 +4266,7 @@ class StateManager {
                     // EXISTING USER: Logged in!
                     // Populate state immediately to avoid race condition/automatic logout in handleRouting
                     this.currentUser = foundUserData;
+                    this.syncReadChatsForCurrentUser(this.currentUser && this.currentUser.readChats);
                     if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                         this.currentUser.role = 'organizer';
                     }
@@ -4494,13 +4504,7 @@ class StateManager {
             localStorage.setItem('GigConnAct_events', JSON.stringify(this.events));
             localStorage.setItem('GigConnAct_chats', JSON.stringify(this.chats));
             if (this.currentUser && this.currentUser.id) {
-                if (this._readChatsOwnerId !== this.currentUser.id) {
-                    const userStoredRead = localStorage.getItem('gyg_read_chats_' + this.currentUser.id);
-                    const parsedUserRead = userStoredRead ? JSON.parse(userStoredRead) : {};
-                    this.readChats = (parsedUserRead && typeof parsedUserRead === 'object' && !Array.isArray(parsedUserRead)) ? parsedUserRead : {};
-                    this._readChatsOwnerId = this.currentUser.id;
-                }
-                localStorage.setItem('gyg_read_chats_' + this.currentUser.id, JSON.stringify(this.readChats));
+                this.syncReadChatsForCurrentUser(this.currentUser.readChats);
             }
             localStorage.setItem('GigConnAct_interests', JSON.stringify(this.interests || []));
             localStorage.setItem('GigConnAct_favorites', JSON.stringify(this.favorites || []));
@@ -4721,6 +4725,9 @@ class StateManager {
     getUnreadMessageCountForChat(chat) {
         try {
             if (!this.currentUser) return 0;
+            if (this.currentUser.id && this._readChatsOwnerId !== this.currentUser.id) {
+                this.syncReadChatsForCurrentUser(this.currentUser.readChats);
+            }
             if (!chat || typeof chat !== 'object') return 0;
             if (chat.deleted || chat.isDeleted) return 0;
 
@@ -5448,22 +5455,120 @@ class StateManager {
         return { success: false };
     }
 
+    syncReadChatsForCurrentUser(remoteReadChats = null) {
+        if (!this.currentUser || !this.currentUser.id) return;
+        const uid = this.currentUser.id;
+        const userKey = 'gyg_read_chats_' + uid;
+        const merged = {};
+
+        const mergeSource = (src) => {
+            if (!src || typeof src !== 'object' || Array.isArray(src)) return;
+            for (const [cid, ts] of Object.entries(src)) {
+                if (!cid || !ts) continue;
+                const ms = new Date(ts).getTime() || 0;
+                const prevMs = merged[cid] ? (new Date(merged[cid]).getTime() || 0) : 0;
+                if (ms > prevMs) {
+                    merged[cid] = typeof ts === 'string' ? ts : new Date(ms).toISOString();
+                }
+            }
+        };
+
+        // 1. Existing in-memory readChats (only if they already belong to this user)
+        if (this._readChatsOwnerId === uid) {
+            mergeSource(this.readChats);
+        }
+
+        // 2. LocalStorage per-user readChats
+        try {
+            const rawLocal = localStorage.getItem(userKey);
+            if (rawLocal) {
+                mergeSource(JSON.parse(rawLocal));
+            }
+        } catch (e) {}
+
+        // 3. Remote Firestore readChats (from users/{uid}.readChats)
+        const remoteObj = (remoteReadChats && typeof remoteReadChats === 'object' && !Array.isArray(remoteReadChats))
+            ? remoteReadChats
+            : (this.currentUser.readChats && typeof this.currentUser.readChats === 'object' && !Array.isArray(this.currentUser.readChats) ? this.currentUser.readChats : null);
+        mergeSource(remoteObj);
+
+        this.readChats = merged;
+        this._readChatsOwnerId = uid;
+
+        try {
+            localStorage.setItem(userKey, JSON.stringify(merged));
+            localStorage.setItem('GigConnAct_read_chats', JSON.stringify(merged));
+        } catch (e) {}
+
+        // Opportunistically push newer local read timestamps to Firestore so other devices/sessions stay in sync
+        if (typeof db !== 'undefined' && typeof auth !== 'undefined' && auth.currentUser && auth.currentUser.uid === uid) {
+            let needsRemoteSync = false;
+            for (const [cid, ts] of Object.entries(merged)) {
+                const localMs = new Date(ts).getTime() || 0;
+                const remoteMs = remoteObj && remoteObj[cid] ? (new Date(remoteObj[cid]).getTime() || 0) : 0;
+                if (localMs > remoteMs) {
+                    needsRemoteSync = true;
+                    break;
+                }
+            }
+            if (needsRemoteSync && Object.keys(merged).length > 0) {
+                db.collection('users').doc(uid).set({ readChats: merged }, { merge: true }).catch(() => {});
+            }
+        }
+    }
+
     markChatAsRead(chatId, silent = false) {
         if (!chatId) return;
+        if (this.currentUser && this.currentUser.id && this._readChatsOwnerId !== this.currentUser.id) {
+            this.syncReadChatsForCurrentUser(this.currentUser.readChats);
+        }
         if (!this.readChats || typeof this.readChats !== 'object' || Array.isArray(this.readChats)) {
             this.readChats = {};
         }
         const chat = (this.chats || []).find(c => c && c.id === chatId);
-        const lastMsgTimestamp = (chat && chat.messages && chat.messages.length > 0)
-            ? (chat.messages[chat.messages.length - 1]?.timestamp || new Date().toISOString())
-            : new Date().toISOString();
-        if (this.readChats[chatId] !== lastMsgTimestamp) {
+        let maxMsgMs = 0;
+        let maxMsgTs = null;
+        if (chat && Array.isArray(chat.messages)) {
+            for (const m of chat.messages) {
+                if (m && m.timestamp) {
+                    const ms = new Date(m.timestamp).getTime() || 0;
+                    if (ms > maxMsgMs) {
+                        maxMsgMs = ms;
+                        maxMsgTs = m.timestamp;
+                    }
+                }
+            }
+        }
+        if (!maxMsgTs && chat && chat.updatedAt) {
+            const updMs = new Date(chat.updatedAt).getTime() || 0;
+            if (updMs > maxMsgMs) {
+                maxMsgMs = updMs;
+                maxMsgTs = chat.updatedAt;
+            }
+        }
+        const lastMsgTimestamp = maxMsgTs || new Date().toISOString();
+        const newReadMs = new Date(lastMsgTimestamp).getTime() || Date.now();
+        const prevReadMs = this.readChats[chatId] ? (new Date(this.readChats[chatId]).getTime() || 0) : 0;
+
+        if (newReadMs > prevReadMs || !this.readChats[chatId]) {
             this.readChats[chatId] = lastMsgTimestamp;
+            if (this.currentUser && this.currentUser.id) {
+                this._readChatsOwnerId = this.currentUser.id;
+                if (!this.currentUser.readChats || typeof this.currentUser.readChats !== 'object' || Array.isArray(this.currentUser.readChats)) {
+                    this.currentUser.readChats = {};
+                }
+                this.currentUser.readChats[chatId] = lastMsgTimestamp;
+            }
             try {
                 localStorage.setItem('GigConnAct_read_chats', JSON.stringify(this.readChats));
                 const userKey = 'gyg_read_chats_' + (this.currentUser ? this.currentUser.id : 'anon');
                 localStorage.setItem(userKey, JSON.stringify(this.readChats));
             } catch(e) {}
+            if (this.currentUser && this.currentUser.id && typeof db !== 'undefined' && typeof auth !== 'undefined' && auth.currentUser && auth.currentUser.uid === this.currentUser.id) {
+                db.collection('users').doc(this.currentUser.id).set({
+                    readChats: { [chatId]: lastMsgTimestamp }
+                }, { merge: true }).catch(() => {});
+            }
             if (!silent) {
                 this.notify();
             }
@@ -5843,19 +5948,7 @@ class StateManager {
             }
         }
 
-        if (!this.readChats || Array.isArray(this.readChats)) {
-            this.readChats = {};
-        }
-        if (this.readChats[newId] !== newMessage.timestamp) {
-            this.readChats[newId] = newMessage.timestamp;
-            try {
-                localStorage.setItem('GigConnAct_read_chats', JSON.stringify(this.readChats));
-                if (this.currentUser) {
-                    localStorage.setItem('gyg_read_chats_' + this.currentUser.id, JSON.stringify(this.readChats));
-                }
-            } catch(e) {}
-            this.notify();
-        }
+        this.markChatAsRead(newId, false);
 
         return { success: true, chatId: newId };
     }
@@ -5934,6 +6027,7 @@ class StateManager {
             const data = doc.data();
 
             this.currentUser = { id: doc.id, ...data };
+            this.syncReadChatsForCurrentUser(this.currentUser.readChats);
             if (this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email)) {
                 this.currentUser.role = 'organizer';
             }
@@ -9799,7 +9893,9 @@ function renderMarket(container, type, onNavigate) {
                 if (rawTech.length > 0) {
                     prefillTechnik = rawTech;
                 }
-                const rawTypes = myProfile.type ? myProfile.type.split(',').map(s => s.trim()) : (myProfile.musicianTypes || []);
+                const rawTypes = typeof myProfile.type === 'string'
+                    ? myProfile.type.split(',').map(s => s.trim()).filter(Boolean)
+                    : (Array.isArray(myProfile.type) ? myProfile.type : (Array.isArray(myProfile.musicianTypes) ? myProfile.musicianTypes : []));
                 if (rawTypes.length > 0) {
                     prefillMusicianTypes = rawTypes;
                 }
@@ -9852,11 +9948,22 @@ function renderMarket(container, type, onNavigate) {
                 if (rawTech.length > 0) {
                     prefillTechnik = rawTech;
                 }
-                const rawMusTypes = myProfile.musicianTypes || (myProfile.musicianType ? myProfile.musicianType.split(',').map(s => s.trim()) : []);
+                const rawMusTypes = Array.isArray(myProfile.musicianTypes)
+                    ? myProfile.musicianTypes
+                    : (typeof myProfile.musicianTypes === 'string'
+                        ? myProfile.musicianTypes.split(',').map(s => s.trim()).filter(Boolean)
+                        : (typeof myProfile.musicianType === 'string' ? myProfile.musicianType.split(',').map(s => s.trim()).filter(Boolean) : []));
                 if (rawMusTypes.length > 0) {
                     prefillMusicianTypes = rawMusTypes;
                 }
-                const rawEvtTypes = myProfile.eventTypes || (myProfile.type || myProfile.eventType ? (myProfile.type || myProfile.eventType).split(',').map(s => s.trim()) : []);
+                const fallbackEvtType = myProfile.type || myProfile.eventType;
+                const rawEvtTypes = Array.isArray(myProfile.eventTypes)
+                    ? myProfile.eventTypes
+                    : (typeof myProfile.eventTypes === 'string'
+                        ? myProfile.eventTypes.split(',').map(s => s.trim()).filter(Boolean)
+                        : (Array.isArray(fallbackEvtType)
+                            ? fallbackEvtType
+                            : (typeof fallbackEvtType === 'string' ? fallbackEvtType.split(',').map(s => s.trim()).filter(Boolean) : [])));
                 if (rawEvtTypes.length > 0) {
                     prefillEventTypes = rawEvtTypes;
                 }
@@ -25549,10 +25656,21 @@ function renderPostbox(container) {
 
             let activeChat = activeChatId ? (chats.find(c => c && c.id === activeChatId) || (state.chats || []).find(c => c && c.id === activeChatId)) : null;
 
-            if (activeChat && state.isChatUnread(activeChat)) {
-                state.markChatAsRead(activeChat.id, true);
-                if (typeof updateNavbar === 'function') updateNavbar();
-                if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
+            if (activeChat) {
+                const dupIds = [];
+                duplicateRedirectMap.forEach((targetId, dupId) => {
+                    if (targetId === activeChat.id) dupIds.push(dupId);
+                });
+                const anyUnread = state.isChatUnread(activeChat) || dupIds.some(did => {
+                    const dc = (state.chats || []).find(c => c && c.id === did);
+                    return dc && state.isChatUnread(dc);
+                });
+                if (anyUnread) {
+                    state.markChatAsRead(activeChat.id, true);
+                    dupIds.forEach(did => state.markChatAsRead(did, true));
+                    if (typeof updateNavbar === 'function') updateNavbar();
+                    if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
+                }
             }
 
             const unreadChatCount = nonSystemChats.filter(c => state.isChatUnread(c)).length;
@@ -25721,8 +25839,7 @@ function renderPostbox(container) {
                                         ` : threadMsgs.map(m => {
                                              const isSysMsg = m.senderId === 'system';
                                              const isOfficialMsg = Boolean(isOfficialGca && m.senderId === 'gigconnact-official');
-                                             const isCounterparty = !isSysMsg && !isOfficialMsg && counterpartyId && (m.senderId === counterpartyId);
-                                             const isMe = !isSysMsg && !isOfficialMsg && (myUserIds.includes(m.senderId) || m.senderId === currentUserId || (!isCounterparty && Boolean(counterpartyId)));
+                                             const isMe = !isSysMsg && !isOfficialMsg && Boolean(m.senderId && (myUserIds.includes(m.senderId) || m.senderId === currentUserId));
                                              const timeStrMobile = m.timestamp ? new Date(m.timestamp).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
                                              if (isOfficialMsg) {
@@ -25988,8 +26105,7 @@ function renderPostbox(container) {
                                 }).map(m => {
                                     const isSysMsg = m.senderId === 'system';
                                     const isOfficialMsg = m.senderId === 'gigconnact-official';
-                                    const isCounterparty = !isSysMsg && !isOfficialMsg && counterpartyId && (m.senderId === counterpartyId);
-                                    const isMe = !isSysMsg && !isOfficialMsg && (myUserIds.includes(m.senderId) || m.senderId === currentUserId || (!isCounterparty && Boolean(counterpartyId)));
+                                    const isMe = !isSysMsg && !isOfficialMsg && Boolean(m.senderId && (myUserIds.includes(m.senderId) || m.senderId === currentUserId));
                                     const senderRole = isMe
                                         ? (state.currentUser ? state.currentUser.role : 'musician')
                                         : ((state.currentUser && state.currentUser.role === 'musician') ? 'organizer' : 'musician');
@@ -26159,6 +26275,9 @@ function renderPostbox(container) {
                     activeChatId = clickedChatId;
                     window.postboxActiveChatId = clickedChatId;
                     state.markChatAsRead(clickedChatId); // Force mark as read immediately on click!
+                    duplicateRedirectMap.forEach((targetId, dupId) => {
+                        if (targetId === clickedChatId) state.markChatAsRead(dupId, true);
+                    });
                 }
                 if (typeof updateNavbar === 'function') updateNavbar();
                 if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
