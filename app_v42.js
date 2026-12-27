@@ -10811,7 +10811,7 @@ function renderMarket(container, type, onNavigate) {
             }
 
             // 5. Ort / Umkreis (8 Pkt)
-            const locVal = (isEvents ? container.querySelector('#filter-location')?.value : container.querySelector('#filter-location-m')?.value || '').trim();
+            const locVal = String((isEvents ? container.querySelector('#filter-location')?.value : container.querySelector('#filter-location-m')?.value) || '').trim();
             const radVal = parseInt((isEvents ? container.querySelector('#input-filter-radius')?.value : container.querySelector('#input-filter-radius-m')?.value) || 500, 10);
             let locPts = 6;
             if (locVal) {
@@ -12193,16 +12193,53 @@ function formatMusicianAvailabilityHelper(item) {
 
     if (Array.isArray(avail)) {
         const lowerAvail = avail.map(d => String(d || '').trim().toLowerCase());
-        activeIndices = dayAliases
-            .map((aliases, index) => aliases.some(a => lowerAvail.includes(a)) ? index : -1)
-            .filter(idx => idx !== -1);
+        const idxSet = new Set();
+        dayAliases.forEach((aliases, index) => {
+            if (aliases.some(a => lowerAvail.includes(a))) idxSet.add(index);
+        });
+        if (lowerAvail.some(v => v === 'mo_do' || v === 'mo-do' || v === 'mo - do' || v === 'montag - donnerstag' || v === 'montag-donnerstag')) {
+            [0, 1, 2, 3].forEach(i => idxSet.add(i));
+        }
+        if (lowerAvail.some(v => v === 'wochenende' || v === 'weekend')) {
+            [5, 6].forEach(i => idxSet.add(i));
+        }
+        activeIndices = Array.from(idxSet).sort((a, b) => a - b);
+        if (activeIndices.length === 0) {
+            const isoDates = avail.filter(d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '').trim()));
+            if (isoDates.length > 0) {
+                const sorted = [...isoDates].sort();
+                const formatted = sorted.slice(0, 2).map(d => {
+                    const parts = String(d).trim().split('-');
+                    return `${parts[2]}.${parts[1]}.${parts[0]}`;
+                });
+                return sorted.length > 2 ? `${formatted.join(', ')} (+${sorted.length - 2})` : formatted.join(', ');
+            }
+        }
     } else if (typeof avail === 'object') {
-        let hasWeekdays = dayKeys.some(key => avail[key] !== undefined || avail[key.charAt(0).toUpperCase() + key.slice(1)] !== undefined);
+        const idxSet = new Set();
+        let hasWeekdays = false;
+        dayAliases.forEach((aliases, index) => {
+            for (const [k, v] of Object.entries(avail)) {
+                const kl = String(k || '').trim().toLowerCase();
+                if (aliases.includes(kl)) {
+                    hasWeekdays = true;
+                    if (v === true || (v && typeof v === 'object' && v.available)) {
+                        idxSet.add(index);
+                    }
+                }
+            }
+        });
+        for (const [k, v] of Object.entries(avail)) {
+            const kl = String(k || '').trim().toLowerCase();
+            if (kl === 'mo_do' || kl === 'mo-do' || kl === 'mo - do') {
+                hasWeekdays = true;
+                if (v === true || (v && typeof v === 'object' && v.available)) {
+                    [0, 1, 2, 3].forEach(i => idxSet.add(i));
+                }
+            }
+        }
         if (hasWeekdays) {
-            activeIndices = dayKeys.map((key, index) => {
-                const dayObj = avail[key] || avail[key.charAt(0).toUpperCase() + key.slice(1)];
-                return (dayObj && dayObj.available) ? index : -1;
-            }).filter(idx => idx !== -1);
+            activeIndices = Array.from(idxSet).sort((a, b) => a - b);
         } else {
             const { defaultState, modifiedDates } = avail;
             if (defaultState === 'all-selected') {
@@ -12210,10 +12247,7 @@ function formatMusicianAvailabilityHelper(item) {
                     return "Flexibel (Jederzeit)";
                 }
                 return "Flexibel (außer einzelne Tage)";
-            } else {
-                if (!modifiedDates || modifiedDates.length === 0) {
-                    return "Keine Termine";
-                }
+            } else if (Array.isArray(modifiedDates) && modifiedDates.length > 0) {
                 const sortedDates = [...modifiedDates].sort((a, b) => new Date(a) - new Date(b));
                 const formatted = sortedDates.slice(0, 2).map(d => {
                     const parts = d.split('-');
