@@ -3503,9 +3503,16 @@ class StateManager {
                         }
 
                         if (this.currentUser.role === 'musician') {
-                            this.activeMusicianId = (this.activeMusicianId && this.musicians.some(m => m.id === this.activeMusicianId && m.creatorId === this.currentUser.id))
-                                ? this.activeMusicianId
-                                : (this.musicians.find(m => m.creatorId === this.currentUser.id)?.id || this.currentUser.profileId || null);
+                            const pendingMusId = (typeof window !== 'undefined' && window.pendingMusicianIdFromLink) ? window.pendingMusicianIdFromLink : null;
+                            if (pendingMusId && this.musicians.some(m => m.id === pendingMusId && m.creatorId === this.currentUser.id)) {
+                                this.activeMusicianId = pendingMusId;
+                                window.pendingMusicianIdFromLink = null;
+                                this.saveState();
+                            } else {
+                                this.activeMusicianId = (this.activeMusicianId && this.musicians.some(m => m.id === this.activeMusicianId && m.creatorId === this.currentUser.id))
+                                    ? this.activeMusicianId
+                                    : (this.musicians.find(m => m.creatorId === this.currentUser.id)?.id || this.currentUser.profileId || null);
+                            }
                         } else if (this.currentUser.role === 'organizer') {
                             const isAgencyAdmin = ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email);
                             const isUserEvent = (e) => e && (
@@ -23795,7 +23802,8 @@ function navigate(page) {
         case 'top-matches':
         case 'vermittlungen':
             if (!state.currentUser) {
-                window.loginRedirectHash = '#/vermittlungen';
+                const curHash = window.location.hash || '';
+                window.loginRedirectHash = curHash.startsWith('#/vermittlungen') ? curHash : '#/vermittlungen';
                 navigate('');
                 showModal('auth');
             } else {
@@ -24925,13 +24933,23 @@ function handleRouting() {
         } else {
             // Target is an event profile, active profile is a musician (for musicians)
             const musicianId = urlParams.get('musicianId');
-            if (musicianId && state.currentUser && state.currentUser.role === 'musician' && (state.musicians || []).some(m => m && m.id === musicianId && m.creatorId === state.currentUser.id)) {
-                console.log("[DEBUG] Storing activeMusicianId from URL parameter:", musicianId);
-                state.activeMusicianId = musicianId;
+            if (musicianId) {
+                window.pendingMusicianIdFromLink = musicianId;
+                if (state.currentUser && state.currentUser.role === 'musician' && (state.musicians || []).some(m => m && m.id === musicianId && m.creatorId === state.currentUser.id)) {
+                    console.log("[DEBUG] Storing activeMusicianId from URL parameter:", musicianId);
+                    state.activeMusicianId = musicianId;
+                    state.saveState();
+                    window.pendingMusicianIdFromLink = null;
+                }
+            }
+            if (eventId && state.currentUser && state.currentUser.role === 'organizer' && (state.events || []).some(e => e && e.id === eventId && (e.creatorId === state.currentUser.id || e.email === state.currentUser.email))) {
+                state.activeEventId = eventId;
+                state.saveState();
             }
             if (rawId && state.currentUser && state.currentUser.role === 'organizer' && (state.events || []).some(e => e && e.id === rawId && (e.creatorId === state.currentUser.id || e.email === state.currentUser.email))) {
                 console.log("[DEBUG] Storing activeEventId (target) from URL parameter:", rawId);
                 state.activeEventId = rawId;
+                state.saveState();
             }
         }
     }
@@ -34724,6 +34742,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const closeAp = () => {
             modalContainer.classList.add('hidden');
             modalContainer.innerHTML = '';
+            window.__openedAutopilotFromLink = false;
         };
         modalContainer.querySelector('#btn-close-autopilot-modal')?.addEventListener('click', closeAp);
         modalContainer.querySelector('#btn-autopilot-browse-market')?.addEventListener('click', () => {
@@ -34762,7 +34781,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         modalContainer.querySelector('#btn-autopilot-login-first')?.addEventListener('click', () => {
             closeAp();
-            window.loginRedirectHash = '#/vermittlungen';
+            const curH = window.location.hash || '';
+            window.loginRedirectHash = curH.startsWith('#/vermittlungen') ? curH : '#/vermittlungen?openAutopilot=1';
             if (typeof showModal === 'function') {
                 showModal('auth', () => {
                     if (typeof handleRouting === 'function') handleRouting();
@@ -34804,6 +34824,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
         });
     };
+
+    // Falls die Seite direkt über einen Deep-Link wie #/vermittlungen?openAutopilot=1 geladen wurde,
+    // lief handleRouting() bereits vor Definition von renderVermittlungenPage / openMusicianAutopilotModal -> jetzt nachholen
+    if (typeof window !== 'undefined' && window.location && /^#\/?(vermittlungen|matches|top-matches)(\?|$)/i.test(window.location.hash || '')) {
+        setTimeout(() => {
+            if (typeof handleRouting === 'function') handleRouting();
+        }, 0);
+    }
 
     // 3-Varianten-Auswahlmodal beim Klick auf "Anfrage senden" (ohne Login)
     window.openInquiryOptionsModal = function(itemId, itemName, isTargetEvent) {

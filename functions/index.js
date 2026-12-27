@@ -1660,7 +1660,9 @@ exports.sendChatMessage = functions
         }
     });
 
-function buildMusicianWelcomeEmailHtml(name, profileName) {
+function buildMusicianWelcomeEmailHtml(name, profileName, musicianId = '') {
+    const musQuery = musicianId ? `?musicianId=${encodeURIComponent(musicianId)}` : '';
+    const musAutopilotQuery = musicianId ? `?openAutopilot=1&musicianId=${encodeURIComponent(musicianId)}` : '?openAutopilot=1';
     return `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
@@ -1679,10 +1681,10 @@ function buildMusicianWelcomeEmailHtml(name, profileName) {
                         </p>
                         <div style="text-align: center;">
                             <div style="margin-bottom: 10px;">
-                                <a href="https://www.gigconnact.de/#/events" style="background-color: #7c3aed; color: #ffffff; padding: 13px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Gig-Markt</a>
+                                <a href="https://www.gigconnact.de/#/events${musQuery}" style="background-color: #7c3aed; color: #ffffff; padding: 13px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Gig-Markt</a>
                             </div>
                             <div>
-                                <a href="https://www.gigconnact.de/#/vermittlungen?openAutopilot=1" style="background-color: #f5f3ff; color: #6d28d9; border: 1.5px solid #c4b5fd; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Kontaktvermittlungsservice</a>
+                                <a href="https://www.gigconnact.de/#/vermittlungen${musAutopilotQuery}" style="background-color: #f5f3ff; color: #6d28d9; border: 1.5px solid #c4b5fd; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Kontaktvermittlungsservice</a>
                             </div>
                         </div>
                     </td>
@@ -1719,7 +1721,7 @@ function buildOrganizerWelcomeEmailHtml(submitterName, eventName, eventId) {
                                 <a href="https://www.gigconnact.de/#/musicians?eventId=${eventId || ''}" style="background-color: #2563eb; color: #ffffff; padding: 13px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Act-Markt</a>
                             </div>
                             <div>
-                                <a href="https://www.gigconnact.de/#/vermittlungen" style="background-color: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Kontaktvermittlungsservice</a>
+                                <a href="https://www.gigconnact.de/#/vermittlungen${eventId ? `?eventId=${encodeURIComponent(eventId)}` : ''}" style="background-color: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Kontaktvermittlungsservice</a>
                             </div>
                         </div>
                     </td>
@@ -1875,7 +1877,7 @@ exports.onMusicianProfileCreated = functions
 
         if (email && !isCreatedViaAutopilot) {
             const musicianSubject = `Willkommen bei GigConnAct! Dein Musiker-Profil ist online 🎸`;
-            const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act');
+            const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act', musicianId);
             await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml });
 
             // Alle Musiker mit eigenem Account: Sofortige Countdown-Mail am 1. Tag der Registrierung
