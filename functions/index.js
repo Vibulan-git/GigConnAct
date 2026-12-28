@@ -1914,7 +1914,7 @@ exports.onMusicianProfileCreated = functions
         if (email && !isCreatedViaAutopilot) {
             const musicianSubject = `Willkommen bei GigConnAct! Dein Musiker-Profil ist online 🎸`;
             const musicianHtml = buildMusicianWelcomeEmailHtml(name, musician.name || 'Dein Act', musicianId);
-            await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml });
+            await sendEmail({ to: email, subject: musicianSubject, html: musicianHtml, musicianId });
 
             // Alle Musiker mit eigenem Account: Sofortige Countdown-Mail am 1. Tag der Registrierung
             {
@@ -5784,18 +5784,21 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
 
         try {
             const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
+            const musProfileName = mus.name || mus.title || 'Dein Profil';
+            const musInboxLink = `${inboxLink}&musicianId=${encodeURIComponent(mus.id)}`;
             if (musContact.email) {
                 await sendEmail({
                     to: musContact.email,
-                    subject: `Neue Event-Anfrage erhalten: ${eventTitle} 🎸`,
+                    musicianId: mus.id,
+                    subject: `Neue Vermittlungsanfrage für ${musProfileName}: ${eventTitle} 🎸`,
                     html: `
                         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                            <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
+                            <h2 style="color: #7c3aed; margin-top: 0;">Neue Vermittlungsanfrage erhalten 🎸</h2>
                             <p>Hallo ${musContact.name},</p>
-                            <p>dein Profil wurde als Top-Ergebnis (<strong>${score}% Score</strong>) für das Event <strong>"${eventTitle}"</strong>${eventRecord.location ? ` in <strong>${eventRecord.location}</strong>` : ''} ausgewählt!</p>
-                            <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen und die Kontaktdaten für <strong>${MEDIATION_FEE_DISPLAY}</strong> freizuschalten.</p>
+                            <p>dein Musiker-Profil <strong>„${musProfileName}“</strong> hat eine Vermittlungsanfrage für das Event <strong>„${eventTitle}“</strong>${eventRecord.location ? ` in <strong>${eventRecord.location}</strong>` : ''} erhalten!</p>
+                            <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und nimm die Anfrage an, wenn das Event für dich passt.</p>
                             <p style="text-align: center; margin-top: 24px;">
-                                <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                <a href="${musInboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
                             </p>
                         </div>
                     `

@@ -8029,11 +8029,11 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'musician') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
-                <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
-                    <span><strong>Vermitteln lassen</strong></span>
-                </button>
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.navigateToMarketWithWelcome('events')">
                     <span><strong>Selbst suchen</strong></span>
+                </button>
+                <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
+                    <span><strong>Vermitteln lassen</strong></span>
                 </button>
             </div>
         `;
@@ -8042,11 +8042,11 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
     if (mode === 'organizer') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
-                <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
-                    <span><strong>Vermitteln lassen</strong></span>
-                </button>
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.navigateToMarketWithWelcome('musicians')">
                     <span><strong>Selbst suchen</strong></span>
+                </button>
+                <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
+                    <span><strong>Vermitteln lassen</strong></span>
                 </button>
             </div>
         `;
@@ -33756,7 +33756,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 return `
                     <button type="button" class="btn"
                         onclick="event.stopPropagation(); window.location.hash = '#/vermittlungen?tab=matches';"
-                        style="width: 100%; background: rgba(250, 204, 21, 0.16) !important; color: #854d0e !important; border: 1.5px solid #eab308 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25) !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.88rem; cursor: pointer;">
+                        style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #422006 !important; border: 1.5px solid #ca8a04 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.55rem; font-size: 0.88rem; cursor: pointer;">
                         <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                     </button>
                 `;
@@ -34349,7 +34349,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (mode === 'matches') {
                         if (isMusician) {
                             return `
-                                <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: rgba(250, 204, 21, 0.16) !important; color: #854d0e !important; border: 1.5px solid #eab308 !important; box-shadow: 0 3px 10px rgba(234, 179, 8, 0.25) !important; padding: 0.82rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
+                                <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #422006 !important; border: 1.5px solid #ca8a04 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
                                     <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
                                 </button>
                             `;
@@ -34646,7 +34646,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div><strong>Aktiv:</strong> <strong style="color: #15803d;">Ja</strong></div>
                         <div><strong>Paket:</strong> Kostenlos</div>
                         <div><strong>Status:</strong> <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt</div>
-                        <div><strong>Kontakte:</strong> <strong>${unlockedCnt}</strong> ${unlockedCnt === 1 ? 'Kontakt freigeschaltet' : 'Kontakte freigeschaltet'}</div>
+                        <div><strong>Kontakte:</strong> <strong>${unlockedCnt}</strong> freigeschaltet</div>
                         <div><strong>Laufzeit:</strong> ${evtDateStr ? `Bis <strong>${evtDateStr}</strong>` : 'Bis Ziel erreicht'}</div>
                     </div>
                     <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
