@@ -8003,13 +8003,13 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
     if (headlineEl) {
         if (mode === 'musician') {
             headlineEl.innerHTML = `
-                <span style="display: block;">Wie möchtest du Kontakte</span>
-                <span style="display: block; margin-top: 0.08rem;">zu Veranstaltern finden?</span>
+                <span style="display: block;">Wie möchtest du</span>
+                <span style="display: block; margin-top: 0.08rem;">Veranstalter finden?</span>
             `;
         } else if (mode === 'organizer') {
             headlineEl.innerHTML = `
-                <span style="display: block;">Wie möchtest du Kontakte</span>
-                <span style="display: block; margin-top: 0.08rem;">zu Musikern finden?</span>
+                <span style="display: block;">Wie möchtest du</span>
+                <span style="display: block; margin-top: 0.08rem;">Musiker finden?</span>
             `;
         } else {
             headlineEl.innerHTML = `
@@ -8030,10 +8030,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.navigateToMarketWithWelcome('events')">
-                    <span><strong>Selbst suchen</strong></span>
+                    <span><strong>Selbst suchen</strong> / Anfragen senden</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-purple is-sub-btn" onclick="window.startMusicianAutopilotFlow()">
-                    <span><strong>Vermitteln lassen</strong></span>
+                    <span><strong>Vermitteln lassen</strong> / Anfragen erhalten</span>
                 </button>
             </div>
         `;
@@ -8043,10 +8043,10 @@ window.getHeroCtaHTML = function(mode = 'initial', animClass = '') {
         return `
             <div class="${animClass} hero-cta-row is-initial-editorial is-sub-editorial">
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.navigateToMarketWithWelcome('musicians')">
-                    <span><strong>Selbst suchen</strong></span>
+                    <span><strong>Selbst suchen</strong> / Anfragen senden</span>
                 </button>
                 <button class="btn hero-cta-editorial-btn is-blue is-sub-btn" onclick="window.showAgencyBookingForm()">
-                    <span><strong>Vermitteln lassen</strong></span>
+                    <span><strong>Vermitteln lassen</strong> / Anfragen erhalten</span>
                 </button>
             </div>
         `;
