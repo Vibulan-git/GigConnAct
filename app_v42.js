@@ -17211,7 +17211,7 @@ function renderMyEventsContent(container) {
         const evtMeds = allMeds.filter(m => m && m.eventId === primaryEvent.id);
         const targetCnt = Number(primaryEvent.autoDispatchTargetOffers || primaryEvent.maxInquiries) || 10;
         const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
-        const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
+        const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
         const evtDateStr = primaryEvent.date ? new Date(primaryEvent.date).toLocaleDateString('de-DE') : null;
         const isCompleted = isServiceActive && contactedCnt >= targetCnt;
         const pct = Math.min(100, Math.round((contactedCnt / Math.max(1, targetCnt)) * 100));
@@ -17245,7 +17245,7 @@ function renderMyEventsContent(container) {
                 ${isServiceActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.45;">
-                            <strong>${contactedCnt} von ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'}${evtDateStr ? ` · Laufzeit bis <strong>${evtDateStr}</strong>` : ''}
+                            <strong>${contactedCnt} von ${targetCnt}</strong> Top-Acts angefragt · <strong>Kontakte:</strong> ${unlockedCnt} freigeschaltet${evtDateStr ? ` · Laufzeit bis <strong>${evtDateStr}</strong>` : ''}
                         </div>
                         <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); overflow: hidden;">
                             <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); transition: width 0.3s ease;"></div>
@@ -17259,7 +17259,7 @@ function renderMyEventsContent(container) {
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
                             Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event – alles Weitere klärt ihr direkt miteinander.
                         </p>
-                        <button type="button" onclick="event.stopPropagation(); window.activateOrganizerMediationServiceDirect('${primaryEvent.id}', this);" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}', { directSelectCount: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
                         </button>
                         <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
@@ -34605,7 +34605,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
     };
 
-    window.openOrganizerVermittlungsanfrageModal = function(eventId) {
+    window.openOrganizerVermittlungsanfrageModal = function(eventId, opts = {}) {
+        const directSelectCount = Boolean(opts && opts.directSelectCount);
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer) return;
         const evt = state && Array.isArray(state.events) ? state.events.find(e => e && e.id === eventId) : null;
@@ -34616,7 +34617,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const evtMeds = allMeds.filter(m => m.eventId === evt.id);
         const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 10;
         const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
-        const acceptedCnt = evtMeds.filter(m => m.status === 'matched' || m.status === 'unlocked').length;
+        const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
         const evtDateStr = evt.date ? new Date(evt.date).toLocaleDateString('de-DE') : null;
         let selectedTopActs = 10;
 
@@ -34628,25 +34629,24 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Kontaktvermittlungsservice</h3>
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Vermittlungsservice</h3>
                         <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtmlSafe(evt.name || 'Dein Event')}</div>
                     </div>
-                    <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; background: ${isServiceActive ? 'rgba(22, 163, 74, 0.14)' : 'rgba(148, 163, 184, 0.16)'}; color: ${isServiceActive ? '#15803d' : '#64748b'}; border: 1.5px solid ${isServiceActive ? 'rgba(22, 163, 74, 0.35)' : 'rgba(148, 163, 184, 0.35)'};">
-                        ${isServiceActive ? 'Aktiv' : 'Nicht aktiv'}
-                    </span>
                 </div>
 
                 ${isServiceActive ? `
                     <div style="background: rgba(37, 99, 235, 0.06); border: 1.5px solid rgba(37, 99, 235, 0.22); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1.1rem;">
                         <div><strong>Aktiv:</strong> <strong style="color: #15803d;">Ja</strong></div>
                         <div><strong>Paket:</strong> Kostenlos</div>
-                        <div><strong>Status:</strong> <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt · <strong>${acceptedCnt}</strong> ${acceptedCnt === 1 ? 'Zusage' : 'Zusagen'} erhalten</div>
+                        <div><strong>Status:</strong> <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt</div>
+                        <div><strong>Kontakte:</strong> <strong>${unlockedCnt}</strong> ${unlockedCnt === 1 ? 'Kontakt freigeschaltet' : 'Kontakte freigeschaltet'}</div>
                         <div><strong>Laufzeit:</strong> ${evtDateStr ? `Bis <strong>${evtDateStr}</strong>` : 'Bis Ziel erreicht'}</div>
                     </div>
                     <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                        <i class="fa-solid fa-stop"></i> Kontaktvermittlungsservice stoppen
+                        <i class="fa-solid fa-stop"></i> Stoppen
                     </button>
                 ` : `
+                    ${directSelectCount ? '' : `
                     <div style="background: rgba(148, 163, 184, 0.08); border: 1.5px solid rgba(148, 163, 184, 0.24); border-radius: 12px; padding: 0.7rem 0.95rem; display: flex; flex-wrap: wrap; gap: 0.55rem 1.25rem; font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.85rem;">
                         <div><strong>Aktiv:</strong> <strong style="color: #dc2626;">Nein</strong></div>
                         <div><strong>Paket:</strong> Kostenlos</div>
@@ -34694,8 +34694,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             </div>
                         </div>
                     </div>
+                    `}
                     <div style="margin-bottom: 1.1rem;">
-                        <div style="font-size: 0.82rem; font-weight: 800; color: #0f172a; margin-bottom: 0.45rem;">Wie viele Acts dürfen dich kontaktieren?</div>
+                        <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin-bottom: 0.55rem;">Wie viele Top-Acts dürfen dich maximal kontaktieren?</div>
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
                             ${[3, 5, 10].map(cnt => `
                                 <button type="button" class="org-modal-topacts-btn" data-count="${cnt}" style="padding: 0.65rem; border-radius: 10px; border: 2px solid ${cnt === selectedTopActs ? '#2563eb' : 'var(--border-glass)'}; background: ${cnt === selectedTopActs ? 'rgba(37, 99, 235, 0.09)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.92rem;">
@@ -34705,7 +34706,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
                     <button type="button" id="btn-start-org-mediation-modal" style="width: 100%; padding: 0.88rem 1rem; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
-                        <i class="fa-solid fa-bolt"></i> Kontaktvermittlungsservice starten
+                        <i class="fa-solid fa-bolt"></i> Vermittlungsservice starten
                     </button>
                 `}
             </div>
@@ -34744,15 +34745,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         evt.maxInquiries = selectedTopActs;
                         if (typeof closeModal === 'function') closeModal();
                         if (typeof showToast === 'function') {
-                            showToast({ title: 'Kontaktvermittlungsservice aktiviert! 🚀', message: `Wir suchen ab sofort automatisch bis zu ${selectedTopActs} passende Top-Acts für dein Event.` });
+                            showToast({ title: 'Vermittlungsservice aktiviert! 🚀', message: `Wir vermitteln dir ab sofort kostenlos und automatisch bis zu ${selectedTopActs} passende Top-Acts für dein Event.` });
                         }
                         const main = document.getElementById('app-main');
                         if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
                     } catch (err) {
                         console.error('startOrganizerMediationService error:', err);
                         startBtn.disabled = false;
-                        startBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Kontaktvermittlungsservice starten';
-                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Kontaktvermittlungsservice konnte nicht aktiviert werden.' });
+                        startBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Vermittlungsservice starten';
+                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht aktiviert werden.' });
                     }
                 });
             }
@@ -34768,7 +34769,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const isApActive = Boolean(mus.autopilotActive === true && mus.autopilotValidUntil && new Date(mus.autopilotValidUntil) > new Date());
         if (!isApActive) {
             if (typeof window.openMusicianAutopilotModal === 'function') {
-                window.openMusicianAutopilotModal();
+                window.openMusicianAutopilotModal({ directPackages: true });
             }
             return;
         }
@@ -34789,24 +34790,22 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Kontaktvermittlungsservice</h3>
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.15rem; font-weight: 900; color: #0f172a;">Vermittlungsservice</h3>
                         <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtmlSafe(mus.name || 'Dein Profil')}</div>
                     </div>
-                    <span style="padding: 0.28rem 0.72rem; border-radius: 999px; font-size: 0.76rem; font-weight: 800; white-space: nowrap; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1.5px solid rgba(22, 163, 74, 0.35);">
-                        Aktiv
-                    </span>
                 </div>
 
                 <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%); border: 1.5px solid rgba(124, 58, 237, 0.25); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1rem;">
                     <div><strong>Aktiv:</strong> <strong style="color: #15803d;">Ja</strong></div>
                     <div><strong>Paket:</strong> ${escapeHtmlSafe(planLabel)}</div>
-                    <div><strong>Status:</strong> <strong>${used} / ${maxU}</strong> Kontaktvermittlungen · Automatisch angefragt: <strong>${sentT}</strong></div>
+                    <div><strong>Status:</strong> Automatisch angefragt: <strong>${sentT}</strong></div>
+                    <div><strong>Kontakte:</strong> <strong>${used} / ${maxU}</strong> freigeschaltet</div>
                     <div><strong>Laufzeit:</strong> Bis <strong>${validStr}</strong> (noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'})</div>
                     <div style="color: #059669; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv (mind. ${mus.autopilotPlan === '12m' ? '3 Kontaktvermittlungen' : (mus.autopilotPlan === '6m' ? '2 Kontaktvermittlungen' : '1 Kontaktvermittlung')})</div>
                 </div>
 
                 <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                    <i class="fa-solid fa-stop"></i> Kontaktvermittlungsservice stoppen
+                    <i class="fa-solid fa-stop"></i> Stoppen
                 </button>
             </div>
         `;
@@ -34916,8 +34915,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             window.openMusicianAutopilotModal({ directPackages: true });
                         }
                     } else if (targetId) {
-                        if (typeof window.activateOrganizerMediationServiceDirect === 'function') {
-                            window.activateOrganizerMediationServiceDirect(targetId);
+                        if (typeof window.openOrganizerVermittlungsanfrageModal === 'function') {
+                            window.openOrganizerVermittlungsanfrageModal(targetId, { directSelectCount: true });
                         }
                     }
                 }
