@@ -4611,17 +4611,17 @@ exports.createPlatformInquiry = functions
                 if (orgContact.email) {
                     await sendEmail({
                         to: orgContact.email,
-                        subject: `Neue Anfrage von ${musicianName} für dein Event: ${eventName} 🎵`,
+                        subject: `Neue direkte Anfrage von ${musicianName} für dein Event: ${eventName} 🎵`,
                         eventId,
                         musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                <h2 style="color: #2563eb; margin-top: 0;">Neue Musiker-Anfrage erhalten 🎵</h2>
+                                <h2 style="color: #2563eb; margin-top: 0;">Neue direkte Musiker-Anfrage erhalten 🎵</h2>
                                 <p>Hallo ${orgContact.name},</p>
-                                <p><strong>${musicianName}</strong> hat eine Anfrage für dein Event <strong>"${eventName}"</strong> gesendet.</p>
-                                <p>Logge dich auf GigConnAct ein, um dir alle Details anzusehen und die Anfrage anzunehmen (Match) oder abzulehnen.</p>
+                                <p><strong>${musicianName}</strong> hat eine direkte Anfrage für dein Event <strong>"${eventName}"</strong> gesendet.</p>
+                                <p>Logge dich auf GigConnAct ein, um dir alle Details anzusehen und die direkte Anfrage anzunehmen (Match) oder abzulehnen.</p>
                                 <p style="text-align: center; margin-top: 24px;">
-                                    <a href="${inboxLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                    <a href="${inboxLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkte Anfrage ansehen</a>
                                 </p>
                             </div>
                         `
@@ -4630,14 +4630,14 @@ exports.createPlatformInquiry = functions
                 if (musContact.email) {
                     await sendEmail({
                         to: musContact.email,
-                        subject: `Deine Anfrage für "${eventName}" wurde gesendet 🎵`,
+                        subject: `Deine direkte Anfrage für "${eventName}" wurde gesendet 🎵`,
                         eventId,
                         musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <p style="margin-top: 0;">Hallo ${musContact.name},</p>
-                                <p>deine Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} wurde erfolgreich an den Veranstalter übermittelt.</p>
-                                <p>Sobald der Veranstalter deine Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
+                                <p>deine direkte Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} wurde erfolgreich an den Veranstalter übermittelt.</p>
+                                <p>Sobald der Veranstalter deine direkte Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${sentLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Gesendete Anfragen ansehen</a>
                                 </p>
@@ -4649,17 +4649,17 @@ exports.createPlatformInquiry = functions
                 if (musContact.email) {
                     await sendEmail({
                         to: musContact.email,
-                        subject: `Neue Event-Anfrage erhalten: ${eventName} 🎸`,
+                        subject: `Neue direkte Event-Anfrage erhalten: ${eventName} 🎸`,
                         eventId,
                         musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
+                                <h2 style="color: #7c3aed; margin-top: 0;">Neue direkte Event-Anfrage erhalten 🎸</h2>
                                 <p>Hallo ${musContact.name},</p>
-                                <p>ein Veranstalter hat eine Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} an dich gesendet.</p>
-                                <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen.</p>
+                                <p>ein Veranstalter hat eine direkte Anfrage für das Event <strong>"${eventName}"</strong>${eventLocation ? ` in <strong>${eventLocation}</strong>` : ''} an dich gesendet.</p>
+                                <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die direkte Anfrage, um ein Match zu erstellen.</p>
                                 <p style="text-align: center; margin-top: 24px;">
-                                    <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                    <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkte Anfrage ansehen</a>
                                 </p>
                             </div>
                         `
@@ -4668,14 +4668,14 @@ exports.createPlatformInquiry = functions
                 if (orgContact.email) {
                     await sendEmail({
                         to: orgContact.email,
-                        subject: `Deine Anfrage an ${musicianName} wurde gesendet 🎸`,
+                        subject: `Deine direkte Anfrage an ${musicianName} wurde gesendet 🎸`,
                         eventId,
                         musicianId,
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <p style="margin-top: 0;">Hallo ${orgContact.name},</p>
-                                <p>deine Anfrage an <strong>${musicianName}</strong> für dein Event <strong>"${eventName}"</strong> wurde erfolgreich übermittelt.</p>
-                                <p>Sobald der Musiker deine Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
+                                <p>deine direkte Anfrage an <strong>${musicianName}</strong> für dein Event <strong>"${eventName}"</strong> wurde erfolgreich übermittelt.</p>
+                                <p>Sobald der Musiker deine direkte Anfrage annimmt, entsteht ein Match und du wirst sofort per E-Mail informiert.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${sentLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Gesendete Anfragen ansehen</a>
                                 </p>
@@ -4890,9 +4890,12 @@ exports.respondToPlatformInquiry = functions
                 const recipientEmail = isRecipientMusician ? musContact.email : orgContact.email;
                 const recipientName = isRecipientMusician ? musContact.name : orgContact.name;
                 const isAutoServiceDecline = Boolean(med.autoDispatched || med.autoDispatchedByMusician);
+                const inquiryTitle = isAutoServiceDecline ? 'Vermittlungsanfrage abgelehnt' : 'Direkte Anfrage abgelehnt';
+                const inquirySubjectNoun = isAutoServiceDecline ? 'Vermittlungsanfrage' : 'direkten Anfrage';
+                const inquiryBodyNoun = isAutoServiceDecline ? 'Vermittlungsanfrage' : 'direkte Anfrage';
                 const marketBtnLabel = isRecipientMusician ? 'Zum Gig-Markt' : 'Zum Act-Markt';
                 const marketBtnUrl = isRecipientMusician ? `${cleanBaseUrl}/#/events` : `${cleanBaseUrl}/#/musicians`;
-                const serviceBtnLabel = isAutoServiceDecline ? 'Status des Kontaktvermittlungsservices' : 'Zum Kontaktvermittlungsservice';
+                const serviceBtnLabel = isAutoServiceDecline ? 'Status Kontaktvermittlungsservice' : 'Zum Kontaktvermittlungsservice';
                 const serviceBtnUrl = (isRecipientMusician && !isAutoServiceDecline)
                     ? `${cleanBaseUrl}/#/vermittlungen?openAutopilot=1`
                     : `${cleanBaseUrl}/#/vermittlungen`;
@@ -4904,7 +4907,7 @@ exports.respondToPlatformInquiry = functions
                 if (recipientEmail) {
                     await sendEmail({
                         to: recipientEmail,
-                        subject: `Update zu deiner Anfrage: ${med.eventName}`,
+                        subject: `Update zu deiner ${inquirySubjectNoun}: ${med.eventName}`,
                         eventId: med.eventId,
                         musicianId: med.musicianId,
                         html: `
@@ -4918,10 +4921,10 @@ exports.respondToPlatformInquiry = functions
                                             <div style="text-align: center; margin-bottom: 16px;">
                                                 <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
                                             </div>
-                                            <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">Anfrage abgelehnt</h2>
+                                            <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">${inquiryTitle}</h2>
                                             <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${recipientName},</p>
                                             <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">
-                                                deine Anfrage für <strong>„${med.eventName}“</strong> wurde leider abgelehnt. Schau gerne weiter auf dem Markt vorbei oder prüfe deinen Kontaktvermittlungsservice!
+                                                deine ${inquiryBodyNoun} für <strong>„${med.eventName}“</strong> wurde leider abgelehnt. Schau gerne weiter auf dem Markt vorbei oder prüfe deinen Kontaktvermittlungsservice!
                                             </p>
                                             <div style="text-align: center;">
                                                 <div style="margin-bottom: 10px;">
@@ -5340,8 +5343,8 @@ async function createPendingOnboardingConfirmation({ flowType, email, displayNam
     const isOrganizerService = flowType === 'organizer_automatch';
     const accentColor = isMusicianFlow ? '#7c3aed' : '#2563eb';
 
-    let actionDescription = `dein Event <strong>„${summaryTitle || 'Dein Event'}“</strong> auf GigConnAct zu veröffentlichen und deine Anfrage zu senden`;
-    let ctaLabel = 'E-Mail bestätigen &amp; Anfrage senden';
+    let actionDescription = `dein Event <strong>„${summaryTitle || 'Dein Event'}“</strong> auf GigConnAct zu veröffentlichen und deine direkte Anfrage zu senden`;
+    let ctaLabel = 'E-Mail bestätigen &amp; direkte Anfrage senden';
     let footerNote = 'Vor deiner Bestätigung wird <strong>kein Benutzerkonto und kein Profil/Event</strong> erstellt oder veröffentlicht.';
 
     if (isPaidMusicianPackage) {
@@ -5616,15 +5619,17 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
                             const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
                             await sendEmail({
                                 to: musContact.email,
-                                subject: `Neue Event-Anfrage erhalten: ${eventTitle} 🎸`,
+                                eventId,
+                                musicianId: targetMusicianId,
+                                subject: `Neue direkte Event-Anfrage erhalten: ${eventTitle} 🎸`,
                                 html: `
                                     <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                                        <h2 style="color: #7c3aed; margin-top: 0;">Neue Event-Anfrage erhalten 🎸</h2>
+                                        <h2 style="color: #7c3aed; margin-top: 0;">Neue direkte Event-Anfrage erhalten 🎸</h2>
                                         <p>Hallo ${musContact.name},</p>
-                                        <p>ein Veranstalter hat eine Anfrage für das Event <strong>"${eventTitle}"</strong> in <strong>${eventRecord.location}</strong> an dich gesendet.</p>
-                                        <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die Anfrage, um ein Match zu erstellen.</p>
+                                        <p>ein Veranstalter hat eine direkte Anfrage für das Event <strong>"${eventTitle}"</strong> in <strong>${eventRecord.location}</strong> an dich gesendet.</p>
+                                        <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und akzeptiere die direkte Anfrage, um ein Match zu erstellen.</p>
                                         <p style="text-align: center; margin-top: 24px;">
-                                            <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                            <a href="${inboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Direkte Anfrage ansehen</a>
                                         </p>
                                     </div>
                                 `
@@ -5658,13 +5663,13 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
             await sendEmail({
                 to: emailRaw,
                 subject: targetMusicianId
-                    ? `Deine Anfrage wurde gesendet – dein persönlicher GigConnAct-Zugang 🎵`
+                    ? `Deine direkte Anfrage wurde gesendet – dein persönlicher GigConnAct-Zugang 🎵`
                     : `Dein Event ist online – dein persönlicher GigConnAct-Zugang 🎵`,
                 html: `
                     <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                         <h2 style="color: #2563eb; margin-top: 0;">Dein Event auf GigConnAct 🎵</h2>
                         <p>Hallo ${nameRaw},</p>
-                        <p>${targetMusicianId ? 'deine Anfrage wurde erfolgreich gesendet und dein Event wurde hinterlegt.' : 'dein Event wurde erfolgreich auf GigConnAct eingestellt.'}</p>
+                        <p>${targetMusicianId ? 'deine direkte Anfrage wurde erfolgreich gesendet und dein Event wurde hinterlegt.' : 'dein Event wurde erfolgreich auf GigConnAct eingestellt.'}</p>
                         <p>Über diesen persönlichen 1-Klick-Link kommst du jederzeit – auch von einem anderen Gerät – wieder zu deinen gesendeten Anfragen, Matches und freigeschalteten Chats (ganz ohne Passwort):</p>
                         <p style="text-align: center; margin-top: 24px;">
                             <a href="${magicLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Anfragen &amp; Matches</a>
@@ -5796,9 +5801,9 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
                             <h2 style="color: #7c3aed; margin-top: 0;">Neue Vermittlungsanfrage erhalten 🎸</h2>
                             <p>Hallo ${musContact.name},</p>
                             <p>dein Musiker-Profil <strong>„${musProfileName}“</strong> hat eine Vermittlungsanfrage für das Event <strong>„${eventTitle}“</strong>${eventRecord.location ? ` in <strong>${eventRecord.location}</strong>` : ''} erhalten!</p>
-                            <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und nimm die Anfrage an, wenn das Event für dich passt.</p>
+                            <p>Schau dir jetzt alle Event-Kriterien auf GigConnAct an und nimm die Vermittlungsanfrage an, wenn das Event für dich passt.</p>
                             <p style="text-align: center; margin-top: 24px;">
-                                <a href="${musInboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                <a href="${musInboxLink}" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Vermittlungsanfrage ansehen</a>
                             </p>
                         </div>
                     `
@@ -6029,7 +6034,7 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
             const dispatchedLine = waveRes.dispatchedCount > 0
                 ? `Wir haben bereits die <strong>${waveRes.dispatchedCount} bestpassendsten Musiker</strong> für dein Event <strong>„${eventTitle}“</strong> kontaktiert.`
                 : `Wir kontaktieren ab sofort automatisch die bestpassendsten Musiker für dein Event <strong>„${eventTitle}“</strong>, sobald passende Acts verfügbar sind.`;
-            const mailSubject = `Deine Anfrage zum Kontaktvermittlungsservice ist eingegangen 🎵`;
+            const mailSubject = `Deine Vermittlungsanfrage ist eingegangen 🎵`;
             await sendEmail({
                 to: emailRaw,
                 subject: mailSubject,
@@ -6044,13 +6049,13 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
                                     <div style="text-align: center; margin-bottom: 16px;">
                                         <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
                                     </div>
-                                    <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Anfrage ist eingegangen</h2>
+                                    <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Deine Vermittlungsanfrage ist eingegangen</h2>
                                     <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${nameRaw},</p>
                                     <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">vielen Dank für deine Angaben! Dein Formular für unseren kostenlosen Kontaktvermittlungsservice ist bei uns eingegangen.</p>
                                     <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">${dispatchedLine} Sobald interessierte Musiker zusagen, erhaltet ihr direkt eure Kontaktdaten (bis zu <strong>${cleanTargetCount} Top-Acts</strong>).</p>
                                     <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Den aktuellen Status deines Kontaktvermittlungsservices kannst du dir jederzeit hier anschauen:</p>
                                     <div style="text-align: center;">
-                                        <a href="${magicLink}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status des Kontaktvermittlungsservices ansehen</a>
+                                        <a href="${magicLink}" style="background-color: #2563eb; color: #ffffff; padding: 13px 26px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Status Kontaktvermittlungsservice</a>
                                     </div>
                                 </td>
                             </tr>
@@ -6355,15 +6360,17 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
             if (orgContact.email) {
                 await sendEmail({
                     to: orgContact.email,
-                    subject: `Neue Musiker-Anfrage von ${musicianName} für dein Event: ${eventName} 🎵`,
+                    eventId: evt.id,
+                    musicianId: musicianId,
+                    subject: `Neue Vermittlungsanfrage von ${musicianName} für dein Event: ${eventName} 🎵`,
                     html: `
                         <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                            <h2 style="color: #2563eb; margin-top: 0;">Passender Musiker für dein Event gefunden 🎵</h2>
+                            <h2 style="color: #2563eb; margin-top: 0;">Neue Vermittlungsanfrage erhalten 🎵</h2>
                             <p>Hallo ${orgContact.name},</p>
-                            <p><strong>${musicianName}</strong> (Score: <strong>${score}%</strong>) passt perfekt zu deinem Event <strong>"${eventName}"</strong> und hat eine Anfrage gesendet.</p>
-                            <p>Wenn du die Anfrage annimmst, werden die Kontaktdaten für euch direkt freigeschaltet!</p>
+                            <p><strong>${musicianName}</strong> (Score: <strong>${score}%</strong>) passt zu deinem Event <strong>„${eventName}“</strong> – du hast eine Vermittlungsanfrage erhalten.</p>
+                            <p>Wenn du die Vermittlungsanfrage annimmst, werden die Kontaktdaten für euch direkt freigeschaltet!</p>
                             <p style="text-align: center; margin-top: 24px;">
-                                <a href="${inboxLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage ansehen</a>
+                                <a href="${inboxLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Vermittlungsanfrage ansehen</a>
                             </p>
                         </div>
                     `
@@ -7050,6 +7057,14 @@ exports.dailyInquiryReminderCheck = functions
                 const cleanBaseUrl = sanitizeBaseUrl(med.baseUrl);
                 const requestsLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
                 const eventTitle = med.eventName || evt.name || 'dein Event';
+                const isAutoReminder = Boolean(med.autoDispatched || med.autoDispatchedByMusician);
+                const remAcc = isAutoReminder ? 'eine Vermittlungsanfrage' : 'eine direkte Anfrage';
+                const remDef = isAutoReminder ? 'die Vermittlungsanfrage' : 'die direkte Anfrage';
+                const remH2 = isAutoReminder ? 'Erinnerung an deine offene Vermittlungsanfrage 🎵' : 'Erinnerung an deine offene direkte Anfrage 🎵';
+                const remSubjMus = isAutoReminder
+                    ? `Erinnerung: Offene Vermittlungsanfrage für "${eventTitle}" wartet auf deine Antwort 🎵`
+                    : `Erinnerung: Offene direkte Anfrage für "${eventTitle}" wartet auf deine Antwort 🎵`;
+                const remBtn = isAutoReminder ? 'Vermittlungsanfrage jetzt ansehen' : 'Direkte Anfrage jetzt ansehen';
 
                 if (isRecipientMusician) {
                     const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId || mus.creatorId);
@@ -7057,16 +7072,18 @@ exports.dailyInquiryReminderCheck = functions
 
                     await sendEmail({
                         to: musContact.email,
-                        subject: `Erinnerung: Offene Anfrage für "${eventTitle}" wartet auf deine Antwort 🎵`,
+                        eventId: med.eventId,
+                        musicianId: med.musicianId,
+                        subject: remSubjMus,
                         category: 'reminders',
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-                                <h2 style="color: #7c3aed; margin-top: 0;">Erinnerung an deine offene Anfrage 🎵</h2>
+                                <h2 style="color: #7c3aed; margin-top: 0;">${remH2}</h2>
                                 <p>Hallo ${musContact.name},</p>
-                                <p>vor 3 Tagen hast du eine Anfrage für das Event <strong>„${eventTitle}“</strong> erhalten – sie wartet noch auf deine Rückmeldung.</p>
-                                <p>Schau dir die Event-Details auf GigConnAct an und gib kurz Bescheid, ob du die Anfrage <strong>annehmen</strong> oder <strong>ablehnen</strong> möchtest.</p>
+                                <p>vor 3 Tagen hast du ${remAcc} für das Event <strong>„${eventTitle}“</strong> erhalten – sie wartet noch auf deine Rückmeldung.</p>
+                                <p>Schau dir die Event-Details auf GigConnAct an und gib kurz Bescheid, ob du ${remDef} <strong>annehmen</strong> oder <strong>ablehnen</strong> möchtest.</p>
                                 <p style="text-align: center; margin-top: 22px;">
-                                    <a href="${requestsLink}" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage jetzt ansehen</a>
+                                    <a href="${requestsLink}" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">${remBtn}</a>
                                 </p>
                             </div>
                         `
@@ -7075,19 +7092,24 @@ exports.dailyInquiryReminderCheck = functions
                     const orgContact = await resolveOrganizerContactInfo(db, evt, med.eventCreatorId || evt.creatorId);
                     const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId || mus.creatorId);
                     if (!orgContact.email) continue;
+                    const remSubjOrg = isAutoReminder
+                        ? `Erinnerung: Vermittlungsanfrage von ${musContact.actName} für "${eventTitle}" wartet auf Antwort 🎵`
+                        : `Erinnerung: Direkte Anfrage von ${musContact.actName} für "${eventTitle}" wartet auf Antwort 🎵`;
 
                     await sendEmail({
                         to: orgContact.email,
-                        subject: `Erinnerung: Anfrage von ${musContact.actName} für "${eventTitle}" wartet auf Antwort 🎵`,
+                        eventId: med.eventId,
+                        musicianId: med.musicianId,
+                        subject: remSubjOrg,
                         category: 'reminders',
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-                                <h2 style="color: #2563eb; margin-top: 0;">Erinnerung an deine offene Anfrage 🎵</h2>
+                                <h2 style="color: #2563eb; margin-top: 0;">${remH2}</h2>
                                 <p>Hallo ${orgContact.name},</p>
-                                <p>vor 3 Tagen hat <strong>${musContact.actName}</strong> eine Anfrage für dein Event <strong>„${eventTitle}“</strong> gesendet – sie wartet noch auf deine Rückmeldung.</p>
-                                <p>Schau dir das Musiker-Profil auf GigConnAct an und entscheide mit einem Klick, ob du die Anfrage <strong>annehmen</strong> oder <strong>ablehnen</strong> möchtest.</p>
+                                <p>vor 3 Tagen hat <strong>${musContact.actName}</strong> ${remAcc} für dein Event <strong>„${eventTitle}“</strong> gesendet – sie wartet noch auf deine Rückmeldung.</p>
+                                <p>Schau dir das Musiker-Profil auf GigConnAct an und entscheide mit einem Klick, ob du ${remDef} <strong>annehmen</strong> oder <strong>ablehnen</strong> möchtest.</p>
                                 <p style="text-align: center; margin-top: 22px;">
-                                    <a href="${requestsLink}" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Anfrage jetzt ansehen</a>
+                                    <a href="${requestsLink}" style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">${remBtn}</a>
                                 </p>
                             </div>
                         `
