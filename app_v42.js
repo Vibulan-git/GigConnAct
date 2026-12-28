@@ -33664,11 +33664,40 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         } catch (_) {}
     }
 
+    function getSeenDeclinedMediationIds(u) {
+        if (!u || !u.id) return [];
+        try {
+            const raw = localStorage.getItem(`GigConnAct_seen_declined_${u.id}`);
+            const parsed = raw ? JSON.parse(raw) : [];
+            return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+            return [];
+        }
+    }
+
+    function markDeclinedMediationsAsSeen(u, ids) {
+        if (!u || !u.id || !Array.isArray(ids) || ids.length === 0) return;
+        try {
+            const existing = new Set(getSeenDeclinedMediationIds(u));
+            let changed = false;
+            ids.forEach(id => {
+                if (id && !existing.has(id)) {
+                    existing.add(id);
+                    changed = true;
+                }
+            });
+            if (changed) {
+                localStorage.setItem(`GigConnAct_seen_declined_${u.id}`, JSON.stringify(Array.from(existing)));
+            }
+        } catch (_) {}
+    }
+
     window.getPlatformMediationBadgeCount = function() {
         const u = getCurrentUser();
         if (!u || !Array.isArray(window.platformMediations)) return 0;
         const isMusician = u.role === 'musician';
         const seenUnlocked = getSeenUnlockedMediationIds(u);
+        const seenDeclined = getSeenDeclinedMediationIds(u);
         const scopedMediations = typeof window.getActivePlatformMediations === 'function'
             ? window.getActivePlatformMediations()
             : window.platformMediations;
@@ -33676,6 +33705,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (m.status === 'requested') {
                 // Received request waiting for my response
                 return (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
+            }
+            if (m.status === 'declined') {
+                // Sent request that was declined by the other side (unread decline notification)
+                const isReceivedDecline = (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer');
+                return isReceivedDecline && !seenDeclined.includes(m.id);
             }
             if (m.status === 'matched' && isMusician && m.paymentStatus !== 'paid') {
                 return true;
@@ -34452,7 +34486,15 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 setTimeout(() => window.updateBottomBar(), 50);
             }
         }
-        const requestsBadgeCount = receivedOpenRequests.length;
+        const seenDeclinedIds = getSeenDeclinedMediationIds(u);
+        const unseenDeclined = sentDeclinedRequests.filter(m => m && m.id && !seenDeclinedIds.includes(m.id));
+        if (activeTab === 'requests' && vf.sent && unseenDeclined.length > 0) {
+            markDeclinedMediationsAsSeen(u, unseenDeclined.map(m => m.id));
+            if (typeof window.updateBottomBar === 'function') {
+                setTimeout(() => window.updateBottomBar(), 50);
+            }
+        }
+        const requestsBadgeCount = receivedOpenRequests.length + ((activeTab === 'requests' && vf.sent) ? 0 : unseenDeclined.length);
         const matchesBadgeCount = isMusician ? matches.filter(m => m.paymentStatus !== 'paid').length : 0;
         const contactsBadgeCount = activeTab === 'unlocked' ? 0 : unseenUnlocked.length;
         const renderTabRedBadge = (count) => count > 0
