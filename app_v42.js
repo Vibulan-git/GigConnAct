@@ -17244,14 +17244,8 @@ function renderMyEventsContent(container) {
                 </div>
                 ${isServiceActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.45;">
-                            <strong>${contactedCnt} von ${targetCnt}</strong> Top-Acts angefragt · <strong>Kontakte:</strong> ${unlockedCnt} freigeschaltet${evtDateStr ? ` · Laufzeit bis <strong>${evtDateStr}</strong>` : ''}
-                        </div>
-                        <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(37, 99, 235, 0.12); overflow: hidden;">
-                            <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #2563eb 0%, #3b82f6 100%); transition: width 0.3s ease;"></div>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.68rem 1rem; border-radius: 10px; background: rgba(37, 99, 235, 0.08); color: #1d4ed8; border: 1.5px solid rgba(37, 99, 235, 0.28); font-size: 0.85rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.15rem;">
-                            <i class="fa-solid fa-sliders"></i> Details & Status verwalten
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: rgba(37, 99, 235, 0.08); color: #1d4ed8; border: 1.5px solid rgba(37, 99, 235, 0.28); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-sliders"></i> Details ansehen
                         </button>
                     </div>
                 ` : `
@@ -17940,14 +17934,8 @@ function renderMyMusiciansContent(container) {
                 </div>
                 ${isApActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        <div style="font-size: 0.86rem; color: var(--text-main); line-height: 1.45;">
-                            <strong>${planLabel}</strong> · <strong>${used} von ${maxU}</strong> Kontaktvermittlungen genutzt${validStr ? ` · Aktiv bis <strong>${validStr}</strong>` : ''}
-                        </div>
-                        <div style="width: 100%; height: 7px; border-radius: 999px; background: rgba(124, 58, 237, 0.12); overflow: hidden;">
-                            <div style="width: ${pct}%; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #7c3aed 0%, #9333ea 100%); transition: width 0.3s ease;"></div>
-                        </div>
-                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.68rem 1rem; border-radius: 10px; background: rgba(124, 58, 237, 0.08); color: #6d28d9; border: 1.5px solid rgba(124, 58, 237, 0.28); font-size: 0.85rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin-top: 0.15rem;">
-                            <i class="fa-solid fa-sliders"></i> Details & Status ansehen
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: rgba(124, 58, 237, 0.08); color: #6d28d9; border: 1.5px solid rgba(124, 58, 237, 0.28); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-sliders"></i> Details ansehen
                         </button>
                     </div>
                 ` : `
@@ -34730,22 +34718,25 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     startBtn.disabled = true;
                     startBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird aktiviert...';
                     try {
-                        const nowIso = new Date().toISOString();
-                        if (typeof db !== 'undefined' && db) {
-                            await db.collection('events').doc(evt.id).set({
-                                autoDispatchEnabled: true,
-                                autoDispatchTargetOffers: selectedTopActs,
-                                maxInquiries: selectedTopActs,
-                                autoDispatchStartedAt: nowIso,
-                                updatedAt: nowIso
-                            }, { merge: true });
-                        }
+                        let dispatchedCount = 0;
+                        const fn = firebase.app().functions('europe-west3').httpsCallable('startOrganizerAutoDispatchForEvent');
+                        const res = await fn({
+                            eventId: evt.id,
+                            targetOffers: selectedTopActs,
+                            baseUrl: window.location.origin
+                        });
+                        dispatchedCount = (res && res.data && Number(res.data.dispatchedCount)) || 0;
                         evt.autoDispatchEnabled = true;
                         evt.autoDispatchTargetOffers = selectedTopActs;
                         evt.maxInquiries = selectedTopActs;
                         if (typeof closeModal === 'function') closeModal();
                         if (typeof showToast === 'function') {
-                            showToast({ title: 'Vermittlungsservice aktiviert! 🚀', message: `Wir vermitteln dir ab sofort kostenlos und automatisch bis zu ${selectedTopActs} passende Top-Acts für dein Event.` });
+                            showToast({
+                                title: 'Vermittlungsservice aktiviert! 🚀',
+                                message: dispatchedCount > 0
+                                    ? `Wir haben soeben automatisch ${dispatchedCount} passende Top-Acts für dein Event angefragt!`
+                                    : `Der Vermittlungsservice ist aktiv (bis zu ${selectedTopActs} Top-Acts). Sobald passende neue Acts verfügbar sind, werden sie automatisch angefragt.`
+                            });
                         }
                         const main = document.getElementById('app-main');
                         if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
@@ -34753,7 +34744,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         console.error('startOrganizerMediationService error:', err);
                         startBtn.disabled = false;
                         startBtn.innerHTML = '<i class="fa-solid fa-bolt"></i> Vermittlungsservice starten';
-                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht aktiviert werden.' });
+                        if (typeof showToast === 'function') showToast({ title: 'Fehler', message: err.message || 'Vermittlungsservice konnte nicht aktiviert werden.' });
                     }
                 });
             }

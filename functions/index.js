@@ -6082,6 +6082,82 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
 }
 
 // TÄGLICHER CRON-JOB: 7-Tage-Nachrücker & 4-Wochen-Ablauf für Kontaktvermittlungsservice für Veranstalter
+exports.startOrganizerAutoDispatchForEvent = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth) {
+            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
+        }
+        const uid = context.auth.uid;
+        const userEmail = (context.auth.token && context.auth.token.email) ? String(context.auth.token.email).toLowerCase().trim() : '';
+        const eventId = data && data.eventId ? String(data.eventId).trim() : '';
+        const rawTarget = Number(data && data.targetOffers) || 10;
+        const cleanTargetCount = [3, 5, 10].includes(rawTarget) ? rawTarget : Math.min(20, Math.max(1, rawTarget));
+        const cleanBaseUrl = sanitizeBaseUrl(data && data.baseUrl);
+
+        if (!eventId) {
+            throw new functions.https.HttpsError('invalid-argument', 'eventId fehlt.');
+        }
+
+        const db = admin.firestore();
+        const evtRef = db.collection('events').doc(eventId);
+        const evtSnap = await evtRef.get();
+        if (!evtSnap.exists) {
+            throw new functions.https.HttpsError('not-found', 'Event nicht gefunden.');
+        }
+        const evtData = evtSnap.data() || {};
+        const isOwner = evtData.creatorId === uid ||
+            (userEmail && ((evtData.email || '').toLowerCase().trim() === userEmail || (evtData.clientEmail || '').toLowerCase().trim() === userEmail)) ||
+            isAdminEmail(userEmail);
+        if (!isOwner) {
+            throw new functions.https.HttpsError('permission-denied', 'Keine Berechtigung für dieses Event.');
+        }
+
+        const nowDate = new Date();
+        const nowIso = nowDate.toISOString();
+        const nextWaveDate = new Date(nowDate.getTime() + AUTO_DISPATCH_WAVE_INTERVAL_DAYS * 24 * 60 * 60 * 1000);
+        const expiresDate = evtData.date ? new Date(evtData.date) : new Date(nowDate.getTime() + 28 * 24 * 60 * 60 * 1000);
+        const validExpiresIso = (expiresDate && !isNaN(expiresDate.getTime()) && expiresDate > nowDate)
+            ? expiresDate.toISOString()
+            : new Date(nowDate.getTime() + 28 * 24 * 60 * 60 * 1000).toISOString();
+
+        const patch = {
+            autoDispatchEnabled: true,
+            autoDispatchStatus: 'active',
+            autoDispatchTargetOffers: cleanTargetCount,
+            maxInquiries: cleanTargetCount,
+            autoDispatchWave: 1,
+            autoDispatchStartedAt: nowIso,
+            autoDispatchNextWaveAt: nextWaveDate.toISOString(),
+            autoDispatchExpiresAt: validExpiresIso,
+            baseUrl: cleanBaseUrl,
+            updatedAt: nowIso
+        };
+        await evtRef.set(patch, { merge: true });
+
+        const eventRecord = { id: eventId, ...evtData, ...patch };
+        const waveRes = await dispatchAutoMatchWaveForEvent(
+            db,
+            eventId,
+            eventRecord,
+            cleanTargetCount,
+            cleanBaseUrl,
+            1
+        );
+
+        await evtRef.set({
+            autoDispatchedTotal: (Number(evtData.autoDispatchedTotal) || 0) + (waveRes.dispatchedCount || 0),
+            updatedAt: new Date().toISOString()
+        }, { merge: true });
+
+        return {
+            success: true,
+            dispatchedCount: waveRes.dispatchedCount || 0,
+            targetOffers: cleanTargetCount
+        };
+    });
+
 exports.dailyOrganizerAutoDispatchCheck = functions
     .region('europe-west3')
     .runWith({ secrets: ['RESEND_API_KEY'] })
