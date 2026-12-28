@@ -26174,7 +26174,14 @@ function renderPostbox(container) {
                                                 <span style="font-size: 0.88rem; font-weight: 700; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${name}</span>
                                                 ${subtitle ? `<span style="font-size: 0.75rem; font-weight: 400; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(subtitle)}</span>` : ''}
                                             </div>
-                                            ${isUnread ? `<span class="unread-dot" style="width: 9px; height: 9px; border-radius: 50%; background: ${tileColor}; box-shadow: 0 0 6px ${tileColor}; display: inline-block; flex-shrink: 0;" title="Ungelesen"></span>` : ''}
+                                            ${(() => {
+                                                const chatUnreadCnt = (typeof state.getUnreadMessageCountForChat === 'function')
+                                                    ? (state.getUnreadMessageCountForChat(c) || 0)
+                                                    : (isUnread ? 1 : 0);
+                                                return chatUnreadCnt > 0
+                                                    ? `<span class="unread-count-badge" style="min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.72rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35); box-sizing: border-box;" title="${chatUnreadCnt} ungelesen">${chatUnreadCnt}</span>`
+                                                    : '';
+                                            })()}
                                         </div>
                                     </div>
                                     ${inlineChatHtml}
@@ -34294,9 +34301,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
                 const isAutoService = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
                 const isReceivedDir = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
-                const topLeftBadgeBg = isAutoService
-                    ? (isMusician ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)' : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)')
-                    : '#1e293b';
+                const topLeftBadgeBg = isMusician
+                    ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
+                    : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
                 const topLeftBadgeIcon = isAutoService ? 'fa-solid fa-bolt' : (isReceivedDir ? 'fa-solid fa-inbox' : 'fa-solid fa-paper-plane');
                 const topLeftBadgeText = isAutoService
                     ? (isReceivedDir ? 'Vermittlungsanfrage erhalten' : 'Vermittlungsanfrage gesendet')
