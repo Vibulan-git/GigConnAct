@@ -17244,12 +17244,12 @@ function renderMyEventsContent(container) {
         const badgeBorder = isServiceActive
             ? (isCompleted ? 'rgba(37, 99, 235, 0.3)' : 'rgba(22, 163, 74, 0.35)')
             : 'rgba(148, 163, 184, 0.35)';
-        const badgeLabel = isServiceActive ? (isCompleted ? 'Abgeschlossen' : 'Aktiv') : 'Nicht aktiv';
+        const badgeLabel = isServiceActive ? (isCompleted ? 'Abgeschlossen' : 'Aktiv') : 'Inaktiv';
 
         orgServiceCardHtml = `
             <div class="profile-section-card contact-details">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.85rem;">
-                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: 0.85rem;">
+                    <div style="display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1;">
                         <div class="profile-section-badge-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb; flex-shrink: 0;">
                             <i class="fa-solid fa-handshake"></i>
                         </div>
@@ -17257,7 +17257,7 @@ function renderMyEventsContent(container) {
                             <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Vermittlungsservice</h3>
                         </div>
                     </div>
-                    <span style="padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
+                    <span style="padding: 0.22rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
                         ${badgeLabel}
                     </span>
                 </div>
@@ -17934,12 +17934,12 @@ function renderMyMusiciansContent(container) {
         const badgeBorder = isApActive
             ? (isQuotaReached ? 'rgba(124, 58, 237, 0.3)' : 'rgba(22, 163, 74, 0.35)')
             : (isApExpired ? 'rgba(234, 179, 8, 0.4)' : 'rgba(148, 163, 184, 0.35)');
-        const badgeLabel = isApActive ? (isQuotaReached ? 'Abgeschlossen' : 'Aktiv') : (isApExpired ? 'Abgelaufen' : 'Nicht aktiv');
+        const badgeLabel = isApActive ? (isQuotaReached ? 'Abgeschlossen' : 'Aktiv') : (isApExpired ? 'Abgelaufen' : 'Inaktiv');
 
         musServiceCardHtml = `
             <div class="profile-section-card musician-profile">
-                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.85rem;">
-                    <div style="display: flex; align-items: center; gap: 0.65rem; min-width: 0; flex: 1;">
+                <div class="profile-section-header" style="display: flex; align-items: center; justify-content: space-between; gap: 0.45rem; margin-bottom: 0.85rem;">
+                    <div style="display: flex; align-items: center; gap: 0.55rem; min-width: 0; flex: 1;">
                         <div class="profile-section-badge-icon" style="background: rgba(124, 58, 237, 0.1); color: #7c3aed; flex-shrink: 0;">
                             <i class="fa-solid fa-handshake"></i>
                         </div>
@@ -17947,7 +17947,7 @@ function renderMyMusiciansContent(container) {
                             <h3 style="margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">Vermittlungsservice</h3>
                         </div>
                     </div>
-                    <span style="padding: 0.25rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
+                    <span style="padding: 0.22rem 0.55rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; white-space: nowrap; flex-shrink: 0; background: ${badgeBg}; color: ${badgeColor}; border: 1.5px solid ${badgeBorder};">
                         ${badgeLabel}
                     </span>
                 </div>
@@ -35057,7 +35057,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">${directPackages ? 'Paket für den Vermittlungsservice wählen' : 'Vermittlungsservice für Musiker'}</h2>
                     ${directPackages ? '' : `
                     <div style="margin-bottom: 0.45rem;">
-                        <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Nicht aktiv</span>
+                        <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Inaktiv</span>
                     </div>
                     `}
                     <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
