@@ -4361,6 +4361,27 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     await medRef.update(updatePayload);
 
+    // Wenn Veranstalter-Vermittlungsservice aktiv ist und Zielanzahl an freigeschalteten Kontakten erreicht wurde -> automatisch stoppen
+    if (evt && evt.autoDispatchEnabled === true && med.eventId) {
+        try {
+            const targetOffers = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
+            const unlockedMedsSnap = await db.collection('mediations')
+                .where('eventId', '==', med.eventId)
+                .where('status', '==', 'unlocked')
+                .get();
+            if (unlockedMedsSnap.size >= targetOffers) {
+                await db.collection('events').doc(med.eventId).update({
+                    autoDispatchEnabled: false,
+                    autoDispatchStatus: 'completed',
+                    autoDispatchCompletedAt: now,
+                    updatedAt: now
+                });
+            }
+        } catch (autoStopErr) {
+            console.warn('Auto-stop organizer autoDispatch check warning:', autoStopErr.message);
+        }
+    }
+
     const baseUrl = sanitizeBaseUrl(med.baseUrl);
     const chatUrl = `${baseUrl}/#/postbox?chatId=${chatId}`;
     const eventName = med.eventName || evt.name || 'Event';
@@ -5822,10 +5843,10 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
         await sendEmail({
             to: 'info@gigconnact.de',
             skipMirror: true,
-            subject: `[VERMITTLUNGSANFRAGEN GESENDET – WELLE ${waveNumber}] ${eventTitle} → ${dispatchedMusicianIds.length} Musiker`,
+            subject: `[VERMITTLUNGSSERVICE – WELLE ${waveNumber}] ${eventTitle} → ${dispatchedMusicianIds.length} Musiker`,
             html: `
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-                    <h2 style="color: #2563eb; margin-top: 0;">Kontaktvermittlungsservice für Veranstalter – Welle ${waveNumber} 📩</h2>
+                    <h2 style="color: #2563eb; margin-top: 0;">Vermittlungsservice für Veranstalter – Welle ${waveNumber} 📩</h2>
                     <p><strong>Event:</strong> ${eventTitle}${eventRecord.location ? ` (${eventRecord.location})` : ''}</p>
                     <p><strong>Automatisch angefragte Musiker (${dispatchedMusicianIds.length}):</strong></p>
                     <ul>${dispatchedSummary}</ul>
@@ -6038,6 +6059,7 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
             await sendEmail({
                 to: emailRaw,
                 subject: mailSubject,
+                eventId: eventId,
                 html: `
                     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
                         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
@@ -6194,8 +6216,12 @@ exports.dailyOrganizerAutoDispatchCheck = functions
             const expiresAt = evt.autoDispatchExpiresAt ? new Date(evt.autoDispatchExpiresAt) : null;
             const nextWaveAt = evt.autoDispatchNextWaveAt ? new Date(evt.autoDispatchNextWaveAt) : null;
 
-            // 1. Ablauf prüfen (4 Wochen vorbei oder Event nicht mehr aktiv)
-            if (!isEventActive(evt) || (expiresAt && nowDate >= expiresAt)) {
+            // 1. Ablauf prüfen (Event-Datum vorbei, 4 Wochen vorbei oder Event nicht mehr aktiv)
+            const evtDateObj = evt.date ? new Date(evt.date) : null;
+            const todayStart = new Date(nowDate);
+            todayStart.setHours(0, 0, 0, 0);
+            const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
+            if (!isEventActive(evt) || isEventDatePassed || (expiresAt && nowDate >= expiresAt)) {
                 await doc.ref.update({
                     autoDispatchEnabled: false,
                     autoDispatchStatus: 'expired',
@@ -6205,38 +6231,39 @@ exports.dailyOrganizerAutoDispatchCheck = functions
                 continue;
             }
 
-            // 2. Nachrück-Zeitpunkt (1 Woche) erreicht?
-            if (!nextWaveAt || nowDate < nextWaveAt) {
-                continue;
-            }
-
             const targetOffers = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
 
-            // Zählen, wie viele Musiker bereits akzeptiert / freigeschaltet haben
+            // Zählen, wie viele Kontakte bereits freigeschaltet wurden
             const medsSnap = await db.collection('mediations')
                 .where('eventId', '==', evt.id)
                 .get();
 
-            let acceptedCount = 0;
+            let unlockedCount = 0;
             medsSnap.forEach(mDoc => {
                 const m = mDoc.data();
-                if (m && (m.status === 'matched' || m.status === 'unlocked')) {
-                    acceptedCount++;
+                if (m && m.status === 'unlocked') {
+                    unlockedCount++;
                 }
             });
 
-            if (acceptedCount >= targetOffers) {
+            if (unlockedCount >= targetOffers) {
                 await doc.ref.update({
                     autoDispatchEnabled: false,
                     autoDispatchStatus: 'completed',
+                    autoDispatchCompletedAt: nowIso,
                     updatedAt: nowIso
                 });
                 completedEvents++;
                 continue;
             }
 
+            // 2. Nachrück-Zeitpunkt (1 Woche) erreicht?
+            if (!nextWaveAt || nowDate < nextWaveAt) {
+                continue;
+            }
+
             // Nächstbeste Musiker nachrücken lassen
-            const missingOffers = targetOffers - acceptedCount;
+            const missingOffers = targetOffers - unlockedCount;
             const nextWaveNum = (Number(evt.autoDispatchWave) || 1) + 1;
             const cleanBaseUrl = sanitizeBaseUrl(evt.baseUrl);
 

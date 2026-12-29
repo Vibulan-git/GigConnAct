@@ -4633,6 +4633,9 @@ class StateManager {
                 const allOwnIds = ownMus.map(m => m.id);
                 const activeProfileId = this.activeMusicianId || (ownMus[0] ? ownMus[0].id : u.profileId) || null;
 
+                if (chat.isGigConnActOfficial || participants.includes('gigconnact-official') || (chat.id && String(chat.id).startsWith('chat_gigconnact_'))) {
+                    return participants.includes(u.id) || (activeProfileId && participants.includes(activeProfileId)) || allOwnIds.some(id => participants.includes(id));
+                }
                 if (chat.musicianId) {
                     return Boolean(activeProfileId && chat.musicianId === activeProfileId);
                 }
@@ -4643,7 +4646,7 @@ class StateManager {
                 if (otherOwnIds.some(id => participants.includes(id))) {
                     return false;
                 }
-                if (chat.isGigConnActOfficial || participants.includes('gigconnact-official') || participants.includes('system')) {
+                if (participants.includes('system')) {
                     return participants.includes(u.id) || (activeProfileId && participants.includes(activeProfileId));
                 }
                 return participants.includes(u.id) && allOwnIds.length <= 1;
@@ -4654,6 +4657,9 @@ class StateManager {
                 const allOwnIds = ownEvts.map(e => e.id);
                 const activeProfileId = this.activeEventId || (ownEvts[0] ? ownEvts[0].id : u.profileId) || null;
 
+                if (chat.isGigConnActOfficial || participants.includes('gigconnact-official') || (chat.id && String(chat.id).startsWith('chat_gigconnact_'))) {
+                    return participants.includes(u.id) || (activeProfileId && participants.includes(activeProfileId)) || allOwnIds.some(id => participants.includes(id));
+                }
                 if (chat.eventId) {
                     return Boolean(activeProfileId && chat.eventId === activeProfileId);
                 }
@@ -4664,7 +4670,7 @@ class StateManager {
                 if (otherOwnIds.some(id => participants.includes(id))) {
                     return false;
                 }
-                if (chat.isGigConnActOfficial || participants.includes('gigconnact-official') || participants.includes('system')) {
+                if (participants.includes('system')) {
                     return participants.includes(u.id) || (activeProfileId && participants.includes(activeProfileId));
                 }
                 return participants.includes(u.id) && allOwnIds.length <= 1;
@@ -15318,7 +15324,7 @@ window.showEmailConfirmationRequiredModal = function(email, kindLabel = 'Profil/
             <p style="margin:0 0 1.35rem;font-size:0.84rem;color:#64748b;line-height:1.55;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:0.8rem 0.95rem;">
                 Erst nach deinem Klick auf den Link wird dein Konto und dein <strong>${safeKind}</strong> erstellt und auf GigConnAct veröffentlicht. Bitte prüfe auch deinen Spam-Ordner.
             </p>
-            <button type="button" class="btn btn-primary" style="width:100%;margin:0;padding:0.82rem 1.2rem;font-weight:800;border-radius:11px;background:${btnBg};border:none;color:#ffffff;cursor:pointer;">
+            <button type="button" class="btn btn-primary" style="width:100%;margin:0;padding:0.82rem 1.2rem;font-weight:800;border-radius:11px;background:${btnBg} !important;border:none !important;color:#ffffff !important;cursor:pointer;">
                 Verstanden
             </button>
         </div>
@@ -17226,26 +17232,31 @@ function renderMyEventsContent(container) {
     // Kontaktvermittlungsservice-Status für das aktuell gewählte Event
     let orgServiceCardHtml = '';
     if (primaryEvent) {
-        const isServiceActive = primaryEvent.autoDispatchEnabled === true;
         const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
         const evtMeds = allMeds.filter(m => m && m.eventId === primaryEvent.id);
         const targetCnt = Number(primaryEvent.autoDispatchTargetOffers || primaryEvent.maxInquiries) || 10;
         const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
         const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
-        const evtDateStr = primaryEvent.date ? new Date(primaryEvent.date).toLocaleDateString('de-DE') : null;
-        const isCompleted = isServiceActive && contactedCnt >= targetCnt;
-        const pct = Math.min(100, Math.round((contactedCnt / Math.max(1, targetCnt)) * 100));
+        const evtDateObj = primaryEvent.date ? new Date(primaryEvent.date) : null;
+        const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE') : null;
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
+        const isCompleted = unlockedCnt >= targetCnt || primaryEvent.autoDispatchStatus === 'completed';
+        const isExpired = !isCompleted && (primaryEvent.autoDispatchStatus === 'expired' || (primaryEvent.autoDispatchEnabled === true && isEventDatePassed));
+        const isServiceActive = primaryEvent.autoDispatchEnabled === true && !isCompleted && !isExpired;
+        const pct = Math.min(100, Math.round((unlockedCnt / Math.max(1, targetCnt)) * 100));
 
         const badgeBg = isServiceActive
-            ? (isCompleted ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)')
-            : 'rgba(148, 163, 184, 0.16)';
+            ? 'rgba(22, 163, 74, 0.14)'
+            : (isCompleted ? 'rgba(37, 99, 235, 0.12)' : 'rgba(148, 163, 184, 0.16)');
         const badgeColor = isServiceActive
-            ? (isCompleted ? '#1d4ed8' : '#15803d')
-            : '#64748b';
+            ? '#15803d'
+            : (isCompleted ? '#1d4ed8' : '#64748b');
         const badgeBorder = isServiceActive
-            ? (isCompleted ? 'rgba(37, 99, 235, 0.3)' : 'rgba(22, 163, 74, 0.35)')
-            : 'rgba(148, 163, 184, 0.35)';
-        const badgeLabel = isServiceActive ? (isCompleted ? 'Abgeschlossen' : 'Aktiv') : 'Inaktiv';
+            ? 'rgba(22, 163, 74, 0.35)'
+            : (isCompleted ? 'rgba(37, 99, 235, 0.3)' : 'rgba(148, 163, 184, 0.35)');
+        const badgeLabel = isServiceActive ? 'Aktiv' : (isCompleted || isExpired ? 'Beendet' : 'Inaktiv');
 
         orgServiceCardHtml = `
             <div class="profile-section-card contact-details">
@@ -17935,7 +17946,7 @@ function renderMyMusiciansContent(container) {
         const badgeBorder = isApActive
             ? (isQuotaReached ? 'rgba(124, 58, 237, 0.3)' : 'rgba(22, 163, 74, 0.35)')
             : (isApExpired ? 'rgba(234, 179, 8, 0.4)' : 'rgba(148, 163, 184, 0.35)');
-        const badgeLabel = isApActive ? (isQuotaReached ? 'Abgeschlossen' : 'Aktiv') : (isApExpired ? 'Abgelaufen' : 'Inaktiv');
+        const badgeLabel = isApActive ? (isQuotaReached ? 'Beendet' : 'Aktiv') : (isApExpired ? 'Beendet' : 'Inaktiv');
 
         musServiceCardHtml = `
             <div class="profile-section-card musician-profile">
@@ -34674,20 +34685,30 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const evt = state && Array.isArray(state.events) ? state.events.find(e => e && e.id === eventId) : null;
         if (!evt) return;
 
-        const isServiceActive = evt.autoDispatchEnabled === true;
         const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
-        const evtMeds = allMeds.filter(m => m.eventId === evt.id);
+        const evtMeds = allMeds.filter(m => m && m.eventId === evt.id);
         const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 10;
         const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
         const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
-        const evtDateStr = evt.date ? new Date(evt.date).toLocaleDateString('de-DE') : null;
+        const evtDateObj = evt.date ? new Date(evt.date) : null;
+        const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE') : null;
+        const todayStart = new Date();
+        todayStart.setHours(0, 0, 0, 0);
+        const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
+        const isCompleted = unlockedCnt >= targetCnt || evt.autoDispatchStatus === 'completed';
+        const isExpired = !isCompleted && (evt.autoDispatchStatus === 'expired' || (evt.autoDispatchEnabled === true && isEventDatePassed));
+        const isServiceActive = evt.autoDispatchEnabled === true && !isCompleted && !isExpired;
         let selectedTopActs = 10;
+
+        const orgRingPct = Math.min(100, Math.round((unlockedCnt / Math.max(1, targetCnt)) * 100));
+        const orgRingCirc = 163.36;
+        const orgRingOffset = +(orgRingCirc * (1 - orgRingPct / 100)).toFixed(2);
 
         modalContainer.innerHTML = `
             <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
                 <button type="button" onclick="closeModal()" style="position: absolute; top: 0.9rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
-                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1rem; padding-right: 1.8rem;">
-                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1.05rem; padding-right: 1.8rem;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
@@ -34697,14 +34718,51 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 </div>
 
                 ${isServiceActive ? `
-                    <div style="background: rgba(37, 99, 235, 0.06); border: 1.5px solid rgba(37, 99, 235, 0.22); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1.1rem;">
-                        <div><strong>Aktiv:</strong> <strong style="color: #15803d;">Ja</strong></div>
-                        <div><strong>Paket:</strong> Kostenlos</div>
-                        <div><strong>Status:</strong> <strong>${contactedCnt} / ${targetCnt}</strong> Top-Acts angefragt</div>
-                        <div><strong>Kontakte:</strong> <strong>${unlockedCnt}</strong> freigeschaltet</div>
-                        <div><strong>Laufzeit:</strong> ${evtDateStr ? `Bis <strong>${evtDateStr}</strong>` : 'Bis Ziel erreicht'}</div>
+                    <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.09) 0%, rgba(59, 130, 246, 0.04) 100%); border: 1.5px solid rgba(37, 99, 235, 0.2); border-radius: 16px; padding: 1rem 1.05rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                        <div style="position: relative; width: 66px; height: 66px; flex-shrink: 0;">
+                            <svg width="66" height="66" viewBox="0 0 64 64" style="display: block;">
+                                <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(37, 99, 235, 0.16)" stroke-width="6"></circle>
+                                <circle cx="32" cy="32" r="26" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round" stroke-dasharray="${orgRingCirc}" stroke-dashoffset="${orgRingOffset}" transform="rotate(-90 32 32)"></circle>
+                            </svg>
+                            <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 0.92rem; font-weight: 900; color: #1d4ed8;">
+                                ${unlockedCnt}/${targetCnt}
+                            </div>
+                        </div>
+                        <div style="flex: 1; min-width: 0;">
+                            <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.3); font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span> Aktiv
+                            </span>
+                            <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
+                                ${unlockedCnt} von ${targetCnt} Kontakten freigeschaltet
+                            </div>
+                            <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.2rem;">
+                                ${contactedCnt} ${contactedCnt === 1 ? 'Top-Act wurde' : 'Top-Acts wurden'} bereits angefragt
+                            </div>
+                        </div>
                     </div>
-                    <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 1.1rem;">
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
+                            <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
+                                <i class="fa-solid fa-tag" style="color: #2563eb; width: 16px; text-align: center;"></i> Paket
+                            </span>
+                            <span style="padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(22, 163, 74, 0.12); color: #15803d; font-weight: 800; font-size: 0.78rem;">Kostenlos</span>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
+                            <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
+                                <i class="fa-solid fa-paper-plane" style="color: #2563eb; width: 16px; text-align: center;"></i> Angefragt
+                            </span>
+                            <strong style="color: #0f172a;">${contactedCnt} / ${targetCnt} Top-Acts</strong>
+                        </div>
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; font-size: 0.85rem;">
+                            <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
+                                <i class="fa-regular fa-calendar" style="color: #2563eb; width: 16px; text-align: center;"></i> Laufzeit
+                            </span>
+                            <strong style="color: #0f172a;">${evtDateStr ? `Bis ${evtDateStr}` : 'Bis Ziel erreicht'}</strong>
+                        </div>
+                    </div>
+
+                    <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                         <i class="fa-solid fa-stop"></i> Stoppen
                     </button>
                 ` : `
@@ -34847,11 +34905,16 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const sentT = Number(mus.autopilotSentTotal) || 0;
         const planLabel = mus.autopilotPlanName || (mus.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (mus.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
 
+        const musRingPct = Math.min(100, Math.round((used / Math.max(1, maxU)) * 100));
+        const musRingCirc = 163.36;
+        const musRingOffset = +(musRingCirc * (1 - musRingPct / 100)).toFixed(2);
+        const minGuaranteeText = mus.autopilotPlan === '12m' ? 'mind. 3 Kontakte' : (mus.autopilotPlan === '6m' ? 'mind. 2 Kontakte' : 'mind. 1 Kontakt');
+
         modalContainer.innerHTML = `
             <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
                 <button type="button" onclick="closeModal()" style="position: absolute; top: 0.9rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
-                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1rem; padding-right: 1.8rem;">
-                    <div style="width: 40px; height: 40px; border-radius: 12px; background: rgba(124, 58, 237, 0.12); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1.05rem; padding-right: 1.8rem;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(124, 58, 237, 0.12); color: #7c3aed; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
                         <i class="fa-solid fa-handshake"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
@@ -34860,16 +34923,57 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.08) 0%, rgba(99, 102, 241, 0.06) 100%); border: 1.5px solid rgba(124, 58, 237, 0.25); border-radius: 14px; padding: 1rem; display: flex; flex-direction: column; gap: 0.55rem; font-size: 0.86rem; color: var(--text-main); line-height: 1.5; margin-bottom: 1rem;">
-                    <div><strong>Aktiv:</strong> <strong style="color: #15803d;">Ja</strong></div>
-                    <div><strong>Paket:</strong> ${escapeHtmlSafe(planLabel)}</div>
-                    <div><strong>Status:</strong> Automatisch angefragt: <strong>${sentT}</strong></div>
-                    <div><strong>Kontakte:</strong> <strong>${used} / ${maxU}</strong> freigeschaltet</div>
-                    <div><strong>Laufzeit:</strong> Bis <strong>${validStr}</strong> (noch ${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'})</div>
-                    <div style="color: #059669; font-weight: 700;"><i class="fa-solid fa-shield-halved"></i> Geld-zurück-Garantie aktiv (mind. ${mus.autopilotPlan === '12m' ? '3 Kontaktvermittlungen' : (mus.autopilotPlan === '6m' ? '2 Kontaktvermittlungen' : '1 Kontaktvermittlung')})</div>
+                <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.09) 0%, rgba(139, 92, 246, 0.04) 100%); border: 1.5px solid rgba(124, 58, 237, 0.22); border-radius: 16px; padding: 1rem 1.05rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
+                    <div style="position: relative; width: 66px; height: 66px; flex-shrink: 0;">
+                        <svg width="66" height="66" viewBox="0 0 64 64" style="display: block;">
+                            <circle cx="32" cy="32" r="26" fill="none" stroke="rgba(124, 58, 237, 0.16)" stroke-width="6"></circle>
+                            <circle cx="32" cy="32" r="26" fill="none" stroke="#7c3aed" stroke-width="6" stroke-linecap="round" stroke-dasharray="${musRingCirc}" stroke-dashoffset="${musRingOffset}" transform="rotate(-90 32 32)"></circle>
+                        </svg>
+                        <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-heading); font-size: 0.92rem; font-weight: 900; color: #6d28d9;">
+                            ${used}/${maxU}
+                        </div>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.3); font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span> Aktiv
+                        </span>
+                        <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
+                            ${used} von ${maxU} Kontakten freigeschaltet
+                        </div>
+                        <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.2rem;">
+                            ${sentT} ${sentT === 1 ? 'Event wurde' : 'Events wurden'} automatisch angefragt
+                        </div>
+                    </div>
                 </div>
 
-                <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.8rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.1); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.35); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 1.1rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; gap: 0.5rem;">
+                        <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
+                            <i class="fa-solid fa-tag" style="color: #7c3aed; width: 16px; text-align: center;"></i> Paket
+                        </span>
+                        <strong style="color: #0f172a; text-align: right;">${escapeHtmlSafe(planLabel)}</strong>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
+                        <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
+                            <i class="fa-solid fa-paper-plane" style="color: #7c3aed; width: 16px; text-align: center;"></i> Angefragt
+                        </span>
+                        <strong style="color: #0f172a;">${sentT} Events</strong>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
+                        <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
+                            <i class="fa-regular fa-calendar" style="color: #7c3aed; width: 16px; text-align: center;"></i> Laufzeit
+                        </span>
+                        <strong style="color: #0f172a;">Bis ${validStr} (${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'})</strong>
+                    </div>
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; font-size: 0.85rem;">
+                        <span style="display: flex; align-items: center; gap: 0.55rem; color: #059669; font-weight: 700;">
+                            <i class="fa-solid fa-shield-halved" style="width: 16px; text-align: center;"></i> Geld-zurück-Garantie
+                        </span>
+                        <span style="padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #047857; font-weight: 800; font-size: 0.76rem;">${minGuaranteeText}</span>
+                    </div>
+                </div>
+
+                <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                     <i class="fa-solid fa-stop"></i> Stoppen
                 </button>
             </div>
