@@ -4361,24 +4361,268 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     await medRef.update(updatePayload);
 
-    // Wenn Veranstalter-Vermittlungsservice aktiv ist und Zielanzahl an freigeschalteten Kontakten erreicht wurde -> automatisch stoppen
+    // 1. Veranstalter-Vermittlungsservice: Wenn Zielanzahl an freigeschalteten Kontakten erreicht -> sofort stoppen, offene Anfragen schließen, übrige Musiker informieren & Veranstalter-Zusammenfassung senden
     if (evt && evt.autoDispatchEnabled === true && med.eventId) {
         try {
             const targetOffers = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
-            const unlockedMedsSnap = await db.collection('mediations')
+            const allEvtMedsSnap = await db.collection('mediations')
                 .where('eventId', '==', med.eventId)
-                .where('status', '==', 'unlocked')
                 .get();
-            if (unlockedMedsSnap.size >= targetOffers) {
+
+            const unlockedMeds = [];
+            const remainingOpenMeds = [];
+            allEvtMedsSnap.forEach(d => {
+                const m = { id: d.id, ...d.data() };
+                if (m.status === 'unlocked') {
+                    unlockedMeds.push(m);
+                } else if (m.autoDispatched === true && (m.status === 'requested' || m.status === 'matched')) {
+                    remainingOpenMeds.push({ ref: d.ref, data: m });
+                }
+            });
+
+            if (unlockedMeds.length >= targetOffers) {
                 await db.collection('events').doc(med.eventId).update({
                     autoDispatchEnabled: false,
                     autoDispatchStatus: 'completed',
                     autoDispatchCompletedAt: now,
                     updatedAt: now
                 });
+
+                const eventTitleSafe = med.eventName || evt.name || 'Event';
+                const cleanBase = sanitizeBaseUrl(evt.baseUrl || med.baseUrl);
+                const eventsMarketUrl = `${cleanBase}/#/events`;
+                const unlockedTabUrl = `${cleanBase}/#/vermittlungen?tab=unlocked`;
+
+                // a) Alle übrigen offenen Vermittlungsanfragen schließen & Musiker informieren
+                for (const item of remainingOpenMeds) {
+                    const rm = item.data;
+                    try {
+                        await item.ref.update({
+                            status: 'closed_quota_reached',
+                            closedReason: 'organizer_quota_reached',
+                            closedAt: now,
+                            updatedAt: now
+                        });
+                        const rmMusDoc = rm.musicianId ? await db.collection('musicians').doc(rm.musicianId).get() : null;
+                        const rmMus = rmMusDoc && rmMusDoc.exists ? rmMusDoc.data() : {};
+                        const rmMusContact = await resolveMusicianContactInfo(db, rmMus, rm.musicianCreatorId);
+                        if (rmMusContact.email) {
+                            await sendEmail({
+                                to: rmMusContact.email,
+                                musicianId: rm.musicianId,
+                                eventId: med.eventId,
+                                subject: `Vermittlungsservice beendet: ${eventTitleSafe}`,
+                                html: `
+                                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                            <tr><td style="height: 5px; background-color: #7c3aed;"></td></tr>
+                                            <tr>
+                                                <td style="padding: 28px 28px 22px;">
+                                                    <div style="text-align: center; margin-bottom: 16px;">
+                                                        <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                                    </div>
+                                                    <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">Maximale Kontaktanzahl erreicht</h2>
+                                                    <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${rmMusContact.name},</p>
+                                                    <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">für das Event <strong>„${eventTitleSafe}“</strong> wurde die maximale Anzahl an gewünschten Top-Act-Kontakten bereits vergeben. Eine Kontaktfreischaltung ist für dieses Event daher leider nicht mehr möglich.</p>
+                                                    <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Auf dem Gig-Markt warten aber bereits weitere passende Events auf dich:</p>
+                                                    <div style="text-align: center;">
+                                                        <a href="${eventsMarketUrl}" style="background-color: #7c3aed; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Weitere Events entdecken</a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr><td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</td></tr>
+                                        </table>
+                                    </div>
+                                `
+                            });
+                        }
+                    } catch (rmErr) {
+                        console.warn(`Closing remaining musician mediation ${rm.id} failed:`, rmErr.message);
+                    }
+                }
+
+                // b) Abschluss-Mail mit Kontakt-Zusammenfassung an den Veranstalter
+                if (orgContact.email) {
+                    const contactsListHtml = unlockedMeds.map((um, idx) => {
+                        const mc = (um.unlockedContacts && um.unlockedContacts.musician) || {};
+                        const actLabel = mc.actName || um.musicianName || `Top-Act ${idx + 1}`;
+                        const nameLine = mc.name ? `<div><strong>Ansprechpartner:</strong> ${mc.name}</div>` : '';
+                        const mailLine = mc.email ? `<div><strong>E-Mail:</strong> <a href="mailto:${mc.email}" style="color: #2563eb;">${mc.email}</a></div>` : '';
+                        const phoneLine = mc.phone ? `<div><strong>Telefon:</strong> ${mc.phone}</div>` : '';
+                        return `
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.6;">
+                                <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">${idx + 1}. ${actLabel}</div>
+                                ${nameLine}${mailLine}${phoneLine}
+                            </div>
+                        `;
+                    }).join('');
+
+                    await sendEmail({
+                        to: orgContact.email,
+                        eventId: med.eventId,
+                        subject: `Dein Vermittlungsservice für „${eventTitleSafe}“ ist beendet 🎉`,
+                        html: `
+                            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                    <tr><td style="height: 5px; background-color: #2563eb;"></td></tr>
+                                    <tr>
+                                        <td style="padding: 28px 28px 22px;">
+                                            <div style="text-align: center; margin-bottom: 16px;">
+                                                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                            </div>
+                                            <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Vermittlungsservice erfolgreich beendet 🎉</h2>
+                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${orgContact.name},</p>
+                                            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #334155;">alle <strong>${unlockedMeds.length} von ${targetOffers}</strong> gewünschten Top-Act-Kontakte für dein Event <strong>„${eventTitleSafe}“</strong> wurden vermittelt. Dein Vermittlungsservice wurde daher automatisch beendet – es werden keine weiteren Kontakte freigeschaltet.</p>
+                                            <p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #0f172a;">Deine erhaltenen Kontakte im Überblick:</p>
+                                            ${contactsListHtml}
+                                            <div style="text-align: center; margin-top: 20px;">
+                                                <a href="${unlockedTabUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Alle Kontakte &amp; Chats ansehen</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr><td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</td></tr>
+                                </table>
+                            </div>
+                        `
+                    });
+                }
             }
         } catch (autoStopErr) {
             console.warn('Auto-stop organizer autoDispatch check warning:', autoStopErr.message);
+        }
+    }
+
+    // 2. Musiker-Vermittlungsservice: Wenn maximale Kontaktanzahl erreicht -> sofort stoppen, offene Anfragen schließen, übrige Veranstalter informieren & Musiker-Zusammenfassung senden
+    if (mus && mus.autopilotActive === true && med.musicianId) {
+        try {
+            const maxMusUnlocks = Number(mus.autopilotMaxUnlocks) || 3;
+            const effectiveMusUsed = (Number(mus.autopilotUnlocksUsed) || 0) + (isAutopilotUnlock ? 1 : 0);
+            if (effectiveMusUsed >= maxMusUnlocks) {
+                await db.collection('musicians').doc(med.musicianId).update({
+                    autopilotActive: false,
+                    autopilotStatus: 'completed',
+                    autopilotEndedReason: 'quota_reached',
+                    autopilotEndedAt: now,
+                    autopilotEndNoticeSentAt: now,
+                    updatedAt: now
+                });
+
+                const allMusMedsSnap = await db.collection('mediations')
+                    .where('musicianId', '==', med.musicianId)
+                    .get();
+
+                const unlockedMusMeds = [];
+                const remainingOpenMusMeds = [];
+                allMusMedsSnap.forEach(d => {
+                    const m = { id: d.id, ...d.data() };
+                    if (m.status === 'unlocked') {
+                        unlockedMusMeds.push(m);
+                    } else if (m.autoDispatchedByMusician === true && (m.status === 'requested' || m.status === 'matched')) {
+                        remainingOpenMusMeds.push({ ref: d.ref, data: m });
+                    }
+                });
+
+                const musNameSafe = musContact.actName || mus.name || 'Musiker';
+                const cleanBase = sanitizeBaseUrl(mus.baseUrl || med.baseUrl);
+                const musiciansMarketUrl = `${cleanBase}/#/musicians`;
+                const unlockedTabUrl = `${cleanBase}/#/vermittlungen?tab=unlocked`;
+
+                // a) Alle übrigen offenen Vermittlungsanfragen schließen & Veranstalter informieren
+                for (const item of remainingOpenMusMeds) {
+                    const rm = item.data;
+                    try {
+                        await item.ref.update({
+                            status: 'closed_quota_reached',
+                            closedReason: 'musician_quota_reached',
+                            closedAt: now,
+                            updatedAt: now
+                        });
+                        const rmEvtDoc = rm.eventId ? await db.collection('events').doc(rm.eventId).get() : null;
+                        const rmEvt = rmEvtDoc && rmEvtDoc.exists ? rmEvtDoc.data() : {};
+                        const rmOrgContact = await resolveOrganizerContactInfo(db, rmEvt, rm.eventCreatorId);
+                        if (rmOrgContact.email) {
+                            await sendEmail({
+                                to: rmOrgContact.email,
+                                eventId: rm.eventId,
+                                musicianId: med.musicianId,
+                                subject: `Vermittlungsservice beendet: ${musNameSafe}`,
+                                html: `
+                                    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                            <tr><td style="height: 5px; background-color: #2563eb;"></td></tr>
+                                            <tr>
+                                                <td style="padding: 28px 28px 22px;">
+                                                    <div style="text-align: center; margin-bottom: 16px;">
+                                                        <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                                    </div>
+                                                    <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">Maximale Kontaktanzahl erreicht</h2>
+                                                    <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${rmOrgContact.name},</p>
+                                                    <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;"><strong>${musNameSafe}</strong> hat die maximale Anzahl an gewünschten Kontaktvermittlungen bereits erreicht. Eine Kontaktfreischaltung über diese Vermittlungsanfrage ist daher leider nicht mehr möglich.</p>
+                                                    <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;">Auf dem Act-Markt findest du aber jederzeit weitere passende Musiker für dein Event:</p>
+                                                    <div style="text-align: center;">
+                                                        <a href="${musiciansMarketUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Weitere Acts entdecken</a>
+                                                    </div>
+                                                </td>
+                                            </tr>
+                                            <tr><td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</td></tr>
+                                        </table>
+                                    </div>
+                                `
+                            });
+                        }
+                    } catch (rmErr) {
+                        console.warn(`Closing remaining organizer mediation ${rm.id} failed:`, rmErr.message);
+                    }
+                }
+
+                // b) Abschluss-Mail mit Kontakt-Zusammenfassung an den Musiker
+                if (musContact.email) {
+                    const evtContactsListHtml = unlockedMusMeds.map((um, idx) => {
+                        const oc = (um.unlockedContacts && um.unlockedContacts.organizer) || {};
+                        const evtLabel = um.eventName || `Event ${idx + 1}`;
+                        const nameLine = oc.name ? `<div><strong>Veranstalter:</strong> ${oc.name}${oc.company ? ` (${oc.company})` : ''}</div>` : '';
+                        const mailLine = oc.email ? `<div><strong>E-Mail:</strong> <a href="mailto:${oc.email}" style="color: #7c3aed;">${oc.email}</a></div>` : '';
+                        const phoneLine = oc.phone ? `<div><strong>Telefon:</strong> ${oc.phone}</div>` : '';
+                        return `
+                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; font-size: 14px; line-height: 1.6;">
+                                <div style="font-weight: 800; color: #0f172a; margin-bottom: 4px;">${idx + 1}. ${evtLabel}</div>
+                                ${nameLine}${mailLine}${phoneLine}
+                            </div>
+                        `;
+                    }).join('');
+
+                    await sendEmail({
+                        to: musContact.email,
+                        musicianId: med.musicianId,
+                        subject: `Dein Vermittlungsservice für „${musNameSafe}“ ist beendet 🎉`,
+                        html: `
+                            <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 580px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                    <tr><td style="height: 5px; background-color: #7c3aed;"></td></tr>
+                                    <tr>
+                                        <td style="padding: 28px 28px 22px;">
+                                            <div style="text-align: center; margin-bottom: 16px;">
+                                                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                            </div>
+                                            <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Vermittlungsservice erfolgreich beendet 🎉</h2>
+                                            <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${musContact.name},</p>
+                                            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #334155;">alle <strong>${Math.min(effectiveMusUsed, maxMusUnlocks)} von ${maxMusUnlocks}</strong> enthaltenen Kontaktvermittlungen für <strong>„${musNameSafe}“</strong> wurden freigeschaltet. Dein Vermittlungsservice wurde daher automatisch beendet.</p>
+                                            <p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #0f172a;">Deine erhaltenen Kontakte im Überblick:</p>
+                                            ${evtContactsListHtml}
+                                            <div style="text-align: center; margin-top: 20px;">
+                                                <a href="${unlockedTabUrl}" style="background-color: #7c3aed; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Alle Kontakte &amp; Chats ansehen</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr><td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</td></tr>
+                                </table>
+                            </div>
+                        `
+                    });
+                }
+            }
+        } catch (musAutoStopErr) {
+            console.warn('Auto-stop musician autopilot check warning:', musAutoStopErr.message);
         }
     }
 
@@ -4786,6 +5030,27 @@ exports.respondToPlatformInquiry = functions
             const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId);
 
             if (action === 'accept') {
+                // First-come, first-served: Prüfen, ob das maximale Kontakt-Kontingent beim Vermittlungsservice bereits voll ist
+                if (med.autoDispatched === true && med.eventId) {
+                    const evtTarget = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
+                    const evtUnlockedSnap = await db.collection('mediations')
+                        .where('eventId', '==', med.eventId)
+                        .where('status', '==', 'unlocked')
+                        .get();
+                    if (evt.autoDispatchStatus === 'completed' || evtUnlockedSnap.size >= evtTarget) {
+                        await medRef.update({ status: 'closed_quota_reached', closedAt: now, updatedAt: now }).catch(() => {});
+                        throw new functions.https.HttpsError('failed-precondition', 'Für dieses Event wurden bereits alle gewünschten Kontakte vermittelt – dieser Vermittlungsservice ist bereits beendet.');
+                    }
+                }
+                if (med.autoDispatchedByMusician === true && med.musicianId) {
+                    const musMax = Number(mus.autopilotMaxUnlocks) || 3;
+                    const musUsed = Number(mus.autopilotUnlocksUsed) || 0;
+                    if (mus.autopilotStatus === 'completed' || musUsed >= musMax) {
+                        await medRef.update({ status: 'closed_quota_reached', closedAt: now, updatedAt: now }).catch(() => {});
+                        throw new functions.https.HttpsError('failed-precondition', 'Für diesen Musiker wurden bereits alle gewünschten Kontakte vermittelt – dieser Vermittlungsservice ist bereits beendet.');
+                    }
+                }
+
                 await medRef.update({
                     status: 'matched',
                     matchedAt: now,
@@ -5042,12 +5307,29 @@ exports.createMediationCheckoutSession = functions
                 throw new functions.https.HttpsError('failed-precondition', 'Eine Freischaltung ist erst nach einem bestätigten Match möglich.');
             }
 
-            const musDoc = await db.collection('musicians').doc(med.musicianId).get();
+            const [musDoc, evtDoc] = await Promise.all([
+                db.collection('musicians').doc(med.musicianId).get(),
+                med.eventId ? db.collection('events').doc(med.eventId).get() : Promise.resolve(null)
+            ]);
             const mus = musDoc.exists ? musDoc.data() : {};
+            const evt = evtDoc && evtDoc.exists ? evtDoc.data() : {};
             const isMusicianOwner = med.musicianCreatorId === uid || mus.creatorId === uid || (userEmail && mus.email === userEmail);
 
             if (!isMusicianOwner && !isAdmin) {
                 throw new functions.https.HttpsError('permission-denied', 'Nur der beteiligte Musiker kann die Kontaktvermittlungsgebühr bezahlen.');
+            }
+
+            // First-come, first-served: Prüfen, ob das maximale Kontakt-Kontingent beim Vermittlungsservice bereits erreicht wurde
+            if (med.autoDispatched === true && med.eventId) {
+                const evtTarget = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
+                const evtUnlockedSnap = await db.collection('mediations')
+                    .where('eventId', '==', med.eventId)
+                    .where('status', '==', 'unlocked')
+                    .get();
+                if (evt.autoDispatchStatus === 'completed' || evtUnlockedSnap.size >= evtTarget) {
+                    await medRef.update({ status: 'closed_quota_reached', closedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }).catch(() => {});
+                    throw new functions.https.HttpsError('failed-precondition', 'Für dieses Event wurden bereits alle gewünschten Kontakte vermittelt – eine Freischaltung ist leider nicht mehr möglich.');
+                }
             }
 
             // Falls der Musiker ein aktives Kontaktvermittlungsservice-Paket mit freiem Kontingent hat -> sofort ohne Stripe freischalten!
@@ -5728,7 +6010,6 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
 // ============================================================================
 
 async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCount, cleanBaseUrl, waveNumber = 1) {
-    const countToDispatch = Math.max(1, Math.min(20, Number(targetCount) || DEFAULT_EVENT_MAX_INQUIRIES));
     const now = new Date().toISOString();
 
     // 1. Bereits kontaktierte Musiker für dieses Event ermitteln (niemals doppelt anfragen)
@@ -5741,7 +6022,7 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
         if (m && m.musicianId) alreadyContactedMusicianIds.add(m.musicianId);
     });
 
-    // 2. Alle aktiven echten Musiker laden und rein nach calculateMatch bewerten (keine Autopilot-Bevorzugung)
+    // 2. ALLE aktiven echten Top-Acts (Matching Score > 70 %) laden und anfragen
     const musiciansSnap = await db.collection('musicians').get();
     const candidates = [];
     musiciansSnap.forEach(doc => {
@@ -5757,13 +6038,15 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
         if (musCount >= musLimit) return;
 
         const score = calculateMatch(mus, eventRecord, 'organizer');
-        candidates.push({ mus, score, musLimit });
+        if (score > 70) {
+            candidates.push({ mus, score, musLimit });
+        }
     });
 
-    // Sortierung: höchster Match-Score zuerst (rein objektiv)
+    // Sortierung: höchster Match-Score zuerst (rein objektiv) – alle Top-Acts (> 70 %) werden angefragt
     candidates.sort((a, b) => b.score - a.score);
 
-    const selected = candidates.slice(0, countToDispatch);
+    const selected = candidates;
     const dispatchedMusicianIds = [];
     const eventTitle = eventRecord.name || eventRecord.title || 'Event';
     const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
@@ -6303,7 +6586,6 @@ exports.dailyOrganizerAutoDispatchCheck = functions
 // ============================================================================
 
 async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend, cleanBaseUrl) {
-    const countToDispatch = Math.max(1, Math.min(20, Number(maxToSend) || 10));
     const now = new Date().toISOString();
 
     // 1. Bereits angefragte Events dieses Musikers ermitteln (niemals doppelt anfragen)
@@ -6316,7 +6598,7 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
         if (m && m.eventId) alreadyContactedEventIds.add(m.eventId);
     });
 
-    // 2. Alle aktiven Events laden, die noch unter ihrem Anfragen-Limit liegen
+    // 2. ALLE aktiven Events mit Matching Score > 70 % laden und anfragen
     const eventsSnap = await db.collection('events').get();
     const candidates = [];
     eventsSnap.forEach(doc => {
@@ -6329,13 +6611,13 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
         if (evtCount >= evtLimit) return;
 
         const score = calculateMatch(musRecord, evt, 'musician');
-        if (score >= 50) {
+        if (score > 70) {
             candidates.push({ evt, score, evtLimit });
         }
     });
 
     candidates.sort((a, b) => b.score - a.score);
-    const selected = candidates.slice(0, countToDispatch);
+    const selected = candidates;
     const dispatchedEventIds = [];
     const musicianName = musRecord.name || musRecord.title || 'Musiker';
     const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;

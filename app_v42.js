@@ -17278,6 +17278,9 @@ function renderMyEventsContent(container) {
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: rgba(37, 99, 235, 0.08); color: #1d4ed8; border: 1.5px solid rgba(37, 99, 235, 0.28); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-sliders"></i> Details ansehen
                         </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        </button>
                     </div>
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
@@ -17967,6 +17970,9 @@ function renderMyMusiciansContent(container) {
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: rgba(124, 58, 237, 0.08); color: #6d28d9; border: 1.5px solid rgba(124, 58, 237, 0.28); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-sliders"></i> Details ansehen
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
                 ` : `
@@ -22825,7 +22831,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                 fgOf('#reg-musician-photos-preview'),
                 fgOf('#reg-musician-videos-preview'),
                 fgOf('#reg-musician-audios-preview')
-            ], 'Möchtest du Medien hochladen?', {
+            ], 'Was möchtest du hochladen?', {
                 optional: true
             });
 
@@ -32750,7 +32756,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 8b: Fotos, Videos & Hörproben (Optional) -->
                     <div class="reg-wizard-step" data-step-key="media">
-                        <h4 class="reg-wizard-question-title">Möchtest du Medien hochladen?</h4>
+                        <h4 class="reg-wizard-question-title">Was möchtest du hochladen?</h4>
                         <p style="font-size: 0.78rem; color: var(--text-muted); margin: 0 0 0.9rem; line-height: 1.4;">
                             Füge Fotos, Videos oder Hörproben hinzu, damit Veranstalter direkt einen Eindruck von dir bekommen. Du kannst Medien auch jederzeit später im Profil ergänzen.
                         </p>
@@ -32992,7 +32998,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'availability': 'Wann bist du verfügbar?',
         'budget': 'Wo liegt deine Gage?',
         'desc': 'Wie würdest du dich vorstellen?',
-        'media': 'Möchtest du Medien hochladen?',
+        'media': 'Was möchtest du hochladen?',
         'social': 'Möchtest du Seiten verlinken?',
         'contact': 'Wie lauten deine Kontaktdaten?',
         'autopilot-plan': 'Welches Paket passt zu dir?'
@@ -34735,9 +34741,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
                                 ${unlockedCnt} von ${targetCnt} Kontakten freigeschaltet
                             </div>
-                            <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.2rem;">
-                                ${contactedCnt} ${contactedCnt === 1 ? 'Top-Act wurde' : 'Top-Acts wurden'} bereits angefragt
-                            </div>
                         </div>
                     </div>
 
@@ -34752,7 +34755,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                                 <i class="fa-solid fa-paper-plane" style="color: #2563eb; width: 16px; text-align: center;"></i> Angefragt
                             </span>
-                            <strong style="color: #0f172a;">${contactedCnt} / ${targetCnt} Top-Acts</strong>
+                            <strong style="color: #0f172a;">${contactedCnt} ${contactedCnt === 1 ? 'Top-Act' : 'Top-Acts'}</strong>
                         </div>
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; font-size: 0.85rem;">
                             <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
@@ -34940,9 +34943,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
                             ${used} von ${maxU} Kontakten freigeschaltet
                         </div>
-                        <div style="font-size: 0.78rem; color: #64748b; margin-top: 0.2rem;">
-                            ${sentT} ${sentT === 1 ? 'Event wurde' : 'Events wurden'} automatisch angefragt
-                        </div>
                     </div>
                 </div>
 
@@ -34981,10 +34981,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         modalContainer.classList.remove('hidden');
     };
 
-    window.openVermittlungsserviceInfoModal = function(role, targetId) {
+    window.openVermittlungsserviceInfoModal = function(role, targetId, opts = {}) {
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer || typeof window.renderOnboardingCarouselHTML !== 'function') return;
 
+        const infoOnly = Boolean(opts && opts.infoOnly);
         const isMus = role === 'musician';
         const slides = isMus ? [
             {
@@ -35060,7 +35061,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         id: 'profile-verm-info-carousel',
                         theme: isMus ? 'musician' : 'organizer',
                         firstLabel: "So funktioniert's",
-                        finalLabel: isMus ? 'Pakete ansehen' : 'Jetzt aktivieren',
+                        finalLabel: infoOnly ? 'Verstanden' : (isMus ? 'Pakete ansehen' : 'Jetzt aktivieren'),
                         showControls: true,
                         slides
                     })}
@@ -35080,6 +35081,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 onSkip: closeInfo,
                 onFinish: () => {
                     closeInfo();
+                    if (infoOnly) return;
                     if (isMus) {
                         if (typeof window.openMusicianAutopilotModal === 'function') {
                             window.openMusicianAutopilotModal({ directPackages: true });
@@ -35588,7 +35590,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 fgOf('#modal-photos-preview'),
                 fgOf('#modal-videos-preview'),
                 fgOf('#modal-audios-preview')
-            ], 'Möchtest du Medien hochladen?', {
+            ], 'Was möchtest du hochladen?', {
                 optional: true
             });
             makeStep('mus-social', [
