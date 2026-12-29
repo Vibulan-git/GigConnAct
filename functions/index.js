@@ -6760,10 +6760,10 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
         await sendEmail({
             to: 'info@gigconnact.de',
             skipMirror: true,
-            subject: `[VERMITTLUNGSANFRAGEN GESENDET – MUSIKER] ${musicianName} → ${dispatchedEventIds.length} Events`,
+            subject: `[VERMITTLUNGSSERVICE – MUSIKER] ${musicianName} → ${dispatchedEventIds.length} Events`,
             html: `
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-                    <h2 style="color: #7c3aed; margin-top: 0;">Kontaktvermittlungsservice für Musiker – Anfragen gesendet 📩</h2>
+                    <h2 style="color: #7c3aed; margin-top: 0;">Vermittlungsservice für Musiker – Anfragen gesendet 📩</h2>
                     <p><strong>Musiker:</strong> ${musicianName}</p>
                     <p><strong>Automatisch angefragte Events (${dispatchedEventIds.length}):</strong></p>
                     <ul>${dispatchedSummary}</ul>

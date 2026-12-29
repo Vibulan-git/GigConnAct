@@ -17315,7 +17315,7 @@ function renderMyEventsContent(container) {
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event – danach tauscht ihr euch ganz entspannt direkt miteinander aus.
+                            Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event. Danach könnt ihr euch direkt miteinander zum Gig austauschen.
                         </p>
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}', { directSelectCount: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
@@ -18018,7 +18018,7 @@ function renderMyMusiciansContent(container) {
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            Wir vermitteln dir automatisch die Kontakte passender Veranstalter für dieses Profil – danach tauscht ihr euch ganz entspannt direkt miteinander aus.
+                            Wir vermitteln dir automatisch die Kontakte passender Veranstalter für dieses Profil. Danach könnt ihr euch direkt miteinander zum Gig austauschen.
                         </p>
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
