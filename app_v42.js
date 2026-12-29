@@ -8981,10 +8981,10 @@ window.navigateToMarketWithWelcome = function(marketType) {
     }, 1000);
 };
 
-window.renderOnboardingCarouselHTML = function({ id, theme = 'musician', slides = [], finalLabel = "Los geht's", showControls = true }) {
+window.renderOnboardingCarouselHTML = function({ id, theme = 'musician', slides = [], firstLabel = '', finalLabel = "Los geht's", showControls = true }) {
     const themeCls = theme === 'organizer' ? 'theme-organizer' : 'theme-musician';
     return `
-        <div class="onb-carousel ${themeCls}" id="${id}" data-final-label="${finalLabel}">
+        <div class="onb-carousel ${themeCls}" id="${id}" data-first-label="${firstLabel}" data-final-label="${finalLabel}">
             <div class="onb-stage">
                 ${slides.map((s, idx) => `
                     <div class="onb-slide ${idx === 0 ? 'is-active' : ''} ${s.highlight ? 'is-highlight' : ''}" data-slide-idx="${idx}">
@@ -8998,7 +8998,7 @@ window.renderOnboardingCarouselHTML = function({ id, theme = 'musician', slides 
             ${showControls ? `
             <div class="onb-actions">
                 <button type="button" class="onb-next-btn">
-                    <span class="onb-next-label">${slides.length > 1 ? 'Weiter' : finalLabel}</span>
+                    <span class="onb-next-label">${slides.length > 1 ? (firstLabel || 'Weiter') : finalLabel}</span>
                 </button>
                 ${slides.length > 1 ? `<button type="button" class="onb-skip-link">Überspringen</button>` : ''}
             </div>
@@ -9015,6 +9015,7 @@ window.initOnboardingCarousel = function(rootEl, { onFinish, onSkip } = {}) {
     const nextBtn = rootEl.querySelector('.onb-next-btn');
     const nextLabel = rootEl.querySelector('.onb-next-label');
     const skipBtn = rootEl.querySelector('.onb-skip-link');
+    const firstLabel = rootEl.dataset.firstLabel || '';
     const finalLabel = rootEl.dataset.finalLabel || "Los geht's";
     let current = 0;
 
@@ -9031,7 +9032,7 @@ window.initOnboardingCarousel = function(rootEl, { onFinish, onSkip } = {}) {
             stage.classList.toggle('is-green-slide', Boolean(slides[current] && slides[current].classList.contains('is-highlight')));
         }
         const isLast = current === slides.length - 1;
-        if (nextLabel) nextLabel.textContent = isLast ? finalLabel : 'Weiter';
+        if (nextLabel) nextLabel.textContent = isLast ? finalLabel : (current === 0 && firstLabel ? firstLabel : 'Weiter');
         if (skipBtn) skipBtn.classList.toggle('is-hidden', isLast);
     }
 
@@ -27522,6 +27523,9 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 if (val === 'Verein') {
                     orgCompanyLabel.textContent = 'Name des Vereins';
                     orgCompanyInput.placeholder = 'z.B. Musikverein e.V.';
+                } else if (val === 'Gastronomie') {
+                    orgCompanyLabel.textContent = 'Name der Gastronomie';
+                    orgCompanyInput.placeholder = 'z.B. Bar Central / Zum Anker';
                 } else if (val === 'Eventlocation' || val === 'Hotel' || val === 'Restaurant' || val === 'Bar') {
                     orgCompanyLabel.textContent = 'Name der Location';
                     orgCompanyInput.placeholder = 'z.B. Gasthof Adler';
@@ -27608,7 +27612,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-desc': 'Was ist dir wichtig beim Event?',
             'agency-media': 'Möchtest du Fotos hochladen?',
             'agency-type': 'Welcher Veranstalter-Typ bist du?',
-            'agency-target-offers': 'Wie viele Acts dürfen dich kontaktieren?',
+            'agency-target-offers': 'Wie viele Acts maximal?',
             'agency-contact': 'Wie lauten deine Kontaktdaten?'
         };
 
@@ -27618,6 +27622,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             introBox.innerHTML = window.renderOnboardingCarouselHTML({
                 id: 'agency-intro-carousel',
                 theme: 'organizer',
+                firstLabel: "So funktioniert's",
                 finalLabel: "Los geht's",
                 showControls: true,
                 slides: [
@@ -27625,7 +27630,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         pill: 'Willkommen',
                         icon: 'fa-solid fa-handshake',
                         title: 'Willkommen beim Kontaktvermittlungsservice',
-                        desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln dir direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf.'
+                        desc: 'Wir suchen <strong style="color: #2563eb;">kostenlos</strong> passende Musiker für dein Event und vermitteln dir direkt den Kontakt.'
                     },
                     {
                         pill: 'Garantiert',
@@ -27637,14 +27642,14 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     {
                         pill: 'Schritt 1 von 3',
                         icon: 'fa-solid fa-pen-to-square',
-                        title: 'Infos übermitteln',
+                        title: 'Event-Angaben',
                         desc: 'Kurz dein Event, Datum &amp; Musikwünsche angeben – dauert nur 2 Minuten.'
                     },
                     {
                         pill: 'Schritt 2 von 3',
                         icon: 'fa-solid fa-paper-plane',
-                        title: 'Sofortige Anfragen',
-                        desc: 'Nach deiner E-Mail-Bestätigung erstellen wir automatisch dein kostenloses Event-Profil auf GigConnAct und schicken unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.'
+                        title: 'Vermittlungsanfragen',
+                        desc: 'Wir erstellen dein kostenloses Event-Profil ganz automatisch im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Musiker – du musst dich nicht einloggen und nicht selbst aktiv werden.'
                     },
                     {
                         pill: 'Schritt 3 von 3',
@@ -27685,7 +27690,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
                 form.querySelector('#agency-target-offers-group')
-            ], 'Wie viele Acts dürfen dich kontaktieren?');
+            ], 'Wie viele Acts maximal?');
             form.querySelectorAll('.agency-target-count-option').forEach(opt => {
                 opt.addEventListener('click', () => {
                     form.querySelectorAll('.agency-target-count-option').forEach(o => {
@@ -32567,6 +32572,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             ${window.renderOnboardingCarouselHTML({
                                 id: 'mus-intro-carousel',
                                 theme: 'musician',
+                                firstLabel: "So funktioniert's",
                                 finalLabel: "Los geht's",
                                 showControls: true,
                                 slides: [
@@ -32574,19 +32580,19 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         pill: 'Willkommen',
                                         icon: 'fa-solid fa-handshake',
                                         title: 'Willkommen beim Kontaktvermittlungsservice',
-                                        desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte. Auf den nächsten Seiten siehst du kurz den Ablauf.'
+                                        desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte.'
                                     },
                                     {
                                         pill: 'Schritt 1 von 3',
                                         icon: 'fa-solid fa-pen-to-square',
-                                        title: 'Infos übermitteln',
+                                        title: 'Profilangaben',
                                         desc: 'Kurz deine Musiker-Informationen, Genres, Region &amp; Medien angeben – dauert nur 2 Minuten.'
                                     },
                                     {
                                         pill: 'Schritt 2 von 3',
                                         icon: 'fa-solid fa-paper-plane',
-                                        title: 'Sofortige Anfragen',
-                                        desc: 'Nach deiner E-Mail-Bestätigung erstellen wir automatisch dein kostenloses Musiker-Profil auf GigConnAct und schicken unmittelbar Anfragen an die bestpassendsten Veranstalter.'
+                                        title: 'Vermittlungsanfragen',
+                                        desc: 'Wir erstellen dein kostenloses Musiker-Profil ganz automatisch im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Veranstalter – du musst dich nicht einloggen und nicht selbst aktiv werden.'
                                     },
                                     {
                                         pill: 'Schritt 3 von 3',
@@ -34713,7 +34719,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                             <div class="verm-step-body">
                                 <div class="verm-step-head">
-                                    <div class="verm-step-title">Infos übermitteln</div>
+                                    <div class="verm-step-title">Event-Angaben</div>
                                     <i class="fa-solid fa-chevron-down verm-chevron"></i>
                                 </div>
                                 <div class="verm-step-desc">Dein Event-Profil ist bereit – wähle einfach deine gewünschte Anzahl an Anfragen.</div>
@@ -34723,7 +34729,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
                             <div class="verm-step-body">
                                 <div class="verm-step-head">
-                                    <div class="verm-step-title">Sofortige Anfragen</div>
+                                    <div class="verm-step-title">Vermittlungsanfragen</div>
                                     <i class="fa-solid fa-chevron-down verm-chevron"></i>
                                 </div>
                                 <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.</div>
@@ -34881,19 +34887,19 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 pill: 'Willkommen',
                 icon: 'fa-solid fa-handshake',
                 title: 'Willkommen beim Kontaktvermittlungsservice',
-                desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte. Auf den nächsten Seiten siehst du kurz den Ablauf.'
+                desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte.'
             },
             {
                 pill: 'Schritt 1 von 3',
                 icon: 'fa-solid fa-pen-to-square',
-                title: 'Infos übermitteln',
+                title: 'Profilangaben',
                 desc: 'Dein bestehendes Musiker-Profil wird direkt für die automatische Kontaktvermittlung genutzt.'
             },
             {
                 pill: 'Schritt 2 von 3',
                 icon: 'fa-solid fa-paper-plane',
-                title: 'Sofortige Anfragen',
-                desc: 'Wir schicken unmittelbar Anfragen an die bestpassendsten Veranstalter für dein Profil.'
+                title: 'Vermittlungsanfragen',
+                desc: 'Wir schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Veranstalter für dein Profil – du musst nicht selbst aktiv werden.'
             },
             {
                 pill: 'Schritt 3 von 3',
@@ -34913,7 +34919,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 pill: 'Willkommen',
                 icon: 'fa-solid fa-handshake',
                 title: 'Willkommen beim Kontaktvermittlungsservice',
-                desc: 'Wir suchen kostenlos passende Musiker für dein Event und vermitteln dir direkt den Kontakt. Auf den nächsten Seiten siehst du kurz den Ablauf.'
+                desc: 'Wir suchen <strong style="color: #2563eb;">kostenlos</strong> passende Musiker für dein Event und vermitteln dir direkt den Kontakt.'
             },
             {
                 pill: 'Garantiert',
@@ -34925,14 +34931,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             {
                 pill: 'Schritt 1 von 3',
                 icon: 'fa-solid fa-pen-to-square',
-                title: 'Infos übermitteln',
+                title: 'Event-Angaben',
                 desc: 'Dein bestehendes Event-Profil wird direkt für die automatische Kontaktvermittlung genutzt.'
             },
             {
                 pill: 'Schritt 2 von 3',
                 icon: 'fa-solid fa-paper-plane',
-                title: 'Sofortige Anfragen',
-                desc: 'Wir schicken unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.'
+                title: 'Vermittlungsanfragen',
+                desc: 'Wir schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Musiker für dein Event – du musst nicht selbst aktiv werden.'
             },
             {
                 pill: 'Schritt 3 von 3',
@@ -34949,6 +34955,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     ${window.renderOnboardingCarouselHTML({
                         id: 'profile-verm-info-carousel',
                         theme: isMus ? 'musician' : 'organizer',
+                        firstLabel: "So funktioniert's",
                         finalLabel: isMus ? 'Pakete ansehen' : 'Jetzt aktivieren',
                         showControls: true,
                         slides
@@ -35071,7 +35078,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                         <div class="verm-step-body">
                             <div class="verm-step-head">
-                                <div class="verm-step-title">Infos übermitteln</div>
+                                <div class="verm-step-title">Profilangaben</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
                             <div class="verm-step-desc">Dein Profil wird direkt für die automatische Kontaktvermittlung genutzt.</div>
@@ -35081,7 +35088,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <div class="verm-step-badge"><i class="fa-solid fa-paper-plane"></i><span class="verm-step-num">2</span></div>
                         <div class="verm-step-body">
                             <div class="verm-step-head">
-                                <div class="verm-step-title">Sofortige Anfragen</div>
+                                <div class="verm-step-title">Vermittlungsanfragen</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
                             <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
