@@ -6406,7 +6406,7 @@ exports.startOrganizerAutoDispatchForEvent = functions
         const userEmail = (context.auth.token && context.auth.token.email) ? String(context.auth.token.email).toLowerCase().trim() : '';
         const eventId = data && data.eventId ? String(data.eventId).trim() : '';
         const rawTarget = Number(data && data.targetOffers) || 10;
-        const cleanTargetCount = [3, 5, 10].includes(rawTarget) ? rawTarget : Math.min(20, Math.max(1, rawTarget));
+        const cleanTargetCount = [3, 5, 10].includes(rawTarget) ? rawTarget : Math.min(50, Math.max(1, rawTarget));
         const cleanBaseUrl = sanitizeBaseUrl(data && data.baseUrl);
 
         if (!eventId) {

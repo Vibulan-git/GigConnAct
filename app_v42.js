@@ -17258,11 +17258,10 @@ function renderMyEventsContent(container) {
             primaryEvent.autoDispatchStoppedAt ||
             primaryEvent.autoDispatchStatus
         );
-        const isCompleted = hasBeenStarted && (unlockedCnt >= targetCnt || primaryEvent.autoDispatchStatus === 'completed');
-        const isExpired = hasBeenStarted && !isCompleted && (primaryEvent.autoDispatchStatus === 'expired' || isEventDatePassed);
-        const isEnded = isCompleted || isExpired;
-        const isServiceActive = primaryEvent.autoDispatchEnabled === true && !isEnded;
-        const isPaused = !isServiceActive && !isEnded && (
+        const isExpired = hasBeenStarted && (primaryEvent.autoDispatchStatus === 'expired' || isEventDatePassed);
+        const isCompleted = hasBeenStarted && !isExpired && (unlockedCnt >= targetCnt || primaryEvent.autoDispatchStatus === 'completed');
+        const isServiceActive = primaryEvent.autoDispatchEnabled === true && !isExpired && !isCompleted;
+        const isPaused = !isServiceActive && !isExpired && !isCompleted && (
             primaryEvent.autoDispatchStatus === 'paused' ||
             primaryEvent.autoDispatchStatus === 'stopped' ||
             Boolean(primaryEvent.autoDispatchStoppedAt)
@@ -17270,14 +17269,14 @@ function renderMyEventsContent(container) {
 
         const badgeBg = isServiceActive
             ? 'rgba(22, 163, 74, 0.14)'
-            : (isEnded ? 'rgba(37, 99, 235, 0.12)' : (isPaused ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.16)'));
+            : (isCompleted ? 'rgba(37, 99, 235, 0.12)' : (isPaused ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.16)'));
         const badgeColor = isServiceActive
             ? '#15803d'
-            : (isEnded ? '#1d4ed8' : (isPaused ? '#b45309' : '#64748b'));
+            : (isCompleted ? '#1d4ed8' : (isPaused ? '#b45309' : '#64748b'));
         const badgeBorder = isServiceActive
             ? 'rgba(22, 163, 74, 0.35)'
-            : (isEnded ? 'rgba(37, 99, 235, 0.3)' : (isPaused ? 'rgba(245, 158, 11, 0.38)' : 'rgba(148, 163, 184, 0.35)'));
-        const badgeLabel = isServiceActive ? 'Aktiv' : (isEnded ? 'Beendet' : (isPaused ? 'Pausiert' : 'Inaktiv'));
+            : (isCompleted ? 'rgba(37, 99, 235, 0.3)' : (isPaused ? 'rgba(245, 158, 11, 0.38)' : 'rgba(148, 163, 184, 0.35)'));
+        const badgeLabel = isServiceActive ? 'Aktiv' : (isExpired ? 'Beendet' : (isCompleted ? 'Erledigt' : (isPaused ? 'Pausiert' : 'Inaktiv')));
 
         orgServiceCardHtml = `
             <div class="profile-section-card contact-details">
@@ -17294,10 +17293,28 @@ function renderMyEventsContent(container) {
                         ${badgeLabel}
                     </span>
                 </div>
-                ${(isServiceActive || isEnded) ? `
+                ${isServiceActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-sliders" style="color: #ffffff;"></i> Details ansehen
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        </button>
+                    </div>
+                ` : isExpired ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.openExpiredServiceGuideModal('${primaryEvent.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-bolt" style="color: #ffffff;"></i> Neuen Service starten
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-sliders"></i> Details ansehen
+                        </button>
+                    </div>
+                ` : isCompleted ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}', { directSelectCount: true, forceRestart: true });" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-rotate-right" style="color: #ffffff;"></i> Erneut starten
                         </button>
                         <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
@@ -17964,23 +17981,22 @@ function renderMyMusiciansContent(container) {
         const used = Number(primaryMusician.autopilotUnlocksUsed) || 0;
         const maxU = Number(primaryMusician.autopilotMaxUnlocks) || 3;
         const hasApHistory = Boolean(primaryMusician.autopilotActive === true || validUntilDate || primaryMusician.autopilotStatus || primaryMusician.autopilotStoppedByUser);
-        const isQuotaReached = hasApHistory && (used >= maxU || primaryMusician.autopilotStatus === 'completed');
-        const isApExpired = hasApHistory && !isQuotaReached && Boolean(validUntilDate && validUntilDate <= new Date());
-        const isApEnded = isQuotaReached || isApExpired;
-        const isApActive = Boolean(primaryMusician.autopilotActive === true && !isApEnded && validUntilDate && validUntilDate > new Date());
-        const isApPaused = !isApActive && !isApEnded && Boolean((primaryMusician.autopilotStoppedByUser === true || primaryMusician.autopilotStatus === 'paused') && validUntilDate && validUntilDate > new Date());
+        const isApExpired = hasApHistory && Boolean(validUntilDate && validUntilDate <= new Date());
+        const isQuotaReached = hasApHistory && !isApExpired && (used >= maxU || primaryMusician.autopilotStatus === 'completed');
+        const isApActive = Boolean(primaryMusician.autopilotActive === true && !isApExpired && !isQuotaReached && validUntilDate && validUntilDate > new Date());
+        const isApPaused = !isApActive && !isApExpired && !isQuotaReached && Boolean((primaryMusician.autopilotStoppedByUser === true || primaryMusician.autopilotStatus === 'paused') && validUntilDate && validUntilDate > new Date());
         const validStr = validUntilDate && !isNaN(validUntilDate.getTime()) ? validUntilDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
 
         const badgeBg = isApActive
             ? 'rgba(22, 163, 74, 0.14)'
-            : (isApEnded ? 'rgba(124, 58, 237, 0.12)' : (isApPaused ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.16)'));
+            : (isQuotaReached ? 'rgba(124, 58, 237, 0.12)' : (isApPaused ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.16)'));
         const badgeColor = isApActive
             ? '#15803d'
-            : (isApEnded ? '#6d28d9' : (isApPaused ? '#b45309' : '#64748b'));
+            : (isQuotaReached ? '#6d28d9' : (isApPaused ? '#b45309' : '#64748b'));
         const badgeBorder = isApActive
             ? 'rgba(22, 163, 74, 0.35)'
-            : (isApEnded ? 'rgba(124, 58, 237, 0.3)' : (isApPaused ? 'rgba(245, 158, 11, 0.38)' : 'rgba(148, 163, 184, 0.35)'));
-        const badgeLabel = isApActive ? 'Aktiv' : (isApEnded ? 'Beendet' : (isApPaused ? 'Pausiert' : 'Inaktiv'));
+            : (isQuotaReached ? 'rgba(124, 58, 237, 0.3)' : (isApPaused ? 'rgba(245, 158, 11, 0.38)' : 'rgba(148, 163, 184, 0.35)'));
+        const badgeLabel = isApActive ? 'Aktiv' : (isApExpired ? 'Beendet' : (isQuotaReached ? 'Erledigt' : (isApPaused ? 'Pausiert' : 'Inaktiv')));
 
         musServiceCardHtml = `
             <div class="profile-section-card musician-profile">
@@ -17997,10 +18013,28 @@ function renderMyMusiciansContent(container) {
                         ${badgeLabel}
                     </span>
                 </div>
-                ${(isApActive || isApEnded) ? `
+                ${isApActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-sliders" style="color: #ffffff;"></i> Details ansehen
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        </button>
+                    </div>
+                ` : isApExpired ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                            <i class="fa-solid fa-bolt" style="color: #ffffff;"></i> Neuen Service starten
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-sliders"></i> Details ansehen
+                        </button>
+                    </div>
+                ` : isQuotaReached ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                            <i class="fa-solid fa-rotate-right" style="color: #ffffff;"></i> Erneut starten
                         </button>
                         <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
@@ -34825,8 +34859,76 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
     };
 
+    window.openExpiredServiceGuideModal = function(eventId) {
+        const modalContainer = document.getElementById('modal-container');
+        if (!modalContainer) return;
+        const evt = state && Array.isArray(state.events) ? state.events.find(e => e && e.id === eventId) : null;
+        const evtNameSafe = escapeHtmlSafe((evt && evt.name) || 'Dein Event');
+
+        modalContainer.innerHTML = `
+            <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
+                <button type="button" onclick="closeModal()" style="position: absolute; top: 0.9rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;">&times;</button>
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin-bottom: 1rem; padding-right: 1.8rem;">
+                    <div style="width: 42px; height: 42px; border-radius: 12px; background: rgba(37, 99, 235, 0.12); color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.15rem; flex-shrink: 0;">
+                        <i class="fa-regular fa-calendar-xmark"></i>
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <h3 style="margin: 0; font-family: var(--font-heading); font-size: 1.12rem; font-weight: 900; color: #0f172a;">Neuen Service starten</h3>
+                        <div style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${evtNameSafe}</div>
+                    </div>
+                </div>
+
+                <p style="margin: 0 0 1rem; font-size: 0.88rem; color: #334155; line-height: 1.55;">
+                    Das Datum für <strong>${evtNameSafe}</strong> liegt in der Vergangenheit, daher wurde der Vermittlungsservice automatisch beendet. Um einen neuen Vermittlungsservice zu starten, hast du zwei Möglichkeiten:
+                </p>
+
+                <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.15rem;">
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 0.9rem 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">
+                            <span style="width: 22px; height: 22px; border-radius: 50%; background: #2563eb; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; flex-shrink: 0;">1</span>
+                            Bestehendes Event-Datum anpassen
+                        </div>
+                        <p style="margin: 0 0 0.65rem; font-size: 0.83rem; color: #475569; line-height: 1.5;">
+                            Klicke auf <strong>„Event bearbeiten“</strong>, trage ein neues Datum in der Zukunft ein und speichere. Danach kannst du den Vermittlungsservice für dieses Event wieder starten.
+                        </p>
+                        ${evt ? `
+                        <button type="button" id="btn-expired-guide-edit-event" style="width: 100%; padding: 0.68rem 0.9rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.84rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-pen" style="color: #ffffff;"></i> Event bearbeiten
+                        </button>
+                        ` : ''}
+                    </div>
+
+                    <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 0.9rem 1rem;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; font-family: var(--font-heading); font-size: 0.92rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">
+                            <span style="width: 22px; height: 22px; border-radius: 50%; background: #2563eb; color: #ffffff; display: inline-flex; align-items: center; justify-content: center; font-size: 0.76rem; flex-shrink: 0;">2</span>
+                            Neues Event erstellen
+                        </div>
+                        <p style="margin: 0 0 0.65rem; font-size: 0.83rem; color: #475569; line-height: 1.5;">
+                            Lege ein neues Event an (auch jederzeit über den Profil-Umschalter oben rechts möglich) und starte dort direkt einen neuen Vermittlungsservice.
+                        </p>
+                        <button type="button" id="btn-expired-guide-new-event" style="width: 100%; padding: 0.68rem 0.9rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.84rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-plus"></i> Neues Event erstellen
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        modalContainer.classList.remove('hidden');
+
+        modalContainer.querySelector('#btn-expired-guide-edit-event')?.addEventListener('click', () => {
+            if (typeof closeModal === 'function') closeModal();
+            if (evt && typeof showEventModal === 'function') showEventModal(evt);
+        });
+        modalContainer.querySelector('#btn-expired-guide-new-event')?.addEventListener('click', () => {
+            if (typeof closeModal === 'function') closeModal();
+            if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('event');
+            else if (typeof showEventModal === 'function') showEventModal(null);
+        });
+    };
+
     window.openOrganizerVermittlungsanfrageModal = function(eventId, opts = {}) {
         const directSelectCount = Boolean(opts && opts.directSelectCount);
+        const forceRestart = Boolean(opts && opts.forceRestart);
         const modalContainer = document.getElementById('modal-container');
         if (!modalContainer) return;
         const evt = state && Array.isArray(state.events) ? state.events.find(e => e && e.id === eventId) : null;
@@ -34848,15 +34950,21 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             evt.autoDispatchStoppedAt ||
             evt.autoDispatchStatus
         );
-        const isCompleted = hasBeenStarted && (unlockedCnt >= targetCnt || evt.autoDispatchStatus === 'completed');
-        const isExpired = hasBeenStarted && !isCompleted && (evt.autoDispatchStatus === 'expired' || isEventDatePassed);
-        const isEnded = isCompleted || isExpired;
+        const isExpired = hasBeenStarted && (evt.autoDispatchStatus === 'expired' || isEventDatePassed);
+        const isCompleted = hasBeenStarted && !isExpired && (unlockedCnt >= targetCnt || evt.autoDispatchStatus === 'completed');
+        const isEnded = isExpired || isCompleted;
         const isServiceActive = evt.autoDispatchEnabled === true && !isEnded;
+        const showStatusSummary = !forceRestart && (isServiceActive || isEnded);
         let selectedTopActs = 10;
 
         const orgRingPct = Math.min(100, Math.round((unlockedCnt / Math.max(1, targetCnt)) * 100));
         const orgRingCirc = 163.36;
         const orgRingOffset = +(orgRingCirc * (1 - orgRingPct / 100)).toFixed(2);
+        const modalStatusLabel = isServiceActive ? 'Aktiv' : (isExpired ? 'Beendet' : 'Erledigt');
+        const modalStatusBg = isServiceActive ? 'rgba(22, 163, 74, 0.14)' : (isExpired ? 'rgba(148, 163, 184, 0.18)' : 'rgba(37, 99, 235, 0.12)');
+        const modalStatusColor = isServiceActive ? '#15803d' : (isExpired ? '#475569' : '#1d4ed8');
+        const modalStatusBorder = isServiceActive ? 'rgba(22, 163, 74, 0.3)' : (isExpired ? 'rgba(148, 163, 184, 0.38)' : 'rgba(37, 99, 235, 0.3)');
+        const modalStatusDot = isServiceActive ? '#16a34a' : (isExpired ? '#64748b' : '#2563eb');
 
         modalContainer.innerHTML = `
             <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
@@ -34871,7 +34979,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                ${(isServiceActive || isEnded) ? `
+                ${showStatusSummary ? `
                     <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.09) 0%, rgba(59, 130, 246, 0.04) 100%); border: 1.5px solid rgba(37, 99, 235, 0.2); border-radius: 16px; padding: 1rem 1.05rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
                         <div style="position: relative; width: 66px; height: 66px; flex-shrink: 0;">
                             <svg width="66" height="66" viewBox="0 0 64 64" style="display: block;">
@@ -34883,8 +34991,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             </div>
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: ${isEnded ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${isEnded ? '#1d4ed8' : '#15803d'}; border: 1px solid ${isEnded ? 'rgba(37, 99, 235, 0.3)' : 'rgba(22, 163, 74, 0.3)'}; font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
-                                <span style="width: 6px; height: 6px; border-radius: 50%; background: ${isEnded ? '#2563eb' : '#16a34a'};"></span> ${isEnded ? 'Beendet' : 'Aktiv'}
+                            <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: ${modalStatusBg}; color: ${modalStatusColor}; border: 1px solid ${modalStatusBorder}; font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: ${modalStatusDot};"></span> ${modalStatusLabel}
                             </span>
                             <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
                                 ${unlockedCnt} von ${targetCnt} Kontakten freigeschaltet
@@ -34892,7 +35000,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
 
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: ${isServiceActive ? '1.1rem' : '0.2rem'};">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: ${(isServiceActive || unlockedCnt >= 1) ? '1.1rem' : '0.2rem'};">
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
                             <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                                 <i class="fa-solid fa-tag" style="color: #2563eb; width: 16px; text-align: center;"></i> Paket
@@ -34913,11 +35021,18 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
 
-                    ${isServiceActive ? `
-                    <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                        <i class="fa-solid fa-stop"></i> Stoppen
-                    </button>
-                    ` : ''}
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        ${unlockedCnt >= 1 ? `
+                        <button type="button" onclick="closeModal(); window.location.hash = '#/vermittlungen?tab=unlocked';" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-address-book" style="color: #ffffff;"></i> Zu den Kontakten
+                        </button>
+                        ` : ''}
+                        ${isServiceActive ? `
+                        <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-stop"></i> Stoppen
+                        </button>
+                        ` : ''}
+                    </div>
                 ` : `
                     ${directSelectCount ? '' : `
                     <div style="background: rgba(148, 163, 184, 0.08); border: 1.5px solid rgba(148, 163, 184, 0.24); border-radius: 12px; padding: 0.7rem 0.95rem; display: flex; flex-wrap: wrap; gap: 0.55rem 1.25rem; font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.85rem;">
@@ -34969,7 +35084,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                     `}
                     <div style="margin-bottom: 1.1rem;">
-                        <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin-bottom: 0.55rem;">Wie viele Top-Acts dürfen dich maximal kontaktieren?</div>
+                        <div style="font-size: 0.88rem; font-weight: 800; color: #0f172a; margin-bottom: 0.55rem;">${forceRestart ? 'Wie viele weitere Top-Acts dürfen dich kontaktieren?' : 'Wie viele Top-Acts dürfen dich maximal kontaktieren?'}</div>
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;">
                             ${[3, 5, 10].map(cnt => `
                                 <button type="button" class="org-modal-topacts-btn" data-count="${cnt}" style="padding: 0.65rem; border-radius: 10px; border: 2px solid ${cnt === selectedTopActs ? '#2563eb' : 'var(--border-glass)'}; background: ${cnt === selectedTopActs ? 'rgba(37, 99, 235, 0.09)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.92rem;">
@@ -34979,14 +35094,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
                     <button type="button" id="btn-start-org-mediation-modal" style="width: 100%; padding: 0.88rem 1rem; border-radius: 12px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-weight: 800; font-size: 0.92rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);">
-                        <i class="fa-solid fa-bolt"></i> Vermittlungsservice starten
+                        <i class="fa-solid fa-bolt"></i> ${forceRestart ? 'Vermittlungsservice erneut starten' : 'Vermittlungsservice starten'}
                     </button>
                 `}
             </div>
         `;
         modalContainer.classList.remove('hidden');
 
-        if (!isServiceActive) {
+        if (!showStatusSummary) {
             modalContainer.querySelectorAll('.org-modal-topacts-btn').forEach(btn => {
                 btn.addEventListener('click', () => {
                     selectedTopActs = parseInt(btn.dataset.count, 10) || 10;
@@ -35004,23 +35119,26 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     startBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird aktiviert...';
                     try {
                         let dispatchedCount = 0;
+                        const effectiveTarget = forceRestart ? (unlockedCnt + selectedTopActs) : selectedTopActs;
                         const fn = firebase.app().functions('europe-west3').httpsCallable('startOrganizerAutoDispatchForEvent');
                         const res = await fn({
                             eventId: evt.id,
-                            targetOffers: selectedTopActs,
+                            targetOffers: effectiveTarget,
                             baseUrl: window.location.origin
                         });
                         dispatchedCount = (res && res.data && Number(res.data.dispatchedCount)) || 0;
                         evt.autoDispatchEnabled = true;
-                        evt.autoDispatchTargetOffers = selectedTopActs;
-                        evt.maxInquiries = selectedTopActs;
+                        evt.autoDispatchStatus = 'active';
+                        evt.autoDispatchTargetOffers = effectiveTarget;
+                        evt.maxInquiries = effectiveTarget;
+                        evt.autoDispatchStoppedAt = null;
                         if (typeof closeModal === 'function') closeModal();
                         if (typeof showToast === 'function') {
                             showToast({
                                 title: 'Vermittlungsservice aktiviert! 🚀',
                                 message: dispatchedCount > 0
                                     ? `Wir haben soeben automatisch ${dispatchedCount} passende Top-Acts für dein Event angefragt!`
-                                    : `Der Vermittlungsservice ist aktiv (bis zu ${selectedTopActs} Top-Acts). Sobald passende neue Acts verfügbar sind, werden sie automatisch angefragt.`
+                                    : `Der Vermittlungsservice ist aktiv (Ziel: ${effectiveTarget} Kontakte). Sobald passende neue Acts verfügbar sind, werden sie automatisch angefragt.`
                             });
                         }
                         const main = document.getElementById('app-main');
@@ -35100,7 +35218,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: ${isApActive ? '1.1rem' : '0.2rem'};">
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: ${(isApActive || used >= 1) ? '1.1rem' : '0.2rem'};">
                     <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; gap: 0.5rem;">
                         <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                             <i class="fa-solid fa-tag" style="color: #7c3aed; width: 16px; text-align: center;"></i> Paket
@@ -35127,11 +35245,18 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                ${isApActive ? `
-                <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                    <i class="fa-solid fa-stop"></i> Stoppen
-                </button>
-                ` : ''}
+                <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                    ${used >= 1 ? `
+                    <button type="button" onclick="closeModal(); window.location.hash = '#/vermittlungen?tab=unlocked';" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                        <i class="fa-solid fa-address-book" style="color: #ffffff;"></i> Zu den Kontakten
+                    </button>
+                    ` : ''}
+                    ${isApActive ? `
+                    <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                        <i class="fa-solid fa-stop"></i> Stoppen
+                    </button>
+                    ` : ''}
+                </div>
             </div>
         `;
         modalContainer.classList.remove('hidden');
