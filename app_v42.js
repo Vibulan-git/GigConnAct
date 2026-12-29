@@ -17238,7 +17238,7 @@ function renderMyEventsContent(container) {
         const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
         const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
         const evtDateObj = primaryEvent.date ? new Date(primaryEvent.date) : null;
-        const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE') : null;
+        const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
         const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
@@ -17275,8 +17275,8 @@ function renderMyEventsContent(container) {
                 </div>
                 ${isServiceActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: rgba(37, 99, 235, 0.08); color: #1d4ed8; border: 1.5px solid rgba(37, 99, 235, 0.28); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                            <i class="fa-solid fa-sliders"></i> Details ansehen
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-sliders" style="color: #ffffff;"></i> Details ansehen
                         </button>
                         <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
@@ -17936,7 +17936,7 @@ function renderMyMusiciansContent(container) {
         const used = Number(primaryMusician.autopilotUnlocksUsed) || 0;
         const maxU = Number(primaryMusician.autopilotMaxUnlocks) || 3;
         const isQuotaReached = isApActive && used >= maxU;
-        const validStr = validUntilDate && !isNaN(validUntilDate.getTime()) ? validUntilDate.toLocaleDateString('de-DE') : '';
+        const validStr = validUntilDate && !isNaN(validUntilDate.getTime()) ? validUntilDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
         const planLabel = primaryMusician.autopilotPlanName || (primaryMusician.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (primaryMusician.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
         const pct = Math.min(100, Math.round((used / Math.max(1, maxU)) * 100));
 
@@ -17968,8 +17968,8 @@ function renderMyMusiciansContent(container) {
                 </div>
                 ${isApActive ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
-                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.72rem 1rem; border-radius: 10px; background: rgba(124, 58, 237, 0.08); color: #6d28d9; border: 1.5px solid rgba(124, 58, 237, 0.28); font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                            <i class="fa-solid fa-sliders"></i> Details ansehen
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                            <i class="fa-solid fa-sliders" style="color: #ffffff;"></i> Details ansehen
                         </button>
                         <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
@@ -34697,7 +34697,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
         const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
         const evtDateObj = evt.date ? new Date(evt.date) : null;
-        const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE') : null;
+        const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
         const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
@@ -34901,7 +34901,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
 
         const validDate = new Date(mus.autopilotValidUntil);
-        const validStr = validDate.toLocaleDateString('de-DE');
+        const validStr = validDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
         const daysLeft = Math.max(1, Math.ceil((validDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
         const used = Number(mus.autopilotUnlocksUsed) || 0;
         const maxU = Number(mus.autopilotMaxUnlocks) || 3;
