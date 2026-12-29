@@ -17243,10 +17243,10 @@ function renderMyEventsContent(container) {
     let orgServiceCardHtml = '';
     if (primaryEvent) {
         const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
-        const evtMeds = allMeds.filter(m => m && m.eventId === primaryEvent.id);
+        const evtServiceMeds = allMeds.filter(m => m && m.eventId === primaryEvent.id && m.autoDispatched === true);
         const targetCnt = Number(primaryEvent.autoDispatchTargetOffers || primaryEvent.maxInquiries) || 10;
-        const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
-        const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
+        const contactedCnt = evtServiceMeds.length;
+        const unlockedCnt = evtServiceMeds.filter(m => m.status === 'unlocked').length;
         const evtDateObj = primaryEvent.date ? new Date(primaryEvent.date) : null;
         const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
         const todayStart = new Date();
@@ -34462,7 +34462,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 window.__anfragenCardActionOverride = () => {
                     const isQuotaClosed = Boolean(
                         m.status === 'closed_quota_reached' ||
-                        (m.status !== 'unlocked' && isTargetEvent && foundItem && foundItem.autoDispatchStatus === 'completed')
+                        (m.autoDispatched === true && m.status !== 'unlocked' && isTargetEvent && foundItem && foundItem.autoDispatchStatus === 'completed')
                     );
                     if (isQuotaClosed && mode !== 'unlocked') {
                         return `
@@ -35010,10 +35010,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         if (!evt) return;
 
         const allMeds = Array.isArray(window.platformMediations) ? window.platformMediations : [];
-        const evtMeds = allMeds.filter(m => m && m.eventId === evt.id);
+        const evtServiceMeds = allMeds.filter(m => m && m.eventId === evt.id && m.autoDispatched === true);
         const targetCnt = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 10;
-        const contactedCnt = evtMeds.filter(m => m.initiatedBy === 'organizer').length;
-        const unlockedCnt = evtMeds.filter(m => m.status === 'unlocked').length;
+        const contactedCnt = evtServiceMeds.length;
+        const unlockedCnt = evtServiceMeds.filter(m => m.status === 'unlocked').length;
         const evtDateObj = evt.date ? new Date(evt.date) : null;
         const evtDateStr = evtDateObj && !isNaN(evtDateObj.getTime()) ? evtDateObj.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : null;
         const todayStart = new Date();
