@@ -4153,7 +4153,7 @@ const MEDIATION_FEE_DISPLAY = '6,99 €';
 const DEFAULT_EVENT_MAX_INQUIRIES = 10;
 const DEFAULT_MUSICIAN_MAX_INQUIRIES = 100;
 const AUTO_DISPATCH_DURATION_DAYS = 28; // 4 Wochen
-const AUTO_DISPATCH_WAVE_INTERVAL_DAYS = 7; // Nachrücken nach 1 Woche
+const AUTO_DISPATCH_WAVE_INTERVAL_DAYS = 1; // Täglicher Check nach neuen passenden Top-Acts / Events
 
 const MUSICIAN_AUTOPILOT_PLANS = {
     '3m':  { id: '3m',  name: 'Kontaktvermittlungsservice S (3 Monate)',  shortLabel: 'S – 3 Monate',  months: 3,  maxUnlocks: 3,  minGuaranteeUnlocks: 1, priceCents: 1799, priceDisplay: '17,99 €' },
@@ -6440,8 +6440,9 @@ exports.startOrganizerAutoDispatchForEvent = functions
             autoDispatchStatus: 'active',
             autoDispatchTargetOffers: cleanTargetCount,
             maxInquiries: cleanTargetCount,
-            autoDispatchWave: 1,
-            autoDispatchStartedAt: nowIso,
+            autoDispatchWave: (Number(evtData.autoDispatchWave) || 0) + 1,
+            autoDispatchStartedAt: evtData.autoDispatchStartedAt || nowIso,
+            autoDispatchStoppedAt: null,
             autoDispatchNextWaveAt: nextWaveDate.toISOString(),
             autoDispatchExpiresAt: validExpiresIso,
             baseUrl: cleanBaseUrl,
@@ -6540,12 +6541,7 @@ exports.dailyOrganizerAutoDispatchCheck = functions
                 continue;
             }
 
-            // 2. Nachrück-Zeitpunkt (1 Woche) erreicht?
-            if (!nextWaveAt || nowDate < nextWaveAt) {
-                continue;
-            }
-
-            // Nächstbeste Musiker nachrücken lassen
+            // 2. Täglich neue passende Top-Acts (> 70 % Score) anfragen, die noch keine Anfrage erhalten haben
             const missingOffers = targetOffers - unlockedCount;
             const nextWaveNum = (Number(evt.autoDispatchWave) || 1) + 1;
             const cleanBaseUrl = sanitizeBaseUrl(evt.baseUrl);
@@ -6559,10 +6555,10 @@ exports.dailyOrganizerAutoDispatchCheck = functions
                 nextWaveNum
             );
 
-            const nextWeekIso = new Date(nowDate.getTime() + AUTO_DISPATCH_WAVE_INTERVAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
+            const nextDayIso = new Date(nowDate.getTime() + AUTO_DISPATCH_WAVE_INTERVAL_DAYS * 24 * 60 * 60 * 1000).toISOString();
             await doc.ref.update({
-                autoDispatchWave: nextWaveNum,
-                autoDispatchNextWaveAt: nextWeekIso,
+                autoDispatchWave: waveRes.dispatchedCount > 0 ? nextWaveNum : (Number(evt.autoDispatchWave) || 1),
+                autoDispatchNextWaveAt: nextDayIso,
                 autoDispatchedTotal: (Number(evt.autoDispatchedTotal) || 0) + waveRes.dispatchedCount,
                 updatedAt: nowIso
             });
@@ -6574,6 +6570,72 @@ exports.dailyOrganizerAutoDispatchCheck = functions
 
         console.log(`[dailyOrganizerAutoDispatchCheck] Fertig. Nachrück-Wellen: ${processedWaves}, Abgeschlossen: ${completedEvents}, Abgelaufen: ${expiredEvents}`);
         return null;
+    });
+
+exports.reactivateMusicianAutopilot = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['RESEND_API_KEY'] })
+    .https.onCall(async (data, context) => {
+        if (!context.auth) {
+            throw new functions.https.HttpsError('unauthenticated', 'Bitte melde dich an.');
+        }
+        const uid = context.auth.uid;
+        const userEmail = (context.auth.token && context.auth.token.email) ? String(context.auth.token.email).toLowerCase().trim() : '';
+        const musicianId = data && data.musicianId ? String(data.musicianId).trim() : '';
+        const cleanBaseUrl = sanitizeBaseUrl(data && data.baseUrl);
+
+        if (!musicianId) {
+            throw new functions.https.HttpsError('invalid-argument', 'musicianId fehlt.');
+        }
+
+        const db = admin.firestore();
+        const musRef = db.collection('musicians').doc(musicianId);
+        const musSnap = await musRef.get();
+        if (!musSnap.exists) {
+            throw new functions.https.HttpsError('not-found', 'Musiker-Profil nicht gefunden.');
+        }
+        const mus = musSnap.data() || {};
+        const isOwner = mus.creatorId === uid ||
+            (userEmail && String(mus.email || '').toLowerCase().trim() === userEmail) ||
+            isAdminEmail(userEmail);
+        if (!isOwner) {
+            throw new functions.https.HttpsError('permission-denied', 'Keine Berechtigung für dieses Profil.');
+        }
+
+        const nowIso = new Date().toISOString();
+        const validUntil = mus.autopilotValidUntil ? new Date(mus.autopilotValidUntil) : null;
+        if (!validUntil || validUntil <= new Date()) {
+            throw new functions.https.HttpsError('failed-precondition', 'Die Laufzeit dieses Pakets ist bereits abgelaufen.');
+        }
+        const used = Number(mus.autopilotUnlocksUsed) || 0;
+        const maxU = Number(mus.autopilotMaxUnlocks) || 3;
+        if (used >= maxU) {
+            throw new functions.https.HttpsError('failed-precondition', 'Das maximale Kontakt-Kontingent wurde bereits erreicht.');
+        }
+
+        await musRef.set({
+            autopilotActive: true,
+            autopilotStatus: 'active',
+            autopilotStoppedByUser: false,
+            autopilotStoppedAt: null,
+            baseUrl: cleanBaseUrl,
+            updatedAt: nowIso
+        }, { merge: true });
+
+        const musRecord = { id: musicianId, ...mus, autopilotActive: true, autopilotStatus: 'active', baseUrl: cleanBaseUrl };
+        const dispatchRes = await dispatchAutoMatchForMusician(db, musicianId, musRecord, maxU, cleanBaseUrl);
+
+        if (dispatchRes.dispatchedCount > 0) {
+            await musRef.set({
+                autopilotSentTotal: (Number(mus.autopilotSentTotal) || 0) + dispatchRes.dispatchedCount,
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+        }
+
+        return {
+            success: true,
+            dispatchedCount: dispatchRes.dispatchedCount || 0
+        };
     });
 
 // ============================================================================

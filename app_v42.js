@@ -5614,7 +5614,12 @@ class StateManager {
                     this.activeEventId = null;
                     this.saveState();
                 }
-                const userProfiles = this.musicians.filter(m => m.creatorId === this.currentUser.id);
+                const uEmailLower = String(this.currentUser.email || '').trim().toLowerCase();
+                const userProfiles = this.musicians.filter(m => m && !m.isDeleted && (
+                    m.creatorId === this.currentUser.id ||
+                    (this.currentUser.profileId && m.id === this.currentUser.profileId) ||
+                    (uEmailLower && String(m.email || '').trim().toLowerCase() === uEmailLower)
+                ));
                 if (userProfiles.length > 0) {
                     const isValid = userProfiles.some(m => m.id === this.activeMusicianId);
                     if (!isValid) {
@@ -5628,7 +5633,12 @@ class StateManager {
                     this.activeMusicianId = null;
                     this.saveState();
                 }
-                const userEvents = this.events.filter(e => e.creatorId === this.currentUser.id);
+                const uEmailLower = String(this.currentUser.email || '').trim().toLowerCase();
+                const userEvents = this.events.filter(e => e && !e.isDeleted && (
+                    e.creatorId === this.currentUser.id ||
+                    (this.currentUser.profileId && e.id === this.currentUser.profileId) ||
+                    (uEmailLower && (String(e.email || '').trim().toLowerCase() === uEmailLower || String(e.clientEmail || '').trim().toLowerCase() === uEmailLower))
+                ));
                 if (userEvents.length > 0) {
                     const isValid = userEvents.some(e => e.id === this.activeEventId);
                     if (!isValid) {
@@ -17242,21 +17252,32 @@ function renderMyEventsContent(container) {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
         const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
-        const isCompleted = unlockedCnt >= targetCnt || primaryEvent.autoDispatchStatus === 'completed';
-        const isExpired = !isCompleted && (primaryEvent.autoDispatchStatus === 'expired' || (primaryEvent.autoDispatchEnabled === true && isEventDatePassed));
-        const isServiceActive = primaryEvent.autoDispatchEnabled === true && !isCompleted && !isExpired;
-        const pct = Math.min(100, Math.round((unlockedCnt / Math.max(1, targetCnt)) * 100));
+        const hasBeenStarted = Boolean(
+            primaryEvent.autoDispatchEnabled === true ||
+            primaryEvent.autoDispatchStartedAt ||
+            primaryEvent.autoDispatchStoppedAt ||
+            primaryEvent.autoDispatchStatus
+        );
+        const isCompleted = hasBeenStarted && (unlockedCnt >= targetCnt || primaryEvent.autoDispatchStatus === 'completed');
+        const isExpired = hasBeenStarted && !isCompleted && (primaryEvent.autoDispatchStatus === 'expired' || isEventDatePassed);
+        const isEnded = isCompleted || isExpired;
+        const isServiceActive = primaryEvent.autoDispatchEnabled === true && !isEnded;
+        const isPaused = !isServiceActive && !isEnded && (
+            primaryEvent.autoDispatchStatus === 'paused' ||
+            primaryEvent.autoDispatchStatus === 'stopped' ||
+            Boolean(primaryEvent.autoDispatchStoppedAt)
+        );
 
         const badgeBg = isServiceActive
             ? 'rgba(22, 163, 74, 0.14)'
-            : (isCompleted ? 'rgba(37, 99, 235, 0.12)' : 'rgba(148, 163, 184, 0.16)');
+            : (isEnded ? 'rgba(37, 99, 235, 0.12)' : (isPaused ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.16)'));
         const badgeColor = isServiceActive
             ? '#15803d'
-            : (isCompleted ? '#1d4ed8' : '#64748b');
+            : (isEnded ? '#1d4ed8' : (isPaused ? '#b45309' : '#64748b'));
         const badgeBorder = isServiceActive
             ? 'rgba(22, 163, 74, 0.35)'
-            : (isCompleted ? 'rgba(37, 99, 235, 0.3)' : 'rgba(148, 163, 184, 0.35)');
-        const badgeLabel = isServiceActive ? 'Aktiv' : (isCompleted || isExpired ? 'Beendet' : 'Inaktiv');
+            : (isEnded ? 'rgba(37, 99, 235, 0.3)' : (isPaused ? 'rgba(245, 158, 11, 0.38)' : 'rgba(148, 163, 184, 0.35)'));
+        const badgeLabel = isServiceActive ? 'Aktiv' : (isEnded ? 'Beendet' : (isPaused ? 'Pausiert' : 'Inaktiv'));
 
         orgServiceCardHtml = `
             <div class="profile-section-card contact-details">
@@ -17273,7 +17294,7 @@ function renderMyEventsContent(container) {
                         ${badgeLabel}
                     </span>
                 </div>
-                ${isServiceActive ? `
+                ${(isServiceActive || isEnded) ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-sliders" style="color: #ffffff;"></i> Details ansehen
@@ -17282,10 +17303,19 @@ function renderMyEventsContent(container) {
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
+                ` : isPaused ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.reactivateOrganizerMediationService('${primaryEvent.id}', this);" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
+                            <i class="fa-solid fa-rotate-right" style="color: #ffffff;"></i> Reaktivieren
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        </button>
+                    </div>
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event – alles Weitere klärt ihr direkt miteinander.
+                            Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event – danach tauscht ihr euch ganz entspannt direkt miteinander aus.
                         </p>
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}', { directSelectCount: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
@@ -17931,25 +17961,26 @@ function renderMyMusiciansContent(container) {
     let musServiceCardHtml = '';
     if (primaryMusician) {
         const validUntilDate = primaryMusician.autopilotValidUntil ? new Date(primaryMusician.autopilotValidUntil) : null;
-        const isApActive = Boolean(primaryMusician.autopilotActive === true && validUntilDate && validUntilDate > new Date());
-        const isApExpired = Boolean(!isApActive && validUntilDate && validUntilDate <= new Date());
         const used = Number(primaryMusician.autopilotUnlocksUsed) || 0;
         const maxU = Number(primaryMusician.autopilotMaxUnlocks) || 3;
-        const isQuotaReached = isApActive && used >= maxU;
+        const hasApHistory = Boolean(primaryMusician.autopilotActive === true || validUntilDate || primaryMusician.autopilotStatus || primaryMusician.autopilotStoppedByUser);
+        const isQuotaReached = hasApHistory && (used >= maxU || primaryMusician.autopilotStatus === 'completed');
+        const isApExpired = hasApHistory && !isQuotaReached && Boolean(validUntilDate && validUntilDate <= new Date());
+        const isApEnded = isQuotaReached || isApExpired;
+        const isApActive = Boolean(primaryMusician.autopilotActive === true && !isApEnded && validUntilDate && validUntilDate > new Date());
+        const isApPaused = !isApActive && !isApEnded && Boolean((primaryMusician.autopilotStoppedByUser === true || primaryMusician.autopilotStatus === 'paused') && validUntilDate && validUntilDate > new Date());
         const validStr = validUntilDate && !isNaN(validUntilDate.getTime()) ? validUntilDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '';
-        const planLabel = primaryMusician.autopilotPlanName || (primaryMusician.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (primaryMusician.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
-        const pct = Math.min(100, Math.round((used / Math.max(1, maxU)) * 100));
 
         const badgeBg = isApActive
-            ? (isQuotaReached ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)')
-            : (isApExpired ? 'rgba(234, 179, 8, 0.16)' : 'rgba(148, 163, 184, 0.16)');
+            ? 'rgba(22, 163, 74, 0.14)'
+            : (isApEnded ? 'rgba(124, 58, 237, 0.12)' : (isApPaused ? 'rgba(245, 158, 11, 0.14)' : 'rgba(148, 163, 184, 0.16)'));
         const badgeColor = isApActive
-            ? (isQuotaReached ? '#6d28d9' : '#15803d')
-            : (isApExpired ? '#a16207' : '#64748b');
+            ? '#15803d'
+            : (isApEnded ? '#6d28d9' : (isApPaused ? '#b45309' : '#64748b'));
         const badgeBorder = isApActive
-            ? (isQuotaReached ? 'rgba(124, 58, 237, 0.3)' : 'rgba(22, 163, 74, 0.35)')
-            : (isApExpired ? 'rgba(234, 179, 8, 0.4)' : 'rgba(148, 163, 184, 0.35)');
-        const badgeLabel = isApActive ? (isQuotaReached ? 'Beendet' : 'Aktiv') : (isApExpired ? 'Beendet' : 'Inaktiv');
+            ? 'rgba(22, 163, 74, 0.35)'
+            : (isApEnded ? 'rgba(124, 58, 237, 0.3)' : (isApPaused ? 'rgba(245, 158, 11, 0.38)' : 'rgba(148, 163, 184, 0.35)'));
+        const badgeLabel = isApActive ? 'Aktiv' : (isApEnded ? 'Beendet' : (isApPaused ? 'Pausiert' : 'Inaktiv'));
 
         musServiceCardHtml = `
             <div class="profile-section-card musician-profile">
@@ -17966,7 +17997,7 @@ function renderMyMusiciansContent(container) {
                         ${badgeLabel}
                     </span>
                 </div>
-                ${isApActive ? `
+                ${(isApActive || isApEnded) ? `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-sliders" style="color: #ffffff;"></i> Details ansehen
@@ -17975,15 +18006,22 @@ function renderMyMusiciansContent(container) {
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
                         </button>
                     </div>
+                ` : isApPaused ? `
+                    <div style="display: flex; flex-direction: column; gap: 0.65rem;">
+                        <button type="button" onclick="event.stopPropagation(); window.reactivateMusicianMediationService('${primaryMusician.id}', this);" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
+                            <i class="fa-solid fa-rotate-right" style="color: #ffffff;"></i> Reaktivieren
+                        </button>
+                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        </button>
+                    </div>
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            ${isApExpired
-                                ? `Dein vorheriges Paket ist am ${validStr} abgelaufen. Wir vermitteln dir automatisch die Kontakte passender Veranstalter – alles Weitere klärt ihr direkt miteinander.`
-                                : 'Wir vermitteln dir automatisch die Kontakte passender Veranstalter für dieses Profil – alles Weitere klärt ihr direkt miteinander.'}
+                            Wir vermitteln dir automatisch die Kontakte passender Veranstalter für dieses Profil – danach tauscht ihr euch ganz entspannt direkt miteinander aus.
                         </p>
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
-                            <i class="fa-solid fa-bolt"></i> ${isApExpired ? 'Erneut aktivieren' : 'Jetzt aktivieren'}
+                            <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
                         </button>
                         <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                             <i class="fa-solid fa-circle-info"></i> So funktioniert's
@@ -25596,7 +25634,8 @@ function renderPostbox(container) {
                         (u.email && (e.email === u.email || e.clientEmail === u.email)) ||
                         (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.isAgencyRequest === true || e.isMediation === true))
                     ));
-                    const matchingEvent = userEvents.find(e => e && targetChat.participants.includes(e.id));
+                    const isTargetOfficial = Boolean(targetChat.isGigConnActOfficial || String(targetChat.id || '').startsWith('chat_gigconnact_'));
+                    const matchingEvent = !isTargetOfficial ? userEvents.find(e => e && targetChat.participants.includes(e.id)) : null;
                     if (matchingEvent) {
                         state.activeEventId = matchingEvent.id;
                     }
@@ -25630,7 +25669,8 @@ function renderPostbox(container) {
                                     (u.email && (e.email === u.email || e.clientEmail === u.email)) ||
                                     (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.isAgencyRequest === true || e.isMediation === true))
                                 ));
-                                const matchingEvent = userEvents.find(e => e && fetchedChat.participants.includes(e.id));
+                                const isFetchedOfficial = Boolean(fetchedChat.isGigConnActOfficial || String(fetchedChat.id || '').startsWith('chat_gigconnact_'));
+                                const matchingEvent = !isFetchedOfficial ? userEvents.find(e => e && fetchedChat.participants.includes(e.id)) : null;
                                 if (matchingEvent) {
                                     state.activeEventId = matchingEvent.id;
                                 }
@@ -34622,13 +34662,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     window.stopOrganizerMediationService = async function(eventId) {
         if (!eventId) return;
-        const ok = confirm('Möchtest du den automatischen Kontaktvermittlungsservice für dieses Event wirklich stoppen? Es werden dann keine weiteren Musiker mehr automatisch angefragt.');
+        const ok = confirm('Möchtest du den automatischen Vermittlungsservice für dieses Event pausieren? Es werden dann vorerst keine weiteren Musiker automatisch angefragt.');
         if (!ok) return;
         try {
             const nowIso = new Date().toISOString();
             if (typeof db !== 'undefined' && db) {
                 await db.collection('events').doc(eventId).set({
                     autoDispatchEnabled: false,
+                    autoDispatchStatus: 'paused',
                     autoDispatchStoppedAt: nowIso,
                     updatedAt: nowIso
                 }, { merge: true });
@@ -34636,31 +34677,84 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const localEvt = state && Array.isArray(state.events) ? state.events.find(x => x && x.id === eventId) : null;
             if (localEvt) {
                 localEvt.autoDispatchEnabled = false;
+                localEvt.autoDispatchStatus = 'paused';
                 localEvt.autoDispatchStoppedAt = nowIso;
             }
             if (typeof closeModal === 'function') closeModal();
             if (typeof showToast === 'function') {
-                showToast({ title: 'Kontaktvermittlungsservice gestoppt', message: 'Für dieses Event werden keine weiteren automatischen Anfragen mehr versendet.' });
+                showToast({ title: 'Vermittlungsservice pausiert', message: 'Du kannst den Service jederzeit wieder reaktivieren.' });
             }
             const main = document.getElementById('app-main');
             if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
         } catch (err) {
             console.error('stopOrganizerMediationService error:', err);
-            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Kontaktvermittlungsservice konnte nicht gestoppt werden.' });
+            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht pausiert werden.' });
+        }
+    };
+
+    window.reactivateOrganizerMediationService = async function(eventId, btnEl) {
+        if (!eventId) return;
+        const evt = state && Array.isArray(state.events) ? state.events.find(x => x && x.id === eventId) : null;
+        if (!evt) return;
+        const existingTarget = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || 10;
+        const origHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird reaktiviert...';
+        }
+        try {
+            let dispatchedCount = 0;
+            if (typeof firebase !== 'undefined' && firebase.app) {
+                const startFn = firebase.app().functions('europe-west3').httpsCallable('startOrganizerAutoDispatchForEvent');
+                const res = await startFn({
+                    eventId: evt.id,
+                    targetOffers: existingTarget,
+                    baseUrl: window.location.origin
+                });
+                dispatchedCount = (res && res.data && res.data.dispatchedCount) || 0;
+            }
+            const nowIso = new Date().toISOString();
+            evt.autoDispatchEnabled = true;
+            evt.autoDispatchStatus = 'active';
+            evt.autoDispatchTargetOffers = existingTarget;
+            evt.autoDispatchStoppedAt = null;
+            evt.updatedAt = nowIso;
+            if (typeof window.subscribeToPlatformMediations === 'function') {
+                try { window.subscribeToPlatformMediations(); } catch (_) {}
+            }
+            if (typeof showToast === 'function') {
+                showToast({
+                    title: 'Vermittlungsservice reaktiviert! 🚀',
+                    message: dispatchedCount > 0
+                        ? `Es wurden sofort ${dispatchedCount} neue passende Top-Acts angefragt.`
+                        : 'Dein Vermittlungsservice läuft wieder und fragt automatisch neue passende Top-Acts an.'
+                });
+            }
+            const main = document.getElementById('app-main');
+            if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+        } catch (err) {
+            console.error('reactivateOrganizerMediationService error:', err);
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+            if (typeof showToast === 'function') {
+                showToast({ title: 'Fehler', message: err.message || 'Vermittlungsservice konnte nicht reaktiviert werden.' });
+            }
         }
     };
 
     window.stopMusicianMediationService = async function(musicianId) {
         if (!musicianId) return;
-        const ok = confirm('Möchtest du den Kontaktvermittlungsservice wirklich vorzeitig stoppen?\n\nHinweis: Bei einer vorzeitigen Beendigung durch dich erfolgt keine Rückerstattung des Paketpreises (die Geld-zurück-Garantie entfällt).');
+        const ok = confirm('Möchtest du den Vermittlungsservice pausieren? Es werden dann vorerst keine weiteren Events automatisch angefragt.');
         if (!ok) return;
         try {
             const nowIso = new Date().toISOString();
             if (typeof db !== 'undefined' && db) {
                 await db.collection('musicians').doc(musicianId).set({
                     autopilotActive: false,
+                    autopilotStatus: 'paused',
                     autopilotStoppedByUser: true,
-                    autopilotRefundGuaranteeEligible: false,
                     autopilotStoppedAt: nowIso,
                     updatedAt: nowIso
                 }, { merge: true });
@@ -34668,19 +34762,66 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const localMus = state && Array.isArray(state.musicians) ? state.musicians.find(x => x && x.id === musicianId) : null;
             if (localMus) {
                 localMus.autopilotActive = false;
+                localMus.autopilotStatus = 'paused';
                 localMus.autopilotStoppedByUser = true;
-                localMus.autopilotRefundGuaranteeEligible = false;
                 localMus.autopilotStoppedAt = nowIso;
             }
             if (typeof closeModal === 'function') closeModal();
             if (typeof showToast === 'function') {
-                showToast({ title: 'Kontaktvermittlungsservice gestoppt', message: 'Dein Kontaktvermittlungsservice wurde beendet. Dein Musiker-Profil bleibt weiterhin kostenlos aktiv.' });
+                showToast({ title: 'Vermittlungsservice pausiert', message: 'Du kannst den Service jederzeit wieder reaktivieren.' });
             }
             const main = document.getElementById('app-main');
             if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
         } catch (err) {
             console.error('stopMusicianMediationService error:', err);
-            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Kontaktvermittlungsservice konnte nicht gestoppt werden.' });
+            if (typeof showToast === 'function') showToast({ title: 'Fehler', message: 'Vermittlungsservice konnte nicht pausiert werden.' });
+        }
+    };
+
+    window.reactivateMusicianMediationService = async function(musicianId, btnEl) {
+        if (!musicianId) return;
+        const mus = state && Array.isArray(state.musicians) ? state.musicians.find(x => x && x.id === musicianId) : null;
+        if (!mus) return;
+        const origHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird reaktiviert...';
+        }
+        try {
+            let dispatchedCount = 0;
+            if (typeof firebase !== 'undefined' && firebase.app) {
+                const reactivateFn = firebase.app().functions('europe-west3').httpsCallable('reactivateMusicianAutopilot');
+                const res = await reactivateFn({
+                    musicianId: mus.id,
+                    baseUrl: window.location.origin
+                });
+                dispatchedCount = (res && res.data && res.data.dispatchedCount) || 0;
+            }
+            const nowIso = new Date().toISOString();
+            mus.autopilotActive = true;
+            mus.autopilotStatus = 'active';
+            mus.autopilotStoppedByUser = false;
+            mus.autopilotStoppedAt = null;
+            mus.updatedAt = nowIso;
+            if (typeof showToast === 'function') {
+                showToast({
+                    title: 'Vermittlungsservice reaktiviert! 🚀',
+                    message: dispatchedCount > 0
+                        ? `Es wurden sofort ${dispatchedCount} neue passende Events angefragt.`
+                        : 'Dein Vermittlungsservice läuft wieder und fragt automatisch neue passende Events an.'
+                });
+            }
+            const main = document.getElementById('app-main');
+            if (main && typeof renderProfilePage === 'function') renderProfilePage(main);
+        } catch (err) {
+            console.error('reactivateMusicianMediationService error:', err);
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+            if (typeof showToast === 'function') {
+                showToast({ title: 'Fehler', message: err.message || 'Vermittlungsservice konnte nicht reaktiviert werden.' });
+            }
         }
     };
 
@@ -34701,9 +34842,16 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const todayStart = new Date();
         todayStart.setHours(0, 0, 0, 0);
         const isEventDatePassed = Boolean(evtDateObj && !isNaN(evtDateObj.getTime()) && evtDateObj < todayStart);
-        const isCompleted = unlockedCnt >= targetCnt || evt.autoDispatchStatus === 'completed';
-        const isExpired = !isCompleted && (evt.autoDispatchStatus === 'expired' || (evt.autoDispatchEnabled === true && isEventDatePassed));
-        const isServiceActive = evt.autoDispatchEnabled === true && !isCompleted && !isExpired;
+        const hasBeenStarted = Boolean(
+            evt.autoDispatchEnabled === true ||
+            evt.autoDispatchStartedAt ||
+            evt.autoDispatchStoppedAt ||
+            evt.autoDispatchStatus
+        );
+        const isCompleted = hasBeenStarted && (unlockedCnt >= targetCnt || evt.autoDispatchStatus === 'completed');
+        const isExpired = hasBeenStarted && !isCompleted && (evt.autoDispatchStatus === 'expired' || isEventDatePassed);
+        const isEnded = isCompleted || isExpired;
+        const isServiceActive = evt.autoDispatchEnabled === true && !isEnded;
         let selectedTopActs = 10;
 
         const orgRingPct = Math.min(100, Math.round((unlockedCnt / Math.max(1, targetCnt)) * 100));
@@ -34723,7 +34871,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                ${isServiceActive ? `
+                ${(isServiceActive || isEnded) ? `
                     <div style="background: linear-gradient(135deg, rgba(37, 99, 235, 0.09) 0%, rgba(59, 130, 246, 0.04) 100%); border: 1.5px solid rgba(37, 99, 235, 0.2); border-radius: 16px; padding: 1rem 1.05rem; display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem;">
                         <div style="position: relative; width: 66px; height: 66px; flex-shrink: 0;">
                             <svg width="66" height="66" viewBox="0 0 64 64" style="display: block;">
@@ -34735,8 +34883,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             </div>
                         </div>
                         <div style="flex: 1; min-width: 0;">
-                            <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.3); font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
-                                <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span> Aktiv
+                            <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: ${isEnded ? 'rgba(37, 99, 235, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${isEnded ? '#1d4ed8' : '#15803d'}; border: 1px solid ${isEnded ? 'rgba(37, 99, 235, 0.3)' : 'rgba(22, 163, 74, 0.3)'}; font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
+                                <span style="width: 6px; height: 6px; border-radius: 50%; background: ${isEnded ? '#2563eb' : '#16a34a'};"></span> ${isEnded ? 'Beendet' : 'Aktiv'}
                             </span>
                             <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
                                 ${unlockedCnt} von ${targetCnt} Kontakten freigeschaltet
@@ -34744,7 +34892,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
 
-                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 1.1rem;">
+                    <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: ${isServiceActive ? '1.1rem' : '0.2rem'};">
                         <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
                             <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                                 <i class="fa-solid fa-tag" style="color: #2563eb; width: 16px; text-align: center;"></i> Paket
@@ -34765,9 +34913,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
 
+                    ${isServiceActive ? `
                     <button type="button" onclick="window.stopOrganizerMediationService('${escapeHtmlSafe(evt.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                         <i class="fa-solid fa-stop"></i> Stoppen
                     </button>
+                    ` : ''}
                 ` : `
                     ${directSelectCount ? '' : `
                     <div style="background: rgba(148, 163, 184, 0.08); border: 1.5px solid rgba(148, 163, 184, 0.24); border-radius: 12px; padding: 0.7rem 0.95rem; display: flex; flex-wrap: wrap; gap: 0.55rem 1.25rem; font-size: 0.84rem; color: var(--text-main); margin-bottom: 0.85rem;">
@@ -34892,19 +35042,23 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const mus = state && Array.isArray(state.musicians) ? state.musicians.find(m => m && m.id === musicianId) : null;
         if (!mus) return;
 
-        const isApActive = Boolean(mus.autopilotActive === true && mus.autopilotValidUntil && new Date(mus.autopilotValidUntil) > new Date());
-        if (!isApActive) {
+        const validDate = mus.autopilotValidUntil ? new Date(mus.autopilotValidUntil) : null;
+        const used = Number(mus.autopilotUnlocksUsed) || 0;
+        const maxU = Number(mus.autopilotMaxUnlocks) || 3;
+        const hasApHistory = Boolean(mus.autopilotActive === true || validDate || mus.autopilotStatus || mus.autopilotStoppedByUser);
+        const isQuotaReached = hasApHistory && (used >= maxU || mus.autopilotStatus === 'completed');
+        const isApExpired = hasApHistory && !isQuotaReached && Boolean(validDate && validDate <= new Date());
+        const isApEnded = isQuotaReached || isApExpired;
+        const isApActive = Boolean(mus.autopilotActive === true && !isApEnded && validDate && validDate > new Date());
+        if (!isApActive && !isApEnded) {
             if (typeof window.openMusicianAutopilotModal === 'function') {
                 window.openMusicianAutopilotModal({ directPackages: true });
             }
             return;
         }
 
-        const validDate = new Date(mus.autopilotValidUntil);
-        const validStr = validDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
-        const daysLeft = Math.max(1, Math.ceil((validDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
-        const used = Number(mus.autopilotUnlocksUsed) || 0;
-        const maxU = Number(mus.autopilotMaxUnlocks) || 3;
+        const validStr = validDate && !isNaN(validDate.getTime()) ? validDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
+        const daysLeft = validDate && !isNaN(validDate.getTime()) ? Math.max(0, Math.ceil((validDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
         const sentT = Number(mus.autopilotSentTotal) || 0;
         const planLabel = mus.autopilotPlanName || (mus.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (mus.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
 
@@ -34937,8 +35091,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </div>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: rgba(22, 163, 74, 0.14); color: #15803d; border: 1px solid rgba(22, 163, 74, 0.3); font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
-                            <span style="width: 6px; height: 6px; border-radius: 50%; background: #16a34a;"></span> Aktiv
+                        <span style="display: inline-flex; align-items: center; gap: 0.32rem; padding: 0.18rem 0.6rem; border-radius: 999px; background: ${isApEnded ? 'rgba(124, 58, 237, 0.12)' : 'rgba(22, 163, 74, 0.14)'}; color: ${isApEnded ? '#6d28d9' : '#15803d'}; border: 1px solid ${isApEnded ? 'rgba(124, 58, 237, 0.3)' : 'rgba(22, 163, 74, 0.3)'}; font-size: 0.72rem; font-weight: 800; margin-bottom: 0.4rem;">
+                            <span style="width: 6px; height: 6px; border-radius: 50%; background: ${isApEnded ? '#7c3aed' : '#16a34a'};"></span> ${isApEnded ? 'Beendet' : 'Aktiv'}
                         </span>
                         <div style="font-family: var(--font-heading); font-size: 0.96rem; font-weight: 800; color: #0f172a; line-height: 1.3;">
                             ${used} von ${maxU} Kontakten freigeschaltet
@@ -34946,7 +35100,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
-                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: 1.1rem;">
+                <div style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; margin-bottom: ${isApActive ? '1.1rem' : '0.2rem'};">
                     <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem; gap: 0.5rem;">
                         <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                             <i class="fa-solid fa-tag" style="color: #7c3aed; width: 16px; text-align: center;"></i> Paket
@@ -34963,7 +35117,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                             <i class="fa-regular fa-calendar" style="color: #7c3aed; width: 16px; text-align: center;"></i> Laufzeit
                         </span>
-                        <strong style="color: #0f172a;">Bis ${validStr} (${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'})</strong>
+                        <strong style="color: #0f172a;">Bis ${validStr}${isApActive && daysLeft > 0 ? ` (${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'})` : ''}</strong>
                     </div>
                     <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; font-size: 0.85rem;">
                         <span style="display: flex; align-items: center; gap: 0.55rem; color: #059669; font-weight: 700;">
@@ -34973,9 +35127,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 </div>
 
+                ${isApActive ? `
                 <button type="button" onclick="window.stopMusicianMediationService('${escapeHtmlSafe(mus.id)}')" style="width: 100%; padding: 0.82rem 1rem; border-radius: 12px; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1.5px solid rgba(239, 68, 68, 0.3); font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
                     <i class="fa-solid fa-stop"></i> Stoppen
                 </button>
+                ` : ''}
             </div>
         `;
         modalContainer.classList.remove('hidden');
