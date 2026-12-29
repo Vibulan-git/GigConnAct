@@ -17316,8 +17316,8 @@ function renderMyEventsContent(container) {
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}', { directSelectCount: true, forceRestart: true });" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-rotate-right" style="color: #ffffff;"></i> Erneut starten
                         </button>
-                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('organizer', '${primaryEvent.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #2563eb; border: 1.5px solid #2563eb; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-sliders"></i> Details ansehen
                         </button>
                     </div>
                 ` : isPaused ? `
@@ -18036,8 +18036,8 @@ function renderMyMusiciansContent(container) {
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; margin: 0; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-rotate-right" style="color: #ffffff;"></i> Erneut starten
                         </button>
-                        <button type="button" onclick="event.stopPropagation(); window.openVermittlungsserviceInfoModal('musician', '${primaryMusician.id}', { infoOnly: true });" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                            <i class="fa-solid fa-circle-info"></i> So funktioniert's
+                        <button type="button" onclick="event.stopPropagation(); window.openMusicianVermittlungsanfrageModal('${primaryMusician.id}');" style="width: 100%; padding: 0.7rem 1rem; border-radius: 10px; background: #ffffff; color: #7c3aed; border: 1.5px solid #7c3aed; font-size: 0.86rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                            <i class="fa-solid fa-sliders"></i> Details ansehen
                         </button>
                     </div>
                 ` : isApPaused ? `
@@ -33889,6 +33889,16 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             `;
         }
 
+        if (med && med.status === 'closed_quota_reached') {
+            return `
+                <button type="button" disabled
+                    onclick="event.stopPropagation();"
+                    style="width: 100%; background: #f1f5f9 !important; color: #64748b !important; border: 1.5px solid #cbd5e1 !important; font-weight: 800; padding: 0.82rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; font-size: 0.85rem; cursor: not-allowed; opacity: 0.92;">
+                    <i class="fa-solid fa-lock"></i> <span>Keine Freischaltung mehr möglich</span>
+                </button>
+            `;
+        }
+
         if (med && med.status === 'matched') {
             if (isMusician) {
                 return `
@@ -34341,16 +34351,19 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             ? window.getActivePlatformMediations()
             : (Array.isArray(window.platformMediations) ? window.platformMediations : []);
         const requests = all.filter(m => m.status === 'requested');
+        const closedRequests = all.filter(m => m.status === 'closed_quota_reached' && m.previousStatus !== 'matched');
         const declined = all.filter(m => m.status === 'declined');
-        const matches = all.filter(m => m.status === 'matched');
+        const matches = all.filter(m => m.status === 'matched' || (m.status === 'closed_quota_reached' && m.previousStatus === 'matched'));
         const unlocked = all.filter(m => m.status === 'unlocked');
 
         const receivedOpenRequests = requests.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
+        const receivedClosedRequests = closedRequests.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
         const receivedDeclinedRequests = declined.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
-        const receivedRequests = [...receivedOpenRequests, ...receivedDeclinedRequests];
+        const receivedRequests = [...receivedOpenRequests, ...receivedClosedRequests, ...receivedDeclinedRequests];
         const sentOpenRequests = requests.filter(m => (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer'));
+        const sentClosedRequests = closedRequests.filter(m => (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer'));
         const sentDeclinedRequests = declined.filter(m => (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer'));
-        const sentRequests = [...sentOpenRequests, ...sentDeclinedRequests];
+        const sentRequests = [...sentOpenRequests, ...sentClosedRequests, ...sentDeclinedRequests];
         const allRequestsCombined = [...receivedRequests, ...sentRequests];
 
         const applyVermittlungenFilter = (list) => {
@@ -34447,6 +34460,17 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 `;
 
                 window.__anfragenCardActionOverride = () => {
+                    const isQuotaClosed = Boolean(
+                        m.status === 'closed_quota_reached' ||
+                        (m.status !== 'unlocked' && isTargetEvent && foundItem && foundItem.autoDispatchStatus === 'completed')
+                    );
+                    if (isQuotaClosed && mode !== 'unlocked') {
+                        return `
+                            <button type="button" disabled onclick="event.stopPropagation();" style="width: 100%; background: #f1f5f9 !important; color: #64748b !important; border: 1.5px solid #cbd5e1 !important; font-weight: 800; padding: 0.78rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.85rem; cursor: not-allowed; opacity: 0.92; box-sizing: border-box;">
+                                <i class="fa-solid fa-lock"></i> <span>Keine Freischaltung mehr möglich</span>
+                            </button>
+                        `;
+                    }
                     const effectiveMode = mode === 'requests'
                         ? (((isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician')) ? 'received' : 'sent')
                         : mode;
@@ -34592,8 +34616,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
         }
         const requestsBadgeCount = receivedOpenRequests.length + ((activeTab === 'requests' && vf.sent) ? 0 : unseenDeclined.length);
-        const matchesBadgeCount = isMusician ? matches.filter(m => m.paymentStatus !== 'paid').length : 0;
-        const contactsBadgeCount = activeTab === 'unlocked' ? 0 : unseenUnlocked.length;
+        const matchesBadgeCount = isMusician ? matches.filter(m => m.status === 'matched' && m.paymentStatus !== 'paid').length : 0;
+        const contactsBadgeCount = unseenUnlocked.length;
         const renderTabRedBadge = (count) => count > 0
             ? `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.74rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);">${count}</span>`
             : '';

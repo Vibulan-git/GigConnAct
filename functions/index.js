@@ -4271,6 +4271,44 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
     const evt = evtDoc.exists ? evtDoc.data() : {};
     const mus = musDoc.exists ? musDoc.data() : {};
 
+    // Harte serverseitige Kontingent-Sperre: Niemals mehr als die maximale Kontaktanzahl freischalten!
+    if (med.status === 'closed_quota_reached') {
+        throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – alle gewünschten Kontakte wurden bereits vermittelt.');
+    }
+    if (med.eventId && (evt.autoDispatchEnabled === true || evt.autoDispatchStatus === 'completed' || med.autoDispatched === true)) {
+        const evtTargetHard = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
+        const evtUnlockedHardSnap = await db.collection('mediations')
+            .where('eventId', '==', med.eventId)
+            .where('status', '==', 'unlocked')
+            .get();
+        if (evt.autoDispatchStatus === 'completed' || evtUnlockedHardSnap.size >= evtTargetHard) {
+            const nowGuard = new Date().toISOString();
+            await medRef.update({
+                status: 'closed_quota_reached',
+                previousStatus: med.status || 'matched',
+                closedReason: 'organizer_quota_reached',
+                closedAt: nowGuard,
+                updatedAt: nowGuard
+            }).catch(() => {});
+            throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – für dieses Event wurden bereits alle gewünschten Kontakte vermittelt.');
+        }
+    }
+    if (med.musicianId && (med.autoDispatchedByMusician === true || mus.autopilotStatus === 'completed')) {
+        const musMaxHard = Number(mus.autopilotMaxUnlocks) || 3;
+        const musUsedHard = Number(mus.autopilotUnlocksUsed) || 0;
+        if (mus.autopilotStatus === 'completed' || musUsedHard >= musMaxHard) {
+            const nowGuard = new Date().toISOString();
+            await medRef.update({
+                status: 'closed_quota_reached',
+                previousStatus: med.status || 'matched',
+                closedReason: 'musician_quota_reached',
+                closedAt: nowGuard,
+                updatedAt: nowGuard
+            }).catch(() => {});
+            throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – für diesen Musiker wurden bereits alle gewünschten Kontakte vermittelt.');
+        }
+    }
+
     const orgContact = await resolveOrganizerContactInfo(db, evt, med.eventCreatorId);
     const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId);
 
@@ -4375,7 +4413,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 const m = { id: d.id, ...d.data() };
                 if (m.status === 'unlocked') {
                     unlockedMeds.push(m);
-                } else if (m.autoDispatched === true && (m.status === 'requested' || m.status === 'matched')) {
+                } else if (m.status === 'requested' || m.status === 'matched') {
                     remainingOpenMeds.push({ ref: d.ref, data: m });
                 }
             });
@@ -4393,12 +4431,13 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 const eventsMarketUrl = `${cleanBase}/#/events`;
                 const unlockedTabUrl = `${cleanBase}/#/vermittlungen?tab=unlocked`;
 
-                // a) Alle übrigen offenen Vermittlungsanfragen schließen & Musiker informieren
+                // a) Alle übrigen offenen Vermittlungsanfragen & Matches schließen & Musiker informieren
                 for (const item of remainingOpenMeds) {
                     const rm = item.data;
                     try {
                         await item.ref.update({
                             status: 'closed_quota_reached',
+                            previousStatus: rm.status || 'requested',
                             closedReason: 'organizer_quota_reached',
                             closedAt: now,
                             updatedAt: now
@@ -4533,6 +4572,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                     try {
                         await item.ref.update({
                             status: 'closed_quota_reached',
+                            previousStatus: rm.status || 'requested',
                             closedReason: 'musician_quota_reached',
                             closedAt: now,
                             updatedAt: now
@@ -5031,23 +5071,23 @@ exports.respondToPlatformInquiry = functions
 
             if (action === 'accept') {
                 // First-come, first-served: Prüfen, ob das maximale Kontakt-Kontingent beim Vermittlungsservice bereits voll ist
-                if (med.autoDispatched === true && med.eventId) {
+                if (med.eventId && (med.autoDispatched === true || evt.autoDispatchEnabled === true || evt.autoDispatchStatus === 'completed')) {
                     const evtTarget = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
                     const evtUnlockedSnap = await db.collection('mediations')
                         .where('eventId', '==', med.eventId)
                         .where('status', '==', 'unlocked')
                         .get();
                     if (evt.autoDispatchStatus === 'completed' || evtUnlockedSnap.size >= evtTarget) {
-                        await medRef.update({ status: 'closed_quota_reached', closedAt: now, updatedAt: now }).catch(() => {});
-                        throw new functions.https.HttpsError('failed-precondition', 'Für dieses Event wurden bereits alle gewünschten Kontakte vermittelt – dieser Vermittlungsservice ist bereits beendet.');
+                        await medRef.update({ status: 'closed_quota_reached', previousStatus: med.status || 'requested', closedAt: now, updatedAt: now }).catch(() => {});
+                        throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – für dieses Event wurden bereits alle gewünschten Kontakte vermittelt.');
                     }
                 }
-                if (med.autoDispatchedByMusician === true && med.musicianId) {
+                if (med.musicianId && (med.autoDispatchedByMusician === true || mus.autopilotStatus === 'completed')) {
                     const musMax = Number(mus.autopilotMaxUnlocks) || 3;
                     const musUsed = Number(mus.autopilotUnlocksUsed) || 0;
                     if (mus.autopilotStatus === 'completed' || musUsed >= musMax) {
-                        await medRef.update({ status: 'closed_quota_reached', closedAt: now, updatedAt: now }).catch(() => {});
-                        throw new functions.https.HttpsError('failed-precondition', 'Für diesen Musiker wurden bereits alle gewünschten Kontakte vermittelt – dieser Vermittlungsservice ist bereits beendet.');
+                        await medRef.update({ status: 'closed_quota_reached', previousStatus: med.status || 'requested', closedAt: now, updatedAt: now }).catch(() => {});
+                        throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – für diesen Musiker wurden bereits alle gewünschten Kontakte vermittelt.');
                     }
                 }
 
@@ -5320,15 +5360,15 @@ exports.createMediationCheckoutSession = functions
             }
 
             // First-come, first-served: Prüfen, ob das maximale Kontakt-Kontingent beim Vermittlungsservice bereits erreicht wurde
-            if (med.autoDispatched === true && med.eventId) {
+            if (med.eventId && (med.autoDispatched === true || evt.autoDispatchEnabled === true || evt.autoDispatchStatus === 'completed')) {
                 const evtTarget = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
                 const evtUnlockedSnap = await db.collection('mediations')
                     .where('eventId', '==', med.eventId)
                     .where('status', '==', 'unlocked')
                     .get();
                 if (evt.autoDispatchStatus === 'completed' || evtUnlockedSnap.size >= evtTarget) {
-                    await medRef.update({ status: 'closed_quota_reached', closedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }).catch(() => {});
-                    throw new functions.https.HttpsError('failed-precondition', 'Für dieses Event wurden bereits alle gewünschten Kontakte vermittelt – eine Freischaltung ist leider nicht mehr möglich.');
+                    await medRef.update({ status: 'closed_quota_reached', previousStatus: med.status || 'matched', closedAt: new Date().toISOString(), updatedAt: new Date().toISOString() }).catch(() => {});
+                    throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – für dieses Event wurden bereits alle gewünschten Kontakte vermittelt.');
                 }
             }
 
