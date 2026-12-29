@@ -19424,7 +19424,7 @@ window.openCreateOrDuplicateModal = function(roleType) {
                         <i class="fa-solid fa-plus"></i>
                     </div>
                     <div style="flex: 1; min-width: 0;">
-                        <div style="font-weight: 800; font-size: 0.95rem;">Neu &amp; leer starten</div>
+                        <div style="font-weight: 800; font-size: 0.95rem;">${isMusician ? 'Neues Profil' : 'Neues Event'}</div>
                         <div style="font-size: 0.78rem; opacity: 0.9; margin-top: 2px;">${isMusician ? 'Neues Musiker-Profil von Grund auf anlegen' : 'Neues Event von Grund auf erstellen'}</div>
                     </div>
                     <i class="fa-solid fa-chevron-right" style="opacity: 0.85; font-size: 0.85rem;"></i>
