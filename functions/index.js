@@ -5045,7 +5045,8 @@ exports.respondToPlatformInquiry = functions
             }
             const med = medDoc.data();
 
-            if (med.status !== 'requested') {
+            const isMatchedUnlockDecline = med.status === 'matched' && action === 'decline';
+            if (med.status !== 'requested' && !isMatchedUnlockDecline) {
                 throw new functions.https.HttpsError('failed-precondition', 'Diese Anfrage wurde bereits bearbeitet.');
             }
 
@@ -5059,8 +5060,8 @@ exports.respondToPlatformInquiry = functions
             const isEventOwner = med.eventCreatorId === uid || evt.creatorId === uid || (userEmail && (evt.email === userEmail || evt.clientEmail === userEmail));
             const isMusicianOwner = med.musicianCreatorId === uid || mus.creatorId === uid || (userEmail && mus.email === userEmail);
 
-            // Nur die Empfängerseite darf akzeptieren/ablehnen
-            const canRespond = isAdmin || (med.initiatedBy === 'musician' ? isEventOwner : isMusicianOwner);
+            // Nur die Empfängerseite darf akzeptieren/ablehnen (bei Match-Freischaltung der beteiligte Musiker)
+            const canRespond = isAdmin || (isMatchedUnlockDecline ? isMusicianOwner : (med.initiatedBy === 'musician' ? isEventOwner : isMusicianOwner));
             if (!canRespond) {
                 throw new functions.https.HttpsError('permission-denied', 'Du bist nicht berechtigt, auf diese Anfrage zu antworten.');
             }
@@ -5206,6 +5207,110 @@ exports.respondToPlatformInquiry = functions
 
                 return { success: true, status: 'matched' };
             } else {
+                if (isMatchedUnlockDecline) {
+                    await medRef.update({
+                        status: 'declined',
+                        declinedStage: 'matched_unlock',
+                        declinedBy: uid,
+                        declinedAt: now,
+                        updatedAt: now
+                    });
+
+                    const evtTitleSafe = med.eventName || evt.name || 'Event';
+                    const declineSourceLabel = (med.autoDispatched || med.autoDispatchedByMusician) ? 'Vermittlungsservice' : 'Direkte Anfrage';
+                    const gigMarketUrl = `${cleanBaseUrl}/#/events`;
+                    const actMarketUrl = `${cleanBaseUrl}/#/musicians`;
+                    const vermUrl = `${cleanBaseUrl}/#/vermittlungen`;
+
+                    // 1. Bestätigungsmail an den Absager (Musiker)
+                    if (musContact.email) {
+                        await sendEmail({
+                            to: musContact.email,
+                            subject: `Bestätigung: Freischaltung für „${evtTitleSafe}“ abgelehnt`,
+                            eventId: med.eventId,
+                            musicianId: med.musicianId,
+                            html: `
+                                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                        <tr><td style="height: 5px; background-color: #7c3aed;"></td></tr>
+                                        <tr>
+                                            <td style="padding: 28px 28px 24px;">
+                                                <div style="text-align: center; margin-bottom: 16px;">
+                                                    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                                </div>
+                                                <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">Freischaltung abgelehnt</h2>
+                                                <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${musContact.name},</p>
+                                                <p style="margin: 0 0 14px; font-size: 15px; line-height: 1.6; color: #334155;">hiermit bestätigen wir, dass du die Kontaktfreischaltung für das Event <strong>„${evtTitleSafe}“</strong> abgelehnt hast. Es fallen keine Kosten für dich an und der Veranstalter wurde entsprechend informiert.</p>
+                                                <div style="text-align: center; margin-top: 20px;">
+                                                    <a href="${gigMarketUrl}" style="background-color: #7c3aed; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Weitere Events entdecken</a>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr><td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</td></tr>
+                                    </table>
+                                </div>
+                            `
+                        });
+                    }
+
+                    // 2. Info-Mail an die andere Partei (Veranstalter)
+                    if (orgContact.email) {
+                        await sendEmail({
+                            to: orgContact.email,
+                            subject: `Update zu deinem Match für „${evtTitleSafe}“`,
+                            eventId: med.eventId,
+                            musicianId: med.musicianId,
+                            html: `
+                                <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; padding: 20px 12px; background-color: #f8fafc; color: #1e293b;">
+                                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width: 560px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden;">
+                                        <tr><td style="height: 5px; background-color: #2563eb;"></td></tr>
+                                        <tr>
+                                            <td style="padding: 28px 28px 24px;">
+                                                <div style="text-align: center; margin-bottom: 16px;">
+                                                    <img src="https://gigconnact.de/discoball.png" alt="GigConnAct" style="width: 52px; height: 52px; object-fit: contain;">
+                                                </div>
+                                                <h2 style="margin: 0 0 12px; font-size: 20px; color: #0f172a; text-align: center;">Freischaltung abgelehnt</h2>
+                                                <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${orgContact.name},</p>
+                                                <p style="margin: 0 0 22px; font-size: 15px; line-height: 1.6; color: #334155;"><strong>${musContact.actName}</strong> hat sich gegen eine Freischaltung der Kontaktdaten für dein Event <strong>„${evtTitleSafe}“</strong> entschieden. Schau gerne weiter auf dem Act-Markt vorbei oder prüfe deinen Vermittlungsservice!</p>
+                                                <div style="text-align: center;">
+                                                    <div style="margin-bottom: 10px;">
+                                                        <a href="${actMarketUrl}" style="background-color: #2563eb; color: #ffffff; padding: 13px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zum Act-Markt</a>
+                                                    </div>
+                                                    <div>
+                                                        <a href="${vermUrl}" style="background-color: #eff6ff; color: #1d4ed8; border: 1.5px solid #93c5fd; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block; width: 290px; max-width: 100%; box-sizing: border-box; text-align: center;">Zu den Vermittlungen</a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr><td style="padding: 14px 24px 18px; border-top: 1px solid #f1f5f9; text-align: center; font-size: 12px; color: #94a3b8;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</td></tr>
+                                    </table>
+                                </div>
+                            `
+                        });
+                    }
+
+                    // 3. Admin-Info an info@gigconnact.de
+                    await sendEmail({
+                        to: 'info@gigconnact.de',
+                        skipMirror: true,
+                        subject: `[FREISCHALTUNG ABGELEHNT – ${declineSourceLabel.toUpperCase()}] ${musContact.actName} ↔ ${evtTitleSafe}`,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
+                                <h2 style="color: #dc2626; margin-top: 0;">Kontaktfreischaltung nach Match abgelehnt ❌</h2>
+                                <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+                                    <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b; width: 170px;"><strong>Herkunft:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;"><strong>${declineSourceLabel}</strong></td></tr>
+                                    <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Abgelehnt von (Musiker):</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${musContact.actName} (${musContact.email || '—'})</td></tr>
+                                    <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Veranstalter:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${orgContact.name} (${orgContact.email || '—'})</td></tr>
+                                    <tr><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0; color: #64748b;"><strong>Event:</strong></td><td style="padding: 8px 0; border-bottom: 1px solid #e2e8f0;">${evtTitleSafe}${med.eventDate ? ` (${med.eventDate})` : ''}</td></tr>
+                                    <tr><td style="padding: 8px 0; color: #64748b;"><strong>Mediation ID:</strong></td><td style="padding: 8px 0;">${mediationId}</td></tr>
+                                </table>
+                            </div>
+                        `
+                    });
+
+                    return { success: true, status: 'declined' };
+                }
+
                 await medRef.update({
                     status: 'declined',
                     declinedAt: now,

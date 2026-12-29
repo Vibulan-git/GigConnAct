@@ -34511,9 +34511,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     if (mode === 'matches') {
                         if (isMusician) {
                             return `
-                                <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #422006 !important; border: 1.5px solid #ca8a04 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
-                                    <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
-                                </button>
+                                <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
+                                    <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #422006 !important; border: 1.5px solid #ca8a04 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
+                                        <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
+                                    </button>
+                                    <button type="button" class="btn" onclick="event.stopPropagation(); window.declineMatchedUnlockUI('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: rgba(239, 68, 68, 0.08) !important; color: #dc2626 !important; border: 1.5px solid rgba(239, 68, 68, 0.3) !important; padding: 0.72rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                                        <i class="fa-solid fa-xmark"></i> <span>Freischaltung ablehnen</span>
+                                    </button>
+                                </div>
                             `;
                         }
                         return `
@@ -34715,6 +34720,52 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             }
             if (typeof window.openCreateOrDuplicateModal === 'function') window.openCreateOrDuplicateModal('event');
             else if (typeof showEventModal === 'function') showEventModal(null);
+        }
+    };
+
+    window.declineMatchedUnlockUI = async function(mediationId, btnEl) {
+        if (!mediationId) return;
+        const ok = confirm('Möchtest du die Kontaktfreischaltung für dieses Match wirklich ablehnen? Es fallen keine Kosten an und der Veranstalter wird informiert.');
+        if (!ok) return;
+        const origHtml = btnEl ? btnEl.innerHTML : '';
+        if (btnEl) {
+            btnEl.disabled = true;
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Wird abgelehnt...</span>';
+        }
+        try {
+            const respondFn = firebase.app().functions('europe-west3').httpsCallable('respondToPlatformInquiry');
+            await respondFn({
+                mediationId,
+                action: 'decline',
+                baseUrl: window.location.origin
+            });
+            if (Array.isArray(window.platformMediations)) {
+                const localMed = window.platformMediations.find(x => x && x.id === mediationId);
+                if (localMed) {
+                    localMed.status = 'declined';
+                    localMed.declinedStage = 'matched_unlock';
+                }
+            }
+            if (typeof showToast === 'function') {
+                showToast({
+                    title: 'Freischaltung abgelehnt',
+                    message: 'Du erhältst eine Bestätigung per E-Mail und der Veranstalter wurde informiert.'
+                });
+            }
+            if (typeof window.updateBottomBar === 'function') window.updateBottomBar();
+            const main = document.getElementById('app-main');
+            if (main && (window.location.hash || '').startsWith('#/vermittlungen') && typeof window.renderVermittlungenPage === 'function') {
+                window.renderVermittlungenPage(main, true);
+            }
+        } catch (err) {
+            console.error('declineMatchedUnlockUI error:', err);
+            if (btnEl) {
+                btnEl.disabled = false;
+                btnEl.innerHTML = origHtml;
+            }
+            if (typeof showToast === 'function') {
+                showToast({ title: 'Fehler', message: err.message || 'Freischaltung konnte nicht abgelehnt werden.' });
+            }
         }
     };
 
