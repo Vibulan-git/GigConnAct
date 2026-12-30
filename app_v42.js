@@ -10164,6 +10164,7 @@ function renderMarket(container, type, onNavigate) {
                                 <i class="fa-solid fa-arrow-down-wide-short" style="pointer-events: none;"></i>
                                 <select id="sort-select" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none; margin: 0; z-index: 5;">
                                     <option value="match">Score absteigend</option>
+                                    <option value="favorites">Favoriten zuerst</option>
                                     <option value="newest">Neueste zuerst</option>
                                     <option value="price">Günstig zuerst</option>
                                     <option value="distance">Nächste zuerst</option>
@@ -11391,6 +11392,13 @@ function renderMarket(container, type, onNavigate) {
             const sortVal = sortSelect?.value || 'match';
             if (sortVal === 'match') {
                 list.sort((a, b) => (b.matchScore !== undefined ? b.matchScore : 95) - (a.matchScore !== undefined ? a.matchScore : 95));
+            } else if (sortVal === 'favorites') {
+                list.sort((a, b) => {
+                    const favA = (state && typeof state.isFavorite === 'function' && state.isFavorite(a.id)) ? 1 : 0;
+                    const favB = (state && typeof state.isFavorite === 'function' && state.isFavorite(b.id)) ? 1 : 0;
+                    if (favB !== favA) return favB - favA;
+                    return (b.matchScore !== undefined ? b.matchScore : 95) - (a.matchScore !== undefined ? a.matchScore : 95);
+                });
             } else if (sortVal === 'newest') {
                 list.sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0));
             } else if (sortVal === 'price') {
@@ -13083,7 +13091,7 @@ window.toggleFavorite = function(id) {
         const itemTerm = isAct ? "Dieser Act" : "Dieser Gig";
         showToast({
             title: isFav ? "Favorit hinzugefügt!" : "Favorit entfernt",
-            message: isFav ? `${itemTerm} wurde in deinen Favoriten gespeichert.` : `${itemTerm} wurde aus deinen Favoriten entfernt.`
+            message: isFav ? `${itemTerm} wurde gespeichert. Über Sortierung „Favoriten zuerst“ kannst du Favoriten jederzeit oben anzeigen.` : `${itemTerm} wurde aus deinen Favoriten entfernt.`
         });
 
         // 1. In-place update for heart icons in the DOM across cards and detail modals
@@ -24249,7 +24257,7 @@ function navigate(page) {
                 showModal('auth');
             } else {
                 const isMus = state.currentUser.role === 'musician';
-                window.location.hash = isMus ? '#/events?fav=true' : '#/musicians?fav=true';
+                window.location.hash = isMus ? '#/events' : '#/musicians';
             }
             break;
         case 'matches':
@@ -24513,15 +24521,7 @@ window.updateBottomBar = function() {
                         <span class="bottom-bar-label">${marketTitle}</span>
                     </button>
 
-                    <!-- 2. Favoriten (Herz) -->
-                    <button class="bottom-bar-item tab-favorites ${isFavActive ? 'active' : ''}" id="bottom-bar-tab-favorites" aria-label="Favoriten" title="Favoriten">
-                        <div class="bottom-bar-icon-wrapper">
-                            <i class="fa-solid fa-heart"></i>
-                        </div>
-                        <span class="bottom-bar-label">Favoriten</span>
-                    </button>
-
-                    <!-- 3. Kontakte (Anfragen, Matches & Kontakt) -->
+                    <!-- 2. Kontakte (Anfragen, Matches & Kontakt) -->
                     <button class="bottom-bar-item tab-vermittlungen ${themeClass} ${isAnfragenActive ? 'active' : ''}" id="bottom-bar-tab-anfragen" aria-label="Kontakte" title="Kontakte">
                         <div class="bottom-bar-icon-wrapper">
                             <i class="fa-solid fa-paper-plane"></i>
