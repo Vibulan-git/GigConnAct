@@ -12688,6 +12688,7 @@ html, body {
 #market-filters-wrapper.market-filter-card {
     background: #ffffff !important;
     border: 1px solid #e2e8f0 !important;
+    border-top: none !important;
     border-radius: 18px !important;
     box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05) !important;
     padding: 0 !important;
@@ -12696,23 +12697,39 @@ html, body {
 }
 
 #market-filters-wrapper .filter-header-sticky,
-.theme-musician #market-filters-wrapper .filter-header-sticky,
+.theme-musician #market-filters-wrapper .filter-header-sticky {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: none !important;
+    border-top: 4px solid #7c3aed !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
+    border-radius: 18px 18px 0 0 !important;
+    padding: 0.85rem 1.05rem !important;
+    margin: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    top: 0 !important;
+    box-shadow: none !important;
+}
+
 .theme-organizer #market-filters-wrapper .filter-header-sticky {
     background: #ffffff !important;
     color: #0f172a !important;
     border: none !important;
-    border-bottom: 1px solid #f1f5f9 !important;
-    border-radius: 0 !important;
-    padding: 0.9rem 1.05rem !important;
+    border-top: 4px solid #2563eb !important;
+    border-bottom: 1.5px solid #e2e8f0 !important;
+    border-radius: 18px 18px 0 0 !important;
+    padding: 0.85rem 1.05rem !important;
     margin: 0 !important;
     width: 100% !important;
+    box-sizing: border-box !important;
     top: 0 !important;
     box-shadow: none !important;
 }
 
 #market-filters-wrapper .filter-header-title {
     color: #0f172a !important;
-    font-size: 0.98rem !important;
+    font-size: 1.02rem !important;
 }
 
 #market-filters-wrapper #desktop-filter-icon {
@@ -12726,10 +12743,10 @@ html, body {
 #market-filters-wrapper .market-sort-container-round,
 #market-filters-wrapper .btn-reset-round,
 #market-filters-wrapper .btn-close-filters-m {
-    width: 36px !important;
-    height: 36px !important;
-    min-width: 36px !important;
-    min-height: 36px !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 50% !important;

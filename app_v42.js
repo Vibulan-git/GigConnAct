@@ -10150,15 +10150,15 @@ function renderMarket(container, type, onNavigate) {
                 
                 <!-- Left Sidebar Filters (Responsive Wrapper) -->
                 <div id="market-filters-wrapper" class="market-filter-card" style="${showOnlyFavorites ? 'display: none !important;' : ''}">
-                                        <div class="filter-header-sticky" style="display: flex; align-items: center; position: sticky !important; top: 0.5rem !important; z-index: 50 !important; width: calc(100% - 1.2rem) !important;">
+                                        <div class="filter-header-sticky" style="display: flex; align-items: center; position: sticky; top: 0; z-index: 50; width: 100%; box-sizing: border-box;">
                         <!-- Left: Title -->
-                        <span class="filter-header-title" style="flex: 0 0 auto; margin-right: auto; text-align: left; font-family: var(--font-heading); font-weight: 900; font-size: 1.1rem; letter-spacing: -0.3px; display: flex; align-items: center; gap: 0.45rem;">
+                        <span class="filter-header-title" style="flex: 0 0 auto; margin-right: auto; text-align: left; font-family: var(--font-heading); font-weight: 900; font-size: 1.05rem; letter-spacing: -0.3px; display: flex; align-items: center; gap: 0.45rem;">
                             <i class="fa-solid fa-filter" id="desktop-filter-icon" style="transition: color 0.3s ease;"></i> Filter
                             <span id="desktop-filter-count-badge" class="desktop-filter-count-badge" style="display: none;">0</span>
                         </span>
                         
                         <!-- Right group: Sort and Reset next to Checkmark -->
-                        <div class="filter-header-controls" style="display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end; flex: 0 0 auto; margin-left: auto; margin-right: 0.5rem;">
+                        <div class="filter-header-controls" style="display: flex; align-items: center; gap: 0.4rem; justify-content: flex-end; flex: 0 0 auto; margin-left: auto; margin-right: 0.4rem;">
                             <!-- 2. Sortierung inside Filter Sidebar Header -->
                             <div class="market-sort-container-round" title="Sortieren" style="display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; position: relative; margin: 0; cursor: pointer; transition: all 0.2s;">
                                 <i class="fa-solid fa-arrow-down-wide-short" style="pointer-events: none;"></i>
