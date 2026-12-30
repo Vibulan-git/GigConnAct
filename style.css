@@ -12626,13 +12626,281 @@ html, body {
 
     .profile-desktop-grid {
         display: grid;
-        grid-template-columns: 420px minmax(0, 1fr);
+        grid-template-columns: 440px minmax(0, 1fr);
         gap: 1.5rem;
         align-items: start;
     }
 
+    .profile-left-col .profile-section-card {
+        padding: 1.15rem 1.05rem !important;
+    }
+
+    .profile-left-col .market-tile-card {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
     .profile-right-col .profile-section-card {
         margin-bottom: 0 !important;
+    }
+}
+
+/* ============================================================================
+   DESKTOP TOP NAVIGATION (>= 1024px) & MODERN STICKY FILTER SIDEBAR
+   ============================================================================ */
+.floating-filter-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.25);
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 900;
+    line-height: 1;
+}
+
+.desktop-filter-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: #7c3aed;
+    color: #ffffff;
+    font-size: 0.7rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.theme-organizer .desktop-filter-count-badge {
+    background: #2563eb;
+}
+
+/* Modern Filter Panel Styling (Desktop Sidebar + Mobile Bottom-Sheet) */
+#market-filters-wrapper.market-filter-card {
+    background: #ffffff !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05) !important;
+    padding: 0 !important;
+    overflow: hidden;
+}
+
+#market-filters-wrapper .filter-header-sticky {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-radius: 0 !important;
+    padding: 0.9rem 1.05rem !important;
+    margin: 0 !important;
+    width: 100% !important;
+    top: 0 !important;
+    box-shadow: none !important;
+}
+
+#market-filters-wrapper .filter-header-title {
+    color: #0f172a !important;
+    font-size: 0.98rem !important;
+}
+
+#market-filters-wrapper #desktop-filter-icon {
+    color: #7c3aed !important;
+}
+
+.theme-organizer #market-filters-wrapper #desktop-filter-icon {
+    color: #2563eb !important;
+}
+
+#market-filters-wrapper .market-sort-container-round,
+#market-filters-wrapper .btn-reset-round,
+#market-filters-wrapper .btn-close-filters-m {
+    width: 34px !important;
+    height: 34px !important;
+    background: #f1f5f9 !important;
+    border: 1px solid #e2e8f0 !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+}
+
+#market-filters-wrapper .market-sort-container-round i,
+#market-filters-wrapper .btn-reset-round i,
+#market-filters-wrapper .btn-close-filters-m i {
+    color: #334155 !important;
+    font-size: 0.92rem !important;
+}
+
+#market-filters-wrapper .modern-filter-accordion {
+    background: transparent !important;
+    border: none !important;
+    border-bottom: 1px solid #f1f5f9 !important;
+    border-radius: 0 !important;
+    padding: 0.78rem 0 !important;
+    margin: 0 !important;
+}
+
+#market-filters-wrapper .modern-filter-accordion:last-child {
+    border-bottom: none !important;
+}
+
+#market-filters-wrapper .modern-filter-acc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--font-heading);
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: #0f172a;
+    text-align: left;
+}
+
+#market-filters-wrapper .modern-filter-acc-header i {
+    font-size: 0.72rem;
+    color: #94a3b8;
+    transition: transform 0.2s ease;
+}
+
+#market-filters-wrapper .modern-filter-accordion.is-collapsed .modern-filter-acc-header i {
+    transform: rotate(-90deg);
+}
+
+#market-filters-wrapper .modern-filter-acc-body {
+    margin-top: 0.6rem;
+}
+
+#market-filters-wrapper .modern-filter-accordion.is-collapsed .modern-filter-acc-body {
+    display: none;
+}
+
+#market-filters-wrapper .checkbox-tag-pill {
+    border-radius: 999px !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    padding: 0.32rem 0.68rem !important;
+    border: 1.5px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #475569 !important;
+    transition: all 0.15s ease !important;
+}
+
+.theme-musician #market-filters-wrapper .checkbox-tag-pill:has(input:checked) {
+    background: #7c3aed !important;
+    border-color: #7c3aed !important;
+    color: #ffffff !important;
+}
+
+.theme-organizer #market-filters-wrapper .checkbox-tag-pill:has(input:checked) {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+}
+
+/* Desktop (>= 1024px): Tabs oben in der Navbar + Filter durchgehend links sticky */
+@media (min-width: 1024px) {
+    #app-bottom-bar.app-bottom-bar {
+        position: fixed !important;
+        top: 0 !important;
+        bottom: auto !important;
+        left: 50% !important;
+        right: auto !important;
+        transform: translateX(-50%) !important;
+        width: auto !important;
+        max-width: 620px !important;
+        height: 64px !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        z-index: 1060 !important;
+        pointer-events: auto !important;
+    }
+
+    #app-bottom-bar .bottom-bar-nav,
+    #app-bottom-bar .bottom-bar-content {
+        height: 64px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 0.35rem !important;
+        padding: 0 !important;
+        background: transparent !important;
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    #app-bottom-bar .bottom-bar-item {
+        flex-direction: row !important;
+        gap: 0.42rem !important;
+        padding: 0.48rem 0.82rem !important;
+        border-radius: 10px !important;
+        height: auto !important;
+        min-width: auto !important;
+        white-space: nowrap !important;
+    }
+
+    #app-bottom-bar .bottom-bar-item.active {
+        background: rgba(124, 58, 237, 0.1) !important;
+    }
+
+    body.theme-organizer #app-bottom-bar .bottom-bar-item.active {
+        background: rgba(37, 99, 235, 0.1) !important;
+    }
+
+    #app-bottom-bar .bottom-bar-item.active::after {
+        display: none !important;
+    }
+
+    #app-bottom-bar .bottom-bar-label {
+        font-size: 0.84rem !important;
+        font-weight: 700 !important;
+    }
+
+    #app-bottom-bar .bottom-bar-icon-wrapper i {
+        font-size: 0.95rem !important;
+    }
+
+    body.has-bottom-bar {
+        padding-bottom: 0 !important;
+    }
+
+    /* Sticky Left Filter Sidebar on Desktop Market */
+    .market-page:not(.favorites-mode) .market-layout-container:not(.no-filters) {
+        grid-template-columns: 290px minmax(0, 1fr) !important;
+        gap: 1.5rem !important;
+        align-items: start !important;
+    }
+
+    .market-page:not(.favorites-mode) #market-filters-wrapper {
+        position: sticky !important;
+        top: 82px !important;
+        left: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        transform: none !important;
+        display: block !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        width: 290px !important;
+        max-width: 290px !important;
+        max-height: calc(100vh - 102px) !important;
+        overflow-y: auto !important;
+        z-index: 20 !important;
+    }
+
+    .market-page:not(.favorites-mode) #btn-floating-market-filter,
+    .market-page:not(.favorites-mode) #btn-close-filters-top,
+    .market-page:not(.favorites-mode) .filter-header-close-wrapper {
+        display: none !important;
     }
 }
 

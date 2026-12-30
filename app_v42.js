@@ -9861,13 +9861,50 @@ function renderMarket(container, type, onNavigate) {
 
         const floatingToggleBtn = container.querySelector('#btn-floating-market-filter');
         const floatingDot = container.querySelector('#floating-filter-active-dot');
+        const floatingCountBadge = container.querySelector('#floating-filter-count-badge');
+        const desktopCountBadge = container.querySelector('#desktop-filter-count-badge');
+
+        // Anzahl aktiver Filter-Kriterien berechnen
+        let activeCount = 0;
+        try {
+            const kw = (container.querySelector('#filter-keyword')?.value || '').trim();
+            if (kw) activeCount++;
+            const loc = (container.querySelector('#filter-location')?.value || '').trim();
+            if (loc) activeCount++;
+            const rad = parseInt(container.querySelector('#input-filter-radius')?.value || '500', 10);
+            if (!Number.isNaN(rad) && rad < 500) activeCount++;
+            if (Array.isArray(selectedFilterDates) && selectedFilterDates.length > 0) activeCount++;
+            const tagGrids = container.querySelectorAll('#market-filters-wrapper .checkbox-tag-grid');
+            tagGrids.forEach(grid => {
+                const total = grid.querySelectorAll('input[type="checkbox"]').length;
+                const checked = grid.querySelectorAll('input[type="checkbox"]:checked').length;
+                if (total > 0 && checked > 0 && checked < total) activeCount++;
+            });
+        } catch (_) {}
+
         if (floatingToggleBtn) {
             if (isActive) {
                 floatingToggleBtn.classList.add('has-active-filters');
-                if (floatingDot) floatingDot.style.display = 'inline-block';
+                if (floatingDot) floatingDot.style.display = activeCount > 0 ? 'none' : 'inline-block';
             } else {
                 floatingToggleBtn.classList.remove('has-active-filters');
                 if (floatingDot) floatingDot.style.display = 'none';
+            }
+        }
+        if (floatingCountBadge) {
+            if (activeCount > 0) {
+                floatingCountBadge.textContent = String(activeCount);
+                floatingCountBadge.style.display = 'inline-flex';
+            } else {
+                floatingCountBadge.style.display = 'none';
+            }
+        }
+        if (desktopCountBadge) {
+            if (activeCount > 0) {
+                desktopCountBadge.textContent = String(activeCount);
+                desktopCountBadge.style.display = 'inline-flex';
+            } else {
+                desktopCountBadge.style.display = 'none';
             }
         }
     }
@@ -10115,8 +10152,9 @@ function renderMarket(container, type, onNavigate) {
                 <div id="market-filters-wrapper" class="market-filter-card" style="${showOnlyFavorites ? 'display: none !important;' : ''}">
                                         <div class="filter-header-sticky" style="display: flex; align-items: center; position: sticky !important; top: 0.5rem !important; z-index: 50 !important; width: calc(100% - 1.2rem) !important;">
                         <!-- Left: Title -->
-                        <span class="filter-header-title" style="flex: 0 0 auto; margin-right: auto; text-align: left; font-family: var(--font-heading); font-weight: 900; font-size: 1.1rem; letter-spacing: -0.3px; display: flex; align-items: center; gap: 0.4rem;">
+                        <span class="filter-header-title" style="flex: 0 0 auto; margin-right: auto; text-align: left; font-family: var(--font-heading); font-weight: 900; font-size: 1.1rem; letter-spacing: -0.3px; display: flex; align-items: center; gap: 0.45rem;">
                             <i class="fa-solid fa-filter" id="desktop-filter-icon" style="transition: color 0.3s ease;"></i> Filter
+                            <span id="desktop-filter-count-badge" class="desktop-filter-count-badge" style="display: none;">0</span>
                         </span>
                         
                         <!-- Right group: Sort and Reset next to Checkmark -->
@@ -10537,6 +10575,7 @@ function renderMarket(container, type, onNavigate) {
             <button class="market-floating-filter-pill ${isOrganizerTheme ? 'theme-organizer' : 'theme-musician'}" id="btn-floating-market-filter" title="Filter & Suche öffnen">
                 <i class="fa-solid fa-sliders floating-filter-icon"></i>
                 <span class="floating-filter-text">Filter</span>
+                <span class="floating-filter-count-badge" id="floating-filter-count-badge" style="display: none;">0</span>
                 <span class="floating-filter-dot" id="floating-filter-active-dot" style="display: none;"></span>
             </button>
             ` : ''}
@@ -10548,6 +10587,53 @@ function renderMarket(container, type, onNavigate) {
     const filterWrapper = container.querySelector('#market-filters-wrapper');
     const overlay = container.querySelector('#market-filters-overlay');
     const floatingFilterBtn = container.querySelector('#btn-floating-market-filter');
+
+    // Moderne Akkordeon-Sektionen für die Filter-Leiste (erste 3 offen, Rest sauber eingeklappt)
+    if (filterWrapper) {
+        try {
+            const innerStack = filterWrapper.querySelector(':scope > div:not(.filter-header-sticky)');
+            if (innerStack) {
+                innerStack.style.gap = '0';
+                innerStack.style.padding = '0.25rem 1.05rem 1rem';
+                const sections = Array.from(innerStack.children).filter(el => el.tagName === 'DIV');
+                sections.forEach((sec, idx) => {
+                    const directLabel = sec.querySelector(':scope > label') || sec.querySelector(':scope > .slider-value-display > label');
+                    if (!directLabel) return;
+                    const titleText = directLabel.textContent.trim();
+                    if (!titleText) return;
+
+                    sec.classList.add('modern-filter-accordion');
+                    if (idx >= 3) {
+                        sec.classList.add('is-collapsed');
+                    }
+
+                    const bodyWrap = document.createElement('div');
+                    bodyWrap.className = 'modern-filter-acc-body';
+                    const toMove = Array.from(sec.childNodes);
+                    toMove.forEach(node => {
+                        if (node === directLabel) return;
+                        bodyWrap.appendChild(node);
+                    });
+                    if (directLabel.parentElement === sec) {
+                        directLabel.remove();
+                    }
+
+                    const headerBtn = document.createElement('button');
+                    headerBtn.type = 'button';
+                    headerBtn.className = 'modern-filter-acc-header';
+                    headerBtn.innerHTML = `<span>${titleText}</span><i class="fa-solid fa-chevron-down"></i>`;
+                    headerBtn.addEventListener('click', () => {
+                        sec.classList.toggle('is-collapsed');
+                    });
+
+                    sec.prepend(headerBtn);
+                    sec.appendChild(bodyWrap);
+                });
+            }
+        } catch (accErr) {
+            console.warn('[ModernFilterAccordions] warning:', accErr);
+        }
+    }
 
     if (floatingFilterBtn) {
         floatingFilterBtn.addEventListener('click', function(e) {
