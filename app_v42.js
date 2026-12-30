@@ -1,7 +1,9 @@
-// Firebase Configuration
+// Firebase Configuration (Same-Origin authDomain auf Firebase Hosting verhindert 'missing initial state' auf iOS/Safari/Chrome)
+const _gcaHost = (typeof window !== 'undefined' && window.location && window.location.hostname) ? window.location.hostname : '';
+const _isSameOriginAuthHost = ['gigconnact.de', 'www.gigconnact.de', 'gigconnact.web.app', 'gigconnact.firebaseapp.com'].includes(_gcaHost);
 const firebaseConfig = {
     apiKey: "AIzaSyCuGm5JDhKwFILPrgxz3iQftTBUFGpb8qo",
-    authDomain: "gigconnact.firebaseapp.com",
+    authDomain: _isSameOriginAuthHost ? _gcaHost : "gigconnact.firebaseapp.com",
     projectId: "gigconnact",
     storageBucket: "gigconnact.firebasestorage.app",
     messagingSenderId: "539302141767",
