@@ -24454,7 +24454,7 @@ window.updateBottomBar = function() {
                         <div class="bottom-bar-icon-wrapper">
                             <i class="${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'fa-solid fa-shield-halved' : 'fa-regular fa-circle-user') : 'fa-solid fa-right-to-bracket'}"></i>
                         </div>
-                        <span class="bottom-bar-label">${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'Admin' : (isMusician ? 'Profil' : 'Events')) : 'Anmelden'}</span>
+                        <span class="bottom-bar-label">${isLoggedIn ? ((typeof window.isCurrentUserAdmin === 'function' && window.isCurrentUserAdmin()) ? 'Admin' : (isMusician ? 'Profil' : 'Event')) : 'Anmelden'}</span>
                     </button>
                 </div>
             </div>

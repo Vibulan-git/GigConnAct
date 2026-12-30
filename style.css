@@ -12606,6 +12606,12 @@ html, body {
     box-sizing: border-box;
 }
 
+@media (max-width: 900px) {
+    .profile-content-wrapper {
+        margin-top: 2.35rem !important;
+    }
+}
+
 @media (min-width: 960px) {
     .profile-desktop-grid {
         display: grid;
