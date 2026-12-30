@@ -6292,14 +6292,83 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
     const now = new Date().toISOString();
 
     // 1. Bereits kontaktierte Musiker für dieses Event ermitteln (niemals doppelt anfragen)
+    //    UND bereits bestehende offene eingehende Musiker-Anfragen (Score > 70 %) sofort automatisch annehmen!
     const existingMedsSnap = await db.collection('mediations')
         .where('eventId', '==', eventId)
         .get();
     const alreadyContactedMusicianIds = new Set();
+    const openIncomingFromMusicians = [];
     existingMedsSnap.forEach(doc => {
-        const m = doc.data();
+        const m = { id: doc.id, ...doc.data() };
         if (m && m.musicianId) alreadyContactedMusicianIds.add(m.musicianId);
+        if (m && m.status === 'requested' && m.initiatedBy === 'musician' && m.musicianId) {
+            openIncomingFromMusicians.push({ ref: doc.ref, data: m });
+        }
     });
+
+    // 1b. Bestehende offene eingehende Top-Fit-Anfragen (> 70 %) automatisch annehmen
+    for (const inc of openIncomingFromMusicians) {
+        try {
+            const freshEvtIncSnap = await db.collection('events').doc(eventId).get();
+            const freshEvtInc = freshEvtIncSnap.exists ? { id: eventId, ...freshEvtIncSnap.data() } : eventRecord;
+            if (!await hasActiveOrganizerAutoDispatchCredit(db, eventId, freshEvtInc)) {
+                break;
+            }
+            const incMusSnap = await db.collection('musicians').doc(inc.data.musicianId).get();
+            if (!incMusSnap.exists) continue;
+            const incMus = { id: inc.data.musicianId, ...incMusSnap.data() };
+            if (!isMusicianActive(incMus)) continue;
+
+            const incScore = calculateMatch(incMus, freshEvtInc, 'organizer');
+            const effectiveScore = Math.max(incScore, Number(inc.data.matchScore) || 0);
+            if (effectiveScore <= 70) continue;
+
+            await inc.ref.update({
+                status: 'matched',
+                matchedAt: now,
+                autoDispatched: true,
+                autoAcceptedByOrganizer: true,
+                matchScore: effectiveScore,
+                updatedAt: now
+            });
+
+            if (hasActiveMusicianAutopilotCredit(incMus)) {
+                await unlockMediationAfterPayment(inc.data.id, {
+                    id: 'autopilot_credit',
+                    payment_intent: incMus.autopilotPaymentIntentId || null,
+                    unlockedViaAutopilot: true
+                });
+                await db.collection('musicians').doc(incMus.id).set({
+                    autopilotUnlocksUsed: admin.firestore.FieldValue.increment(1),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } else {
+                const matchesLinkInc = `${cleanBaseUrl}/#/vermittlungen?tab=matches`;
+                const musContactInc = await resolveMusicianContactInfo(db, incMus, incMus.creatorId);
+                if (musContactInc.email) {
+                    await sendEmail({
+                        to: musContactInc.email,
+                        subject: `Sofort-Match! Jetzt Kontaktdaten für „${freshEvtInc.name || freshEvtInc.title || 'Event'}“ freischalten 🎉`,
+                        eventId,
+                        musicianId: incMus.id,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Ihr habt ein Match! 🎉</h2>
+                                <p>Hallo ${musContactInc.name},</p>
+                                <p>deine Anfrage für das Event <strong>„${freshEvtInc.name || freshEvtInc.title || 'Event'}“</strong> wurde über den Veranstalter-Vermittlungsservice angenommen!</p>
+                                <p>Sobald du die Kontaktdaten für einmalig <strong>${MEDIATION_FEE_DISPLAY}</strong> freischaltest, werden die Kontaktdaten beider Parteien sowie der Chat sofort freigegeben.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${matchesLinkInc}" style="background: #fef9c3; color: #854d0e; border: 1.5px solid #eab308; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">Kontaktdaten freischalten</a>
+                                </p>
+                            </div>
+                        `
+                    }).catch(() => {});
+                }
+            }
+        } catch (incErr) {
+            console.warn(`[dispatchAutoMatchWaveForEvent] Auto-accept existing request ${inc.data.id} failed:`, incErr.message);
+        }
+    }
 
     // 2. ALLE aktiven echten Top-Acts (Matching Score > 70 %) laden und anfragen
     const musiciansSnap = await db.collection('musicians').get();
@@ -6960,14 +7029,59 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
     const now = new Date().toISOString();
 
     // 1. Bereits angefragte Events dieses Musikers ermitteln (niemals doppelt anfragen)
+    //    UND bereits bestehende offene eingehende Veranstalter-Anfragen (Score > 70 %) sofort automatisch annehmen & freischalten!
     const existingMedsSnap = await db.collection('mediations')
         .where('musicianId', '==', musicianId)
         .get();
     const alreadyContactedEventIds = new Set();
+    const openIncomingFromOrganizers = [];
     existingMedsSnap.forEach(doc => {
-        const m = doc.data();
+        const m = { id: doc.id, ...doc.data() };
         if (m && m.eventId) alreadyContactedEventIds.add(m.eventId);
+        if (m && m.status === 'requested' && m.initiatedBy === 'organizer' && m.eventId) {
+            openIncomingFromOrganizers.push({ ref: doc.ref, data: m });
+        }
     });
+
+    // 1b. Bestehende offene eingehende Top-Fit-Anfragen (> 70 %) automatisch annehmen & freischalten
+    for (const inc of openIncomingFromOrganizers) {
+        try {
+            const freshMusIncSnap = await db.collection('musicians').doc(musicianId).get();
+            const freshMusInc = freshMusIncSnap.exists ? { id: musicianId, ...freshMusIncSnap.data() } : musRecord;
+            if (!hasActiveMusicianAutopilotCredit(freshMusInc)) {
+                break;
+            }
+            const incEvtSnap = await db.collection('events').doc(inc.data.eventId).get();
+            if (!incEvtSnap.exists) continue;
+            const incEvt = { id: inc.data.eventId, ...incEvtSnap.data() };
+            if (!isEventActive(incEvt)) continue;
+
+            const incScore = calculateMatch(freshMusInc, incEvt, 'musician');
+            const effectiveScore = Math.max(incScore, Number(inc.data.matchScore) || 0);
+            if (effectiveScore <= 70) continue;
+
+            await inc.ref.update({
+                status: 'matched',
+                matchedAt: now,
+                autoDispatchedByMusician: true,
+                autoAcceptedByMusician: true,
+                matchScore: effectiveScore,
+                updatedAt: now
+            });
+
+            await unlockMediationAfterPayment(inc.data.id, {
+                id: 'autopilot_credit',
+                payment_intent: freshMusInc.autopilotPaymentIntentId || null,
+                unlockedViaAutopilot: true
+            });
+            await db.collection('musicians').doc(musicianId).set({
+                autopilotUnlocksUsed: admin.firestore.FieldValue.increment(1),
+                updatedAt: new Date().toISOString()
+            }, { merge: true });
+        } catch (incErr) {
+            console.warn(`[dispatchAutoMatchForMusician] Auto-accept existing request ${inc.data.id} failed:`, incErr.message);
+        }
+    }
 
     // 2. ALLE aktiven Events mit Matching Score > 70 % laden und anfragen
     const eventsSnap = await db.collection('events').get();
