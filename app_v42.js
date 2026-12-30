@@ -32672,7 +32672,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen'
         }
     ];
-    let selectedAutopilotPlanId = '6m';
+    let selectedAutopilotPlanId = '12m';
     let selectedAutopilotWaveCount = 10;
 
     modalWrapper.innerHTML = `
@@ -32962,29 +32962,32 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
                         <div class="wiz-ap-grid">
                             ${autopilotPlans.map(p => `
-                                <div class="wiz-ap-plan-card ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
+                                <div class="wiz-ap-plan-card is-compact ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
                                     <div class="wiz-ap-plan-header">
-                                        <div class="wiz-ap-plan-left">
+                                        <div class="wiz-ap-plan-left" style="gap: 0.55rem;">
                                             <span class="wiz-ap-plan-radio" aria-hidden="true"></span>
                                             <div class="wiz-ap-plan-info">
                                                 <div class="wiz-ap-plan-top-row">
-                                                    <span class="wiz-ap-plan-title">${p.title}</span>
-                                                    <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                                    <span class="wiz-ap-plan-title" style="font-size: 0.88rem;">${p.title}</span>
                                                 </div>
-                                                <div class="wiz-ap-plan-sub">${p.sub}</div>
+                                                <div class="wiz-ap-plan-sub">
+                                                    <span>${p.sub}</span>
+                                                    <span style="opacity: 0.5;">&middot;</span>
+                                                    <button type="button" class="wiz-ap-inline-details-btn" onclick="event.stopPropagation(); this.closest('.wiz-ap-plan-card').classList.toggle('is-details-open');">
+                                                        <span>Details</span>
+                                                        <i class="fa-solid fa-chevron-down"></i>
+                                                    </button>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="wiz-ap-plan-price">${p.price}</div>
+                                        <div class="wiz-ap-plan-price" style="font-size: 0.96rem;">${p.price}</div>
                                     </div>
-                                    <button type="button" class="wiz-ap-plan-details-toggle" onclick="event.stopPropagation(); this.closest('.wiz-ap-plan-card').classList.toggle('is-details-open');">
-                                        <span>Mehr Infos &amp; Geld-zurück-Garantie</span>
-                                        <i class="fa-solid fa-chevron-down"></i>
-                                    </button>
                                     <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
                                         <ul>
                                             <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
-                                            <li><strong>Inklusiv-Kontaktvermittlungen:</strong> Wir schlagen dein Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter, werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal kostenlos</strong> freigeschaltet (statt je 6,99 € Einzelgebühr).</li>
-                                            <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos. Voraussetzung: aktives, vollständiges Profil und kein vorzeitiger Abbruch.</li>
+                                            <li><strong>Automatischer Versand:</strong> Wir senden dein Profil automatisch an alle passenden Top-Events (inkl. täglicher Prüfung neuer Events). Bei Annahme des Veranstalters werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal</strong> freigeschaltet. Danach stoppt der Service automatisch.</li>
+                                            <li><strong>Profil auf dem Act-Markt:</strong> Deine bereitgestellten Angaben werden mit deiner Einwilligung genutzt, um dein Profil auf dem Act-Markt sichtbar zu führen und passenden Veranstaltern vorzuschlagen.</li>
+                                            <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos.</li>
                                         </ul>
                                     </div>
                                 </div>
@@ -35552,12 +35555,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const activeMus = isMusician ? getActiveMusicianProfile(u) : null;
 
         const plans = [
-            { id: '3m', badge: 'Einstieg', title: 'Paket S · 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false, months: 3, maxUnlocks: 3, guaranteeLabel: 'mindestens 1 erfolgreiche Kontaktvermittlung' },
-            { id: '6m', badge: 'Beliebt', title: 'Paket M · 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true, months: 6, maxUnlocks: 6, guaranteeLabel: 'mindestens 2 erfolgreiche Kontaktvermittlungen' },
-            { id: '12m', badge: 'Bester Preis', title: 'Paket L · 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false, months: 12, maxUnlocks: 12, guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen' }
+            { id: '3m', title: 'Paket S · 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', months: 3, maxUnlocks: 3, guaranteeLabel: 'mindestens 1 erfolgreiche Kontaktvermittlung' },
+            { id: '6m', title: 'Paket M · 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', months: 6, maxUnlocks: 6, guaranteeLabel: 'mindestens 2 erfolgreiche Kontaktvermittlungen' },
+            { id: '12m', title: 'Paket L · 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', months: 12, maxUnlocks: 12, guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen' }
         ];
 
-        let selectedPlanId = '6m';
+        let selectedPlanId = '12m';
 
         modalContainer.classList.remove('hidden');
         modalContainer.innerHTML = `
@@ -35575,7 +35578,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                     `}
                     <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.35;">
-                        Automatisch an alle passenden Top-Events
+                        Kontakte zu Veranstaltern garantiert
                     </p>
                 </div>
 
@@ -35633,7 +35636,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                     <div class="wiz-ap-plan-info">
                                         <div class="wiz-ap-plan-top-row" style="gap: 0.35rem;">
                                             <span class="wiz-ap-plan-title" style="font-size: 0.88rem;">${p.title}</span>
-                                            <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}" style="font-size: 0.65rem; padding: 0.1rem 0.42rem;">${p.badge}</span>
                                         </div>
                                         <div class="wiz-ap-plan-sub">
                                             <span>${p.sub}</span>
@@ -35650,7 +35652,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
                                 <ul>
                                     <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
-                                    <li><strong>Automatischer Versand:</strong> Wir senden dein Profil automatisch an alle passenden Top-Events (inkl. täglicher Prüfung neuer Events). Bei Annahme werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal kostenlos</strong> freigeschaltet. Danach stoppt der Service automatisch.</li>
+                                    <li><strong>Automatischer Versand:</strong> Wir senden dein Profil automatisch an alle passenden Top-Events (inkl. täglicher Prüfung neuer Events). Bei Annahme des Veranstalters werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal</strong> freigeschaltet. Danach stoppt der Service automatisch.</li>
+                                    <li><strong>Profil auf dem Act-Markt:</strong> Deine bereitgestellten Angaben werden mit deiner Einwilligung genutzt, um dein Profil auf dem Act-Markt sichtbar zu führen und passenden Veranstaltern vorzuschlagen.</li>
                                     <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos.</li>
                                 </ul>
                             </div>
@@ -35658,9 +35661,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     `).join('')}
                 </div>
 
-                <div style="text-align: center; font-size: 0.74rem; color: #475569; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                <div style="text-align: center; font-size: 0.76rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                     <i class="fa-solid fa-shield-halved" style="color: #16a34a;"></i>
-                    <span><strong style="color: #15803d;">Inkl. Geld-zurück-Garantie</strong> &middot; Einmalzahlung, kein Abo</span>
+                    <strong style="color: #15803d;">Inkl. Geld-zurück-Garantie</strong>
                 </div>
 
                 ${!u ? `
@@ -35677,7 +35680,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </button>
                 ` : `
                     <button type="button" id="btn-autopilot-checkout" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.85rem 1.1rem; border-radius: 12px; font-weight: 800; font-size: 0.94rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
-                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 29,99 €</span>
+                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 49,99 €</span>
                     </button>
                 `))}
             </div>
