@@ -1967,6 +1967,13 @@ exports.onMusicianProfileCreated = functions
         `;
         await sendEmail({ to: 'info@gigconnact.de', subject: adminSubject, html: adminHtml });
 
+        // RBAC / DSGVO: Private Kontaktfelder sofort in geschützte privateContacts-Collection auslagern
+        try {
+            await sanitizeAndMovePrivateContacts(admin.firestore(), 'musicians', musicianId, musician);
+        } catch (sanErr) {
+            console.warn('[onMusicianProfileCreated] sanitizeAndMovePrivateContacts warning:', sanErr.message);
+        }
+
         return null;
     });
 
@@ -2206,6 +2213,13 @@ exports.onEventProfileCreated = functions
         `;
 
         await sendEmail({ to: 'info@gigconnact.de', subject: adminSubject, html: adminHtml });
+
+        // RBAC / DSGVO: Private Kontaktfelder sofort in geschützte privateContacts-Collection auslagern
+        try {
+            await sanitizeAndMovePrivateContacts(admin.firestore(), 'events', eventId, event);
+        } catch (sanErr) {
+            console.warn('[onEventProfileCreated] sanitizeAndMovePrivateContacts warning:', sanErr.message);
+        }
 
         return null;
     });
@@ -4196,6 +4210,42 @@ function sanitizeBaseUrl(baseUrl) {
     return 'https://www.gigconnact.de';
 }
 
+const PRIVATE_CONTACT_FIELDS = ['email', 'phone', 'clientEmail', 'clientPhone', 'clientName', 'contactName', 'contactEmail', 'contactPhone'];
+
+async function sanitizeAndMovePrivateContacts(db, collectionName, docId, data) {
+    if (!db || !collectionName || !docId || !data || typeof data !== 'object') return false;
+    const extracted = {};
+    const fieldsToDelete = {};
+    let hasPrivateField = false;
+
+    for (const field of PRIVATE_CONTACT_FIELDS) {
+        if (data[field] !== undefined && data[field] !== null && String(data[field]).trim() !== '') {
+            extracted[field] = data[field];
+            fieldsToDelete[field] = admin.firestore.FieldValue.delete();
+            hasPrivateField = true;
+        } else if (Object.prototype.hasOwnProperty.call(data, field)) {
+            fieldsToDelete[field] = admin.firestore.FieldValue.delete();
+            hasPrivateField = true;
+        }
+    }
+
+    if (!hasPrivateField) return false;
+
+    const nowIso = new Date().toISOString();
+    if (Object.keys(extracted).length > 0) {
+        await db.collection('privateContacts').doc(String(docId)).set({
+            ...extracted,
+            ownerUid: data.creatorId || null,
+            sourceCollection: collectionName,
+            sourceId: String(docId),
+            updatedAt: nowIso
+        }, { merge: true });
+    }
+
+    await db.collection(collectionName).doc(String(docId)).update(fieldsToDelete);
+    return true;
+}
+
 async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
     let email = evt.clientEmail || evt.email || '';
     let name = evt.clientName || evt.contactName || '';
@@ -4204,6 +4254,17 @@ async function resolveOrganizerContactInfo(db, evt, fallbackCreatorId) {
     let organizerType = evt.organizerType || '';
     let hidePhone = Boolean(evt.hidePhone === true);
     const creatorId = evt.creatorId || fallbackCreatorId || null;
+
+    // 1. Geschützte privateContacts-Collection für dieses Event prüfen
+    if (evt && evt.id) {
+        const privDoc = await db.collection('privateContacts').doc(String(evt.id)).get().catch(() => null);
+        if (privDoc && privDoc.exists) {
+            const p = privDoc.data() || {};
+            if (!email || email === 'info@gigconnact.de') email = p.clientEmail || p.email || p.contactEmail || email;
+            if (!name || name === 'GigConnAct Team') name = p.clientName || p.contactName || name;
+            if (!phone) phone = p.clientPhone || p.phone || p.contactPhone || '';
+        }
+    }
 
     if (creatorId) {
         const uDoc = await db.collection('users').doc(creatorId).get().catch(() => null);
@@ -4243,6 +4304,17 @@ async function resolveMusicianContactInfo(db, mus, fallbackCreatorId) {
     let phone = mus.phone || '';
     let hidePhone = Boolean(mus.hidePhone === true);
     const creatorId = mus.creatorId || fallbackCreatorId || null;
+
+    // 1. Geschützte privateContacts-Collection für dieses Musiker-Profil prüfen
+    if (mus && mus.id) {
+        const privDoc = await db.collection('privateContacts').doc(String(mus.id)).get().catch(() => null);
+        if (privDoc && privDoc.exists) {
+            const p = privDoc.data() || {};
+            if (!email) email = p.email || p.contactEmail || '';
+            if (!name || name === mus.name || name === mus.title) name = p.contactName || name;
+            if (!phone) phone = p.phone || p.contactPhone || '';
+        }
+    }
 
     if (creatorId) {
         const uDoc = await db.collection('users').doc(creatorId).get().catch(() => null);
@@ -9363,10 +9435,55 @@ exports.dailyDsgvoCleanupCheck = functions
                 }
             }
             console.log(`[dailyDsgvoCleanupCheck] Gelöschte pendingRegistrations (>48h): ${deletedPending}`);
+
+            // Zusätzlich: Sicherstellen, dass keine privaten Kontaktfelder in öffentlichen events/musicians verbleiben
+            let sanitizedEvents = 0;
+            let sanitizedMusicians = 0;
+            const [evtSnap, musSnap] = await Promise.all([
+                db.collection('events').get(),
+                db.collection('musicians').get()
+            ]);
+            for (const doc of evtSnap.docs) {
+                if (await sanitizeAndMovePrivateContacts(db, 'events', doc.id, doc.data())) {
+                    sanitizedEvents++;
+                }
+            }
+            for (const doc of musSnap.docs) {
+                if (await sanitizeAndMovePrivateContacts(db, 'musicians', doc.id, doc.data())) {
+                    sanitizedMusicians++;
+                }
+            }
+            console.log(`[dailyDsgvoCleanupCheck] Ausgelagerte private Kontaktdaten: ${sanitizedEvents} Events, ${sanitizedMusicians} Musiker.`);
         } catch (err) {
             console.error('[dailyDsgvoCleanupCheck] Error:', err);
         }
         return null;
+    });
+
+exports.migratePrivateContactsNow = functions
+    .region('europe-west3')
+    .https.onCall(async (data, context) => {
+        if (!context.auth || !isAdminEmail(context.auth.token && context.auth.token.email)) {
+            throw new functions.https.HttpsError('permission-denied', 'Nur Admins dürfen diese Migration starten.');
+        }
+        const db = admin.firestore();
+        let sanitizedEvents = 0;
+        let sanitizedMusicians = 0;
+        const [evtSnap, musSnap] = await Promise.all([
+            db.collection('events').get(),
+            db.collection('musicians').get()
+        ]);
+        for (const doc of evtSnap.docs) {
+            if (await sanitizeAndMovePrivateContacts(db, 'events', doc.id, doc.data())) {
+                sanitizedEvents++;
+            }
+        }
+        for (const doc of musSnap.docs) {
+            if (await sanitizeAndMovePrivateContacts(db, 'musicians', doc.id, doc.data())) {
+                sanitizedMusicians++;
+            }
+        }
+        return { success: true, sanitizedEvents, sanitizedMusicians };
     });
 
 

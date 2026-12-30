@@ -131,5 +131,21 @@ service cloud.firestore {
         (request.auth.token.email != null && request.auth.token.email.lower() == emailKey)
       );
     }
+
+    // 9. Private Contacts (RBAC: streng geschützte Kontaktdaten getrennt von öffentlichen Marktplatz-Dokumenten)
+    match /privateContacts/{docId} {
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        (resource != null && resource.data.ownerUid == request.auth.uid)
+      );
+      allow create, update: if isSignedIn() && (
+        isAdmin() ||
+        (request.resource != null && request.resource.data.ownerUid == request.auth.uid)
+      );
+      allow delete: if isSignedIn() && (
+        isAdmin() ||
+        (resource != null && resource.data.ownerUid == request.auth.uid)
+      );
+    }
   }
 }

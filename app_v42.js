@@ -30610,10 +30610,14 @@ function renderDatenschutzPage(container) {
                     <em>Hinweis: Die verantwortliche Stelle ist die natürliche oder juristische Person, die allein oder gemeinsam mit anderen über die Zwecke und Mittel der Verarbeitung von personenbezogenen Daten entscheidet.</em>
                 </p>
 
-                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Speicherdauer</h3>
+                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Speicherdauer &amp; automatische Löschfristen</h3>
                 <p>
-                    Soweit in dieser Datenschutzerklärung keine speziellere Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten bei uns, bis der Zweck für die Datenverarbeitung entfällt. Wenn Sie ein berechtigtes Löschbegehren geltend machen oder Ihre Einwilligung zur Datenverarbeitung widerrufen, werden Ihre Daten gelöscht, es sei denn, wir haben andere rechtlich zulässige Gründe für die Speicherung Ihrer personenbezogenen Daten (z. B. steuer- oder handelsrechtliche Aufbewahrungsfristen).
-                    Sie können Ihr Konto und alle hiermit verbundenen Daten jederzeit selbstständig über die Funktion „Konto löschen“ im Profilbereich unwiderruflich entfernen.
+                    Soweit in dieser Datenschutzerklärung keine speziellere Speicherdauer genannt wurde, verbleiben Ihre personenbezogenen Daten bei uns, bis der Zweck für die Datenverarbeitung entfällt:
+                    <ul style="padding-left: 1.5rem; margin-top: 0.5rem; line-height: 1.6;">
+                        <li><strong>Unvollständige Registrierungen:</strong> Noch nicht abgeschlossene Registrierungsdaten (<code>pendingRegistrations</code>) werden täglich automatisiert nach spätestens <strong>48 Stunden</strong> gelöscht.</li>
+                        <li><strong>Nutzerkonto, Profile &amp; Chats:</strong> Bleiben gespeichert, solange Ihr Konto aktiv ist. Sie können Ihr Konto und alle damit verbundenen Daten jederzeit selbstständig über die Funktion „Konto löschen“ im Profilbereich unwiderruflich entfernen.</li>
+                        <li><strong>Zahlungs- &amp; Abrechnungsdaten:</strong> Transaktions- und Rechnungsreferenzen (z. B. über Stripe) unterliegen den gesetzlichen handels- und steuerrechtlichen Aufbewahrungsfristen (in der Regel <strong>10 Jahre</strong> gemäß § 147 AO bzw. § 257 HGB).</li>
+                    </ul>
                 </p>
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Rechtsgrundlagen der Datenverarbeitung auf dieser Website</h3>
@@ -30673,10 +30677,13 @@ function renderDatenschutzPage(container) {
                     Wenn Sie sich registrieren oder einloggen (z. B. via Google-Login oder passwortlosem Magic-Link), übermitteln wir Ihre E-Mail-Adresse und ggf. Ihren Namen an Google, um Ihre Identität zu verifizieren und Ihren Account bereitzustellen. Google Firebase verarbeitet Daten teilweise auch in den USA. Die Übertragung basiert auf den EU-Standardvertragsklauseln der Europäischen Kommission.
                 </p>
 
-                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Datenverarbeitung & Dateispeicher (Google Cloud Firestore & Cloud Storage)</h3>
+                <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">Datenverarbeitung, Dateispeicher &amp; Zugriffskontrolle (RBAC)</h3>
                 <p>
-                    Sämtliche von Ihnen erstellten Profileinträge, hochgeladenen Medien (Fotos, Videos, Audio sowohl für Musiker als auch für Veranstalter), Präferenzen, Chats und System-Benachrichtigungen werden in der NoSQL-Datenbank <strong>Firebase Cloud Firestore</strong> bzw. im <strong>Firebase Cloud Storage</strong> gespeichert.
+                    Sämtliche von Ihnen erstellten Profileinträge, hochgeladenen Medien (Fotos, Videos, Audio sowohl für Musiker als auch für Veranstalter), Präferenzen, Chats und System-Benachrichtigungen werden in der Datenbank <strong>Firebase Cloud Firestore</strong> bzw. im <strong>Firebase Cloud Storage</strong> gespeichert; die serverseitigen Cloud Functions laufen in der EU-Region <strong>Frankfurt (europe-west3)</strong>.
                     Diese Speicherung ist technisch zwingend erforderlich, um das Matching zwischen Musiker und Veranstalter sowie das Postfach bereitzustellen (Vertragserfüllung gemäß Art. 6 Abs. 1 lit. b DSGVO).
+                </p>
+                <p style="margin-top: 0.6rem;">
+                    <strong>Technische Zugriffskontrolle (Role-Based Access Control / RBAC, Art. 32 DSGVO):</strong> Sämtliche Zugriffe auf die Datenbank und den Dateispeicher werden serverseitig über strenge <strong>Firestore &amp; Storage Security Rules</strong> erzwungen. Private Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) werden getrennt von den öffentlichen Marktplatz-Einträgen in geschützten Bereichen (<code>users</code> und <code>privateContacts</code>) gespeichert. Benutzerkonten, Vermittlungsdatensätze sowie private Chatverläufe sind technisch ausschließlich für den jeweils berechtigten Kontoinhaber bzw. die beiden beteiligten Kommunikationspartner zugänglich.
                 </p>
 
                 <h3 style="font-size: 1.1rem; margin-top: 1.5rem; color: var(--text-main);">E-Mail-Versand (Resend)</h3>
