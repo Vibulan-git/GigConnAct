@@ -12756,10 +12756,10 @@ html {
 #market-filters-wrapper .market-sort-container-round,
 #market-filters-wrapper .btn-reset-round,
 #market-filters-wrapper .btn-close-filters-m {
-    width: 34px !important;
-    height: 34px !important;
-    min-width: 34px !important;
-    min-height: 34px !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
     padding: 0 !important;
     margin: 0 !important;
     border-radius: 50% !important;
@@ -12785,7 +12785,7 @@ html {
 #market-filters-wrapper .btn-reset-round i,
 #market-filters-wrapper .btn-close-filters-m i {
     color: #ffffff !important;
-    font-size: 0.95rem !important;
+    font-size: 1.05rem !important;
     line-height: 1 !important;
 }
 
@@ -13349,10 +13349,10 @@ body.theme-organizer .checkbox-tag-pill:has(input:checked) {
 }
 
 .vermittlungen-icon-btn {
-    width: 34px;
-    height: 34px;
-    min-width: 34px;
-    min-height: 34px;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
     padding: 0;
     margin: 0;
     border-radius: 50%;
@@ -13373,7 +13373,7 @@ body.theme-organizer .checkbox-tag-pill:has(input:checked) {
 }
 
 .vermittlungen-icon-btn i {
-    font-size: 0.92rem;
+    font-size: 1.05rem;
     line-height: 1;
     color: #ffffff;
     pointer-events: none;
