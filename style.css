@@ -12880,7 +12880,7 @@ html, body {
         transform: translateX(-50%) !important;
         width: auto !important;
         max-width: 620px !important;
-        height: 64px !important;
+        height: 70px !important;
         background: transparent !important;
         border: none !important;
         box-shadow: none !important;
@@ -12891,7 +12891,7 @@ html, body {
 
     #app-bottom-bar .bottom-bar-nav,
     #app-bottom-bar .bottom-bar-content {
-        height: 64px !important;
+        height: 70px !important;
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -13001,6 +13001,31 @@ html, body {
     .profile-desktop-grid {
         grid-template-columns: 347px minmax(0, 1fr) !important;
         gap: 24px !important;
+    }
+
+    #market-items-grid > .market-tile-card,
+    .market-grid > .market-tile-card {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        box-sizing: border-box !important;
+    }
+}
+
+@media (min-width: 1440px) {
+    #app-bottom-bar.app-bottom-bar,
+    #app-bottom-bar .bottom-bar-nav,
+    #app-bottom-bar .bottom-bar-content {
+        height: 76px !important;
+    }
+}
+
+@media (min-width: 1920px) {
+    #app-bottom-bar.app-bottom-bar,
+    #app-bottom-bar .bottom-bar-nav,
+    #app-bottom-bar .bottom-bar-content {
+        height: 82px !important;
     }
 }
 
