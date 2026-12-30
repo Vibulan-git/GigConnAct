@@ -10245,105 +10245,100 @@ function renderMarket(container, type, onNavigate) {
                                 </div>
                             </div>
 
-                            <!-- 4. Event-Typ -->
+                            <!-- 4. Musiker-Typen & Event-Typen (kombiniert) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Event-Typ</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Musiker-Typen & Event-Typen</label>
+                                <div class="filter-sub-group">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Event-Typen</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-event-type-grid">
+                                        ${ALL_FILTER_EVENT_TYPES.map(t => `
+                                            <label class="tag-pill-checkbox ${prefillEventTypes.includes(t) ? 'active' : ''}">
+                                                <input type="checkbox" name="filterEventTypes" value="${t}" ${prefillEventTypes.includes(t) ? 'checked' : ''}>
+                                                <span>${t}</span>
+                                            </label>
+                                        `).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-event-type-grid">
-                                    ${ALL_FILTER_EVENT_TYPES.map(t => `
-                                        <label class="tag-pill-checkbox ${prefillEventTypes.includes(t) ? 'active' : ''}">
-                                            <input type="checkbox" name="filterEventTypes" value="${t}" ${prefillEventTypes.includes(t) ? 'checked' : ''}>
-                                            <span>${t}</span>
-                                        </label>
-                                    `).join('')}
-                                </div>
-                            </div>
-
-                            <!-- 5. Gesuchte Musiker-Typen -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Musiker-Typen</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Musiker-Typen</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-musician-types-grid">
+                                        ${ALL_FILTER_MUSICIAN_TYPES.map(t => `
+                                            <label class="tag-pill-checkbox ${prefillMusicianTypes.includes(t) ? 'active' : ''}">
+                                                <input type="checkbox" name="filterMusicianTypes" value="${t}" ${prefillMusicianTypes.includes(t) ? 'checked' : ''}>
+                                                <span>${t}</span>
+                                            </label>
+                                        `).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-musician-types-grid">
-                                    ${ALL_FILTER_MUSICIAN_TYPES.map(t => `
-                                        <label class="tag-pill-checkbox ${prefillMusicianTypes.includes(t) ? 'active' : ''}">
-                                            <input type="checkbox" name="filterMusicianTypes" value="${t}" ${prefillMusicianTypes.includes(t) ? 'checked' : ''}>
-                                            <span>${t}</span>
-                                        </label>
-                                    `).join('')}
-                                </div>
                             </div>
 
-                            <!-- 6. Genres -->
+                            <!-- 5. Genres & Instrumente (kombiniert) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Genres</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillGenres.length === ALL_FILTER_GENRES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Genres & Instrumente</label>
+                                <div class="filter-sub-group">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Genres</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillGenres.length === ALL_FILTER_GENRES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-genres-grid">
+                                        ${ALL_FILTER_GENRES.map(g => `
+                                            <label class="tag-pill-checkbox ${prefillGenres.includes(g) ? 'active' : ''}">
+                                                <input type="checkbox" name="filterGenres" value="${g}" ${prefillGenres.includes(g) ? 'checked' : ''}>
+                                                <span>${g}</span>
+                                            </label>
+                                        `).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-genres-grid">
-                                    ${ALL_FILTER_GENRES.map(g => `
-                                        <label class="tag-pill-checkbox ${prefillGenres.includes(g) ? 'active' : ''}">
-                                            <input type="checkbox" name="filterGenres" value="${g}" ${prefillGenres.includes(g) ? 'checked' : ''}>
-                                            <span>${g}</span>
-                                        </label>
-                                    `).join('')}
-                                </div>
-                            </div>
-
-                            <!-- 7. Instrumente -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Instrumente</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Instrumente</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-instruments-grid">
+                                        ${ALL_FILTER_INSTRUMENTS.map(ins => {
+                                            const isChecked = prefillInstruments.some(pi => pi === ins || (ins === 'Sonstiges' && (pi === 'Sonstige' || pi === 'Sonstiges')) || (ins === 'Sonstige' && (pi === 'Sonstige' || pi === 'Sonstiges')));
+                                            return `
+                                            <label class="tag-pill-checkbox ${isChecked ? 'active' : ''}">
+                                                <input type="checkbox" name="filterInstruments" value="${ins}" ${isChecked ? 'checked' : ''}>
+                                                <span>${ins}</span>
+                                            </label>
+                                        `}).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-instruments-grid">
-                                    ${ALL_FILTER_INSTRUMENTS.map(ins => {
-                                        const isChecked = prefillInstruments.some(pi => pi === ins || (ins === 'Sonstiges' && (pi === 'Sonstige' || pi === 'Sonstiges')) || (ins === 'Sonstige' && (pi === 'Sonstige' || pi === 'Sonstiges')));
-                                        return `
-                                        <label class="tag-pill-checkbox ${isChecked ? 'active' : ''}">
-                                            <input type="checkbox" name="filterInstruments" value="${ins}" ${isChecked ? 'checked' : ''}>
-                                            <span>${ins}</span>
-                                        </label>
-                                    `}).join('')}
-                                </div>
                             </div>
 
-                            <!-- 8. Spieldauer (Std.) -->
+                            <!-- 6. Spieldauer & Publikum (kombiniert) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Spieldauer</label>
-                                    <span id="val-filter-duration" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">0,5 - 10,0 Std.</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Spieldauer & Publikum</label>
+                                <div class="filter-sub-group">
+                                    <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Spieldauer</span>
+                                        <span id="val-filter-duration" style="font-size: 0.82rem; font-weight: 800; color: #7c3aed;">0,5 - 10,0 Std.</span>
+                                    </div>
+                                    <div class="dual-range-slider" id="slider-filter-duration-container">
+                                        <div class="dual-range-track"></div>
+                                        <div class="dual-range-active-track" id="track-filter-duration"></div>
+                                        <input type="range" class="form-input" id="input-filter-duration-min" min="0.5" max="10" step="0.5" value="${prefillMinDuration}">
+                                        <input type="range" class="form-input" id="input-filter-duration-max" min="0.5" max="10" step="0.5" value="${prefillMaxDuration}">
+                                    </div>
                                 </div>
-                                <div class="dual-range-slider" id="slider-filter-duration-container">
-                                    <div class="dual-range-track"></div>
-                                    <div class="dual-range-active-track" id="track-filter-duration"></div>
-                                    <input type="range" class="form-input" id="input-filter-duration-min" min="0.5" max="10" step="0.5" value="${prefillMinDuration}">
-                                    <input type="range" class="form-input" id="input-filter-duration-max" min="0.5" max="10" step="0.5" value="${prefillMaxDuration}">
-                                </div>
-                            </div>
-
-                            <!-- 9. Gäste (Anzahl) -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Gäste</label>
-                                    <span id="val-filter-publikum" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">0 - 500+ Personen</span>
-                                </div>
-                                <div class="dual-range-slider" id="slider-filter-publikum-container">
-                                    <div class="dual-range-track"></div>
-                                    <div class="dual-range-active-track" id="track-filter-publikum"></div>
-                                    <input type="range" class="form-input" id="input-filter-publikum-min" min="0" max="500" step="50" value="${prefillMinPublikum}">
-                                    <input type="range" class="form-input" id="input-filter-publikum-max" min="0" max="500" step="50" value="${prefillMaxPublikum}">
+                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
+                                    <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Publikum</span>
+                                        <span id="val-filter-publikum" style="font-size: 0.82rem; font-weight: 800; color: #7c3aed;">0 - 500+ Personen</span>
+                                    </div>
+                                    <div class="dual-range-slider" id="slider-filter-publikum-container">
+                                        <div class="dual-range-track"></div>
+                                        <div class="dual-range-active-track" id="track-filter-publikum"></div>
+                                        <input type="range" class="form-input" id="input-filter-publikum-min" min="0" max="500" step="50" value="${prefillMinPublikum}">
+                                        <input type="range" class="form-input" id="input-filter-publikum-max" min="0" max="500" step="50" value="${prefillMaxPublikum}">
+                                    </div>
                                 </div>
                             </div>
 
@@ -10418,105 +10413,100 @@ function renderMarket(container, type, onNavigate) {
                                 </div>
                             </div>
 
-                            <!-- 4. Musiker-Typ -->
+                            <!-- 4. Musiker-Typen & Event-Typen (kombiniert) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #2563eb; margin: 0;">Musiker-Typ</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Musiker-Typen & Event-Typen</label>
+                                <div class="filter-sub-group">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Musiker-Typen</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-musician-type-grid">
+                                        ${ALL_FILTER_MUSICIAN_TYPES.map(t => `
+                                            <label class="tag-pill-checkbox ${prefillMusicianTypes.includes(t) ? 'active' : ''}">
+                                                <input type="checkbox" name="filterMusicianTypes" value="${t}" ${prefillMusicianTypes.includes(t) ? 'checked' : ''}>
+                                                <span>${t}</span>
+                                            </label>
+                                        `).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-musician-type-grid">
-                                    ${ALL_FILTER_MUSICIAN_TYPES.map(t => `
-                                        <label class="tag-pill-checkbox ${prefillMusicianTypes.includes(t) ? 'active' : ''}">
-                                            <input type="checkbox" name="filterMusicianTypes" value="${t}" ${prefillMusicianTypes.includes(t) ? 'checked' : ''}>
-                                            <span>${t}</span>
-                                        </label>
-                                    `).join('')}
-                                </div>
-                            </div>
-
-                            <!-- 5. Gesuchte Event-Typen -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #2563eb; margin: 0;">Event-Typen</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Event-Typen</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-event-types-grid-m">
+                                        ${ALL_FILTER_EVENT_TYPES.map(evt => `
+                                            <label class="tag-pill-checkbox ${prefillEventTypes.includes(evt) ? 'active' : ''}">
+                                                <input type="checkbox" name="filterEventTypesM" value="${evt}" ${prefillEventTypes.includes(evt) ? 'checked' : ''}>
+                                                <span>${evt}</span>
+                                            </label>
+                                        `).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-event-types-grid-m">
-                                    ${ALL_FILTER_EVENT_TYPES.map(evt => `
-                                        <label class="tag-pill-checkbox ${prefillEventTypes.includes(evt) ? 'active' : ''}">
-                                            <input type="checkbox" name="filterEventTypesM" value="${evt}" ${prefillEventTypes.includes(evt) ? 'checked' : ''}>
-                                            <span>${evt}</span>
-                                        </label>
-                                    `).join('')}
-                                </div>
                             </div>
 
-                            <!-- 6. Genres -->
+                            <!-- 5. Genres & Instrumente (kombiniert) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #2563eb; margin: 0;">Genres</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillGenres.length === ALL_FILTER_GENRES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Genres & Instrumente</label>
+                                <div class="filter-sub-group">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Genres</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillGenres.length === ALL_FILTER_GENRES.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-genres-grid-m">
+                                        ${ALL_FILTER_GENRES.map(g => `
+                                            <label class="tag-pill-checkbox ${prefillGenres.includes(g) ? 'active' : ''}">
+                                                <input type="checkbox" name="filterGenresM" value="${g}" ${prefillGenres.includes(g) ? 'checked' : ''}>
+                                                <span>${g}</span>
+                                            </label>
+                                        `).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-genres-grid-m">
-                                    ${ALL_FILTER_GENRES.map(g => `
-                                        <label class="tag-pill-checkbox ${prefillGenres.includes(g) ? 'active' : ''}">
-                                            <input type="checkbox" name="filterGenresM" value="${g}" ${prefillGenres.includes(g) ? 'checked' : ''}>
-                                            <span>${g}</span>
-                                        </label>
-                                    `).join('')}
-                                </div>
-                            </div>
-
-                            <!-- 7. Instrumente -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="font-size: 0.85rem; font-weight: 900; color: #2563eb; margin: 0;">Instrumente</label>
-                                    <div style="display: flex; gap: 0.5rem; font-size: 0.75rem; font-weight: 700;">
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Instrumente</span>
+                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillInstruments.length === ALL_FILTER_INSTRUMENTS.length ? 'alle abwählen' : 'alle auswählen'}</span>
+                                    </div>
+                                    <div class="checkbox-tag-grid" id="filter-instruments-grid-m">
+                                        ${ALL_FILTER_INSTRUMENTS.map(ins => {
+                                            const isChecked = prefillInstruments.some(pi => pi === ins || (ins === 'Sonstiges' && (pi === 'Sonstige' || pi === 'Sonstiges')) || (ins === 'Sonstige' && (pi === 'Sonstige' || pi === 'Sonstiges')));
+                                            return `
+                                            <label class="tag-pill-checkbox ${isChecked ? 'active' : ''}">
+                                                <input type="checkbox" name="filterInstrumentsM" value="${ins}" ${isChecked ? 'checked' : ''}>
+                                                <span>${ins}</span>
+                                            </label>
+                                        `}).join('')}
                                     </div>
                                 </div>
-                                <div class="checkbox-tag-grid" id="filter-instruments-grid-m">
-                                    ${ALL_FILTER_INSTRUMENTS.map(ins => {
-                                        const isChecked = prefillInstruments.some(pi => pi === ins || (ins === 'Sonstiges' && (pi === 'Sonstige' || pi === 'Sonstiges')) || (ins === 'Sonstige' && (pi === 'Sonstige' || pi === 'Sonstiges')));
-                                        return `
-                                        <label class="tag-pill-checkbox ${isChecked ? 'active' : ''}">
-                                            <input type="checkbox" name="filterInstrumentsM" value="${ins}" ${isChecked ? 'checked' : ''}>
-                                            <span>${ins}</span>
-                                        </label>
-                                    `}).join('')}
-                                </div>
                             </div>
 
-                            <!-- 8. Spieldauer (Std.) -->
+                            <!-- 6. Spieldauer & Publikum (kombiniert) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Spieldauer</label>
-                                    <span id="val-filter-duration-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb;">0,5 - 10,0 Std.</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Spieldauer & Publikum</label>
+                                <div class="filter-sub-group">
+                                    <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Spieldauer</span>
+                                        <span id="val-filter-duration-m" style="font-size: 0.82rem; font-weight: 800; color: #2563eb;">0,5 - 10,0 Std.</span>
+                                    </div>
+                                    <div class="dual-range-slider" id="slider-filter-duration-m-container">
+                                        <div class="dual-range-track"></div>
+                                        <div class="dual-range-active-track" id="track-filter-duration-m"></div>
+                                        <input type="range" class="form-input" id="input-filter-duration-m-min" min="0.5" max="10" step="0.5" value="${prefillMinDuration}">
+                                        <input type="range" class="form-input" id="input-filter-duration-m-max" min="0.5" max="10" step="0.5" value="${prefillMaxDuration}">
+                                    </div>
                                 </div>
-                                <div class="dual-range-slider" id="slider-filter-duration-m-container">
-                                    <div class="dual-range-track"></div>
-                                    <div class="dual-range-active-track" id="track-filter-duration-m"></div>
-                                    <input type="range" class="form-input" id="input-filter-duration-m-min" min="0.5" max="10" step="0.5" value="${prefillMinDuration}">
-                                    <input type="range" class="form-input" id="input-filter-duration-m-max" min="0.5" max="10" step="0.5" value="${prefillMaxDuration}">
-                                </div>
-                            </div>
-
-                            <!-- 9. Publikum (Anzahl) -->
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Publikum</label>
-                                    <span id="val-filter-publikum-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb;">0 - 500+ Personen</span>
-                                </div>
-                                <div class="dual-range-slider" id="slider-filter-publikum-m-container">
-                                    <div class="dual-range-track"></div>
-                                    <div class="dual-range-active-track" id="track-filter-publikum-m"></div>
-                                    <input type="range" class="form-input" id="input-filter-publikum-m-min" min="0" max="500" step="50" value="${prefillMinPublikum}">
-                                    <input type="range" class="form-input" id="input-filter-publikum-m-max" min="0" max="500" step="50" value="${prefillMaxPublikum}">
+                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
+                                    <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Publikum</span>
+                                        <span id="val-filter-publikum-m" style="font-size: 0.82rem; font-weight: 800; color: #2563eb;">0 - 500+ Personen</span>
+                                    </div>
+                                    <div class="dual-range-slider" id="slider-filter-publikum-m-container">
+                                        <div class="dual-range-track"></div>
+                                        <div class="dual-range-active-track" id="track-filter-publikum-m"></div>
+                                        <input type="range" class="form-input" id="input-filter-publikum-m-min" min="0" max="500" step="50" value="${prefillMinPublikum}">
+                                        <input type="range" class="form-input" id="input-filter-publikum-m-max" min="0" max="500" step="50" value="${prefillMaxPublikum}">
+                                    </div>
                                 </div>
                             </div>
 
@@ -10611,7 +10601,7 @@ function renderMarket(container, type, onNavigate) {
             const innerStack = filterWrapper.querySelector(':scope > div:not(.filter-header-sticky)');
             if (innerStack) {
                 innerStack.style.gap = '0';
-                innerStack.style.padding = '0.25rem 1.05rem 1rem';
+                innerStack.style.padding = '0.35rem 0 0.85rem';
                 const sections = Array.from(innerStack.children).filter(el => el.tagName === 'DIV');
                 sections.forEach((sec) => {
                     const directLabel = sec.querySelector(':scope > label')
@@ -34716,7 +34706,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     }
                     if (mode === 'matches') {
                         if (m.status === 'declined') {
-                            const declinedMatchLabel = isMusician ? 'Freischaltung abgelehnt' : 'Freischaltung vom Musiker abgelehnt';
+                            const declinedMatchLabel = isMusician ? 'Absage gesendet' : 'Absage erhalten';
                             return `
                                 <div style="width: 100%; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); font-weight: 700; padding: 0.72rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.86rem; box-sizing: border-box;">
                                     <i class="fa-solid fa-xmark"></i> <span>${declinedMatchLabel}</span>
