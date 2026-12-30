@@ -12904,3 +12904,111 @@ html, body {
     }
 }
 
+/* ============================================================================
+   UNIFIED MODERN WIZARD & FORM LOOK (Matches Filter Sidebar, Keeps All Layouts)
+   ============================================================================ */
+.modal-content:has(.reg-wizard-step) {
+    border-radius: 20px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.1) !important;
+}
+
+.reg-wizard-bar-wrap {
+    height: 5px !important;
+    border-radius: 999px !important;
+    background: #f1f5f9 !important;
+    overflow: hidden !important;
+}
+
+.reg-wizard-bar-fill {
+    border-radius: 999px !important;
+    transition: width 0.25s ease !important;
+}
+
+.reg-wizard-step .checkbox-tag-pill,
+#event-editor-form .checkbox-tag-pill,
+#musician-editor-form .checkbox-tag-pill,
+#auth-register-form .checkbox-tag-pill,
+#mus-inquiry-form .checkbox-tag-pill,
+#agency-request-form .checkbox-tag-pill {
+    border-radius: 999px !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    padding: 0.4rem 0.82rem !important;
+    border: 1.5px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #334155 !important;
+    box-shadow: none !important;
+    transition: all 0.15s ease !important;
+}
+
+.reg-wizard-step .checkbox-tag-pill:hover,
+#event-editor-form .checkbox-tag-pill:hover,
+#musician-editor-form .checkbox-tag-pill:hover,
+#auth-register-form .checkbox-tag-pill:hover,
+#mus-inquiry-form .checkbox-tag-pill:hover,
+#agency-request-form .checkbox-tag-pill:hover {
+    border-color: #cbd5e1 !important;
+    background: #f8fafc !important;
+}
+
+.theme-musician .reg-wizard-step .checkbox-tag-pill:has(input:checked),
+#musician-editor-form .checkbox-tag-pill:has(input:checked),
+#mus-inquiry-form .checkbox-tag-pill:has(input:checked),
+#reg-fields-musician .checkbox-tag-pill:has(input:checked) {
+    background: #7c3aed !important;
+    border-color: #7c3aed !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.24) !important;
+}
+
+.theme-organizer .reg-wizard-step .checkbox-tag-pill:has(input:checked),
+#event-editor-form .checkbox-tag-pill:has(input:checked),
+#agency-request-form .checkbox-tag-pill:has(input:checked),
+#reg-fields-organizer .checkbox-tag-pill:has(input:checked) {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
+}
+
+.reg-wizard-step .input-field,
+.reg-wizard-step textarea.input-field,
+.reg-wizard-step select.input-field {
+    border-radius: 12px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #0f172a !important;
+    transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.reg-wizard-step .input-field:focus,
+.reg-wizard-step textarea.input-field:focus,
+.reg-wizard-step select.input-field:focus {
+    background: #ffffff !important;
+    border-color: #7c3aed !important;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12) !important;
+    outline: none !important;
+}
+
+.theme-organizer .reg-wizard-step .input-field:focus,
+#event-editor-form .reg-wizard-step .input-field:focus,
+#agency-request-form .reg-wizard-step .input-field:focus {
+    border-color: #2563eb !important;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important;
+}
+
+.reg-wizard-nav .btn-wizard-prev {
+    border-radius: 11px !important;
+    border: 1.5px solid #e2e8f0 !important;
+    background: #ffffff !important;
+    color: #475569 !important;
+    font-weight: 800 !important;
+}
+
+.reg-wizard-nav .btn-wizard-next,
+.reg-wizard-nav .btn-wizard-submit {
+    border-radius: 11px !important;
+    font-weight: 800 !important;
+}
+
