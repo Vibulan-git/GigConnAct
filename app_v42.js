@@ -34398,8 +34398,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             : (Array.isArray(window.platformMediations) ? window.platformMediations : []);
         const requests = all.filter(m => m.status === 'requested');
         const closedRequests = all.filter(m => m.status === 'closed_quota_reached' && m.previousStatus !== 'matched');
-        const declined = all.filter(m => m.status === 'declined');
-        const matches = all.filter(m => m.status === 'matched' || (m.status === 'closed_quota_reached' && m.previousStatus === 'matched'));
+        const declined = all.filter(m => m.status === 'declined' && m.declinedStage !== 'matched_unlock');
+        const declinedMatches = all.filter(m => m.status === 'declined' && m.declinedStage === 'matched_unlock');
+        const matches = [
+            ...all.filter(m => m.status === 'matched'),
+            ...all.filter(m => m.status === 'closed_quota_reached' && m.previousStatus === 'matched'),
+            ...declinedMatches
+        ];
         const unlocked = all.filter(m => m.status === 'unlocked');
 
         const receivedOpenRequests = requests.filter(m => (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician'));
@@ -34555,13 +34560,21 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         `;
                     }
                     if (mode === 'matches') {
+                        if (m.status === 'declined') {
+                            const declinedMatchLabel = isMusician ? 'Freischaltung abgelehnt' : 'Freischaltung vom Musiker abgelehnt';
+                            return `
+                                <div style="width: 100%; background: rgba(239, 68, 68, 0.08); color: #dc2626; border: 1px solid rgba(239, 68, 68, 0.28); font-weight: 700; padding: 0.72rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.45rem; font-size: 0.86rem; box-sizing: border-box;">
+                                    <i class="fa-solid fa-xmark"></i> <span>${declinedMatchLabel}</span>
+                                </div>
+                            `;
+                        }
                         if (isMusician) {
                             return `
-                                <div style="display: flex; flex-direction: column; gap: 0.5rem; width: 100%;">
-                                    <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #422006 !important; border: 1.5px solid #ca8a04 !important; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.45) !important; padding: 0.82rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
-                                        <i class="fa-solid fa-lock-open"></i> <span>Kontaktdaten freischalten (6,99 €)</span>
+                                <div style="display: flex; gap: 0.55rem; width: 100%; align-items: stretch;">
+                                    <button type="button" class="btn" onclick="event.stopPropagation(); window.startMediationStripeCheckout('${escapeHtmlSafe(m.id)}', this)" style="flex: 1; width: 50%; background: linear-gradient(135deg, #facc15 0%, #eab308 100%) !important; color: #422006 !important; border: 1.5px solid #ca8a04 !important; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4) !important; padding: 0.72rem 0.5rem; border-radius: 10px; font-weight: 800; font-size: 0.8rem; line-height: 1.25; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.35rem; text-align: center;">
+                                        <i class="fa-solid fa-lock-open"></i> <span>Kontakte freischalten (6,99 €)</span>
                                     </button>
-                                    <button type="button" class="btn" onclick="event.stopPropagation(); window.declineMatchedUnlockUI('${escapeHtmlSafe(m.id)}', this)" style="width: 100%; background: rgba(239, 68, 68, 0.08) !important; color: #dc2626 !important; border: 1.5px solid rgba(239, 68, 68, 0.3) !important; padding: 0.72rem 1rem; border-radius: 10px; font-weight: 800; font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
+                                    <button type="button" class="btn" onclick="event.stopPropagation(); window.declineMatchedUnlockUI('${escapeHtmlSafe(m.id)}', this)" style="flex: 1; width: 50%; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important; color: #ffffff !important; border: none !important; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.32) !important; padding: 0.72rem 0.5rem; border-radius: 10px; font-weight: 800; font-size: 0.8rem; line-height: 1.25; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.35rem; text-align: center;">
                                         <i class="fa-solid fa-xmark"></i> <span>Freischaltung ablehnen</span>
                                     </button>
                                 </div>
