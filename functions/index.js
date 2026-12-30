@@ -987,7 +987,8 @@ exports.dailyRadiusAlertsCheck = functions
                     const subject = `Neues Event in deiner Umgebung! 📍`;
                     const html = getRadiusEventEmailHtml({
                         userName: userDetails.name,
-                        matches: matchedEvents
+                        matches: matchedEvents,
+                        profileId: musician.id
                     });
                     return sendEmail({ to: userDetails.email, subject, html, category: 'matches' });
                 }

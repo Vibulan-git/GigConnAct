@@ -11349,6 +11349,10 @@ function renderMarket(container, type, onNavigate) {
                         try {
                             const card = document.getElementById(`collapsible-details-${targetId}`);
                             if (card) {
+                                // Automatically expand details when opened via direct email deep-link
+                                if ((card.style.display === 'none' || card.style.display === '') && typeof window.toggleCardDetails === 'function') {
+                                    window.toggleCardDetails(targetId);
+                                }
                                 // Scroll it into view
                                 const tileCard = card.closest('.market-tile-card');
                                 if (tileCard) {
@@ -19425,7 +19429,7 @@ window.openCreateOrDuplicateModal = function(roleType) {
                     </div>
                     <div style="flex: 1; min-width: 0;">
                         <div style="font-weight: 800; font-size: 0.95rem;">${isMusician ? 'Neues Profil' : 'Neues Event'}</div>
-                        <div style="font-size: 0.78rem; opacity: 0.9; margin-top: 2px;">${isMusician ? 'Neues Musiker-Profil von Grund auf anlegen' : 'Neues Event von Grund auf erstellen'}</div>
+                        <div style="font-size: 0.78rem; opacity: 0.9; margin-top: 2px;">${isMusician ? 'Neues Musiker-Profil von Grund auf anlegen' : 'Von Grund auf erstellen'}</div>
                     </div>
                     <i class="fa-solid fa-chevron-right" style="opacity: 0.85; font-size: 0.85rem;"></i>
                 </button>
@@ -22935,7 +22939,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-time', 'organizer', [fgOf('input[name="eventStartTime"]')], 'Wann geht es los?');
             makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
             makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
-            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
+            makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres magst du?');
             makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
             makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
@@ -23569,6 +23573,26 @@ function navigateAfterLogin() {
         const role = state.currentUser.role;
         let target = window.loginRedirectHash;
         window.loginRedirectHash = null;
+        if (!target) {
+            try {
+                target = sessionStorage.getItem('gigconnact_login_redirect_hash') || null;
+            } catch (e) {}
+        }
+        if (!target) {
+            try {
+                const rawStored = localStorage.getItem('gigconnact_login_redirect_hash_v1');
+                if (rawStored) {
+                    const parsed = JSON.parse(rawStored);
+                    if (parsed && parsed.hash && parsed.ts && (Date.now() - parsed.ts) < 30 * 60 * 1000) {
+                        target = parsed.hash;
+                    }
+                }
+            } catch (e) {}
+        }
+        try {
+            sessionStorage.removeItem('gigconnact_login_redirect_hash');
+            localStorage.removeItem('gigconnact_login_redirect_hash_v1');
+        } catch (e) {}
 
         if (isAdmin) {
             if (!target || target === '#/' || target === '#' || target === '#/musicians' || target === '#/events') {
@@ -25183,8 +25207,13 @@ function handleRouting() {
 
         const eventId = urlParams.get('eventId');
 
-        // Check if an organizer is accessing dashboard, my-events, or events with an event ID from email
-        if ((page === 'dashboard' || page === 'my-events' || page === 'events') && (eventId || (rawId && String(rawId).startsWith('evt_')))) {
+        // Check if an organizer is accessing dashboard, my-events, or events with an eventId parameter (NOT a musician opening #/events?id=evt_...)
+        const explicitTargetId = urlParams.get('id') || urlParams.get('profileId');
+        const isOrganizerEventContextLink =
+            (page === 'dashboard' || page === 'my-events') && (eventId || (rawId && String(rawId).startsWith('evt_')))
+            || (page === 'events' && eventId && !explicitTargetId)
+            || (page === 'events' && state.currentUser && state.currentUser.role === 'organizer' && (eventId || (rawId && String(rawId).startsWith('evt_'))));
+        if (isOrganizerEventContextLink) {
             const targetEvtId = eventId || rawId;
             console.log("[DEBUG] Redirecting event link to musicians market with active event:", targetEvtId);
             state.activeEventId = targetEvtId;
@@ -25279,8 +25308,12 @@ function handleRouting() {
     // Save target hash for redirect after login for all routes if unauthenticated (excluding landing/auth pages)
     if (!state || !state.currentUser) {
         const noRedirectPages = ['', '/', 'login', 'register', 'auth', 'signout', 'feedback'];
-        if (!noRedirectPages.includes(page)) {
+        if (!noRedirectPages.includes(page) && hash) {
             window.loginRedirectHash = hash;
+            try {
+                sessionStorage.setItem('gigconnact_login_redirect_hash', hash);
+                localStorage.setItem('gigconnact_login_redirect_hash_v1', JSON.stringify({ hash, ts: Date.now() }));
+            } catch (e) {}
         }
     }
     
@@ -27694,7 +27727,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-time': 'Wann geht es los?',
             'agency-event-types': 'Was für ein Event planst du?',
             'agency-musician-types': 'Welche Acts suchst du?',
-            'agency-genres': 'Welche Genres wünschst du dir?',
+            'agency-genres': 'Welche Genres magst du?',
             'agency-instruments': 'Welche Instrumente wünschst du dir?',
             'agency-duration': 'Wie lange soll Musik laufen?',
             'agency-audience': 'Wie viele Gäste erwartest du?',
@@ -27763,7 +27796,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-time', [fgOf('input[name="eventStartTime"]')], 'Wann geht es los?');
         makeStep('agency-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
         makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
-        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
+        makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres magst du?');
         makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
         makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
@@ -35968,7 +36001,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-time', [timeRowEl], 'Wann geht es los?');
             makeStep('org-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
             makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
-            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres wünschst du dir?');
+            makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres magst du?');
             makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
             makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
@@ -36172,6 +36205,26 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     const locEl = form.querySelector('#modal-input-org-location-search');
                     if (!(locEl?.value || '').trim()) return warn('Bitte gib den Veranstaltungsort an.');
                     if (typeof window.isValidLocationInput === 'function' && !window.isValidLocationInput(locEl)) return warn('Bitte wähle einen gültigen Ort aus der Vorschlagsliste aus.');
+                    return true;
+                }
+                case 'org-dates': {
+                    const datesRaw = (form.querySelector('#modal-input-event-dates')?.value || '').trim();
+                    let parsedDates = [];
+                    if (datesRaw) {
+                        try {
+                            const arr = JSON.parse(datesRaw);
+                            if (Array.isArray(arr)) parsedDates = arr.filter(Boolean);
+                        } catch (_) {
+                            parsedDates = [datesRaw];
+                        }
+                    }
+                    if (parsedDates.length === 0) return warn('Bitte wähle mindestens ein Veranstaltungsdatum im Kalender aus.');
+                    return true;
+                }
+                case 'org-time': {
+                    const st = (form.querySelector('input[name="eventStartTime"]')?.value || '').trim();
+                    const et = (form.querySelector('input[name="eventEndTime"]')?.value || '').trim();
+                    if (!st || !et) return warn('Bitte gib Start- und Endzeit an.');
                     return true;
                 }
                 case 'org-event-types':

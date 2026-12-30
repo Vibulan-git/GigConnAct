@@ -1,11 +1,14 @@
 /**
- * Template für die täglichen Top-Matches
+ * Template für die täglichen Top-Matches (Ultra-Kompakt im Listen-Stil)
  */
 module.exports = function getTopMatchEmailHtml({ userName, role, profileName, matches, profileId, unsubscribeUrl, unsubscribeAllUrl }) {
     const isOrganizer = role === 'organizer';
-    const brandColor = isOrganizer ? '#0ea5e9' : '#7c3aed';
     const themeColor = isOrganizer ? '#2563eb' : '#7c3aed';
-    
+    const marketLabel = isOrganizer ? 'Zum Act-Markt' : 'Zum Gig-Markt';
+    const marketUrl = isOrganizer
+        ? `https://gigconnact.de/#/musicians${profileId ? `?eventId=${encodeURIComponent(profileId)}` : ''}`
+        : `https://gigconnact.de/#/events${profileId ? `?musicianId=${encodeURIComponent(profileId)}` : ''}`;
+
     // Helper to clean Base64 images to avoid bloating email size (Gmail cuts off above 102KB)
     const cleanPhotoUrl = (url) => {
         if (!url || typeof url !== 'string') return 'https://gigconnact.de/discoball.png';
@@ -14,240 +17,124 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
         }
         return url;
     };
-    
-    const listHtml = matches.map(m => {
+
+    const safeMatches = Array.isArray(matches) ? matches : [];
+
+    const rowsHtml = safeMatches.map((m, idx) => {
         const title = m.title || m.name || 'Unbekannt';
-        const matchColor = '#10b981';
-        
-        // Resolve card image and clean Base64 data URLs:
-        const rawPhotoUrl = isOrganizer 
+        const isLast = idx === safeMatches.length - 1;
+        const borderBottom = isLast ? 'none' : '1px solid #f1f5f9';
+
+        // Resolve card thumbnail and clean Base64 data URLs
+        const rawPhotoUrl = isOrganizer
             ? (m.profilePic || (m.photos && m.photos.length > 0 ? m.photos[0] : null) || m.image || 'https://gigconnact.de/discoball.png')
             : ((m.photos && m.photos.length > 0 ? m.photos[0] : null) || m.image || 'https://gigconnact.de/discoball.png');
         const photoUrl = cleanPhotoUrl(rawPhotoUrl);
-        
-        // Location and Date display
+
+        // Basic info only (Ort + 2 Kerninfos)
         const loc = m.location || 'Deutschlandweit';
-        
-        // Format Date / Availability display
-        let dateStr = m.date || 'Termin nach Absprache';
-        if (m.dates && m.dates.length > 0) {
-            dateStr = m.dates.join(', ');
-        }
-        if (m.availability && m.availability.length > 0) {
-            dateStr = m.availability.join(', ');
-        }
- 
-        // Format Duration display
-        let durationDisplay = '';
-        const minDur = m.minDuration;
-        const maxDur = m.maxDuration;
-        if (minDur !== undefined && minDur !== null) {
-            const minStr = String(minDur).replace('.', ',');
-            if (maxDur !== undefined && maxDur !== null && maxDur !== minDur) {
-                const maxStr = String(maxDur).replace('.', ',');
-                durationDisplay = `${minStr} - ${maxStr} Stunden`;
-            } else {
-                durationDisplay = `${minStr} Stunden`;
-            }
+
+        let metaLine = '';
+        if (isOrganizer) {
+            const musType = m.type || m.category || (Array.isArray(m.musicianTypes) && m.musicianTypes.length > 0 ? m.musicianTypes[0] : 'Live-Musik');
+            const genresShort = Array.isArray(m.genres) && m.genres.length > 0
+                ? m.genres.slice(0, 2).join(', ')
+                : 'Live-Musik';
+            metaLine = `${loc} &middot; ${musType} &middot; ${genresShort}`;
         } else {
-            let baseDur = String(m.duration || m.spieldauer || '2 - 4');
-            baseDur = baseDur.replace(/ca\.\s*/gi, '').replace(/\s*Stunden\.?/gi, '').trim();
-            durationDisplay = `${baseDur} Stunden`;
-        }
- 
-        // Format Budget / Gage display
-        let budgetDisplay = '';
-        const minB = m.minBudget !== undefined ? m.minBudget : (m.budget || m.price);
-        const maxB = m.maxBudget !== undefined ? m.maxBudget : m.budgetMax;
-        if (minB !== undefined && minB !== null) {
-            const minBStr = typeof minB === 'number' ? minB.toLocaleString('de-DE') : String(minB);
-            if (maxB !== undefined && maxB !== null && maxB !== minB) {
-                const maxBStr = typeof maxB === 'number' ? maxB.toLocaleString('de-DE') : String(maxB);
-                budgetDisplay = `${minBStr} - ${maxBStr} €`;
-            } else {
-                budgetDisplay = `${minBStr} €`;
+            let dateStr = m.date || 'Termin nach Absprache';
+            if (Array.isArray(m.dates) && m.dates.length > 0) {
+                dateStr = m.dates[0];
             }
-        } else {
-            budgetDisplay = isOrganizer ? 'Auf Anfrage' : '0 - 5.000 €';
-        }
-        
-        // Format Audience / Publikum
-        const minP = m.minPublikum;
-        const maxP = m.maxPublikum;
-        let publikumDisplay = isOrganizer ? '0 - 500+ Personen' : '50 - 150 Personen';
-        if (minP !== undefined && minP !== null) {
-            if (maxP !== undefined && maxP !== null) {
-                publikumDisplay = `${minP} - ${maxP} Personen`;
-            } else {
-                publikumDisplay = `${minP}+ Personen`;
-            }
-        } else if (m.publikum) {
-            publikumDisplay = m.publikum;
+            const eventType = m.type || m.eventType || 'Event';
+            metaLine = `${loc} &middot; ${dateStr} &middot; ${eventType}`;
         }
 
-        // Format Tech / Technik
-        const techArr = Array.isArray(m.technik) 
-            ? m.technik 
-            : (typeof m.technik === 'string' && m.technik.trim() !== '' ? m.technik.split(',').map(s => s.trim()) : []);
-        const techDisplay = techArr.length > 0 ? techArr.join(', ') : 'Nach Vereinbarung';
+        const itemUrl = `https://gigconnact.de/#/${isOrganizer ? 'musicians' : 'events'}?id=${encodeURIComponent(m.id)}${isOrganizer ? (profileId ? `&eventId=${encodeURIComponent(profileId)}` : '') : (profileId ? `&musicianId=${encodeURIComponent(profileId)}` : '')}`;
 
-        // Format Instruments
-        const instrumentsDisplay = m.instruments && m.instruments.length > 0 
-            ? m.instruments.join(', ') 
-            : (isOrganizer ? 'Nach Vereinbarung' : 'Gesang, Gitarre');
-
-        // Description snippet (limit raised to 500 for full description)
-        const desc = m.description || m.bio || (isOrganizer 
-            ? 'Professionelle Live-Musik für unvergessliche Momente.' 
-            : 'Wir suchen eine musikalische Begleitung für unser Event.');
-        const shortDesc = desc.length > 500 ? desc.substring(0, 500) + '...' : desc;
- 
-        const musicianTypes = (Array.isArray(m.musicianTypes) && m.musicianTypes.length > 0) 
-            ? m.musicianTypes.join(', ') 
-            : (typeof m.musicianTypes === 'string' && m.musicianTypes.trim() !== '' ? m.musicianTypes : (m.musicianType || 'Solo / Band'));
- 
         return `
-            <!-- Event / Musician Card (Kachel) -->
-            <div style="border: 1px solid #e2e8f0; border-radius: 18px; background: #ffffff; margin-bottom: 24px; overflow: hidden; box-shadow: 0 4px 10px rgba(0,0,0,0.03); font-family: Arial, sans-serif; max-width: 550px; margin-left: auto; margin-right: auto;">
-                <!-- Card Image -->
-                <div style="width: 100%; height: 210px; background-color: #0f172a; overflow: hidden; text-align: center;">
-                    <img src="${photoUrl}" alt="${title}" style="width: 100%; height: 210px; object-fit: cover; display: block; margin: 0 auto;">
-                </div>
-                
-                <!-- Card Body -->
-                <div style="padding: 20px 24px;">
-                    <!-- Title and Match Badge -->
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+            <tr>
+                <td style="padding: 14px 16px; border-bottom: ${borderBottom}; vertical-align: middle;">
+                    <table role="presentation" style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <td style="font-weight: 800; font-size: 1.25rem; color: #0f172a; line-height: 1.3; font-family: Arial, sans-serif; vertical-align: middle;">
-                                ${title}
+                            <!-- Thumbnail -->
+                            <td style="width: 56px; vertical-align: middle; padding-right: 12px;">
+                                <a href="${itemUrl}" style="text-decoration: none; display: block;">
+                                    <img src="${photoUrl}" alt="${title}" width="48" height="48" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; display: block; border: 1px solid #e2e8f0; background-color: #0f172a;">
+                                </a>
                             </td>
-                            <td style="text-align: right; vertical-align: middle; width: 95px; padding-left: 10px;">
-                                <span style="background: ${matchColor}; color: #ffffff; padding: 5px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: bold; display: inline-block; white-space: nowrap; font-family: Arial, sans-serif; box-shadow: 0 2px 5px rgba(16,185,129,0.25);">
-                                    ${m.matchScore}% Score
-                                </span>
+                            <!-- Title, Score & 1-line basic meta -->
+                            <td style="vertical-align: middle; padding-right: 10px; font-family: Arial, sans-serif;">
+                                <div style="margin: 0 0 4px 0; line-height: 1.3;">
+                                    <a href="${itemUrl}" style="font-size: 14.5px; font-weight: 800; color: #0f172a; text-decoration: none;">${title}</a>
+                                    ${m.matchScore !== undefined && m.matchScore !== null ? `<span style="display: inline-block; margin-left: 6px; background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; white-space: nowrap;">${m.matchScore}%</span>` : ''}
+                                </div>
+                                <div style="font-size: 12px; color: #64748b; line-height: 1.4;">
+                                    ${metaLine}
+                                </div>
+                            </td>
+                            <!-- Compact CTA -->
+                            <td style="width: 96px; text-align: right; vertical-align: middle;">
+                                <a href="${itemUrl}" style="display: inline-block; background: ${themeColor}; color: #ffffff; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; font-family: Arial, sans-serif;">
+                                    Ansehen &rarr;
+                                </a>
                             </td>
                         </tr>
                     </table>
-                    
-                    <!-- Media Notice -->
-                    <div style="margin-top: 10px; margin-bottom: 15px; font-size: 0.8rem; font-style: italic; color: #475569; font-family: Arial, sans-serif; text-align: center; background: #f1f5f9; padding: 8px 12px; border-radius: 8px; border: 1px dashed #cbd5e1;">
-                        📷 🎥 🎵 Fotos, Videos & Hörproben sind direkt auf GigConnAct abrufbar.
-                    </div>
-
-                    <!-- Details List -->
-                    <table style="width: 100%; border-collapse: collapse; font-size: 0.88rem; color: #334155; margin-bottom: 16px; line-height: 1.6;">
-                        <!-- 1. Ort -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">📍</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${loc}</td>
-                        </tr>
-
-                        <!-- 2. Datum / Verfügbarkeit -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">📅</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${dateStr}</td>
-                        </tr>
-
-                        <!-- 3. Musiker-Typ / Event-Typ -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">🎸</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">
-                                ${isOrganizer ? (m.type || m.category || 'Solo / Band') : (m.type || m.eventType || 'Event')}
-                            </td>
-                        </tr>
-
-                        <!-- 4. Event-Typen (Gesucht) / Gesucht (Musiker-Typen) -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">📋</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">
-                                ${isOrganizer ? (m.eventTypes && m.eventTypes.length > 0 ? m.eventTypes.join(', ') : 'Hochzeit, Geburtstag, Firmenfeier') : musicianTypes}
-                            </td>
-                        </tr>
-
-                        <!-- 5. Genres -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">🎵</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${m.genres && m.genres.length > 0 ? m.genres.join(', ') : 'Nach Absprache'}</td>
-                        </tr>
-
-                        <!-- 6. Instrumente -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">🥁</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${instrumentsDisplay}</td>
-                        </tr>
-
-                        <!-- 7. Spielzeit -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">🕒</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${durationDisplay}</td>
-                        </tr>
-
-                        <!-- 8. Publikum -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">👥</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${publikumDisplay}</td>
-                        </tr>
-
-                        <!-- 9. Technik -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">🔊</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif;">${techDisplay}</td>
-                        </tr>
-
-                        <!-- 10. Gage / Budget -->
-                        <tr>
-                            <td style="padding: 5px 0; width: 26px; vertical-align: top; font-size: 1rem;">💰</td>
-                            <td style="padding: 5px 0; font-family: Arial, sans-serif; font-weight: 600;">${budgetDisplay}</td>
-                        </tr>
-                    </table>
-                    
-                    <!-- Description / Beschreibung -->
-                    <div style="border-top: 1px solid #f1f5f9; padding-top: 14px; font-size: 0.84rem; color: #475569; line-height: 1.5; font-family: Arial, sans-serif; margin-bottom: 16px;">
-                        ${shortDesc}
-                    </div>
- 
-                    <!-- Direct Link Button inside Card -->
-                    <div style="text-align: center; border-top: 1px solid #f1f5f9; padding-top: 14px;">
-                        <a href="https://gigconnact.de/#/${isOrganizer ? 'musicians' : 'events'}?id=${m.id}${isOrganizer ? (profileId ? `&eventId=${profileId}` : '') : (profileId ? `&musicianId=${profileId}` : '')}" style="background: ${themeColor}; color: #ffffff; padding: 10px 20px; text-decoration: none; border-radius: 8px; font-weight: bold; font-size: 0.85rem; display: inline-block; box-shadow: 0 3px 8px rgba(0,0,0,0.1); width: calc(100% - 40px); box-sizing: border-box;">
-                            ${isOrganizer ? 'Zum Profil' : 'Zum Event-Profil'}
-                        </a>
-                    </div>
-                </div>
-            </div>
+                </td>
+            </tr>
         `;
     }).join('');
- 
+
+    const count = safeMatches.length;
     const pName = profileName || (isOrganizer ? 'dein Event' : 'dein Profil');
-    const headingText = isOrganizer 
-        ? `Neue Top-Ergebnisse für dein Event "${pName}"! 🌟` 
-        : `Deine neuen Top-Ergebnisse für "${pName}"! 🌟`;
-    const subHeadingText = isOrganizer 
-        ? `wir haben neue Top-Ergebnisse der letzten 24 Stunden auf dem Markt für dein Event <strong>"${pName}"</strong> gefunden:`
-        : `wir haben neue Top-Ergebnisse der letzten 24 Stunden auf dem Markt für <strong>"${pName}"</strong> gefunden:`;
- 
+    const headingText = count === 1
+        ? (isOrganizer ? '1 neues Top-Ergebnis für dein Event!' : '1 neues Top-Ergebnis für dich!')
+        : (isOrganizer ? `${count} neue Top-Ergebnisse für dein Event!` : `${count} neue Top-Ergebnisse für dich!`);
+    const subHeadingText = isOrganizer
+        ? `Hallo <strong>${userName}</strong>, für dein Event <strong>„${pName}“</strong> gibt es heute neue passende Musiker-Profile:`
+        : `Hallo <strong>${userName}</strong>, für dein Profil <strong>„${pName}“</strong> gibt es heute neue passende Events:`;
+    const teaserNote = isOrganizer
+        ? 'Gage, Hörproben, Videos, Technik &amp; Bio findest du direkt auf GigConnAct.'
+        : 'Gage, Spielzeit, Technik &amp; Beschreibung findest du direkt auf GigConnAct.';
+
     return `
-        <div style="font-family: Arial, sans-serif; padding: 24px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; background: #f8fafc;">
+        <div style="font-family: Arial, sans-serif; padding: 24px 16px; color: #1e293b; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 16px; background: #f8fafc;">
             <!-- Brand Logo Header -->
-            <div style="text-align: center; margin-bottom: 20px;">
-                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" style="width: 70px; height: 70px; object-fit: contain;">
+            <div style="text-align: center; margin-bottom: 14px;">
+                <img src="https://gigconnact.de/discoball.png" alt="GigConnAct Logo" width="52" height="52" style="width: 52px; height: 52px; object-fit: contain; display: inline-block;">
             </div>
-            
-            <h2 style="color: ${themeColor}; margin-top: 0; font-size: 1.4rem; text-align: center; font-weight: bold;">${headingText}</h2>
-            
-            <p style="font-size: 0.95rem; line-height: 1.5; color: #334155;">Hallo <strong>${userName}</strong>,</p>
-            <p style="font-size: 0.95rem; line-height: 1.5; color: #334155; margin-top: -8px;">${subHeadingText}</p>
-            
-            <div style="margin: 24px 0;">
-                ${listHtml}
+
+            <h2 style="color: ${themeColor}; margin: 0 0 10px 0; font-size: 20px; text-align: center; font-weight: 800; line-height: 1.3;">${headingText}</h2>
+
+            <p style="font-size: 14px; line-height: 1.5; color: #334155; text-align: center; margin: 0 0 20px 0;">
+                ${subHeadingText}
+            </p>
+
+            <!-- Compact List Container -->
+            <table role="presentation" style="width: 100%; border-collapse: separate; border-spacing: 0; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden;">
+                ${rowsHtml}
+            </table>
+
+            <!-- Teaser Note -->
+            <p style="font-size: 12.5px; color: #64748b; text-align: center; margin: 16px 0 14px 0; line-height: 1.5;">
+                ${teaserNote}
+            </p>
+
+            <!-- Bottom Market CTA -->
+            <div style="text-align: center;">
+                <a href="${marketUrl}" style="display: block; background: #0f172a; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: Arial, sans-serif;">
+                    ${marketLabel}
+                </a>
             </div>
-            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin-top: 30px; margin-bottom: 15px;">
-            <p style="font-size: 0.78rem; color: #94a3b8; text-align: center; margin: 0;">GigConnAct<br>Deine Kontakte für Live-Musik und Events</p>
-            <p data-gigconnact-unsub="true" style="font-size: 0.72rem; color: #94a3b8; text-align: center; margin-top: 10px; font-family: Arial, sans-serif; line-height: 1.6;">
+
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 22px 0 14px 0;">
+            <p style="font-size: 12px; color: #94a3b8; text-align: center; margin: 0;">GigConnAct &middot; Deine Kontakte für Live-Musik und Events</p>
+            <p data-gigconnact-unsub="true" style="font-size: 11px; color: #94a3b8; text-align: center; margin-top: 8px; font-family: Arial, sans-serif; line-height: 1.6;">
                 Du möchtest diese täglichen Updates nicht mehr erhalten?
                 <a href="${unsubscribeUrl || 'https://gigconnact.de/#/settings'}" style="color: ${themeColor}; text-decoration: underline;">Mit 1 Klick abbestellen</a>
-                ${unsubscribeAllUrl ? `&nbsp;·&nbsp;<a href="${unsubscribeAllUrl}" style="color: #64748b; text-decoration: underline;">Alle optionalen Mails abbestellen</a>` : ''}
-                &nbsp;·&nbsp;
+                ${unsubscribeAllUrl ? `&nbsp;&middot;&nbsp;<a href="${unsubscribeAllUrl}" style="color: #64748b; text-decoration: underline;">Alle optionalen Mails abbestellen</a>` : ''}
+                &nbsp;&middot;&nbsp;
                 <a href="https://www.gigconnact.de/#/settings" style="color: #64748b; text-decoration: underline;">E-Mail-Einstellungen</a>
             </p>
         </div>
