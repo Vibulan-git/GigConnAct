@@ -35310,14 +35310,12 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         }
 
         const validStr = validDate && !isNaN(validDate.getTime()) ? validDate.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' }) : '—';
-        const daysLeft = validDate && !isNaN(validDate.getTime()) ? Math.max(0, Math.ceil((validDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24))) : 0;
         const sentT = Number(mus.autopilotSentTotal) || 0;
-        const planLabel = mus.autopilotPlanName || (mus.autopilotPlan === '12m' ? 'Paket L – 12 Monate' : (mus.autopilotPlan === '6m' ? 'Paket M – 6 Monate' : 'Paket S – 3 Monate'));
+        const planLabel = mus.autopilotPlan === '12m' ? 'L – 12 Monate' : (mus.autopilotPlan === '6m' ? 'M – 6 Monate' : 'S – 3 Monate');
 
         const musRingPct = Math.min(100, Math.round((used / Math.max(1, maxU)) * 100));
         const musRingCirc = 163.36;
         const musRingOffset = +(musRingCirc * (1 - musRingPct / 100)).toFixed(2);
-        const minGuaranteeText = mus.autopilotPlan === '12m' ? 'mind. 3 Kontakte' : (mus.autopilotPlan === '6m' ? 'mind. 2 Kontakte' : 'mind. 1 Kontakt');
 
         modalContainer.innerHTML = `
             <div class="modal-content" style="max-width: 520px; width: 95%; padding: 1.5rem 1.4rem; border-radius: 20px; background: var(--bg-card); position: relative; max-height: 90vh; overflow-y: auto;">
@@ -35365,17 +35363,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         </span>
                         <strong style="color: #0f172a;">${sentT} Events</strong>
                     </div>
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; border-bottom: 1px solid #f1f5f9; font-size: 0.85rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; font-size: 0.85rem;">
                         <span style="display: flex; align-items: center; gap: 0.55rem; color: #64748b; font-weight: 600;">
                             <i class="fa-regular fa-calendar" style="color: #7c3aed; width: 16px; text-align: center;"></i> Laufzeit
                         </span>
-                        <strong style="color: #0f172a;">Bis ${validStr}${isApActive && daysLeft > 0 ? ` (${daysLeft} ${daysLeft === 1 ? 'Tag' : 'Tage'})` : ''}</strong>
-                    </div>
-                    <div style="display: flex; align-items: center; justify-content: space-between; padding: 0.78rem 1rem; font-size: 0.85rem;">
-                        <span style="display: flex; align-items: center; gap: 0.55rem; color: #059669; font-weight: 700;">
-                            <i class="fa-solid fa-shield-halved" style="width: 16px; text-align: center;"></i> Geld-zurück-Garantie
-                        </span>
-                        <span style="padding: 0.15rem 0.55rem; border-radius: 999px; background: rgba(16, 185, 129, 0.12); color: #047857; font-weight: 800; font-size: 0.76rem;">${minGuaranteeText}</span>
+                        <strong style="color: #0f172a;">Bis ${validStr}</strong>
                     </div>
                 </div>
 
@@ -35470,8 +35462,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         modalContainer.innerHTML = `
             <div class="modal-content ${isMus ? 'theme-musician' : 'theme-organizer'}" style="max-width: 560px; width: 95%; padding: 1.5rem 1.35rem; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto;">
-                <button type="button" id="btn-close-verm-info-modal" style="position: absolute; top: 0.85rem; right: 1rem; background: none; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer; z-index: 5;" aria-label="Schließen">&times;</button>
-                <div style="padding-top: 0.4rem;">
+                <button type="button" id="btn-close-verm-info-modal" style="position: absolute; top: 0.45rem; right: 0.65rem; background: none; border: none; font-size: 1.55rem; line-height: 1; padding: 0.2rem; color: var(--text-muted); cursor: pointer; z-index: 5;" aria-label="Schließen">&times;</button>
+                <div style="padding-top: 1.15rem;">
                     ${window.renderOnboardingCarouselHTML({
                         id: 'profile-verm-info-carousel',
                         theme: isMus ? 'musician' : 'organizer',
