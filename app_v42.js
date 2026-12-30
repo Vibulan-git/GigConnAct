@@ -10108,7 +10108,7 @@ function renderMarket(container, type, onNavigate) {
             </div>
 
             <!-- Main Layout: Left Sticky Sidebar Filters + Center Content -->
-            <div class="market-content-wrapper" style="width: 100%; max-width: 1520px; margin: 0 auto; padding: 0 1.2rem; box-sizing: border-box;">
+            <div class="market-content-wrapper" style="width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; box-sizing: border-box;">
                 <div class="market-layout-container ${showOnlyFavorites ? 'no-filters' : ''}">
                 
                 <!-- Left Sidebar Filters (Responsive Wrapper) -->
@@ -10524,7 +10524,7 @@ function renderMarket(container, type, onNavigate) {
                         </div>
                     </div>
                     ` : ''}
-                    <div id="market-items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 2rem;">
+                    <div id="market-items-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem;">
                         ${renderMarketGridHTML(getItems(), isEvents, false, showOnlyFavorites)}
                     </div>
                 </div>
@@ -16210,9 +16210,9 @@ function renderProfilePage(container) {
     const displayPhone = u.phone || (currentActiveProfile && (currentActiveProfile.phone || currentActiveProfile.clientPhone)) || (userProfiles.find(p => p && (p.phone || p.clientPhone))?.phone) || (userProfiles.find(p => p && p.clientPhone)?.clientPhone) || '';
 
     container.innerHTML = `
-        <div class="profile-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; margin: 0; padding: 0 0 1.15rem; box-sizing: border-box;">
-            <div class="profile-content-wrapper" style="width: 100%; max-width: 1520px; margin: 2.5rem auto 0; padding: 0 1.2rem; box-sizing: border-box;">
-                <div class="portal-layout" style="display:flex; flex-direction:column; gap: 0.85rem; max-width: 800px; margin: 0 auto; padding: 0;">
+        <div class="profile-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; margin: 0; padding: 0 0 2.5rem; box-sizing: border-box;">
+            <div class="profile-content-wrapper" style="width: 100%; max-width: 1360px; margin: 1.5rem auto 0; padding: 0 1.5rem; box-sizing: border-box;">
+                <div class="portal-layout" style="display:flex; flex-direction:column; gap: 1.25rem; width: 100%; max-width: 100%; margin: 0 auto; padding: 0;">
 
                     ${isAdmin ? `
                     <!-- Reporting (Admin ganz oben vor Mein Event-Profil) -->
@@ -16241,7 +16241,11 @@ function renderProfilePage(container) {
                     </div>
                     ` : ''}
 
-                    <div id="profile-my-items-container"></div>
+                    <div class="profile-desktop-grid">
+                        <div class="profile-left-col">
+                            <div id="profile-my-items-container"></div>
+                        </div>
+                        <div class="profile-right-col">
             <div class="profile-section-card contact-details">
                 <div class="profile-section-header">
                     <div style="display: flex; align-items: center; gap: 0.85rem;">
@@ -16386,6 +16390,8 @@ function renderProfilePage(container) {
                 </p>
             </div>
             ` : ''}
+                        </div>
+                    </div>
 
             </div>
             </div>
@@ -26030,7 +26036,7 @@ function renderPostbox(container) {
                     </div>
                 </div>
 
-                <div class="market-content-wrapper postbox-content-wrapper" style="width: 100%; max-width: 1520px; margin: 0 auto; padding: 0 1.2rem; box-sizing: border-box;">
+                <div class="market-content-wrapper postbox-content-wrapper" style="width: 100%; max-width: 1360px; margin: 0 auto; padding: 0 1.5rem; box-sizing: border-box;">
                     <div class="portal-layout ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="display: flex !important; flex-direction: row !important; gap: 1.5rem; height: calc(100vh - 220px); min-height: 600px; width: 100%; max-width: 100%; box-sizing: border-box; margin-top: 0 !important;">
                     
                     <!-- Left Sidebar: Categories & Chat Threads List -->
@@ -34639,7 +34645,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 return cardHtml;
             }).join('');
 
-            return `<div class="market-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.5rem; align-items: start;">${itemsHtml}</div>`;
+            return `<div class="market-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; align-items: start;">${itemsHtml}</div>`;
         };
 
         let tabContentHtml = '';
@@ -34712,7 +34718,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         };
 
         container.innerHTML = `
-            <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; max-width: 1180px; margin: 0 auto; padding: 1.5rem 1rem 6rem; box-sizing: border-box;">
+            <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; max-width: 1360px; margin: 0 auto; padding: 1.5rem 1.5rem 6rem; box-sizing: border-box;">
                 <div style="display: flex; gap: 0.65rem; width: 100%; max-width: 680px; margin: 0 auto 1.25rem; box-sizing: border-box;">
                     <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests'" style="${tabBtnStyle('requests')}">
                         <span>Anfragen</span>${renderTabRedBadge(requestsBadgeCount)}

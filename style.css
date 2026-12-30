@@ -12583,3 +12583,39 @@ html, body {
         white-space: nowrap !important;
     }
 }
+
+/* ============================================================================
+   UNIFIED DESKTOP LAYOUT SYSTEM (1360px Container + 2-Column Profile Dashboard)
+   ============================================================================ */
+.profile-desktop-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.profile-left-col,
+.profile-right-col {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+@media (min-width: 960px) {
+    .profile-desktop-grid {
+        display: grid;
+        grid-template-columns: 380px minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+    }
+
+    .profile-right-col .profile-section-card {
+        margin-bottom: 0 !important;
+    }
+}
+
