@@ -9864,23 +9864,45 @@ function renderMarket(container, type, onNavigate) {
         const floatingCountBadge = container.querySelector('#floating-filter-count-badge');
         const desktopCountBadge = container.querySelector('#desktop-filter-count-badge');
 
-        // Anzahl aktiver Filter-Kriterien berechnen
+        // Anzahl aktiver Filter-Kriterien berechnen (Gig-Markt & Act-Markt vollständig)
         let activeCount = 0;
         try {
-            const kw = (container.querySelector('#filter-keyword')?.value || '').trim();
+            const kw = isEvents
+                ? (container.querySelector('#filter-keyword')?.value || '').trim()
+                : (container.querySelector('#filter-keyword-m')?.value || '').trim();
             if (kw) activeCount++;
-            const loc = (container.querySelector('#filter-location')?.value || '').trim();
-            if (loc) activeCount++;
-            const rad = parseInt(container.querySelector('#input-filter-radius')?.value || '500', 10);
-            if (!Number.isNaN(rad) && rad < 500) activeCount++;
+
+            const loc = isEvents
+                ? (container.querySelector('#filter-location')?.value || '').trim()
+                : (container.querySelector('#filter-location-m')?.value || '').trim();
+            const radEl = container.querySelector(isEvents ? '#input-filter-radius' : '#input-filter-radius-m');
+            const rad = radEl ? parseInt(radEl.value, 10) : 500;
+            if (loc || (!Number.isNaN(rad) && rad < 500)) activeCount++;
+
             if (Array.isArray(selectedFilterDates) && selectedFilterDates.length > 0) activeCount++;
+
             const tagGrids = container.querySelectorAll('#market-filters-wrapper .checkbox-tag-grid');
             tagGrids.forEach(grid => {
-                const total = grid.querySelectorAll('input[type="checkbox"]').length;
-                const checked = grid.querySelectorAll('input[type="checkbox"]:checked').length;
+                const inputs = grid.querySelectorAll('input[type="checkbox"]:not([data-select-all="true"])');
+                const total = inputs.length;
+                const checked = Array.from(inputs).filter(cb => cb.checked).length;
                 if (total > 0 && checked > 0 && checked < total) activeCount++;
             });
-        } catch (_) {}
+
+            const minDEl = container.querySelector(isEvents ? '#input-filter-duration-min' : '#input-filter-duration-m-min');
+            const maxDEl = container.querySelector(isEvents ? '#input-filter-duration-max' : '#input-filter-duration-m-max');
+            if (minDEl && maxDEl && (parseFloat(minDEl.value) > 0.5 || parseFloat(maxDEl.value) < 10)) activeCount++;
+
+            const minPEl = container.querySelector(isEvents ? '#input-filter-publikum-min' : '#input-filter-publikum-m-min');
+            const maxPEl = container.querySelector(isEvents ? '#input-filter-publikum-max' : '#input-filter-publikum-m-max');
+            if (minPEl && maxPEl && (parseInt(minPEl.value, 10) > 0 || parseInt(maxPEl.value, 10) < 500)) activeCount++;
+
+            const minBEl = container.querySelector(isEvents ? '#input-filter-budget-min' : '#input-filter-gage-m-min');
+            const maxBEl = container.querySelector(isEvents ? '#input-filter-budget-max' : '#input-filter-gage-m-max');
+            if (minBEl && maxBEl && (parseFloat(minBEl.value) > 0 || parseFloat(maxBEl.value) < 5000)) activeCount++;
+        } catch (cntErr) {
+            console.warn('[FilterCount] warning:', cntErr);
+        }
 
         if (floatingToggleBtn) {
             if (isActive) {
@@ -10195,16 +10217,13 @@ function renderMarket(container, type, onNavigate) {
                                 <input type="text" id="filter-keyword" placeholder="z.B. Hochzeit, Sax, Rock..." class="form-input" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
                             </div>
 
-                            <!-- 2. Ort / PLZ -->
+                            <!-- 2. Ort & Umkreis (kombiniert in einer aufklappbaren Sektion) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Ort / PLZ</label>
-                                <input type="text" id="filter-location" placeholder="z.B. Köln" class="form-input" value="${prefillLocation}" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
-                            </div>
-
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin: 0;">Max. Umkreis</label>
-                                    <span id="val-filter-radius" style="font-size: 0.85rem; font-weight: 700; color: #7c3aed;">${prefillRadius >= 500 ? '500+ km' : prefillRadius + ' km'}</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Ort & Umkreis</label>
+                                <input type="text" id="filter-location" placeholder="Ort / PLZ, z.B. Köln" class="form-input" value="${prefillLocation}" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
+                                <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; margin-bottom: 0.3rem;">
+                                    <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Max. Umkreis</span>
+                                    <span id="val-filter-radius" style="font-size: 0.82rem; font-weight: 800; color: #7c3aed;">${prefillRadius >= 500 ? '500+ km' : prefillRadius + ' km'}</span>
                                 </div>
                                 <input type="range" class="form-input" id="input-filter-radius" min="0" max="500" step="10" value="${prefillRadius}" style="width: 100%; accent-color: #7c3aed;">
                             </div>
@@ -10371,16 +10390,13 @@ function renderMarket(container, type, onNavigate) {
                                 <input type="text" id="filter-keyword-m" placeholder="z.B. Acoustic, Sax, Pop..." class="form-input" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
                             </div>
 
-                            <!-- 2. Ort & Max. Umkreis -->
+                            <!-- 2. Ort & Umkreis (kombiniert in einer aufklappbaren Sektion) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Ort</label>
-                                <input type="text" id="filter-location-m" placeholder="z.B. München" class="form-input" value="${prefillLocation}" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
-                            </div>
-
-                            <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <div class="slider-value-display">
-                                    <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Max. Umkreis</label>
-                                    <span id="val-filter-radius-m" style="font-size: 0.85rem; font-weight: 700; color: #2563eb !important;">${prefillRadius >= 500 ? '500+ km' : prefillRadius + ' km'}</span>
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Ort & Umkreis</label>
+                                <input type="text" id="filter-location-m" placeholder="Ort / PLZ, z.B. München" class="form-input" value="${prefillLocation}" style="width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; display: block !important; padding: 0.55rem; border-radius: 8px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-weight: 600; font-size: 0.85rem;">
+                                <div class="slider-value-display" style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem; margin-bottom: 0.3rem;">
+                                    <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Max. Umkreis</span>
+                                    <span id="val-filter-radius-m" style="font-size: 0.82rem; font-weight: 800; color: #2563eb !important;">${prefillRadius >= 500 ? '500+ km' : prefillRadius + ' km'}</span>
                                 </div>
                                 <input type="range" class="form-input" id="input-filter-radius-m" min="0" max="500" step="50" value="${prefillRadius}" style="width: 100%; accent-color: #2563eb !important;">
                             </div>

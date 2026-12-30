@@ -12654,15 +12654,21 @@ html, body {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-width: 20px;
-    height: 20px;
+    min-width: 21px;
+    height: 21px;
     padding: 0 6px;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.25);
-    color: #ffffff;
-    font-size: 0.72rem;
+    background: #ffffff;
+    color: #7c3aed;
+    font-size: 0.74rem;
     font-weight: 900;
     line-height: 1;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.theme-organizer .floating-filter-count-badge,
+.market-floating-filter-pill.theme-organizer .floating-filter-count-badge {
+    color: #2563eb;
 }
 
 .desktop-filter-count-badge {
