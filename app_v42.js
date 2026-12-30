@@ -28813,9 +28813,10 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
                             </div>
                         `).join('')}
 
-                        <!-- Last Slide: Beschreibung (schwarz mit weisser Schrift, genug Abstand zu Fit-Kachel rechts und Punkten unten) -->
-                        <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.15rem 4.5rem 2.75rem; box-sizing: border-box; text-align: center;">
-                            <p style="font-size: 0.84rem; font-weight: 500; color: #f8fafc; line-height: 1.5; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box; text-shadow: 0 1px 2px rgba(0,0,0,0.5);">
+                        <!-- Last Slide: Beschreibung (Variante 2: Helle Editorial-Karte mit Farblinie links) -->
+                        <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: linear-gradient(160deg, #ffffff 0%, ${isEvents ? '#f5f3ff' : '#eff6ff'} 100%); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 1.15rem 4.4rem 2.65rem 1.25rem; box-sizing: border-box; text-align: left;">
+                            <span style="font-family: var(--font-heading); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: ${isEvents ? '#7c3aed' : '#2563eb'}; margin-bottom: 0.55rem; flex-shrink: 0;">Beschreibung</span>
+                            <p style="font-size: 0.83rem; font-weight: 600; color: #334155; line-height: 1.52; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; border-left: 3px solid ${isEvents ? '#7c3aed' : '#2563eb'}; padding: 0.05rem 0.2rem 0.25rem 0.75rem; box-sizing: border-box; text-align: left;">
                                 ${description}
                             </p>
                         </div>
@@ -34648,28 +34649,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
                 const isAutoService = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
                 const isReceivedDir = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
-                let pillBg = 'rgba(255, 255, 255, 0.94)';
-                let pillColor = '#0f172a';
-                let pillIcon = 'fa-solid fa-paper-plane';
-                let pillText = 'Direkt - gesendet';
-                if (!isAutoService && isReceivedDir) {
-                    pillBg = 'rgba(16, 185, 129, 0.94)';
-                    pillColor = '#ffffff';
-                    pillIcon = 'fa-solid fa-inbox';
-                    pillText = 'Direkt - erhalten';
-                } else if (isAutoService && isReceivedDir) {
-                    pillBg = isMusician ? 'rgba(124, 58, 237, 0.95)' : 'rgba(37, 99, 235, 0.95)';
-                    pillColor = '#ffffff';
-                    pillIcon = 'fa-solid fa-star';
-                    pillText = 'Service - erhalten';
-                } else if (isAutoService && !isReceivedDir) {
-                    pillBg = 'rgba(245, 158, 11, 0.95)';
-                    pillColor = '#ffffff';
-                    pillIcon = 'fa-solid fa-star';
-                    pillText = 'Service - gesendet';
-                }
+                const pillBg = 'rgba(30, 41, 59, 0.88)';
+                const pillColor = '#ffffff';
+                const pillIcon = isAutoService ? 'fa-solid fa-star' : (isReceivedDir ? 'fa-solid fa-inbox' : 'fa-solid fa-paper-plane');
+                const pillText = isAutoService
+                    ? (isReceivedDir ? 'Service - erhalten' : 'Service - gesendet')
+                    : (isReceivedDir ? 'Direkt - erhalten' : 'Direkt - gesendet');
                 window.__anfragenCardTopLeftBadge = `
-                    <div class="tile-source-pill" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${pillBg}; color: ${pillColor}; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1px; padding: 0.34rem 0.7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.38rem; backdrop-filter: blur(8px); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.25);">
+                    <div class="tile-source-pill" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${pillBg}; color: ${pillColor}; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1px; padding: 0.34rem 0.7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.38rem; backdrop-filter: blur(8px); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.22);">
                         <i class="${pillIcon}" style="font-size: 0.68rem;"></i>
                         <span>${pillText}</span>
                     </div>

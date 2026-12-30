@@ -13513,6 +13513,52 @@ body.user-role-organizer .postbox-content-wrapper .postbox-chat-detail {
     border-top: 4px solid #2563eb !important;
 }
 
+/* Header-Anzeige oben rechts: Variante 1 (vollflächige kräftige Pills in Lila / Blau) */
+body:not(.landing-page-active) .header-action-pills .header-action-pill:not(.header-profile-pill),
+body:not(.landing-page-active) .header-action-pill.theme-musician:not(.header-profile-pill) {
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 999px !important;
+    padding: 0.45rem 1.05rem !important;
+    height: auto !important;
+    min-height: 36px !important;
+    gap: 0.45rem !important;
+    box-shadow: 0 4px 14px rgba(124, 58, 237, 0.32) !important;
+    transition: filter 0.15s ease, transform 0.15s ease !important;
+}
+
+body:not(.landing-page-active) .header-action-pills.theme-organizer .header-action-pill:not(.header-profile-pill),
+body:not(.landing-page-active) .header-action-pill.theme-organizer:not(.header-profile-pill),
+body.user-role-organizer:not(.landing-page-active) .header-action-pills .header-action-pill:not(.header-profile-pill) {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+    box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32) !important;
+}
+
+body:not(.landing-page-active) .header-action-pills .header-action-pill:not(.header-profile-pill):hover {
+    filter: brightness(1.06) !important;
+    opacity: 1 !important;
+}
+
+body:not(.landing-page-active) .header-action-pill:not(.header-profile-pill) .header-pill-count,
+body.user-role-musician:not(.landing-page-active) .header-action-pill:not(.header-profile-pill) .header-pill-count,
+body.user-role-organizer:not(.landing-page-active) .header-action-pill:not(.header-profile-pill) .header-pill-count,
+body:not(.landing-page-active) .header-action-pill.theme-organizer:not(.header-profile-pill) .header-pill-count {
+    color: #ffffff !important;
+    font-size: 1rem !important;
+    font-weight: 900 !important;
+}
+
+body:not(.landing-page-active) .header-action-pill:not(.header-profile-pill) .header-pill-label,
+body.user-role-musician:not(.landing-page-active) .header-action-pill:not(.header-profile-pill) .header-pill-label,
+body.user-role-organizer:not(.landing-page-active) .header-action-pill:not(.header-profile-pill) .header-pill-label,
+body:not(.landing-page-active) .header-action-pill.theme-organizer:not(.header-profile-pill) .header-pill-label {
+    color: #ffffff !important;
+    font-size: 0.92rem !important;
+    font-weight: 800 !important;
+    opacity: 1 !important;
+}
+
 /* Desktop (>= 1024px): Filter links sticky, Karten rechts im gleichen Raster wie auf dem Markt */
 @media (min-width: 1024px) {
     .vermittlungen-layout-container {
