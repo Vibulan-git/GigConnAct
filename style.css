@@ -12625,8 +12625,10 @@ html {
 }
 
 @media (max-width: 900px) {
+    .profile-page .profile-content-wrapper,
     .profile-content-wrapper {
-        margin-top: 2.35rem !important;
+        margin-top: 1.5rem !important;
+        padding-top: 0 !important;
     }
 }
 

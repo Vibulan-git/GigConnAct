@@ -34506,9 +34506,9 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             state.activeMusicianId = urlMusicianId;
             if (typeof state.saveState === 'function') state.saveState();
         }
-        let activeTab = params.get('tab') || window.vermittlungenActiveTab || 'requests';
+        const explicitTabParam = params.get('tab');
+        let activeTab = explicitTabParam || window.vermittlungenActiveTab || 'requests';
         if (!['requests', 'matches', 'unlocked'].includes(activeTab)) activeTab = 'requests';
-        window.vermittlungenActiveTab = activeTab;
 
         if (!window.vermittlungenFilter) {
             window.vermittlungenFilter = {
@@ -34554,6 +34554,20 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const sentDeclinedRequests = declined.filter(m => (isMusician && m.initiatedBy === 'musician') || (!isMusician && m.initiatedBy === 'organizer'));
         const sentRequests = [...sentOpenRequests, ...sentClosedRequests, ...sentDeclinedRequests];
         const allRequestsCombined = [...receivedRequests, ...sentRequests];
+
+        // Smartes Auto-Routing beim Öffnen von "Kontakte" ohne expliziten ?tab=-Parameter:
+        // Wenn keine offenen Anfragen da sind, aber ein neues Match oder ein neuer Kontakt vorliegt, direkt dorthin springen!
+        if (!explicitTabParam) {
+            const preReqBadge = receivedOpenRequests.length;
+            const preMatchBadge = isMusician ? matches.filter(m => m.status === 'matched' && m.paymentStatus !== 'paid').length : 0;
+            const preContactBadge = unlocked.filter(m => m && m.id && !getSeenUnlockedMediationIds(u).includes(m.id)).length;
+            if (preReqBadge === 0 && preMatchBadge > 0) {
+                activeTab = 'matches';
+            } else if (preReqBadge === 0 && preMatchBadge === 0 && preContactBadge > 0) {
+                activeTab = 'unlocked';
+            }
+        }
+        window.vermittlungenActiveTab = activeTab;
 
         const applyVermittlungenFilter = (list) => {
             return (list || []).filter(m => {
@@ -34957,6 +34971,14 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     <i class="fa-solid fa-sliders floating-filter-icon"></i>
                     <span class="floating-filter-text">Filter</span>
                     ${activeFilterCount > 0 ? `<span class="floating-filter-count-badge">${activeFilterCount}</span>` : ''}
+                    ${(() => {
+                        const otherBadge = (activeTab !== 'requests' ? requestsBadgeCount : 0)
+                            + (activeTab !== 'matches' ? matchesBadgeCount : 0)
+                            + (activeTab !== 'unlocked' ? contactsBadgeCount : 0);
+                        return otherBadge > 0
+                            ? `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.72rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);">${otherBadge}</span>`
+                            : '';
+                    })()}
                 </button>
             </div>
         `;
