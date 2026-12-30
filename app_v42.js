@@ -28765,11 +28765,11 @@ function renderMarketGridHTML(items, isEvents, isLandingPage = false, isFavorite
         return `
             <div class="market-tile-card ${isEvents ? 'event-card' : 'musician-card'}" style="cursor: default; background: var(--bg-card); border: none; border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-sm); will-change: transform; transform: translateZ(0);">
                 
-                <!-- Optionales Herkunfts-Banner ganz oben (überdeckt weder Foto noch Beschreibung) -->
-                ${window.__anfragenCardTopLeftBadge || ''}
-
                 <!-- 1. Combined Galerie: Photos + Videos + Audios direkt folgend -->
                 <div class="tile-fullwidth-photo-slider" style="position: relative; width: 100%; height: 235px; background: #0f172a; overflow: hidden;">
+                    
+                    <!-- Optionale schwebende Herkunfts-Pill oben links im Foto (Kontakte) -->
+                    ${window.__anfragenCardTopLeftBadge || ''}
                     
                     <!-- Galerie-Zähler (unsichtbar) -->
                     <div style="position: absolute; bottom: 12px; left: 12px; z-index: 6; display: none; align-items: center; pointer-events: none;">
@@ -34634,17 +34634,30 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
                 const isAutoService = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
                 const isReceivedDir = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
-                const topLeftBadgeBg = isMusician
-                    ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
-                    : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
-                const topLeftBadgeIcon = isAutoService ? 'fa-solid fa-bolt' : (isReceivedDir ? 'fa-solid fa-inbox' : 'fa-solid fa-paper-plane');
-                const topLeftBadgeText = isAutoService
-                    ? (isReceivedDir ? 'Vermittlungsanfrage erhalten' : 'Vermittlungsanfrage gesendet')
-                    : (isReceivedDir ? 'Direkte Anfrage erhalten' : 'Direkte Anfrage gesendet');
+                let pillBg = 'rgba(255, 255, 255, 0.94)';
+                let pillColor = '#0f172a';
+                let pillIcon = 'fa-solid fa-paper-plane';
+                let pillText = 'Direkt - gesendet';
+                if (!isAutoService && isReceivedDir) {
+                    pillBg = 'rgba(16, 185, 129, 0.94)';
+                    pillColor = '#ffffff';
+                    pillIcon = 'fa-solid fa-inbox';
+                    pillText = 'Direkt - erhalten';
+                } else if (isAutoService && isReceivedDir) {
+                    pillBg = isMusician ? 'rgba(124, 58, 237, 0.95)' : 'rgba(37, 99, 235, 0.95)';
+                    pillColor = '#ffffff';
+                    pillIcon = 'fa-solid fa-star';
+                    pillText = 'Service - erhalten';
+                } else if (isAutoService && !isReceivedDir) {
+                    pillBg = 'rgba(245, 158, 11, 0.95)';
+                    pillColor = '#ffffff';
+                    pillIcon = 'fa-solid fa-star';
+                    pillText = 'Service - gesendet';
+                }
                 window.__anfragenCardTopLeftBadge = `
-                    <div class="tile-source-flag" style="width: 100%; box-sizing: border-box; background: ${topLeftBadgeBg}; color: #ffffff; font-family: var(--font-heading); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.2px; padding: 0.44rem 0.9rem; display: flex; align-items: center; justify-content: center; gap: 0.45rem;">
-                        <i class="${topLeftBadgeIcon}" style="font-size: 0.72rem; opacity: 0.92;"></i>
-                        <span>${topLeftBadgeText}</span>
+                    <div class="tile-source-pill" style="position: absolute; top: 12px; left: 12px; z-index: 25; pointer-events: none; background: ${pillBg}; color: ${pillColor}; font-family: var(--font-heading); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.1px; padding: 0.34rem 0.7rem; border-radius: 999px; display: inline-flex; align-items: center; gap: 0.38rem; backdrop-filter: blur(8px); box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24); border: 1px solid rgba(255, 255, 255, 0.25);">
+                        <i class="${pillIcon}" style="font-size: 0.68rem;"></i>
+                        <span>${pillText}</span>
                     </div>
                 `;
 
