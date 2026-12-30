@@ -34068,10 +34068,23 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             });
 
             if (typeof showToast === 'function') {
-                showToast({
-                    title: res.data && res.data.alreadyExists ? 'Anfrage bereits vorhanden' : 'Anfrage gesendet!',
-                    message: 'Sobald die Gegenseite akzeptiert, entsteht ein Match im Bereich „Kontakte“.'
-                });
+                const st = res.data && res.data.status;
+                if (st === 'unlocked') {
+                    showToast({
+                        title: 'Sofort-Match & Kontakte freigeschaltet! 🎉',
+                        message: 'Die Gegenseite nutzt den Vermittlungsservice – Kontaktdaten & Chat sind jetzt unter „Kontakte“ verfügbar.'
+                    });
+                } else if (st === 'matched') {
+                    showToast({
+                        title: 'Sofort-Match entstanden! 🎉',
+                        message: 'Der Veranstalter-Vermittlungsservice hat automatisch zugestimmt. Du kannst jetzt unter „Kontakte“ die Kontaktdaten freischalten.'
+                    });
+                } else {
+                    showToast({
+                        title: res.data && res.data.alreadyExists ? 'Anfrage bereits vorhanden' : 'Anfrage gesendet!',
+                        message: 'Sobald die Gegenseite akzeptiert, entsteht ein Match im Bereich „Kontakte“.'
+                    });
+                }
             }
             window.initPlatformMediationsListener();
         } catch (err) {

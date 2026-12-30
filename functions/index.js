@@ -4168,7 +4168,25 @@ function hasActiveMusicianAutopilotCredit(mus) {
     if (isNaN(validUntil.getTime()) || validUntil <= new Date()) return false;
     const used = Number(mus.autopilotUnlocksUsed) || 0;
     const maxUnlocks = Number(mus.autopilotMaxUnlocks) || 0;
-    return used < maxUnlocks;
+    return maxUnlocks > 0 && used < maxUnlocks;
+}
+
+async function hasActiveOrganizerAutoDispatchCredit(db, eventId, evt) {
+    if (!evt || evt.autoDispatchEnabled !== true || evt.autoDispatchStatus === 'completed') return false;
+    const targetOffers = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
+    if (targetOffers <= 0) return false;
+    const snap = await db.collection('mediations')
+        .where('eventId', '==', eventId)
+        .where('status', '==', 'unlocked')
+        .get();
+    let used = 0;
+    snap.forEach(d => {
+        const m = d.data() || {};
+        if (m.autoDispatched === true || m.autoDispatchedByMusician === true || m.autoAcceptedByOrganizer === true) {
+            used++;
+        }
+    });
+    return used < targetOffers;
 }
 
 function sanitizeBaseUrl(baseUrl) {
@@ -4405,8 +4423,9 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     await medRef.update(updatePayload);
 
-    // 1. Veranstalter-Vermittlungsservice: Nur Vermittlungsanfragen (autoDispatched === true) zählen!
-    if (evt && evt.autoDispatchEnabled === true && med.eventId && med.autoDispatched === true) {
+    // 1. Veranstalter-Vermittlungsservice: Alle Vermittlungsservice-Freischaltungen (beide Richtungen) zählen!
+    const isOrganizerServiceMediation = Boolean(med.autoDispatched === true || med.autoDispatchedByMusician === true || med.autoAcceptedByOrganizer === true);
+    if (evt && evt.autoDispatchEnabled === true && med.eventId && isOrganizerServiceMediation) {
         try {
             const targetOffers = Number(evt.autoDispatchTargetOffers || evt.maxInquiries) || DEFAULT_EVENT_MAX_INQUIRIES;
             const allEvtMedsSnap = await db.collection('mediations')
@@ -4417,7 +4436,8 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
             const remainingOpenMeds = [];
             allEvtMedsSnap.forEach(d => {
                 const m = { id: d.id, ...d.data() };
-                if (m.autoDispatched !== true) return;
+                const isEvtService = Boolean(m.autoDispatched === true || m.autoDispatchedByMusician === true || m.autoAcceptedByOrganizer === true);
+                if (!isEvtService) return;
                 if (m.status === 'unlocked') {
                     unlockedMeds.push(m);
                 } else if (m.status === 'requested' || m.status === 'matched') {
@@ -4872,6 +4892,24 @@ exports.createPlatformInquiry = functions
             const eventDate = evt.date || (Array.isArray(evt.dates) && evt.dates[0]) || '';
             const eventLocation = evt.location || (Array.isArray(evt.locations) && evt.locations[0]) || '';
             const musicianName = mus.name || mus.title || 'Musiker';
+            const matchScore = calculateMatch(mus, evt, initiatedBy);
+
+            // Auto-Annahme prüfen: Wenn die Empfängerseite einen aktiven Vermittlungsservice hat UND Score > 70 %
+            const isTopFit = matchScore > 70;
+            const receiverOrgAutoAccept = Boolean(
+                initiatedBy === 'musician' &&
+                isTopFit &&
+                await hasActiveOrganizerAutoDispatchCredit(db, eventId, evt)
+            );
+            const receiverMusAutoAccept = Boolean(
+                initiatedBy === 'organizer' &&
+                isTopFit &&
+                hasActiveMusicianAutopilotCredit(mus)
+            );
+            const isAutoAccepted = receiverOrgAutoAccept || receiverMusAutoAccept;
+            const instantAutopilotUnlock = Boolean(
+                isAutoAccepted && hasActiveMusicianAutopilotCredit(mus)
+            );
 
             // WICHTIG: Vor Bezahlung KEINE Kontaktdaten (keine E-Mail, kein Telefon, kein Veranstalter-Klarname) speichern!
             const record = {
@@ -4882,12 +4920,16 @@ exports.createPlatformInquiry = functions
                 eventCreatorId: evt.creatorId || null,
                 musicianCreatorId: mus.creatorId || null,
                 initiatedBy: initiatedBy,
+                matchScore: matchScore,
+                ...(receiverOrgAutoAccept ? { autoDispatched: true, autoAcceptedByOrganizer: true } : {}),
+                ...(receiverMusAutoAccept ? { autoDispatchedByMusician: true, autoAcceptedByMusician: true } : {}),
                 eventName: eventName,
                 eventDate: eventDate,
                 eventLocation: eventLocation,
                 eventBudget: evt.budget || evt.maxBudget || null,
                 musicianName: musicianName,
-                status: 'requested',
+                status: isAutoAccepted ? 'matched' : 'requested',
+                ...(isAutoAccepted ? { matchedAt: now } : {}),
                 paymentStatus: 'unpaid',
                 chatId: null,
                 unlockedContacts: null,
@@ -4909,6 +4951,80 @@ exports.createPlatformInquiry = functions
                     inquiryCount: admin.firestore.FieldValue.increment(1),
                     maxInquiries: Number(mus.maxInquiries) || DEFAULT_MUSICIAN_MAX_INQUIRIES
                 }, { merge: true });
+            }
+
+            // Fall 1: Auto-Annahme + sofortige kostenlose Freischaltung über Musiker-Vermittlungsservice
+            if (instantAutopilotUnlock) {
+                const unlockRes = await unlockMediationAfterPayment(mediationId, {
+                    id: 'autopilot_credit',
+                    payment_intent: mus.autopilotPaymentIntentId || null,
+                    unlockedViaAutopilot: true
+                });
+                await db.collection('musicians').doc(musicianId).set({
+                    autopilotUnlocksUsed: admin.firestore.FieldValue.increment(1),
+                    updatedAt: now
+                }, { merge: true });
+
+                return {
+                    success: true,
+                    mediationId,
+                    status: 'unlocked',
+                    unlockedViaAutopilot: true,
+                    autoAccepted: true,
+                    chatId: unlockRes.chatId || null
+                };
+            }
+
+            // Fall 2: Auto-Annahme durch Veranstalter-Vermittlungsservice, Musiker hat kein Paket -> sofortiges Match (6,99 € Freischaltung)
+            if (receiverOrgAutoAccept) {
+                const matchesLink = `${cleanBaseUrl}/#/vermittlungen?tab=matches`;
+                const [orgContactAuto, musContactAuto] = await Promise.all([
+                    resolveOrganizerContactInfo(db, evt, evt.creatorId),
+                    resolveMusicianContactInfo(db, mus, mus.creatorId)
+                ]);
+                if (musContactAuto.email) {
+                    await sendEmail({
+                        to: musContactAuto.email,
+                        subject: `Sofort-Match! Jetzt Kontaktdaten für „${eventName}“ freischalten 🎉`,
+                        eventId,
+                        musicianId,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <h2 style="color: #7c3aed; margin-top: 0;">Ihr habt ein Sofort-Match! 🎉</h2>
+                                <p>Hallo ${musContactAuto.name},</p>
+                                <p>deine Anfrage für das Event <strong>„${eventName}“</strong> (${matchScore}% Score) wurde über den Veranstalter-Vermittlungsservice automatisch angenommen!</p>
+                                <p>Sobald du die Kontaktdaten für einmalig <strong>${MEDIATION_FEE_DISPLAY}</strong> freischaltest, werden die Kontaktdaten beider Parteien sowie der Chat sofort freigegeben.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${matchesLink}" style="background: #fef9c3; color: #854d0e; border: 1.5px solid #eab308; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">Kontaktdaten freischalten</a>
+                                </p>
+                            </div>
+                        `
+                    }).catch(() => {});
+                }
+                if (orgContactAuto.email) {
+                    await sendEmail({
+                        to: orgContactAuto.email,
+                        subject: `Sofort-Match mit ${musContactAuto.actName} für dein Event: ${eventName} 🎉`,
+                        eventId,
+                        musicianId,
+                        html: `
+                            <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
+                                <p style="margin-top: 0;">Hallo ${orgContactAuto.name},</p>
+                                <p><strong>${musContactAuto.actName}</strong> (${matchScore}% Score) hat dein Event <strong>„${eventName}“</strong> angefragt – dein Vermittlungsservice hat automatisch ein Match bestätigt.</p>
+                                <p>Sobald der Musiker eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und der Musiker kann sich direkt bei dir melden.</p>
+                                <p style="text-align: center; margin-top: 24px;">
+                                    <a href="${matchesLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Match ansehen</a>
+                                </p>
+                            </div>
+                        `
+                    }).catch(() => {});
+                }
+                return {
+                    success: true,
+                    mediationId,
+                    status: 'matched',
+                    autoAccepted: true
+                };
             }
 
             // E-Mail-Benachrichtigung an die Empfängerseite + Bestätigungsmail an den Absender (ohne Kontaktdaten)
@@ -6215,12 +6331,23 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
     const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
 
     for (const item of selected) {
+        // Prüfen, ob das Event-Kontingent während dieser Schleife bereits voll wurde
+        const freshEvtSnap = await db.collection('events').doc(eventId).get();
+        const freshEvt = freshEvtSnap.exists ? freshEvtSnap.data() : eventRecord;
+        if (freshEvt && (freshEvt.autoDispatchEnabled === false || freshEvt.autoDispatchStatus === 'completed')) {
+            break;
+        }
+
         const { mus, score, musLimit } = item;
         const mediationId = `med_pair_${mus.id}_${eventId}`;
         const medRef = db.collection('mediations').doc(mediationId);
 
         const existingMed = await medRef.get();
         if (existingMed.exists) continue;
+
+        const freshMusSnap = await db.collection('musicians').doc(mus.id).get();
+        const freshMus = freshMusSnap.exists ? { id: mus.id, ...freshMusSnap.data() } : mus;
+        const musAutoAccepts = hasActiveMusicianAutopilotCredit(freshMus);
 
         await medRef.set({
             id: mediationId,
@@ -6231,6 +6358,7 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
             musicianCreatorId: mus.creatorId || null,
             initiatedBy: 'organizer',
             autoDispatched: true,
+            ...(musAutoAccepts ? { autoDispatchedByMusician: true, autoAcceptedByMusician: true } : {}),
             autoDispatchWave: waveNumber,
             matchScore: score,
             eventName: eventTitle,
@@ -6238,7 +6366,8 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
             eventLocation: eventRecord.location || '',
             eventBudget: eventRecord.budget || eventRecord.maxBudget || null,
             musicianName: mus.name || mus.title || 'Musiker',
-            status: 'requested',
+            status: musAutoAccepts ? 'matched' : 'requested',
+            ...(musAutoAccepts ? { matchedAt: now } : {}),
             paymentStatus: 'unpaid',
             chatId: null,
             unlockedContacts: null,
@@ -6253,6 +6382,23 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
         }, { merge: true });
 
         dispatchedMusicianIds.push(mus.id);
+
+        if (musAutoAccepts) {
+            try {
+                await unlockMediationAfterPayment(mediationId, {
+                    id: 'autopilot_credit',
+                    payment_intent: freshMus.autopilotPaymentIntentId || null,
+                    unlockedViaAutopilot: true
+                });
+                await db.collection('musicians').doc(mus.id).set({
+                    autopilotUnlocksUsed: admin.firestore.FieldValue.increment(1),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (autoUnlockErr) {
+                console.warn(`Auto-accept unlock failed for ${mediationId}:`, autoUnlockErr.message);
+            }
+            continue;
+        }
 
         try {
             const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
@@ -6848,11 +6994,22 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
     const inboxLink = `${cleanBaseUrl}/#/vermittlungen?tab=requests`;
 
     for (const item of selected) {
+        // Prüfen, ob das Musiker-Kontingent während dieser Schleife bereits voll wurde
+        const freshMusLoopSnap = await db.collection('musicians').doc(musicianId).get();
+        const freshMusLoop = freshMusLoopSnap.exists ? { id: musicianId, ...freshMusLoopSnap.data() } : musRecord;
+        if (!hasActiveMusicianAutopilotCredit(freshMusLoop)) {
+            break;
+        }
+
         const { evt, score, evtLimit } = item;
         const mediationId = `med_pair_${musicianId}_${evt.id}`;
         const medRef = db.collection('mediations').doc(mediationId);
         const existingMed = await medRef.get();
         if (existingMed.exists) continue;
+
+        const freshEvtLoopSnap = await db.collection('events').doc(evt.id).get();
+        const freshEvtLoop = freshEvtLoopSnap.exists ? { id: evt.id, ...freshEvtLoopSnap.data() } : evt;
+        const orgAutoAccepts = await hasActiveOrganizerAutoDispatchCredit(db, evt.id, freshEvtLoop);
 
         const eventName = evt.name || evt.title || 'Event';
         const eventDate = evt.date || (Array.isArray(evt.dates) && evt.dates[0]) || '';
@@ -6867,13 +7024,15 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
             musicianCreatorId: musRecord.creatorId || null,
             initiatedBy: 'musician',
             autoDispatchedByMusician: true,
+            ...(orgAutoAccepts ? { autoDispatched: true, autoAcceptedByOrganizer: true } : {}),
             matchScore: score,
             eventName: eventName,
             eventDate: eventDate,
             eventLocation: eventLocation,
             eventBudget: evt.budget || evt.maxBudget || null,
             musicianName: musicianName,
-            status: 'requested',
+            status: orgAutoAccepts ? 'matched' : 'requested',
+            ...(orgAutoAccepts ? { matchedAt: now } : {}),
             paymentStatus: 'unpaid',
             chatId: null,
             unlockedContacts: null,
@@ -6888,6 +7047,23 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
         }, { merge: true });
 
         dispatchedEventIds.push(evt.id);
+
+        if (orgAutoAccepts) {
+            try {
+                await unlockMediationAfterPayment(mediationId, {
+                    id: 'autopilot_credit',
+                    payment_intent: freshMusLoop.autopilotPaymentIntentId || null,
+                    unlockedViaAutopilot: true
+                });
+                await db.collection('musicians').doc(musicianId).set({
+                    autopilotUnlocksUsed: admin.firestore.FieldValue.increment(1),
+                    updatedAt: new Date().toISOString()
+                }, { merge: true });
+            } catch (autoUnlockErr) {
+                console.warn(`Musician autopilot auto-accept unlock failed for ${mediationId}:`, autoUnlockErr.message);
+            }
+            continue;
+        }
 
         try {
             const orgContact = await resolveOrganizerContactInfo(db, evt, evt.creatorId);
