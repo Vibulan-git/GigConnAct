@@ -10497,7 +10497,7 @@ function renderMarket(container, type, onNavigate) {
                             </button>
                             <button type="button" class="market-action-btn-secondary" onclick="window.openMarketVermittlungsservice(${isEvents})">
                                 <i class="fa-regular fa-handshake"></i>
-                                <span>Kontaktvermittlungsservice</span>
+                                <span>Vermitteln lassen</span>
                             </button>
                         </div>
                     </div>
@@ -32959,8 +32959,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     ${isAutopilotMode ? `
                     <!-- Letzter Schritt im Kontaktvermittlungsservice: Breite Preiskarten mit ausklappbaren Paket-Infos & Garantie -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
-                        <h4 class="reg-wizard-question-title">Welches Paket passt zu dir?</h4>
-                        <div class="wiz-ap-grid">
+                        <h4 class="reg-wizard-question-title" style="margin-bottom: 0.25rem;">Paket wählen</h4>
+                        <p style="margin: 0 0 0.75rem; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Kontakte zu Veranstaltern garantiert</p>
+                        <div class="wiz-ap-grid" style="gap: 0.45rem; margin-bottom: 0.7rem;">
                             ${autopilotPlans.map(p => `
                                 <div class="wiz-ap-plan-card is-compact ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
                                     <div class="wiz-ap-plan-header">
@@ -32993,15 +32994,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 </div>
                             `).join('')}
                         </div>
-                        <div class="wiz-ap-guarantee" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
-                            <div class="wiz-ap-guarantee-head">
-                                <span class="wiz-ap-guarantee-left">
-                                    <i class="fa-solid fa-shield-halved"></i>
-                                    <span>Geld-zurück-Garantie im Überblick</span>
-                                </span>
-                                <i class="fa-solid fa-chevron-down wiz-ap-guarantee-chevron"></i>
-                            </div>
-                            <div class="wiz-ap-guarantee-desc">Entstehen bis zum Ende der Laufzeit nicht mindestens <strong>1 Kontaktvermittlung (Paket S)</strong>, <strong>2 Kontaktvermittlungen (Paket M)</strong> bzw. <strong>3 Kontaktvermittlungen (Paket L)</strong>, erhältst du den vollen Paketpreis zurück – oder wahlweise eine kostenlose Verlängerung. Dein Profil muss dazu während der Laufzeit aktiv, vollständig und nicht vorzeitig gestoppt sein.</div>
+                        <div style="text-align: center; font-size: 0.76rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                            <i class="fa-solid fa-shield-halved" style="color: #16a34a;"></i>
+                            <strong style="color: #15803d;">Inkl. Geld-zurück-Garantie</strong>
                         </div>
                     </div>
                     ` : ''}
@@ -35679,6 +35674,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         Zuerst Musiker-Profil anlegen
                     </button>
                 ` : `
+                    <label id="autopilot-modal-consent-row" for="chk-autopilot-modal-consent" style="display: flex; align-items: flex-start; gap: 0.5rem; margin-bottom: 0.7rem; padding: 0.45rem 0.55rem; border-radius: 9px; border: 1px solid transparent; cursor: pointer; font-size: 0.73rem; line-height: 1.35; color: #475569; text-align: left;">
+                        <input type="checkbox" id="chk-autopilot-modal-consent" style="width: 16px; height: 16px; margin-top: 1px; flex-shrink: 0; accent-color: #7c3aed; cursor: pointer;">
+                        <span>Ich stimme den <a href="#/agb" target="_blank" onclick="event.stopPropagation(); window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">AGB</a>, der <a href="#/datenschutz" target="_blank" onclick="event.stopPropagation(); window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">Datenschutzerklärung</a> und der Nutzung meines Profils auf dem Act-Markt zu.</span>
+                    </label>
                     <button type="button" id="btn-autopilot-checkout" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.85rem 1.1rem; border-radius: 12px; font-weight: 800; font-size: 0.94rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
                         <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 49,99 €</span>
                     </button>
@@ -35733,6 +35732,22 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         });
 
         modalContainer.querySelector('#btn-autopilot-checkout')?.addEventListener('click', async (ev) => {
+            const consentChk = modalContainer.querySelector('#chk-autopilot-modal-consent');
+            const consentRow = modalContainer.querySelector('#autopilot-modal-consent-row');
+            if (consentChk && !consentChk.checked) {
+                if (consentRow) {
+                    consentRow.style.borderColor = '#ef4444';
+                    consentRow.style.background = 'rgba(239, 68, 68, 0.06)';
+                }
+                if (typeof showToast === 'function') {
+                    showToast({ title: 'Einwilligung erforderlich ⚠️', message: 'Bitte bestätige zuerst die Zustimmung zu AGB, Datenschutz und Profilnutzung.', type: 'error' });
+                }
+                return;
+            }
+            if (consentRow) {
+                consentRow.style.borderColor = 'transparent';
+                consentRow.style.background = 'transparent';
+            }
             const btn = ev.currentTarget;
             const origHtml = btn.innerHTML;
             btn.disabled = true;
