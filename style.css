@@ -12587,10 +12587,15 @@ html, body {
 /* ============================================================================
    UNIFIED DESKTOP LAYOUT SYSTEM (1360px Container + Identical Card Widths)
    ============================================================================ */
+html {
+    scrollbar-gutter: stable;
+}
+
 .market-content-wrapper,
 .matches-content-wrapper,
 .profile-content-wrapper,
-.postbox-content-wrapper {
+.postbox-content-wrapper,
+.vermittlungen-page {
     width: 100% !important;
     max-width: 1360px !important;
     margin-left: auto !important;
