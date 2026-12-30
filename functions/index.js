@@ -7179,23 +7179,29 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
     const validUntilFormatted = validUntilDate.toLocaleDateString('de-DE');
 
     const dispatchSummaryText = dispatchRes.dispatchedCount > 0
-        ? `Wir haben dein Profil soeben automatisch an <strong>${dispatchRes.dispatchedCount} passende Events</strong> gesendet und suchen ab sofort täglich nach neuen passenden Veranstaltungen für dich!`
-        : `Wir suchen ab sofort täglich nach passenden Events für dich und senden dein Profil automatisch an die besten Treffer!`;
+        ? `Wir haben dein Profil soeben an <strong>${dispatchRes.dispatchedCount === 1 ? '1 passendes Event' : `${dispatchRes.dispatchedCount} passende Events`}</strong> gesendet und suchen ab sofort täglich nach neuen passenden Veranstaltungen für dich!`
+        : `Wir suchen ab sofort täglich nach passenden Events für dich und senden dein Profil an die besten Treffer!`;
+
+    const planLetter = planId === '12m' ? 'L' : (planId === '6m' ? 'M' : 'S');
+    const minGuaranteeCount = Number(plan.minGuaranteeUnlocks) || 1;
+    const guaranteeConditionText = minGuaranteeCount === 1
+        ? 'Sollte während der gesamten Laufzeit nicht mindestens 1 Kontaktvermittlung entstehen'
+        : `Sollten während der gesamten Laufzeit nicht mindestens ${minGuaranteeCount} Kontaktvermittlungen entstehen`;
 
     if (musContact.email) {
         await sendEmail({
             to: musContact.email,
-            subject: `Dein ${plan.name} ist jetzt aktiv! 🚀`,
+            subject: `Dein Vermittlungsservice Paket ${planLetter} ist jetzt aktiv! 🚀`,
             html: `
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
-                    <h2 style="color: #7c3aed; margin-top: 0;">Kontaktvermittlungsservice erfolgreich aktiviert! 🚀</h2>
+                    <h2 style="color: #7c3aed; margin-top: 0;">Vermittlungsservice erfolgreich aktiviert! 🚀</h2>
                     <p>Hallo ${musContact.name},</p>
-                    <p>vielen Dank für deine Buchung des Pakets <strong>${plan.name} (${plan.priceDisplay})</strong>.</p>
+                    <p>vielen Dank für deine Buchung des <strong>Vermittlungsservice Paket ${planLetter}</strong> für <strong>${plan.months} Monate</strong> (${plan.priceDisplay}).</p>
                     <ul style="line-height: 1.65; padding-left: 1.2rem;">
                         <li><strong>Laufzeit:</strong> bis zum ${validUntilFormatted}</li>
-                        <li><strong>Inklusive Kontaktvermittlungen:</strong> bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen</li>
+                        <li><strong>Kontaktvermittlungen:</strong> bis zu ${plan.maxUnlocks} Kontaktfreischaltungen im Paket enthalten</li>
                         <li><strong>Sofort-Start:</strong> ${dispatchSummaryText}</li>
-                        <li><strong>Geld-zurück-Garantie:</strong> Sollten während der gesamten Laufzeit nicht mindestens ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'} entstehen, erhältst du dein Geld zurück.</li>
+                        <li><strong>Geld-zurück-Garantie:</strong> ${guaranteeConditionText}, erhältst du dein Geld zurück.</li>
                     </ul>
                     <p style="text-align: center; margin-top: 24px;">
                         <a href="${cleanBaseUrl}/#/vermittlungen" style="background: #7c3aed; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Zu meinen Kontaktvermittlungen</a>
