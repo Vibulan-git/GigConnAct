@@ -10158,10 +10158,10 @@ function renderMarket(container, type, onNavigate) {
                         </span>
                         
                         <!-- Right group: Sort and Reset next to Checkmark -->
-                        <div class="filter-header-controls" style="display: flex; align-items: center; gap: 0.6rem; justify-content: flex-end; flex: 0 0 auto; margin-left: auto; margin-right: 0.6rem;">
+                        <div class="filter-header-controls" style="display: flex; align-items: center; gap: 0.5rem; justify-content: flex-end; flex: 0 0 auto; margin-left: auto; margin-right: 0.5rem;">
                             <!-- 2. Sortierung inside Filter Sidebar Header -->
-                            <div class="market-sort-container-round" style="width: 42px !important; height: 42px !important; display: flex !important; align-items: center !important; justify-content: center !important; border-radius: 50% !important; flex-shrink: 0; position: relative; margin: 0; cursor: pointer; transition: all 0.2s;">
-                                <i class="fa-solid fa-arrow-down-wide-short" style="color: #ffffff; font-size: 1.15rem; pointer-events: none;"></i>
+                            <div class="market-sort-container-round" title="Sortieren" style="display: flex; align-items: center; justify-content: center; border-radius: 50%; flex-shrink: 0; position: relative; margin: 0; cursor: pointer; transition: all 0.2s;">
+                                <i class="fa-solid fa-arrow-down-wide-short" style="pointer-events: none;"></i>
                                 <select id="sort-select" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; -webkit-appearance: none; -moz-appearance: none; appearance: none; margin: 0; z-index: 5;">
                                     <option value="match">Score absteigend</option>
                                     <option value="newest">Neueste zuerst</option>
@@ -10171,15 +10171,15 @@ function renderMarket(container, type, onNavigate) {
                                 </select>
                             </div>
                             
-                            <button id="btn-reset-filters" class="btn-reset-round" title="Filter zurücksetzen" style="margin: 0; width: 42px; height: 42px;">
-                                <i class="fa-solid fa-rotate-left" style="font-size: 1.15rem; color: #ffffff;"></i>
+                            <button id="btn-reset-filters" class="btn-reset-round" title="Filter zurücksetzen" type="button">
+                                <i class="fa-solid fa-rotate-left"></i>
                             </button>
                         </div>
                         
                         <!-- Right: Close Button (Haken) -->
                         <div class="filter-header-close-wrapper" style="flex: 0 0 auto; display: flex; justify-content: flex-end; align-items: center;">
-                            <button id="btn-close-filters-top" class="btn-close-filters-m" title="Filter anwenden & schließen" type="button" style="width: 42px !important; height: 42px !important; display: flex; align-items: center; justify-content: center; border-radius: 50%; cursor: pointer; border: 1.5px solid rgba(255, 255, 255, 0.45); background: rgba(255, 255, 255, 0.22); color: #ffffff; backdrop-filter: blur(10px); transition: all 0.2s; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);">
-                                <i class="fa-solid fa-check" style="font-size: 1.35rem !important; font-weight: 900; color: #ffffff;"></i>
+                            <button id="btn-close-filters-top" class="btn-close-filters-m" title="Filter anwenden & schließen" type="button">
+                                <i class="fa-solid fa-check"></i>
                             </button>
                         </div>
                     </div>
@@ -10588,7 +10588,7 @@ function renderMarket(container, type, onNavigate) {
     const overlay = container.querySelector('#market-filters-overlay');
     const floatingFilterBtn = container.querySelector('#btn-floating-market-filter');
 
-    // Moderne Akkordeon-Sektionen für die Filter-Leiste (erste 3 offen, Rest sauber eingeklappt)
+    // Moderne Akkordeon-Sektionen für die Filter-Leiste (alle Kriterien standardmäßig eingeklappt)
     if (filterWrapper) {
         try {
             const innerStack = filterWrapper.querySelector(':scope > div:not(.filter-header-sticky)');
@@ -10596,16 +10596,15 @@ function renderMarket(container, type, onNavigate) {
                 innerStack.style.gap = '0';
                 innerStack.style.padding = '0.25rem 1.05rem 1rem';
                 const sections = Array.from(innerStack.children).filter(el => el.tagName === 'DIV');
-                sections.forEach((sec, idx) => {
-                    const directLabel = sec.querySelector(':scope > label') || sec.querySelector(':scope > .slider-value-display > label');
+                sections.forEach((sec) => {
+                    const directLabel = sec.querySelector(':scope > label')
+                        || sec.querySelector(':scope > .slider-value-display > label')
+                        || sec.querySelector(':scope > div > label');
                     if (!directLabel) return;
                     const titleText = directLabel.textContent.trim();
                     if (!titleText) return;
 
-                    sec.classList.add('modern-filter-accordion');
-                    if (idx >= 3) {
-                        sec.classList.add('is-collapsed');
-                    }
+                    sec.classList.add('modern-filter-accordion', 'is-collapsed');
 
                     const bodyWrap = document.createElement('div');
                     bodyWrap.className = 'modern-filter-acc-body';
@@ -10614,8 +10613,12 @@ function renderMarket(container, type, onNavigate) {
                         if (node === directLabel) return;
                         bodyWrap.appendChild(node);
                     });
-                    if (directLabel.parentElement === sec) {
+                    if (directLabel.parentElement) {
+                        const labelParent = directLabel.parentElement;
                         directLabel.remove();
+                        if (labelParent !== sec && labelParent.style) {
+                            labelParent.style.justifyContent = 'flex-end';
+                        }
                     }
 
                     const headerBtn = document.createElement('button');
@@ -11400,7 +11403,8 @@ function renderMarket(container, type, onNavigate) {
             } else if (sortVal === 'distance') {
                 list.sort((a, b) => (parseInt(a.distance || 50) - parseInt(b.distance || 50)));
             } else if (sortVal === 'name') {
-                list.sort((a, b) => (isEvents ? a.title : a.name).localeCompare(isEvents ? b.title : b.name));
+                const getSortLabel = (item) => String((isEvents ? (item?.title || item?.name) : (item?.name || item?.title)) || '').trim();
+                list.sort((a, b) => getSortLabel(a).localeCompare(getSortLabel(b), 'de', { sensitivity: 'base' }));
             }
         }
 
