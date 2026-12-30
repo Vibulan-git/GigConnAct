@@ -4337,11 +4337,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
     const musContact = await resolveMusicianContactInfo(db, mus, med.musicianCreatorId);
 
     const autopilotPlanLabel = mus.autopilotPlanName || 'Kontaktvermittlungsservice';
-    const autopilotMaxUnlocks = Number(mus.autopilotMaxUnlocks) || 0;
-    const autopilotNextUsed = (Number(mus.autopilotUnlocksUsed) || 0) + 1;
-    const autopilotCreditText = autopilotMaxUnlocks > 0
-        ? ` (Inklusiv-Kontaktvermittlung ${Math.min(autopilotNextUsed, autopilotMaxUnlocks)} von ${autopilotMaxUnlocks})`
-        : '';
+    const autopilotCreditText = '';
 
     // Find existing chat or create a new one between musicianId and eventId
     let chatId = med.chatId || null;
@@ -4542,7 +4538,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                                             <p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #0f172a;">Deine erhaltenen Kontakte im Überblick:</p>
                                             ${contactsListHtml}
                                             <div style="text-align: center; margin-top: 20px;">
-                                                <a href="${unlockedTabUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Alle Kontakte &amp; Chats ansehen</a>
+                                                <a href="${unlockedTabUrl}" style="background-color: #2563eb; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Alle Kontakte ansehen</a>
                                             </div>
                                         </td>
                                     </tr>
@@ -4581,7 +4577,12 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                 const remainingOpenMusMeds = [];
                 allMusMedsSnap.forEach(d => {
                     const m = { id: d.id, ...d.data() };
-                    if (m.status === 'unlocked') {
+                    const isMusServiceUnlocked = Boolean(
+                        m.status === 'unlocked' &&
+                        (m.unlockedViaAutopilot === true || m.stripeSessionId === 'autopilot_credit' || (m.autoDispatchedByMusician === true && m.feeAmountCents === 0)) &&
+                        (!mus.autopilotStartedAt || !m.unlockedAt || m.unlockedAt >= mus.autopilotStartedAt)
+                    );
+                    if (isMusServiceUnlocked) {
                         unlockedMusMeds.push(m);
                     } else if (m.autoDispatchedByMusician === true && (m.status === 'requested' || m.status === 'matched')) {
                         remainingOpenMusMeds.push({ ref: d.ref, data: m });
@@ -4677,7 +4678,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                                             <p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #0f172a;">Deine erhaltenen Kontakte im Überblick:</p>
                                             ${evtContactsListHtml}
                                             <div style="text-align: center; margin-top: 20px;">
-                                                <a href="${unlockedTabUrl}" style="background-color: #7c3aed; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Alle Kontakte &amp; Chats ansehen</a>
+                                                <a href="${unlockedTabUrl}" style="background-color: #7c3aed; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 15px; display: inline-block;">Alle Kontakte ansehen</a>
                                             </div>
                                         </td>
                                     </tr>
