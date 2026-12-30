@@ -6222,8 +6222,8 @@ body[data-page="favorites"] #btn-market-bottom-reset {
 
 /* Ensure favorites cards match the exact width of market cards */
 .market-page.favorites-mode #market-items-grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 388px)) !important;
-    gap: 2rem !important;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)) !important;
+    gap: 1.5rem !important;
     width: 100% !important;
 }
 
@@ -12613,9 +12613,20 @@ html, body {
 }
 
 @media (min-width: 960px) {
+    :root {
+        --tile-card-width: 340px;
+    }
+
+    #market-items-grid:not(:has(.market-empty-state-card)),
+    .market-page.favorites-mode #market-items-grid:not(:has(.market-empty-state-card)),
+    .market-grid {
+        grid-template-columns: repeat(auto-fill, var(--tile-card-width)) !important;
+        gap: 1.5rem !important;
+    }
+
     .profile-desktop-grid {
         display: grid;
-        grid-template-columns: 380px minmax(0, 1fr);
+        grid-template-columns: var(--tile-card-width) minmax(0, 1fr);
         gap: 1.5rem;
         align-items: start;
     }
