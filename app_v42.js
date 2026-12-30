@@ -22945,7 +22945,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
             makeStep('org-budget', 'organizer', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
-            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Was ist dir wichtig beim Event?');
+            makeStep('org-desc', 'organizer', [fgOf('#textarea-org-desc')], 'Beschreib dein Event in Kürze');
 
             makeStep('org-media', 'organizer', [
                 fgOf('#reg-organizer-photos-preview')
@@ -27733,7 +27733,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-audience': 'Wie viele Gäste erwartest du?',
             'agency-technik': 'Ist Technik vorhanden?',
             'agency-budget': 'Wo liegt dein Budget?',
-            'agency-desc': 'Was ist dir wichtig beim Event?',
+            'agency-desc': 'Beschreib dein Event in Kürze',
             'agency-media': 'Möchtest du Fotos hochladen?',
             'agency-type': 'Welcher Veranstalter-Typ bist du?',
             'agency-target-offers': 'Wie viele Acts maximal?',
@@ -27802,7 +27802,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
         makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
         makeStep('agency-budget', [fgOf('#slider-org-gage-container')], 'Wo liegt dein Budget?');
-        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Was ist dir wichtig beim Event?');
+        makeStep('agency-desc', [fgOf('#textarea-org-desc')], 'Beschreib dein Event in Kürze');
         makeStep('agency-media', [fgOf('#reg-organizer-photos-preview')], 'Möchtest du Fotos hochladen?', {
             optional: true
         });
@@ -36007,7 +36007,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
             makeStep('org-budget', [fgOf('#edit-slider-org-gage-container')], 'Wo liegt dein Budget?');
-            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Was ist dir wichtig beim Event?');
+            makeStep('org-desc', [fgOf('textarea[name="orgDescription"]')], 'Beschreib dein Event in Kürze');
             makeStep('org-media', [fgOf('#event-modal-photos-preview')], 'Möchtest du Fotos hochladen?', {
                 optional: true
             });
