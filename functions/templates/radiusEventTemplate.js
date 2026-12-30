@@ -29,38 +29,27 @@ module.exports = function getRadiusEventEmailHtml({ userName, matches, profileId
             dateStr = event.dates[0];
         }
         const eventType = event.type || event.eventType || 'Event';
-        const distBadge = (event.distance !== undefined && event.distance !== null && !Number.isNaN(Number(event.distance)))
-            ? `<span style="display: inline-block; margin-left: 6px; background: #f3e8ff; color: #6d28d9; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; white-space: nowrap;">ca. ${Math.round(Number(event.distance))} km</span>`
-            : '';
-
         const itemUrl = `https://gigconnact.de/#/events?id=${encodeURIComponent(event.id)}${profileId ? `&musicianId=${encodeURIComponent(profileId)}` : ''}`;
 
         return `
             <tr>
-                <td style="padding: 14px 16px; border-bottom: ${borderBottom}; vertical-align: middle;">
+                <td style="padding: 10px 14px; border-bottom: ${borderBottom}; vertical-align: middle;">
                     <table role="presentation" style="width: 100%; border-collapse: collapse;">
                         <tr>
-                            <!-- Thumbnail -->
-                            <td style="width: 56px; vertical-align: middle; padding-right: 12px;">
+                            <!-- Compact Thumbnail -->
+                            <td style="width: 50px; vertical-align: middle; padding-right: 11px;">
                                 <a href="${itemUrl}" style="text-decoration: none; display: block;">
-                                    <img src="${photoUrl}" alt="${title}" width="48" height="48" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; display: block; border: 1px solid #e2e8f0; background-color: #0f172a;">
+                                    <img src="${photoUrl}" alt="${title}" width="42" height="42" style="width: 42px; height: 42px; border-radius: 9px; object-fit: cover; display: block; border: 1px solid #e2e8f0; background-color: #0f172a;">
                                 </a>
                             </td>
-                            <!-- Title, Distance & 1-line basic meta -->
-                            <td style="vertical-align: middle; padding-right: 10px; font-family: Arial, sans-serif;">
-                                <div style="margin: 0 0 4px 0; line-height: 1.3;">
-                                    <a href="${itemUrl}" style="font-size: 14.5px; font-weight: 800; color: #0f172a; text-decoration: none;">${title}</a>
-                                    ${distBadge}
+                            <!-- Title & 1-line basic meta -->
+                            <td style="vertical-align: middle; font-family: Arial, sans-serif;">
+                                <div style="margin: 0 0 3px 0; line-height: 1.25;">
+                                    <a href="${itemUrl}" style="font-size: 14px; font-weight: 800; color: #0f172a; text-decoration: none;">${title}</a>
                                 </div>
-                                <div style="font-size: 12px; color: #64748b; line-height: 1.4;">
+                                <div style="font-size: 12px; color: #64748b; line-height: 1.35;">
                                     ${loc} &middot; ${dateStr} &middot; ${eventType}
                                 </div>
-                            </td>
-                            <!-- Compact CTA -->
-                            <td style="width: 96px; text-align: right; vertical-align: middle;">
-                                <a href="${itemUrl}" style="display: inline-block; background: ${brandColor}; color: #ffffff; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; font-family: Arial, sans-serif;">
-                                    Ansehen &rarr;
-                                </a>
                             </td>
                         </tr>
                     </table>

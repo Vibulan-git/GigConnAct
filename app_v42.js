@@ -34777,6 +34777,22 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `<div class="market-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 1.5rem; align-items: start;">${itemsHtml}</div>`;
         };
 
+        const currentVermSort = window.vermittlungenSort || 'default';
+        const sortVermittlungenList = (list) => {
+            const arr = [...(list || [])];
+            if (!currentVermSort || currentVermSort === 'default') return arr;
+            const matchesSort = (m) => {
+                const isRec = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
+                const isAuto = Boolean(m.autoDispatched || m.autoDispatchedByMusician);
+                if (currentVermSort === 'direct_sent') return !isAuto && !isRec;
+                if (currentVermSort === 'direct_received') return !isAuto && isRec;
+                if (currentVermSort === 'service_sent') return isAuto && !isRec;
+                if (currentVermSort === 'service_received') return isAuto && isRec;
+                return false;
+            };
+            return arr.sort((a, b) => (matchesSort(b) ? 1 : 0) - (matchesSort(a) ? 1 : 0));
+        };
+
         let tabContentHtml = '';
 
         if (activeTab === 'requests') {
@@ -34790,7 +34806,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(allRequestsCombined, 'requests');
+                tabContentHtml = renderFullMarketCardsForMediations(sortVermittlungenList(allRequestsCombined), 'requests');
             }
         } else if (activeTab === 'matches') {
             if (matches.length === 0) {
@@ -34802,7 +34818,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(matches, 'matches');
+                tabContentHtml = renderFullMarketCardsForMediations(sortVermittlungenList(matches), 'matches');
             }
         } else {
             if (unlocked.length === 0) {
@@ -34814,7 +34830,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     </div>
                 `;
             } else {
-                tabContentHtml = renderFullMarketCardsForMediations(unlocked, 'unlocked');
+                tabContentHtml = renderFullMarketCardsForMediations(sortVermittlungenList(unlocked), 'unlocked');
             }
         }
 
@@ -34841,26 +34857,111 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             ? `<span style="display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ef4444; color: #ffffff; font-size: 0.74rem; font-weight: 800; line-height: 1; box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);">${count}</span>`
             : '';
 
-        const tabBtnStyle = (tabKey) => {
-            const isActive = activeTab === tabKey;
-            return `flex: 1; padding: 0.8rem 0.6rem; border-radius: 12px; border: 1px solid ${isActive ? accentColor : 'var(--border-glass)'}; background: ${isActive ? accentGradient : 'var(--bg-card)'}; color: ${isActive ? '#ffffff' : 'var(--text-main)'}; font-weight: 800; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; transition: all 0.2s;`;
+        const sortLabelsMap = {
+            direct_sent: 'Direkte Anfrage gesendet',
+            direct_received: 'Direkte Anfrage erhalten',
+            service_sent: 'Vermittlungsanfrage gesendet',
+            service_received: 'Vermittlungsanfrage erhalten'
+        };
+        const activeSortLabel = sortLabelsMap[currentVermSort] || '';
+        const activeFilterCount = currentVermSort && currentVermSort !== 'default' ? 1 : 0;
+        const isDrawerOpen = Boolean(window.vermittlungenFilterOpen);
+
+        window.setVermittlungenSort = function(val) {
+            window.vermittlungenSort = val || 'default';
+            const c = document.getElementById('app-main');
+            if (c) window.renderVermittlungenPage(c, true);
+        };
+        window.resetVermittlungenViewFilters = function() {
+            window.vermittlungenSort = 'default';
+            window.vermittlungenFilterOpen = false;
+            window.vermittlungenFilter = { received: true, sent: true, service: true, direct: true, open: false };
+            const c = document.getElementById('app-main');
+            if (c) window.renderVermittlungenPage(c, true);
+        };
+        window.toggleVermittlungenMobileFilter = function(forceState) {
+            window.vermittlungenFilterOpen = typeof forceState === 'boolean' ? forceState : !window.vermittlungenFilterOpen;
+            const panel = document.getElementById('vermittlungen-filters-wrapper');
+            const ov = document.getElementById('vermittlungen-filters-overlay');
+            const pill = document.getElementById('btn-floating-vermittlungen-filter');
+            if (panel) panel.classList.toggle('open', window.vermittlungenFilterOpen);
+            if (ov) ov.classList.toggle('open', window.vermittlungenFilterOpen);
+            if (pill) pill.classList.toggle('drawer-open', window.vermittlungenFilterOpen);
+        };
+        window.selectVermittlungenTab = function(tabKey) {
+            window.vermittlungenFilterOpen = false;
+            window.location.hash = `#/vermittlungen?tab=${tabKey}`;
         };
 
         container.innerHTML = `
-            <div class="${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; max-width: 1360px; margin: 0 auto; padding: 1.5rem 1.5rem 6rem; box-sizing: border-box;">
-                <div style="display: flex; gap: 0.65rem; width: 100%; max-width: 680px; margin: 0 auto 1.25rem; box-sizing: border-box;">
-                    <button type="button" onclick="window.location.hash='#/vermittlungen?tab=requests'" style="${tabBtnStyle('requests')}">
-                        <span>Anfragen</span>${renderTabRedBadge(requestsBadgeCount)}
-                    </button>
-                    <button type="button" onclick="window.location.hash='#/vermittlungen?tab=matches'" style="${tabBtnStyle('matches')}">
-                        <span>Matches</span>${renderTabRedBadge(matchesBadgeCount)}
-                    </button>
-                    <button type="button" onclick="window.location.hash='#/vermittlungen?tab=unlocked'" style="${tabBtnStyle('unlocked')}">
-                        <span>Kontakte</span>${renderTabRedBadge(contactsBadgeCount)}
-                    </button>
+            <div class="vermittlungen-page ${isMusician ? 'theme-musician' : 'theme-organizer'}" style="width: 100%; max-width: 1360px; margin: 0 auto; padding: 1.5rem 1.5rem 6rem; box-sizing: border-box;">
+                <div class="vermittlungen-layout-container">
+                    <!-- Left Filter Sidebar (Desktop Sticky / Mobile Bottom-Sheet) -->
+                    <aside id="vermittlungen-filters-wrapper" class="vermittlungen-filter-card ${isDrawerOpen ? 'open' : ''}">
+                        <div class="vermittlungen-filter-header">
+                            <span class="vermittlungen-filter-title">
+                                <i class="fa-solid fa-filter"></i> Filter
+                                ${activeFilterCount > 0 ? `<span class="desktop-filter-count-badge">${activeFilterCount}</span>` : ''}
+                            </span>
+                            <div class="vermittlungen-header-actions">
+                                <!-- Sortieren -->
+                                <div class="vermittlungen-icon-btn" title="Sortieren">
+                                    <i class="fa-solid fa-arrow-down-wide-short"></i>
+                                    <select id="vermittlungen-sort-select" onchange="window.setVermittlungenSort(this.value)" style="position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; -webkit-appearance: none; appearance: none; margin: 0; z-index: 5;">
+                                        <option value="default" ${currentVermSort === 'default' ? 'selected' : ''}>Standard (Alle)</option>
+                                        <option value="direct_sent" ${currentVermSort === 'direct_sent' ? 'selected' : ''}>Direkte Anfrage gesendet</option>
+                                        <option value="direct_received" ${currentVermSort === 'direct_received' ? 'selected' : ''}>Direkte Anfrage erhalten</option>
+                                        <option value="service_sent" ${currentVermSort === 'service_sent' ? 'selected' : ''}>Vermittlungsanfrage gesendet</option>
+                                        <option value="service_received" ${currentVermSort === 'service_received' ? 'selected' : ''}>Vermittlungsanfrage erhalten</option>
+                                    </select>
+                                </div>
+                                <!-- Zurücksetzen -->
+                                <button type="button" class="vermittlungen-icon-btn" title="Filter zurücksetzen" onclick="window.resetVermittlungenViewFilters()">
+                                    <i class="fa-solid fa-rotate-left"></i>
+                                </button>
+                                <!-- Haken / Anwenden & Schließen -->
+                                <button type="button" class="vermittlungen-icon-btn" title="Filter anwenden & schließen" onclick="window.toggleVermittlungenMobileFilter(false); window.scrollTo({ top: 0, behavior: 'smooth' });">
+                                    <i class="fa-solid fa-check"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="vermittlungen-side-list">
+                            <button type="button" class="vermittlungen-side-item ${activeTab === 'requests' ? 'active' : ''}" onclick="window.selectVermittlungenTab('requests')">
+                                <span>Anfragen</span>
+                                ${renderTabRedBadge(requestsBadgeCount)}
+                            </button>
+                            <button type="button" class="vermittlungen-side-item ${activeTab === 'matches' ? 'active' : ''}" onclick="window.selectVermittlungenTab('matches')">
+                                <span>Matches</span>
+                                ${renderTabRedBadge(matchesBadgeCount)}
+                            </button>
+                            <button type="button" class="vermittlungen-side-item ${activeTab === 'unlocked' ? 'active' : ''}" onclick="window.selectVermittlungenTab('unlocked')">
+                                <span>Kontakte</span>
+                                ${renderTabRedBadge(contactsBadgeCount)}
+                            </button>
+                        </div>
+
+                        ${activeSortLabel ? `
+                            <div class="vermittlungen-sort-indicator">
+                                <i class="fa-solid fa-arrow-down-wide-short"></i>
+                                <span>${activeSortLabel}</span>
+                            </div>
+                        ` : ''}
+                    </aside>
+
+                    <!-- Right Content Area -->
+                    <div style="width: 100%; min-width: 0; box-sizing: border-box;">${tabContentHtml}</div>
                 </div>
 
-                <div style="width: 100%; box-sizing: border-box;">${tabContentHtml}</div>
+                <!-- Mobile Drawer Overlay -->
+                <div id="vermittlungen-filters-overlay" class="market-filters-overlay ${isDrawerOpen ? 'open' : ''}" onclick="window.toggleVermittlungenMobileFilter(false)"></div>
+
+                <!-- Mobile Floating Filter Pill Button (wie beim Markt) -->
+                <button type="button" class="market-floating-filter-pill ${isMusician ? 'theme-musician' : 'theme-organizer'} ${isDrawerOpen ? 'drawer-open' : ''}" id="btn-floating-vermittlungen-filter" onclick="window.toggleVermittlungenMobileFilter()" title="Filter & Sortierung öffnen">
+                    <i class="fa-solid fa-sliders floating-filter-icon"></i>
+                    <span class="floating-filter-text">Filter</span>
+                    ${activeFilterCount > 0 ? `<span class="floating-filter-count-badge">${activeFilterCount}</span>` : ''}
+                </button>
             </div>
         `;
 
