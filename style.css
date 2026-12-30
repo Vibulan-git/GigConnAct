@@ -12895,8 +12895,21 @@ html, body {
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
 }
 
-/* Desktop (>= 1024px): Bottom-Bar bleibt unten + Schnellaktionen in oberer Navbar + Filter durchgehend links sticky */
+/* Desktop (>= 1024px): Bottom-Bar bleibt unten + größere Beschriftung + Schnellaktionen in oberer Navbar + Filter durchgehend links sticky */
 @media (min-width: 1024px) {
+    #app-bottom-bar .bottom-bar-item {
+        gap: 5px !important;
+    }
+
+    #app-bottom-bar .bottom-bar-label {
+        font-size: 0.85rem !important;
+        font-weight: 700 !important;
+        letter-spacing: -0.1px !important;
+    }
+
+    #app-bottom-bar .bottom-bar-icon-wrapper i {
+        font-size: 1.15rem !important;
+    }
     .app-header:not(.transparent-header) #main-nav.header-desktop-market-actions {
         display: flex !important;
         align-items: center !important;
