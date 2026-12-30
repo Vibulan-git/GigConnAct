@@ -13053,11 +13053,17 @@ html, body {
 }
 
 .reg-wizard-step .checkbox-tag-pill,
+.reg-wizard-step .tag-pill-checkbox,
 #event-editor-form .checkbox-tag-pill,
+#event-editor-form .tag-pill-checkbox,
 #musician-editor-form .checkbox-tag-pill,
+#musician-editor-form .tag-pill-checkbox,
 #auth-register-form .checkbox-tag-pill,
+#auth-register-form .tag-pill-checkbox,
 #mus-inquiry-form .checkbox-tag-pill,
-#agency-request-form .checkbox-tag-pill {
+#mus-inquiry-form .tag-pill-checkbox,
+#agency-request-form .checkbox-tag-pill,
+#agency-request-form .tag-pill-checkbox {
     border-radius: 999px !important;
     font-size: 0.8rem !important;
     font-weight: 700 !important;
@@ -13070,33 +13076,108 @@ html, body {
 }
 
 .reg-wizard-step .checkbox-tag-pill:hover,
+.reg-wizard-step .tag-pill-checkbox:hover,
 #event-editor-form .checkbox-tag-pill:hover,
+#event-editor-form .tag-pill-checkbox:hover,
 #musician-editor-form .checkbox-tag-pill:hover,
+#musician-editor-form .tag-pill-checkbox:hover,
 #auth-register-form .checkbox-tag-pill:hover,
+#auth-register-form .tag-pill-checkbox:hover,
 #mus-inquiry-form .checkbox-tag-pill:hover,
-#agency-request-form .checkbox-tag-pill:hover {
+#mus-inquiry-form .tag-pill-checkbox:hover,
+#agency-request-form .checkbox-tag-pill:hover,
+#agency-request-form .tag-pill-checkbox:hover {
     border-color: #cbd5e1 !important;
     background: #f8fafc !important;
 }
 
+/* Kräftiges Lila (Standard & Musiker-Formulare) */
+.tag-pill-checkbox.active,
+.tag-pill-checkbox:has(input:checked),
+.checkbox-tag-pill.active,
+.checkbox-tag-pill:has(input:checked),
+.theme-musician .reg-wizard-step .checkbox-tag-pill.active,
 .theme-musician .reg-wizard-step .checkbox-tag-pill:has(input:checked),
-#musician-editor-form .checkbox-tag-pill:has(input:checked),
-#mus-inquiry-form .checkbox-tag-pill:has(input:checked),
-#reg-fields-musician .checkbox-tag-pill:has(input:checked) {
+.theme-musician .reg-wizard-step .tag-pill-checkbox.active,
+.theme-musician .reg-wizard-step .tag-pill-checkbox:has(input:checked) {
     background: #7c3aed !important;
     border-color: #7c3aed !important;
     color: #ffffff !important;
-    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.24) !important;
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28) !important;
 }
 
-.theme-organizer .reg-wizard-step .checkbox-tag-pill:has(input:checked),
-#event-editor-form .checkbox-tag-pill:has(input:checked),
-#agency-request-form .checkbox-tag-pill:has(input:checked),
-#reg-fields-organizer .checkbox-tag-pill:has(input:checked) {
+.tag-pill-checkbox.active span,
+.tag-pill-checkbox:has(input:checked) span,
+.checkbox-tag-pill.active span,
+.checkbox-tag-pill:has(input:checked) span {
+    color: #ffffff !important;
+}
+
+/* Kräftiges Blau (Veranstalter-Theme) */
+.theme-organizer .tag-pill-checkbox.active,
+.theme-organizer .tag-pill-checkbox:has(input:checked),
+.theme-organizer .checkbox-tag-pill.active,
+.theme-organizer .checkbox-tag-pill:has(input:checked),
+body.theme-organizer .tag-pill-checkbox.active,
+body.theme-organizer .tag-pill-checkbox:has(input:checked),
+body.theme-organizer .checkbox-tag-pill.active,
+body.theme-organizer .checkbox-tag-pill:has(input:checked) {
     background: #2563eb !important;
     border-color: #2563eb !important;
     color: #ffffff !important;
-    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.24) !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+}
+
+/* Explizite Musiker-Formulare (immer kräftiges Lila) */
+#musician-editor-form .tag-pill-checkbox.active,
+#musician-editor-form .tag-pill-checkbox:has(input:checked),
+#musician-editor-form .checkbox-tag-pill.active,
+#musician-editor-form .checkbox-tag-pill:has(input:checked),
+#mus-inquiry-form .tag-pill-checkbox.active,
+#mus-inquiry-form .tag-pill-checkbox:has(input:checked),
+#mus-inquiry-form .checkbox-tag-pill.active,
+#mus-inquiry-form .checkbox-tag-pill:has(input:checked),
+#reg-fields-musician .tag-pill-checkbox.active,
+#reg-fields-musician .tag-pill-checkbox:has(input:checked),
+#reg-fields-musician .checkbox-tag-pill.active,
+#reg-fields-musician .checkbox-tag-pill:has(input:checked),
+#auth-register-form:not(.role-organizer-active) .tag-pill-checkbox.active,
+#auth-register-form:not(.role-organizer-active) .tag-pill-checkbox:has(input:checked) {
+    background: #7c3aed !important;
+    border-color: #7c3aed !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28) !important;
+}
+
+/* Explizite Veranstalter-Formulare (immer kräftiges Blau) */
+#event-editor-form .tag-pill-checkbox.active,
+#event-editor-form .tag-pill-checkbox:has(input:checked),
+#event-editor-form .checkbox-tag-pill.active,
+#event-editor-form .checkbox-tag-pill:has(input:checked),
+#agency-request-form .tag-pill-checkbox.active,
+#agency-request-form .tag-pill-checkbox:has(input:checked),
+#agency-request-form .checkbox-tag-pill.active,
+#agency-request-form .checkbox-tag-pill:has(input:checked),
+#reg-fields-organizer .tag-pill-checkbox.active,
+#reg-fields-organizer .tag-pill-checkbox:has(input:checked),
+#reg-fields-organizer .checkbox-tag-pill.active,
+#reg-fields-organizer .checkbox-tag-pill:has(input:checked),
+#auth-register-form.role-organizer-active .tag-pill-checkbox.active,
+#auth-register-form.role-organizer-active .tag-pill-checkbox:has(input:checked) {
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    color: #ffffff !important;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28) !important;
+}
+
+#musician-editor-form .tag-pill-checkbox.active span,
+#mus-inquiry-form .tag-pill-checkbox.active span,
+#reg-fields-musician .tag-pill-checkbox.active span,
+#auth-register-form .tag-pill-checkbox.active span,
+#event-editor-form .tag-pill-checkbox.active span,
+#agency-request-form .tag-pill-checkbox.active span,
+#reg-fields-organizer .tag-pill-checkbox.active span {
+    color: #ffffff !important;
 }
 
 .reg-wizard-step .input-field,
