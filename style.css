@@ -12629,6 +12629,8 @@ html {
     .profile-content-wrapper {
         margin-top: 1.5rem !important;
         padding-top: 0 !important;
+        padding-left: 1.5rem !important;
+        padding-right: 1.5rem !important;
     }
 }
 
