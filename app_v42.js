@@ -32986,7 +32986,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                     <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
                                         <ul>
                                             <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
-                                            <li><strong>Automatischer Versand:</strong> Wir senden dein Profil automatisch an alle passenden Top-Events (inkl. täglicher Prüfung neuer Events). Bei Annahme des Veranstalters werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal</strong> freigeschaltet. Danach stoppt der Service automatisch.</li>
+                                            <li><strong>Vermittlungsanfragen:</strong> Wir senden dein Profil an alle passenden Top-Events.</li>
                                             <li><strong>Profil auf dem Act-Markt:</strong> Deine bereitgestellten Angaben werden mit deiner Einwilligung genutzt, um dein Profil auf dem Act-Markt sichtbar zu führen und passenden Veranstaltern vorzuschlagen.</li>
                                             <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos.</li>
                                         </ul>
@@ -35177,7 +35177,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                     <div class="verm-step-title">Vermittlungsanfragen</div>
                                     <i class="fa-solid fa-chevron-down verm-chevron"></i>
                                 </div>
-                                <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Musiker für dein Event.</div>
+                                <div class="verm-step-desc">Wir senden dein Event an alle passenden Top-Acts.</div>
                             </div>
                         </div>
                         <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
@@ -35404,7 +35404,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 pill: 'Schritt 2 von 3',
                 icon: 'fa-solid fa-paper-plane',
                 title: 'Vermittlungsanfragen',
-                desc: 'Wir schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Veranstalter für dein Profil – du musst nicht selbst aktiv werden.'
+                desc: 'Wir senden dein Profil an alle passenden Top-Events.'
             },
             {
                 pill: 'Schritt 3 von 3',
@@ -35443,7 +35443,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 pill: 'Schritt 2 von 3',
                 icon: 'fa-solid fa-paper-plane',
                 title: 'Vermittlungsanfragen',
-                desc: 'Wir schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Musiker für dein Event – du musst nicht selbst aktiv werden.'
+                desc: 'Wir senden dein Event an alle passenden Top-Acts.'
             },
             {
                 pill: 'Schritt 3 von 3',
@@ -35596,7 +35596,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                 <div class="verm-step-title">Vermittlungsanfragen</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
-                            <div class="verm-step-desc">GigConnAct schickt automatisch Anfragen an alle passenden Top-Events – auch an täglich neu hinzukommende.</div>
+                            <div class="verm-step-desc">Wir senden dein Profil an alle passenden Top-Events.</div>
                         </div>
                     </div>
                     <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
@@ -35647,7 +35647,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
                                 <ul>
                                     <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
-                                    <li><strong>Automatischer Versand:</strong> Wir senden dein Profil automatisch an alle passenden Top-Events (inkl. täglicher Prüfung neuer Events). Bei Annahme des Veranstalters werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal</strong> freigeschaltet. Danach stoppt der Service automatisch.</li>
+                                    <li><strong>Vermittlungsanfragen:</strong> Wir senden dein Profil an alle passenden Top-Events.</li>
                                     <li><strong>Profil auf dem Act-Markt:</strong> Deine bereitgestellten Angaben werden mit deiner Einwilligung genutzt, um dein Profil auf dem Act-Markt sichtbar zu führen und passenden Veranstaltern vorzuschlagen.</li>
                                     <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos.</li>
                                 </ul>
