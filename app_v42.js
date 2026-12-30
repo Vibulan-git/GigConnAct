@@ -10544,13 +10544,6 @@ function renderMarket(container, type, onNavigate) {
 
                         </div>
                     `}
-
-                    <!-- Bottom Close Action for Filter Drawer -->
-                    <div class="market-filter-bottom-actions">
-                        <button type="button" class="btn btn-close-filters-bottom" id="btn-close-filters-bottom" title="Filter anwenden" style="width: 100%; display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0.95rem 1.5rem; border-radius: 12px; font-family: var(--font-heading); font-size: 1rem; font-weight: 800; letter-spacing: -0.2px; color: #ffffff !important; border: 1px solid ${isOrganizerTheme ? '#2563eb' : '#7c3aed'} !important; cursor: pointer; transition: all 0.2s ease; background: ${isOrganizerTheme ? 'linear-gradient(135deg, #1e40af 0%, #2563eb 100%)' : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'} !important; box-shadow: ${isOrganizerTheme ? '0 4px 14px rgba(37, 99, 235, 0.35)' : '0 4px 14px rgba(124, 58, 237, 0.35)'} !important;">
-                            <span>Filter anwenden</span>
-                        </button>
-                    </div>
                 </div>
 
                 <!-- Center Main Section -->
