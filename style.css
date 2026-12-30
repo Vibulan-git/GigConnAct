@@ -12585,8 +12585,21 @@ html, body {
 }
 
 /* ============================================================================
-   UNIFIED DESKTOP LAYOUT SYSTEM (1360px Container + 2-Column Profile Dashboard)
+   UNIFIED DESKTOP LAYOUT SYSTEM (1360px Container + Identical Card Widths)
    ============================================================================ */
+.market-content-wrapper,
+.matches-content-wrapper,
+.profile-content-wrapper,
+.postbox-content-wrapper {
+    width: 100% !important;
+    max-width: 1360px !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    box-sizing: border-box !important;
+}
+
 .profile-desktop-grid {
     display: flex;
     flex-direction: column;
@@ -12613,26 +12626,15 @@ html, body {
 }
 
 @media (min-width: 960px) {
-    :root {
-        --tile-card-width: 340px;
-    }
-
-    #market-items-grid:not(:has(.market-empty-state-card)),
-    .market-page.favorites-mode #market-items-grid:not(:has(.market-empty-state-card)),
-    .market-grid {
-        grid-template-columns: repeat(auto-fill, var(--tile-card-width)) !important;
-        gap: 1.5rem !important;
-    }
-
     .profile-desktop-grid {
         display: grid;
-        grid-template-columns: 440px minmax(0, 1fr);
+        grid-template-columns: 365px minmax(0, 1fr);
         gap: 1.5rem;
         align-items: start;
     }
 
     .profile-left-col .profile-section-card {
-        padding: 1.15rem 1.05rem !important;
+        padding: 1.1rem 1rem !important;
     }
 
     .profile-left-col .market-tile-card {
@@ -12689,7 +12691,8 @@ html, body {
     border-radius: 18px !important;
     box-shadow: 0 6px 22px rgba(15, 23, 42, 0.05) !important;
     padding: 0 !important;
-    overflow: hidden;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
 }
 
 #market-filters-wrapper .filter-header-sticky {
@@ -12875,8 +12878,8 @@ html, body {
 
     /* Sticky Left Filter Sidebar on Desktop Market */
     .market-page:not(.favorites-mode) .market-layout-container:not(.no-filters) {
-        grid-template-columns: 290px minmax(0, 1fr) !important;
-        gap: 1.5rem !important;
+        grid-template-columns: 280px minmax(0, 1fr) !important;
+        gap: 20px !important;
         align-items: start !important;
     }
 
@@ -12890,17 +12893,53 @@ html, body {
         display: block !important;
         opacity: 1 !important;
         visibility: visible !important;
-        width: 290px !important;
-        max-width: 290px !important;
+        pointer-events: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
         max-height: calc(100vh - 102px) !important;
         overflow-y: auto !important;
         z-index: 20 !important;
+    }
+
+    .market-page:not(.favorites-mode) #market-items-grid:not(:has(.market-empty-state-card)) {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+    }
+
+    .market-page.favorites-mode #market-items-grid:not(:has(.market-empty-state-card)),
+    .market-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 20px !important;
     }
 
     .market-page:not(.favorites-mode) #btn-floating-market-filter,
     .market-page:not(.favorites-mode) #btn-close-filters-top,
     .market-page:not(.favorites-mode) .filter-header-close-wrapper {
         display: none !important;
+    }
+}
+
+/* Wide Laptop / Desktop (>= 1280px): Exakt 4-Spalten-Raster (Filter = 1 Spalte, 3 Kacheln daneben = exakt identische Breite wie 4 Kacheln in Favoriten & Kontakte!) */
+@media (min-width: 1280px) {
+    .market-page:not(.favorites-mode) .market-layout-container:not(.no-filters) {
+        grid-template-columns: 313px minmax(0, 1fr) !important;
+        gap: 20px !important;
+    }
+
+    .market-page:not(.favorites-mode) #market-items-grid:not(:has(.market-empty-state-card)) {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+    }
+
+    .market-page.favorites-mode #market-items-grid:not(:has(.market-empty-state-card)),
+    .market-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 20px !important;
+    }
+
+    .profile-desktop-grid {
+        grid-template-columns: 347px minmax(0, 1fr) !important;
+        gap: 24px !important;
     }
 }
 
