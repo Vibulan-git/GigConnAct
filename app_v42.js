@@ -10746,7 +10746,10 @@ function renderMarket(container, type, onNavigate) {
             floatingFilterBtn.classList.remove('drawer-open');
         }
         updateFilterIconGlow(isFilterActiveCurrently);
-        if (window.innerWidth <= 900) {
+        if (window.innerWidth >= 1024 && filterWrapper) {
+            filterWrapper.querySelectorAll('.modern-filter-accordion').forEach(sec => sec.classList.add('is-collapsed'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else if (window.innerWidth <= 900) {
             if (typeof window.lastMarketScrollBeforeFilter === 'number') {
                 window.scrollTo({ top: window.lastMarketScrollBeforeFilter, behavior: 'smooth' });
             } else {
@@ -24673,6 +24676,11 @@ window.updateBottomBar = function() {
 window.updateHeaderActionPills = function() {
     const authArea = document.getElementById('auth-area');
     if (!authArea) return;
+    const mainNav = document.getElementById('main-nav');
+    if (mainNav) {
+        mainNav.classList.remove('header-desktop-market-actions', 'theme-musician', 'theme-organizer');
+        mainNav.innerHTML = '';
+    }
 
     const hash = window.location.hash || '';
     const cleanHash = hash.replace('#', '').split('?')[0].replace(/^\//, '');
@@ -25032,6 +25040,21 @@ window.updateHeaderActionPills = function() {
         if (text === 'Events' || text === 'Musiker') {
             marketLabel = text;
         }
+    }
+
+    if (mainNav && !u) {
+        const isEventsMarket = !isBrowsingMusicians;
+        mainNav.className = `main-nav header-desktop-market-actions ${isEventsMarket ? 'theme-musician' : 'theme-organizer'}`;
+        mainNav.innerHTML = `
+            <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEventsMarket})">
+                <i class="fa-solid fa-plus"></i>
+                <span>${isEventsMarket ? 'Profil erstellen' : 'Event hochladen'}</span>
+            </button>
+            <button type="button" class="market-action-btn-secondary" onclick="window.openMarketVermittlungsservice(${isEventsMarket})">
+                <i class="fa-regular fa-handshake"></i>
+                <span>Vermitteln lassen</span>
+            </button>
+        `;
     }
 
     authArea.innerHTML = `

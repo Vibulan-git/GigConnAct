@@ -12812,11 +12812,12 @@ html, body {
 #market-filters-wrapper .modern-filter-acc-header i {
     font-size: 0.72rem;
     color: #94a3b8;
+    transform: rotate(180deg);
     transition: transform 0.2s ease;
 }
 
 #market-filters-wrapper .modern-filter-accordion.is-collapsed .modern-filter-acc-header i {
-    transform: rotate(-90deg);
+    transform: rotate(0deg);
 }
 
 #market-filters-wrapper .modern-filter-acc-body {
@@ -12871,72 +12872,46 @@ html, body {
     box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
 }
 
-/* Desktop (>= 1024px): Tabs oben in der Navbar + Filter durchgehend links sticky */
+/* Desktop (>= 1024px): Bottom-Bar bleibt unten + Schnellaktionen in oberer Navbar + Filter durchgehend links sticky */
 @media (min-width: 1024px) {
-    #app-bottom-bar.app-bottom-bar {
-        position: fixed !important;
-        top: 0 !important;
-        bottom: auto !important;
-        left: 50% !important;
-        right: auto !important;
-        transform: translateX(-50%) !important;
-        width: auto !important;
-        max-width: 620px !important;
-        height: 70px !important;
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
-        padding: 0 !important;
-        z-index: 1060 !important;
-        pointer-events: auto !important;
-    }
-
-    #app-bottom-bar .bottom-bar-nav,
-    #app-bottom-bar .bottom-bar-content {
-        height: 70px !important;
+    .app-header:not(.transparent-header) #main-nav.header-desktop-market-actions {
         display: flex !important;
         align-items: center !important;
         justify-content: center !important;
-        gap: 0.35rem !important;
+        gap: 0.65rem !important;
+        position: absolute !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        margin: 0 !important;
         padding: 0 !important;
-        background: transparent !important;
-        border: none !important;
-        box-shadow: none !important;
+        z-index: 10 !important;
     }
 
-    #app-bottom-bar .bottom-bar-item {
-        flex-direction: row !important;
-        gap: 0.42rem !important;
-        padding: 0.48rem 0.82rem !important;
-        border-radius: 10px !important;
-        height: auto !important;
-        min-width: auto !important;
+    #main-nav.header-desktop-market-actions .market-action-btn-primary,
+    #main-nav.header-desktop-market-actions .market-action-btn-secondary {
+        padding: 0.5rem 1.05rem !important;
+        font-size: 0.84rem !important;
+        border-radius: 999px !important;
         white-space: nowrap !important;
     }
 
-    #app-bottom-bar .bottom-bar-item.active {
-        background: rgba(124, 58, 237, 0.1) !important;
+    #main-nav.header-desktop-market-actions.theme-organizer .market-action-btn-primary {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25) !important;
     }
 
-    body.theme-organizer #app-bottom-bar .bottom-bar-item.active {
-        background: rgba(37, 99, 235, 0.1) !important;
+    #main-nav.header-desktop-market-actions.theme-organizer .market-action-btn-secondary {
+        color: #1d4ed8 !important;
+        border-color: rgba(37, 99, 235, 0.35) !important;
     }
 
-    #app-bottom-bar .bottom-bar-item.active::after {
+    #main-nav.header-desktop-market-actions.theme-organizer .market-action-btn-secondary:hover {
+        background: rgba(37, 99, 235, 0.06) !important;
+        border-color: #2563eb !important;
+    }
+
+    #market-vermittlungsservice-bar {
         display: none !important;
-    }
-
-    #app-bottom-bar .bottom-bar-label {
-        font-size: 0.84rem !important;
-        font-weight: 700 !important;
-    }
-
-    #app-bottom-bar .bottom-bar-icon-wrapper i {
-        font-size: 0.95rem !important;
-    }
-
-    body.has-bottom-bar {
-        padding-bottom: 0 !important;
     }
 
     /* Sticky Left Filter Sidebar on Desktop Market */
@@ -12959,7 +12934,7 @@ html, body {
         pointer-events: auto !important;
         width: 100% !important;
         max-width: 100% !important;
-        max-height: calc(100vh - 102px) !important;
+        max-height: calc(100vh - 165px) !important;
         overflow-y: auto !important;
         z-index: 20 !important;
     }
@@ -12975,14 +12950,12 @@ html, body {
         gap: 20px !important;
     }
 
-    .market-page:not(.favorites-mode) #btn-floating-market-filter,
-    .market-page:not(.favorites-mode) #btn-close-filters-top,
-    .market-page:not(.favorites-mode) .filter-header-close-wrapper {
+    .market-page:not(.favorites-mode) #btn-floating-market-filter {
         display: none !important;
     }
 }
 
-/* Wide Laptop / Desktop (>= 1280px): Exakt 4-Spalten-Raster (Filter = 1 Spalte, 3 Kacheln daneben = exakt identische Breite wie 4 Kacheln in Favoriten & Kontakte!) */
+/* Wide Laptop / Desktop (>= 1280px): Exakt 4-Spalten-Raster (Filter = 1 Spalte, 3 Kacheln daneben = exakt identische Breite wie 4 Kacheln in Kontakte!) */
 @media (min-width: 1280px) {
     .market-page:not(.favorites-mode) .market-layout-container:not(.no-filters) {
         grid-template-columns: 313px minmax(0, 1fr) !important;
@@ -13012,22 +12985,6 @@ html, body {
         min-width: 0 !important;
         margin: 0 !important;
         box-sizing: border-box !important;
-    }
-}
-
-@media (min-width: 1440px) {
-    #app-bottom-bar.app-bottom-bar,
-    #app-bottom-bar .bottom-bar-nav,
-    #app-bottom-bar .bottom-bar-content {
-        height: 76px !important;
-    }
-}
-
-@media (min-width: 1920px) {
-    #app-bottom-bar.app-bottom-bar,
-    #app-bottom-bar .bottom-bar-nav,
-    #app-bottom-bar .bottom-bar-content {
-        height: 82px !important;
     }
 }
 
