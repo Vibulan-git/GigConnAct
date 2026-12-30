@@ -1,9 +1,38 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email != null &&
+             request.auth.token.email.lower() in ['info@gigconnact.de', 'gigconnact@gmail.com', 'vibulan22@gmail.com'];
+    }
+
+    function isValidMediaUpload() {
+      return request.resource != null &&
+             request.resource.size < 100 * 1024 * 1024 &&
+             request.resource.contentType != null &&
+             request.resource.contentType.matches('(image|video|audio)/.*');
+    }
+
+    // Marktplatz-Medien (Fotos, Videos, Hörproben)
+    match /{folder}/{userId}/{fileName} {
+      allow read: if true;
+      allow create: if folder in ['photos', 'videos', 'audios'] &&
+                       isValidMediaUpload() &&
+                       (isAdmin() || (isSignedIn() && request.auth.uid == userId) || userId == 'anonymous');
+      allow update, delete: if folder in ['photos', 'videos', 'audios'] &&
+                               (isAdmin() || (isSignedIn() && request.auth.uid == userId));
+    }
+
+    // Alle übrigen Pfade: nur Admins dürfen schreiben
     match /{allPaths=**} {
       allow read: if true;
-      allow write: if true;
+      allow write: if isAdmin();
     }
   }
 }

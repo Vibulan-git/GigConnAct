@@ -2,106 +2,133 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // --- Helper Functions ---
-    
-    // Checks if the user is the creator of the event
+    // --- Helper Functions (RBAC) ---
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email != null &&
+             request.auth.token.email.lower() in ['info@gigconnact.de', 'gigconnact@gmail.com', 'vibulan22@gmail.com'];
+    }
+
     function isEventCreator(eventId) {
-      return exists(/databases/$(database)/documents/events/$(eventId)) &&
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/events/$(eventId)) &&
              get(/databases/$(database)/documents/events/$(eventId)).data.creatorId == request.auth.uid;
     }
 
-    // Checks if the user is the creator of the musician profile
     function isMusicianCreator(musicianId) {
-      return exists(/databases/$(database)/documents/musicians/$(musicianId)) &&
+      return isSignedIn() &&
+             exists(/databases/$(database)/documents/musicians/$(musicianId)) &&
              get(/databases/$(database)/documents/musicians/$(musicianId)).data.creatorId == request.auth.uid;
     }
 
 
     // --- Collection Rules ---
 
-    // 1. Users
+    // 1. Users (RBAC: nur eigenes Konto oder Admin lesbar/bearbeitbar)
     match /users/{userId} {
-      allow read: if true; // Public access required for profile details, email checks, and admin lookups
-      allow create: if request.auth != null && (
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'] ||
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        request.auth.uid == userId ||
+        (resource.data.email != null && request.auth.token.email != null && resource.data.email.lower() == request.auth.token.email.lower())
+      );
+      allow create: if isSignedIn() && (
+        isAdmin() ||
         request.auth.uid == userId
       );
-      allow update, delete: if request.auth != null && (
-        request.auth.uid == userId ||
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com']
+      allow update, delete: if isSignedIn() && (
+        isAdmin() ||
+        request.auth.uid == userId
       );
     }
 
-    // 2. Pending Registrations (Pre-authentication)
+    // 2. Pending Registrations (Pre-authentication: nur Einzelabruf per E-Mail-Key, kein Listing aller Daten)
     match /pendingRegistrations/{email} {
-      allow read: if true; // Allow checking pending registration by email key
-      allow create, update: if request.resource.data.email.lower() == email; // Allow writing/updating own registration
-      allow delete: if true; // Allow deletion once authenticated or during cleanup
+      allow get: if true;
+      allow list: if isAdmin();
+      allow create, update: if request.resource.data.email != null && request.resource.data.email.lower() == email;
+      allow delete: if isAdmin() || (isSignedIn() && request.auth.token.email != null && request.auth.token.email.lower() == email);
     }
 
-    // 3. Musicians
+    // 3. Musicians (öffentlich durchsuchbar auf dem Act-Markt; Schreiben nur Eigentümer oder Admin)
     match /musicians/{musicianId} {
-      allow read: if true; // Publicly browsable on the marketplace
-      allow create: if request.auth != null && (
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'] ||
+      allow read: if true;
+      allow create: if isSignedIn() && (
+        isAdmin() ||
         request.resource.data.creatorId == request.auth.uid
       );
-      allow update, delete: if request.auth != null && (
+      allow update, delete: if isSignedIn() && (
+        isAdmin() ||
         resource.data.creatorId == request.auth.uid ||
-        resource.data.email == request.auth.token.email ||
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com']
+        (resource.data.email != null && request.auth.token.email != null && resource.data.email.lower() == request.auth.token.email.lower())
       );
     }
 
-    // 4. Events
+    // 4. Events (öffentlich durchsuchbar auf dem Gig-Markt; Schreiben nur Eigentümer, Admin oder Vermittlungsanfrage)
     match /events/{eventId} {
-      allow read: if true; // Publicly browsable on the marketplace
-      allow create: if (request.auth != null && request.resource.data.creatorId == request.auth.uid) ||
+      allow read: if true;
+      allow create: if (isSignedIn() && request.resource.data.creatorId == request.auth.uid) ||
                        (request.resource.data.isAgencyRequest == true);
-      allow update, delete: if request.auth != null && (
+      allow update, delete: if isSignedIn() && (
+        isAdmin() ||
         resource.data.creatorId == request.auth.uid ||
-        resource.data.email == request.auth.token.email ||
-        resource.data.clientEmail == request.auth.token.email ||
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com']
+        (resource.data.email != null && request.auth.token.email != null && resource.data.email.lower() == request.auth.token.email.lower()) ||
+        (resource.data.clientEmail != null && request.auth.token.email != null && resource.data.clientEmail.lower() == request.auth.token.email.lower())
       );
     }
 
-    // 4.1 Mediations (Vermittlungen)
+    // 4.1 Mediations (RBAC: Plattform-Vermittlungen & unlockedContacts NUR für beteiligten Musiker/Veranstalter oder Admin!)
     match /mediations/{mediationId} {
-      allow read: if true;
-      allow create, update: if request.auth != null && (
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'] ||
+      allow get: if isAdmin() ||
+                    (isSignedIn() && (resource.data.eventCreatorId == request.auth.uid || resource.data.musicianCreatorId == request.auth.uid)) ||
+                    (resource.data.platformFlow != true);
+      allow list: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.eventCreatorId == request.auth.uid ||
+        resource.data.musicianCreatorId == request.auth.uid
+      );
+      allow create, update: if isSignedIn() && (
+        isAdmin() ||
         !(request.resource.data.platformFlow == true)
       );
+      allow delete: if isAdmin();
     }
 
-    // 5. Chats
+    // 5. Chats (RBAC: NUR Chat-Teilnehmer oder Admin dürfen lesen/schreiben!)
     match /chats/{chatId} {
-      allow read: if request.auth != null;
-      allow update: if request.auth != null;
-      allow create: if request.auth != null && request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'];
-      allow delete: if request.auth != null && request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'];
+      allow read, update: if isSignedIn() && (
+        isAdmin() ||
+        request.auth.uid in resource.data.participants
+      );
+      allow create, delete: if isAdmin();
     }
 
-    // 6. Interests
+    // 6. Interests (RBAC: nur beteiligter Ersteller oder Admin)
     match /interests/{interestId} {
-      allow read: if request.auth != null; // Logged-in users can query interests
-      allow create: if request.auth != null && (isEventCreator(request.resource.data.eventId) || isMusicianCreator(request.resource.data.musicianId));
-      allow update: if request.auth != null && (isEventCreator(resource.data.eventId) || isMusicianCreator(resource.data.musicianId));
-      allow delete: if request.auth != null && (isEventCreator(resource.data.eventId) || isMusicianCreator(resource.data.musicianId));
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        isEventCreator(resource.data.eventId) ||
+        isMusicianCreator(resource.data.musicianId)
+      );
+      allow create: if isSignedIn() && (isAdmin() || isEventCreator(request.resource.data.eventId) || isMusicianCreator(request.resource.data.musicianId));
+      allow update, delete: if isSignedIn() && (isAdmin() || isEventCreator(resource.data.eventId) || isMusicianCreator(resource.data.musicianId));
     }
 
     // 7. Feedbacks (Mediation & Platform reviews)
     match /feedbacks/{feedbackId} {
       allow create: if true;
-      allow read: if request.auth != null && request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com'];
+      allow read, update, delete: if isAdmin();
     }
 
     // 8. Email Unsubscribes / Notification Preferences
     match /emailUnsubscribes/{emailKey} {
-      allow read, write: if request.auth != null && (
-        request.auth.token.email.lower() == emailKey ||
-        request.auth.token.email in ['info@gigconnact.de', 'gigconnact@gmail.com']
+      allow read, write: if isSignedIn() && (
+        isAdmin() ||
+        (request.auth.token.email != null && request.auth.token.email.lower() == emailKey)
       );
     }
   }

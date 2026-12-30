@@ -3009,6 +3009,8 @@ class StateManager {
 
     async syncEventsWithMediations() {
         if (typeof db === 'undefined' || !db || !db.collection) return;
+        const isAdmin = this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com', 'vibulan22@gmail.com'].includes(String(this.currentUser.email || '').toLowerCase());
+        if (!isAdmin) return;
         try {
             const medSnapshot = await db.collection('mediations').get();
             if (!medSnapshot.empty) {
@@ -3374,21 +3376,9 @@ class StateManager {
 
         console.log("[DEBUG] StateManager.setupUserRealtimeListeners() for IDs:", myIds);
 
-        // 1. Scoped Chats Listener
-        if (myIds.length <= 10) {
-            this.chatsUnsubscribe = db.collection('chats')
-                .where('participants', 'array-contains-any', myIds)
-                .onSnapshot(snapshot => {
-                    const list = [];
-                    snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
-                    this.chats = list;
-                    this.updateVersion = (this.updateVersion || 0) + 1;
-                    this.notify();
-                }, err => {
-                    console.error("Chats scoped snapshot error:", err);
-                });
-        } else {
-            console.log("[DEBUG] myIds size > 10 (" + myIds.length + "). Falling back to client-side filtering for chats.");
+        // 1. Scoped Chats Listener (RBAC-konform: normale Nutzer fragen nur Chats mit ihrer eigenen uid in participants ab)
+        const isAdminChats = this.currentUser && ['info@gigconnact.de', 'gigconnact@gmail.com', 'vibulan22@gmail.com'].includes(String(this.currentUser.email || '').toLowerCase());
+        if (isAdminChats) {
             this.chatsUnsubscribe = db.collection('chats')
                 .limit(200)
                 .onSnapshot(snapshot => {
@@ -3398,7 +3388,19 @@ class StateManager {
                     this.updateVersion = (this.updateVersion || 0) + 1;
                     this.notify();
                 }, err => {
-                    console.error("Chats fallback snapshot error:", err);
+                    console.error("Chats admin snapshot error:", err);
+                });
+        } else {
+            this.chatsUnsubscribe = db.collection('chats')
+                .where('participants', 'array-contains', uid)
+                .onSnapshot(snapshot => {
+                    const list = [];
+                    snapshot.forEach(doc => list.push({ id: doc.id, ...doc.data() }));
+                    this.chats = list;
+                    this.updateVersion = (this.updateVersion || 0) + 1;
+                    this.notify();
+                }, err => {
+                    console.error("Chats scoped snapshot error:", err);
                 });
         }
 
@@ -6155,15 +6157,17 @@ class StateManager {
             const emailLower = payload.email.toLowerCase().trim();
             const emailTrimmed = payload.email.trim();
 
-            let snapshot = await db.collection('users').where('email', '==', emailLower).get();
-            if (snapshot.empty) {
-                snapshot = await db.collection('users').where('email', '==', emailTrimmed).get();
-            }
-
             let existingUser = null;
-            if (!snapshot.empty) {
-                existingUser = { id: snapshot.docs[0].id, ...snapshot.docs[0].data() };
-            } else {
+            try {
+                const checkFn = firebase.app().functions('europe-west3').httpsCallable('checkAccountEmail');
+                const checkRes = await checkFn({ email: emailTrimmed });
+                if (checkRes && checkRes.data && checkRes.data.exists) {
+                    existingUser = { role: checkRes.data.role || null, email: emailLower };
+                }
+            } catch (checkErr) {
+                console.warn('[registerPasswordless] checkAccountEmail fallback:', checkErr.message);
+            }
+            if (!existingUser) {
                 const existingMus = this.musicians.find(m => m.email && m.email.toLowerCase().trim() === emailLower && !m.isDemo);
                 const existingEvt = this.events.find(e => e.email && e.email.toLowerCase().trim() === emailLower && !e.isDemo);
                 if (existingMus) existingUser = { role: 'musician', email: emailLower };

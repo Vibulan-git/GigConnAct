@@ -9305,6 +9305,71 @@ exports.fetchImageAsDataUrl = functions
         }
     });
 
+// ============================================================================
+// RBAC HELPER: E-Mail-Rollenprüfung ohne öffentliche Freigabe der users-Collection
+// ============================================================================
+exports.checkAccountEmail = functions
+    .region('europe-west3')
+    .https.onCall(async (data) => {
+        const rawEmail = String((data && data.email) || '').trim();
+        const emailLower = rawEmail.toLowerCase();
+        if (!emailLower || !emailLower.includes('@')) {
+            return { exists: false, role: null };
+        }
+        try {
+            const db = admin.firestore();
+            let snap = await db.collection('users').where('email', '==', emailLower).limit(1).get();
+            if (snap.empty && rawEmail !== emailLower) {
+                snap = await db.collection('users').where('email', '==', rawEmail).limit(1).get();
+            }
+            if (!snap.empty) {
+                const u = snap.docs[0].data() || {};
+                return { exists: true, role: u.role || null };
+            }
+            return { exists: false, role: null };
+        } catch (err) {
+            console.warn('[checkAccountEmail] Warning:', err.message);
+            return { exists: false, role: null };
+        }
+    });
+
+// ============================================================================
+// DSGVO AUTO-CLEANUP: Löscht abgelaufene pendingRegistrations (> 48 Stunden)
+// ============================================================================
+exports.dailyDsgvoCleanupCheck = functions
+    .region('europe-west3')
+    .pubsub.schedule('0 3 * * *')
+    .timeZone('Europe/Berlin')
+    .onRun(async () => {
+        const db = admin.firestore();
+        const cutoffMs = Date.now() - 48 * 60 * 60 * 1000;
+        let deletedPending = 0;
+        try {
+            const pendingSnap = await db.collection('pendingRegistrations').get();
+            for (const doc of pendingSnap.docs) {
+                const d = doc.data() || {};
+                const tsRaw = d.updatedAt || d.createdAt || d.timestamp || null;
+                let tsMs = 0;
+                if (tsRaw && typeof tsRaw.toMillis === 'function') {
+                    tsMs = tsRaw.toMillis();
+                } else if (tsRaw) {
+                    tsMs = new Date(tsRaw).getTime() || 0;
+                } else if (doc.createTime && typeof doc.createTime.toMillis === 'function') {
+                    tsMs = doc.createTime.toMillis();
+                }
+                if (tsMs > 0 && tsMs < cutoffMs) {
+                    await doc.ref.delete().catch(() => {});
+                    deletedPending++;
+                }
+            }
+            console.log(`[dailyDsgvoCleanupCheck] Gelöschte pendingRegistrations (>48h): ${deletedPending}`);
+        } catch (err) {
+            console.error('[dailyDsgvoCleanupCheck] Error:', err);
+        }
+        return null;
+    });
+
+
 
 
 
