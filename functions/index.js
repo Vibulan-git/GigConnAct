@@ -4302,7 +4302,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
     if (med.musicianId && med.autoDispatchedByMusician === true) {
         const musMaxHard = Number(mus.autopilotMaxUnlocks) || 3;
         const musUsedHard = Number(mus.autopilotUnlocksUsed) || 0;
-        if (mus.autopilotStatus === 'completed' || musUsedHard >= musMaxHard) {
+        if (mus.autopilotActive === false || mus.autopilotStatus === 'completed' || mus.autopilotStatus === 'expired' || musUsedHard >= musMaxHard) {
             const nowGuard = new Date().toISOString();
             await medRef.update({
                 status: 'closed_quota_reached',
@@ -5098,7 +5098,7 @@ exports.respondToPlatformInquiry = functions
                 if (med.musicianId && med.autoDispatchedByMusician === true) {
                     const musMax = Number(mus.autopilotMaxUnlocks) || 3;
                     const musUsed = Number(mus.autopilotUnlocksUsed) || 0;
-                    if (mus.autopilotStatus === 'completed' || musUsed >= musMax) {
+                    if (mus.autopilotActive === false || mus.autopilotStatus === 'completed' || mus.autopilotStatus === 'expired' || musUsed >= musMax) {
                         await medRef.update({ status: 'closed_quota_reached', previousStatus: med.status || 'requested', closedAt: now, updatedAt: now }).catch(() => {});
                         throw new functions.https.HttpsError('failed-precondition', 'Keine Freischaltung mehr möglich – für diesen Musiker wurden bereits alle gewünschten Kontakte vermittelt.');
                     }
@@ -7221,10 +7221,32 @@ exports.dailyMusicianAutopilotCheck = functions
 
                 const updatePayload = {
                     autopilotActive: false,
+                    autopilotStatus: isQuotaFull ? 'completed' : 'expired',
                     autopilotEndedReason: isQuotaFull ? 'quota_reached' : 'expired',
                     autopilotEndedAt: nowIso,
                     updatedAt: nowIso
                 };
+
+                // Alle noch offenen Autopilot-Anfragen dieses Musikers schließen, damit kein Veranstalter mehr Kontaktdaten freischalten kann
+                try {
+                    const openAutoMedsSnap = await db.collection('mediations')
+                        .where('musicianId', '==', mus.id)
+                        .get();
+                    for (const medDoc of openAutoMedsSnap.docs) {
+                        const md = medDoc.data() || {};
+                        if (md.autoDispatchedByMusician === true && (md.status === 'requested' || md.status === 'matched')) {
+                            await medDoc.ref.update({
+                                status: 'closed_quota_reached',
+                                previousStatus: md.status || 'requested',
+                                closedReason: isQuotaFull ? 'musician_quota_reached' : 'musician_autopilot_expired',
+                                closedAt: nowIso,
+                                updatedAt: nowIso
+                            }).catch(() => {});
+                        }
+                    }
+                } catch (closeErr) {
+                    console.warn('[dailyMusicianAutopilotCheck] Closing open mediations warning:', closeErr.message);
+                }
 
                 const alreadyNotifiedForCycle = Boolean(
                     mus.autopilotEndNoticeSentAt &&

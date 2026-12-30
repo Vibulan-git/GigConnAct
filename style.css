@@ -11628,8 +11628,45 @@ html, body {
     transition: transform 0.2s ease;
 }
 
-.wiz-ap-plan-card.is-details-open .wiz-ap-plan-details-toggle i {
+.wiz-ap-plan-card.is-details-open .wiz-ap-plan-details-toggle i,
+.wiz-ap-plan-card.is-details-open .wiz-ap-inline-details-btn i {
     transform: rotate(180deg);
+}
+
+.wiz-ap-plan-card.is-compact {
+    padding: 0.6rem 0.8rem;
+    gap: 0.35rem;
+    border-radius: 12px;
+}
+
+.wiz-ap-plan-card.is-compact .wiz-ap-plan-sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    font-size: 0.74rem;
+    line-height: 1.3;
+}
+
+.wiz-ap-inline-details-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.22rem;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+    color: #6d28d9;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.wiz-ap-inline-details-btn i {
+    font-size: 0.62rem;
+    transition: transform 0.2s ease;
 }
 
 .wiz-ap-plan-details {

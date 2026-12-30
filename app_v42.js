@@ -35539,36 +35539,35 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const activeMus = isMusician ? getActiveMusicianProfile(u) : null;
 
         const plans = [
-            { id: '3m', badge: 'Einstieg', title: 'Paket S – 3 Monate', price: '17,99 €', sub: 'bis zu 3 Kontaktvermittlungen', highlight: false, months: 3, maxUnlocks: 3, guaranteeLabel: 'mindestens 1 erfolgreiche Kontaktvermittlung' },
-            { id: '6m', badge: 'Beliebt', title: 'Paket M – 6 Monate', price: '29,99 €', sub: 'bis zu 6 Kontaktvermittlungen', highlight: true, months: 6, maxUnlocks: 6, guaranteeLabel: 'mindestens 2 erfolgreiche Kontaktvermittlungen' },
-            { id: '12m', badge: 'Bester Preis', title: 'Paket L – 12 Monate', price: '49,99 €', sub: 'bis zu 12 Kontaktvermittlungen', highlight: false, months: 12, maxUnlocks: 12, guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen' }
+            { id: '3m', badge: 'Einstieg', title: 'Paket S · 3 Monate', price: '17,99 €', sub: 'bis zu 3 Vermittlungen', highlight: false, months: 3, maxUnlocks: 3, guaranteeLabel: 'mindestens 1 erfolgreiche Kontaktvermittlung' },
+            { id: '6m', badge: 'Beliebt', title: 'Paket M · 6 Monate', price: '29,99 €', sub: 'bis zu 6 Vermittlungen', highlight: true, months: 6, maxUnlocks: 6, guaranteeLabel: 'mindestens 2 erfolgreiche Kontaktvermittlungen' },
+            { id: '12m', badge: 'Bester Preis', title: 'Paket L · 12 Monate', price: '49,99 €', sub: 'bis zu 12 Vermittlungen', highlight: false, months: 12, maxUnlocks: 12, guaranteeLabel: 'mindestens 3 erfolgreiche Kontaktvermittlungen' }
         ];
 
         let selectedPlanId = '6m';
-        let selectedWaveCount = 10;
 
         modalContainer.classList.remove('hidden');
         modalContainer.innerHTML = `
-            <div class="modal-content" style="max-width: 640px; width: 94%; padding: 1.75rem 1.5rem; border-radius: 20px; position: relative; max-height: 90vh; overflow-y: auto;">
-                <button type="button" id="btn-close-autopilot-modal" style="position: absolute; top: 14px; right: 16px; background: transparent; border: none; font-size: 1.5rem; color: var(--text-muted); cursor: pointer;" aria-label="Schließen">&times;</button>
+            <div class="modal-content" style="max-width: 520px; width: 94%; padding: 1.25rem 1.15rem; border-radius: 18px; position: relative; max-height: 92vh; overflow-y: auto;">
+                <button type="button" id="btn-close-autopilot-modal" style="position: absolute; top: 10px; right: 14px; background: transparent; border: none; font-size: 1.45rem; color: var(--text-muted); cursor: pointer; line-height: 1;" aria-label="Schließen">&times;</button>
 
-                <div style="text-align: center; margin-bottom: 1.25rem;">
-                    <div style="width: 54px; height: 54px; border-radius: 15px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.4rem; margin-bottom: 0.75rem; box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);">
+                <div style="text-align: center; margin-bottom: 0.85rem;">
+                    <div style="width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 1.1rem; margin-bottom: 0.45rem; box-shadow: 0 6px 16px rgba(124, 58, 237, 0.26);">
                         <i class="fa-solid fa-handshake"></i>
                     </div>
-                    <h2 style="margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #0f172a;">${directPackages ? 'Paket für den Vermittlungsservice wählen' : 'Vermittlungsservice für Musiker'}</h2>
+                    <h2 style="margin: 0 0 0.2rem; font-family: var(--font-heading); font-size: 1.25rem; font-weight: 900; color: #0f172a; line-height: 1.2;">${directPackages ? 'Paket wählen' : 'Vermittlungsservice'}</h2>
                     ${directPackages ? '' : `
-                    <div style="margin-bottom: 0.45rem;">
-                        <span style="display: inline-block; padding: 0.22rem 0.7rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Inaktiv</span>
+                    <div style="margin-bottom: 0.3rem;">
+                        <span style="display: inline-block; padding: 0.16rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Inaktiv</span>
                     </div>
                     `}
-                    <p style="margin: 0; font-size: 0.9rem; color: var(--text-muted); line-height: 1.45;">
-                        Wir vermitteln dir automatisch die Kontakte passender Veranstalter – bei beidseitigem Interesse erhaltet ihr direkt eure Kontaktdaten.
+                    <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.35;">
+                        Automatisch an alle passenden Top-Events
                     </p>
                 </div>
 
                 ${directPackages ? '' : `
-                <div class="verm-stepper" style="margin-bottom: 0.9rem;">
+                <div class="verm-stepper" style="margin-bottom: 0.75rem;">
                     <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
                         <div class="verm-step-badge"><i class="fa-solid fa-pen-to-square"></i><span class="verm-step-num">1</span></div>
                         <div class="verm-step-body">
@@ -35586,7 +35585,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                 <div class="verm-step-title">Vermittlungsanfragen</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
-                            <div class="verm-step-desc">GigConnAct schickt unmittelbar Anfragen an die bestpassendsten Veranstalter.</div>
+                            <div class="verm-step-desc">GigConnAct schickt automatisch Anfragen an alle passenden Top-Events – auch an täglich neu hinzukommende.</div>
                         </div>
                     </div>
                     <div class="verm-step is-last" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
@@ -35612,63 +35611,60 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 </div>
                 `}
 
-                <div class="wiz-ap-grid" style="margin-bottom: 1.25rem;" id="autopilot-plan-grid">
+                <div class="wiz-ap-grid" style="margin-bottom: 0.7rem; gap: 0.45rem;" id="autopilot-plan-grid">
                     ${plans.map(p => `
-                        <div class="autopilot-plan-card wiz-ap-plan-card ${p.id === selectedPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
+                        <div class="autopilot-plan-card wiz-ap-plan-card is-compact ${p.id === selectedPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
                             <div class="wiz-ap-plan-header">
-                                <div class="wiz-ap-plan-left">
+                                <div class="wiz-ap-plan-left" style="gap: 0.55rem;">
                                     <span class="wiz-ap-plan-radio" aria-hidden="true"></span>
                                     <div class="wiz-ap-plan-info">
-                                        <div class="wiz-ap-plan-top-row">
-                                            <span class="wiz-ap-plan-title">${p.title}</span>
-                                            <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}">${p.badge}</span>
+                                        <div class="wiz-ap-plan-top-row" style="gap: 0.35rem;">
+                                            <span class="wiz-ap-plan-title" style="font-size: 0.88rem;">${p.title}</span>
+                                            <span class="wiz-ap-plan-badge ${p.highlight ? 'is-highlight' : ''}" style="font-size: 0.65rem; padding: 0.1rem 0.42rem;">${p.badge}</span>
                                         </div>
-                                        <div class="wiz-ap-plan-sub">${p.sub}</div>
+                                        <div class="wiz-ap-plan-sub">
+                                            <span>${p.sub}</span>
+                                            <span style="opacity: 0.5;">&middot;</span>
+                                            <button type="button" class="wiz-ap-inline-details-btn" onclick="event.stopPropagation(); this.closest('.wiz-ap-plan-card').classList.toggle('is-details-open');">
+                                                <span>Details</span>
+                                                <i class="fa-solid fa-chevron-down"></i>
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
-                                <div class="wiz-ap-plan-price">${p.price}</div>
+                                <div class="wiz-ap-plan-price" style="font-size: 0.96rem;">${p.price}</div>
                             </div>
-                            <button type="button" class="wiz-ap-plan-details-toggle" onclick="event.stopPropagation(); this.closest('.wiz-ap-plan-card').classList.toggle('is-details-open');">
-                                <span>Mehr Infos &amp; Geld-zurück-Garantie</span>
-                                <i class="fa-solid fa-chevron-down"></i>
-                            </button>
                             <div class="wiz-ap-plan-details" onclick="event.stopPropagation();">
                                 <ul>
                                     <li><strong>Laufzeit &amp; Einmalzahlung:</strong> ${p.months} Monate aktiver Kontaktvermittlungsservice für einmalig <strong>${p.price}</strong> – kein Abo, keine automatische Verlängerung.</li>
-                                    <li><strong>Inklusiv-Kontaktvermittlungen:</strong> Wir schlagen dein Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter, werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal kostenlos</strong> freigeschaltet (statt je 6,99 € Einzelgebühr).</li>
-                                    <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos. Voraussetzung: aktives, vollständiges Profil und kein vorzeitiger Abbruch.</li>
+                                    <li><strong>Automatischer Versand:</strong> Wir senden dein Profil automatisch an alle passenden Top-Events (inkl. täglicher Prüfung neuer Events). Bei Annahme werden Kontaktdaten &amp; Chat bis zu <strong>${p.maxUnlocks}-mal kostenlos</strong> freigeschaltet. Danach stoppt der Service automatisch.</li>
+                                    <li><strong>Geld-zurück-Garantie:</strong> Entstehen innerhalb der ${p.months} Monate nicht <strong>${p.guaranteeLabel}</strong>, erstatten wir dir den vollen Paketpreis zurück – oder verlängern auf Wunsch kostenlos.</li>
                                 </ul>
                             </div>
                         </div>
                     `).join('')}
                 </div>
 
-                <div style="margin-bottom: 1.25rem;">
-                    <div style="font-size: 0.82rem; font-weight: 700; color: #0f172a; margin-bottom: 0.45rem;">An wie viele passende Veranstalter sollen wir dein Profil zum Start senden?</div>
-                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem;" id="autopilot-wave-grid">
-                        ${[6, 8, 10].map(cnt => `
-                            <button type="button" class="autopilot-wave-btn" data-count="${cnt}" style="padding: 0.55rem; border-radius: 10px; border: 2px solid ${cnt === selectedWaveCount ? '#7c3aed' : 'var(--border-glass)'}; background: ${cnt === selectedWaveCount ? 'rgba(124, 58, 237, 0.08)' : '#ffffff'}; font-weight: 800; color: #0f172a; cursor: pointer; font-size: 0.88rem;">
-                                ${cnt} Top-Events
-                            </button>
-                        `).join('')}
-                    </div>
+                <div style="text-align: center; font-size: 0.74rem; color: #475569; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                    <i class="fa-solid fa-shield-halved" style="color: #16a34a;"></i>
+                    <span><strong style="color: #15803d;">Inkl. Geld-zurück-Garantie</strong> &middot; Einmalzahlung, kein Abo</span>
                 </div>
 
                 ${!u ? `
-                    <button type="button" id="btn-autopilot-login-first" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">
+                    <button type="button" id="btn-autopilot-login-first" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.85rem 1.1rem; border-radius: 12px; font-weight: 800; font-size: 0.94rem; cursor: pointer;">
                         Als Musiker registrieren / anmelden &amp; starten
                     </button>
                 ` : (!isMusician ? `
-                    <div style="text-align: center; font-size: 0.86rem; color: #dc2626; font-weight: 600; padding: 0.7rem; background: rgba(239,68,68,0.08); border-radius: 10px;">
+                    <div style="text-align: center; font-size: 0.84rem; color: #dc2626; font-weight: 600; padding: 0.65rem; background: rgba(239,68,68,0.08); border-radius: 10px;">
                         Der Kontaktvermittlungsservice für Musiker ist nur für Musiker-Accounts verfügbar.
                     </div>
                 ` : (!activeMus ? `
-                    <button type="button" id="btn-autopilot-create-profile" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer;">
+                    <button type="button" id="btn-autopilot-create-profile" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.85rem 1.1rem; border-radius: 12px; font-weight: 800; font-size: 0.94rem; cursor: pointer;">
                         Zuerst Musiker-Profil anlegen
                     </button>
                 ` : `
-                    <button type="button" id="btn-autopilot-checkout" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.95rem 1.2rem; border-radius: 12px; font-weight: 800; font-size: 0.98rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.55rem;">
-                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 29,99 € (6 Monate)</span>
+                    <button type="button" id="btn-autopilot-checkout" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.85rem 1.1rem; border-radius: 12px; font-weight: 800; font-size: 0.94rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                        <i class="fa-solid fa-lock"></i> <span id="btn-autopilot-checkout-label">Jetzt buchen – 29,99 €</span>
                     </button>
                 `))}
             </div>
@@ -35689,7 +35685,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const lbl = modalContainer.querySelector('#btn-autopilot-checkout-label');
             const p = plans.find(x => x.id === selectedPlanId);
             if (lbl && p) {
-                lbl.textContent = `Jetzt buchen – ${p.price} (${p.title.split('– ')[1] || p.title})`;
+                lbl.textContent = `Jetzt buchen – ${p.price}`;
             }
         };
 
@@ -35700,17 +35696,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     c.classList.toggle('is-selected', c.dataset.planId === selectedPlanId);
                 });
                 updateCheckoutBtnLabel();
-            });
-        });
-
-        modalContainer.querySelectorAll('.autopilot-wave-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                selectedWaveCount = parseInt(btn.dataset.count, 10) || 10;
-                modalContainer.querySelectorAll('.autopilot-wave-btn').forEach(b => {
-                    const active = parseInt(b.dataset.count, 10) === selectedWaveCount;
-                    b.style.borderColor = active ? '#7c3aed' : 'var(--border-glass)';
-                    b.style.background = active ? 'rgba(124, 58, 237, 0.08)' : '#ffffff';
-                });
             });
         });
 
@@ -35741,7 +35726,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 const res = await fn({
                     musicianId: activeMus.id,
                     planId: selectedPlanId,
-                    targetInquiriesPerWave: selectedWaveCount,
                     baseUrl: window.location.origin
                 });
                 if (res.data && res.data.url) {
