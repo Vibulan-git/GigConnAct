@@ -3505,26 +3505,42 @@ class StateManager {
                         }
 
                         if (this.currentUser.role === 'musician') {
+                            const uEmailLower = String(this.currentUser.email || '').trim().toLowerCase();
+                            const isUserMusician = (m) => m && !m.isDeleted && (
+                                m.creatorId === this.currentUser.id ||
+                                (this.currentUser.profileId && m.id === this.currentUser.profileId) ||
+                                (uEmailLower && String(m.email || '').trim().toLowerCase() === uEmailLower)
+                            );
+                            let savedMusId = null;
+                            try { savedMusId = localStorage.getItem('GigConnAct_active_musician_id'); } catch (e) {}
+                            const preferredMusId = this.activeMusicianId || savedMusId;
                             const pendingMusId = (typeof window !== 'undefined' && window.pendingMusicianIdFromLink) ? window.pendingMusicianIdFromLink : null;
-                            if (pendingMusId && this.musicians.some(m => m.id === pendingMusId && m.creatorId === this.currentUser.id)) {
+                            if (pendingMusId && this.musicians.some(m => m.id === pendingMusId && isUserMusician(m))) {
                                 this.activeMusicianId = pendingMusId;
                                 window.pendingMusicianIdFromLink = null;
                                 this.saveState();
+                            } else if (preferredMusId && (this.musicians.length === 0 || this.musicians.some(m => m.id === preferredMusId && isUserMusician(m)))) {
+                                this.activeMusicianId = preferredMusId;
                             } else {
-                                this.activeMusicianId = (this.activeMusicianId && this.musicians.some(m => m.id === this.activeMusicianId && m.creatorId === this.currentUser.id))
-                                    ? this.activeMusicianId
-                                    : (this.musicians.find(m => m.creatorId === this.currentUser.id)?.id || this.currentUser.profileId || null);
+                                this.activeMusicianId = this.musicians.find(isUserMusician)?.id || this.currentUser.profileId || null;
                             }
                         } else if (this.currentUser.role === 'organizer') {
                             const isAgencyAdmin = ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(this.currentUser.email);
-                            const isUserEvent = (e) => e && (
+                            const uEmailLower = String(this.currentUser.email || '').trim().toLowerCase();
+                            const isUserEvent = (e) => e && !e.isDeleted && (
                                 e.creatorId === this.currentUser.id ||
-                                (this.currentUser.email && (e.email === this.currentUser.email || e.clientEmail === this.currentUser.email)) ||
+                                (this.currentUser.profileId && e.id === this.currentUser.profileId) ||
+                                (uEmailLower && (String(e.email || '').trim().toLowerCase() === uEmailLower || String(e.clientEmail || '').trim().toLowerCase() === uEmailLower)) ||
                                 (isAgencyAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.clientEmail === 'gigconnact@gmail.com' || e.isAgencyRequest === true || e.isMediation === true))
                             );
-                            this.activeEventId = (this.activeEventId && this.events.some(e => e.id === this.activeEventId && isUserEvent(e)))
-                                ? this.activeEventId
-                                : (this.events.find(isUserEvent)?.id || (isUserEvent({ id: this.currentUser.profileId, creatorId: this.currentUser.id }) ? this.currentUser.profileId : null));
+                            let savedEvtId = null;
+                            try { savedEvtId = localStorage.getItem('GigConnAct_active_event_id'); } catch (e) {}
+                            const preferredEvtId = this.activeEventId || savedEvtId;
+                            if (preferredEvtId && (this.events.length === 0 || this.events.some(e => e.id === preferredEvtId && isUserEvent(e)))) {
+                                this.activeEventId = preferredEvtId;
+                            } else {
+                                this.activeEventId = this.events.find(isUserEvent)?.id || (isUserEvent({ id: this.currentUser.profileId, creatorId: this.currentUser.id }) ? this.currentUser.profileId : null);
+                            }
                         }
                         this.authInitialized = true;
                         this.notify();
@@ -25675,40 +25691,58 @@ function renderPostbox(container) {
         const isMusician = u.role === 'musician';
         let userProfiles = [];
 
-        // Check if chatId is in URL if not already set on window
-        if (!window.postboxActiveChatId) {
-            const hashQuery = (window.location.hash || '').includes('?') ? (window.location.hash.split('?')[1] || '') : '';
-            const searchParams = new URLSearchParams(hashQuery || window.location.search || '');
-            const incomingChatId = searchParams.get('chatId') || searchParams.get('chat');
-            if (incomingChatId) {
-                window.postboxActiveChatId = incomingChatId;
-            }
+        const uEmailLower = String(u.email || '').trim().toLowerCase();
+        const isOwnMusicianProfile = (m) => m && !m.isDeleted && (
+            m.creatorId === u.id ||
+            (u.profileId && m.id === u.profileId) ||
+            (uEmailLower && String(m.email || '').trim().toLowerCase() === uEmailLower)
+        );
+        const isOwnOrganizerEvent = (e) => e && !e.isDeleted && (
+            e.creatorId === u.id ||
+            (u.profileId && e.id === u.profileId) ||
+            (uEmailLower && (String(e.email || '').trim().toLowerCase() === uEmailLower || String(e.clientEmail || '').trim().toLowerCase() === uEmailLower)) ||
+            (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.isAgencyRequest === true || e.isMediation === true))
+        );
+
+        // Check if chatId is explicitly in URL (e.g. from "Nachricht schreiben" or email link)
+        const hashQuery = (window.location.hash || '').includes('?') ? (window.location.hash.split('?')[1] || '') : '';
+        const searchParams = new URLSearchParams(hashQuery || window.location.search || '');
+        const incomingChatId = searchParams.get('chatId') || searchParams.get('chat');
+        const hasExplicitChatDeepLink = Boolean(incomingChatId);
+        if (incomingChatId && !window.postboxActiveChatId) {
+            window.postboxActiveChatId = incomingChatId;
         }
+
+        // Only auto-switch profile for an explicit non-official chat deep-link when the currently active profile is NOT already a participant
+        const syncProfileForDeepLinkedChat = (chatObj) => {
+            if (!hasExplicitChatDeepLink || !chatObj || !Array.isArray(chatObj.participants)) return;
+            const isOfficial = Boolean(chatObj.isGigConnActOfficial || String(chatObj.id || '').startsWith('chat_gigconnact_'));
+            if (isOfficial) return;
+            if (isMusician) {
+                if (state.activeMusicianId && chatObj.participants.includes(state.activeMusicianId)) return;
+                const profiles = (state.musicians || []).filter(isOwnMusicianProfile);
+                const matchingProfile = profiles.find(m => m && chatObj.participants.includes(m.id));
+                if (matchingProfile && state.activeMusicianId !== matchingProfile.id) {
+                    state.activeMusicianId = matchingProfile.id;
+                    if (typeof state.saveState === 'function') state.saveState();
+                }
+            } else {
+                if (state.activeEventId && chatObj.participants.includes(state.activeEventId)) return;
+                const userEvents = (state.events || []).filter(isOwnOrganizerEvent);
+                const matchingEvent = userEvents.find(e => e && chatObj.participants.includes(e.id));
+                if (matchingEvent && state.activeEventId !== matchingEvent.id) {
+                    state.activeEventId = matchingEvent.id;
+                    if (typeof state.saveState === 'function') state.saveState();
+                }
+            }
+        };
 
         // If an explicit chat was requested (e.g. from "Nachricht schreiben" or email link)
         if (window.postboxActiveChatId) {
             window.postboxJustOpened = false;
             const targetChat = (state.chats || []).find(c => c && c.id === window.postboxActiveChatId);
             if (targetChat && Array.isArray(targetChat.participants)) {
-                if (isMusician) {
-                    const profiles = (state.musicians || []).filter(m => m && (m.creatorId === u.id || (u.profileId && m.id === u.profileId)));
-                    const matchingProfile = profiles.find(m => m && targetChat.participants.includes(m.id));
-                    if (matchingProfile) {
-                        state.activeMusicianId = matchingProfile.id;
-                    }
-                } else {
-                    const userEvents = (state.events || []).filter(e => e && (
-                        e.creatorId === u.id || 
-                        (u.profileId && e.id === u.profileId) ||
-                        (u.email && (e.email === u.email || e.clientEmail === u.email)) ||
-                        (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.isAgencyRequest === true || e.isMediation === true))
-                    ));
-                    const isTargetOfficial = Boolean(targetChat.isGigConnActOfficial || String(targetChat.id || '').startsWith('chat_gigconnact_'));
-                    const matchingEvent = !isTargetOfficial ? userEvents.find(e => e && targetChat.participants.includes(e.id)) : null;
-                    if (matchingEvent) {
-                        state.activeEventId = matchingEvent.id;
-                    }
-                }
+                syncProfileForDeepLinkedChat(targetChat);
             } else if (typeof db !== 'undefined' && window.postboxActiveChatId) {
                 // Target chat not in cached chats list; fetch directly from Firestore
                 db.collection('chats').doc(window.postboxActiveChatId).get().then(doc => {
@@ -25724,27 +25758,7 @@ function renderPostbox(container) {
                         if (!state.chats.some(c => c && c.id === fetchedChat.id)) {
                             state.chats.unshift(fetchedChat);
                         }
-                        if (Array.isArray(fetchedChat.participants)) {
-                            if (isMusician) {
-                                const profiles = (state.musicians || []).filter(m => m && (m.creatorId === u.id || (u.profileId && m.id === u.profileId)));
-                                const matchingProfile = profiles.find(m => m && fetchedChat.participants.includes(m.id));
-                                if (matchingProfile) {
-                                    state.activeMusicianId = matchingProfile.id;
-                                }
-                            } else {
-                                const userEvents = (state.events || []).filter(e => e && (
-                                    e.creatorId === u.id || 
-                                    (u.profileId && e.id === u.profileId) ||
-                                    (u.email && (e.email === u.email || e.clientEmail === u.email)) ||
-                                    (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.isAgencyRequest === true || e.isMediation === true))
-                                ));
-                                const isFetchedOfficial = Boolean(fetchedChat.isGigConnActOfficial || String(fetchedChat.id || '').startsWith('chat_gigconnact_'));
-                                const matchingEvent = !isFetchedOfficial ? userEvents.find(e => e && fetchedChat.participants.includes(e.id)) : null;
-                                if (matchingEvent) {
-                                    state.activeEventId = matchingEvent.id;
-                                }
-                            }
-                        }
+                        syncProfileForDeepLinkedChat(fetchedChat);
                         if (typeof renderView === 'function') {
                             renderView();
                         }
@@ -25755,16 +25769,11 @@ function renderPostbox(container) {
 
         let activeProfileId = '';
         if (isMusician) {
-            userProfiles = (state.musicians || []).filter(m => m && (m.creatorId === u.id || (u.profileId && m.id === u.profileId)));
+            userProfiles = (state.musicians || []).filter(isOwnMusicianProfile);
             activeProfileId = state.activeMusicianId || (userProfiles[0]?.id || u.profileId);
             state.activeMusicianId = activeProfileId;
         } else {
-            userProfiles = (state.events || []).filter(e => e && (
-                e.creatorId === u.id || 
-                (u.profileId && e.id === u.profileId) ||
-                (u.email && (e.email === u.email || e.clientEmail === u.email)) ||
-                (isAdmin && (e.creatorId === 'info-gigconnact-admin' || e.email === 'info@gigconnact.de' || e.clientEmail === 'info@gigconnact.de' || e.isAgencyRequest === true || e.isMediation === true))
-            ));
+            userProfiles = (state.events || []).filter(isOwnOrganizerEvent);
             activeProfileId = state.activeEventId || (userProfiles[0]?.id || u.profileId || u.id);
             state.activeEventId = activeProfileId;
         }
