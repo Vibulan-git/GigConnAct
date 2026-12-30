@@ -34002,7 +34002,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 return `
                     <button type="button" class="btn" disabled
                         style="width: 100%; background: #e2e8f0 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.9rem; cursor: not-allowed;">
-                        <i class="fa-solid fa-ban"></i> <span>Anfragen-Limit erreicht (${inqCount}/${inqMax})</span>
+                        <i class="fa-solid fa-ban"></i> <span>Anfragen-Limit erreicht</span>
                     </button>
                 `;
             }
@@ -34111,7 +34111,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             return `
                 <button type="button" class="btn" disabled
                     style="width: 100%; background: #e2e8f0 !important; color: #64748b !important; border: 1px solid #cbd5e1 !important; font-weight: 800; padding: 0.85rem 1rem; border-radius: 10px; display: flex; align-items: center; justify-content: center; gap: 0.6rem; font-size: 0.9rem; cursor: not-allowed;">
-                    <i class="fa-solid fa-ban"></i> <span>Anfragen-Limit erreicht (${inqCount}/${inqMax})</span>
+                    <i class="fa-solid fa-ban"></i> <span>Anfragen-Limit erreicht</span>
                 </button>
             `;
         }

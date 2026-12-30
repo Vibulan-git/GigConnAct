@@ -12695,9 +12695,12 @@ html, body {
     overflow-x: hidden !important;
 }
 
-#market-filters-wrapper .filter-header-sticky {
+#market-filters-wrapper .filter-header-sticky,
+.theme-musician #market-filters-wrapper .filter-header-sticky,
+.theme-organizer #market-filters-wrapper .filter-header-sticky {
     background: #ffffff !important;
     color: #0f172a !important;
+    border: none !important;
     border-bottom: 1px solid #f1f5f9 !important;
     border-radius: 0 !important;
     padding: 0.9rem 1.05rem !important;
@@ -12734,10 +12737,10 @@ html, body {
     align-items: center !important;
     justify-content: center !important;
     box-sizing: border-box !important;
-    background: rgba(124, 58, 237, 0.1) !important;
-    border: 1px solid rgba(124, 58, 237, 0.28) !important;
-    color: #7c3aed !important;
-    box-shadow: none !important;
+    background: #7c3aed !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(124, 58, 237, 0.28) !important;
     cursor: pointer !important;
     transition: all 0.15s ease !important;
 }
@@ -12745,14 +12748,13 @@ html, body {
 #market-filters-wrapper .market-sort-container-round:hover,
 #market-filters-wrapper .btn-reset-round:hover,
 #market-filters-wrapper .btn-close-filters-m:hover {
-    background: rgba(124, 58, 237, 0.18) !important;
-    border-color: rgba(124, 58, 237, 0.45) !important;
+    background: #6d28d9 !important;
 }
 
 #market-filters-wrapper .market-sort-container-round i,
 #market-filters-wrapper .btn-reset-round i,
 #market-filters-wrapper .btn-close-filters-m i {
-    color: #7c3aed !important;
+    color: #ffffff !important;
     font-size: 0.95rem !important;
     line-height: 1 !important;
 }
@@ -12760,22 +12762,22 @@ html, body {
 .theme-organizer #market-filters-wrapper .market-sort-container-round,
 .theme-organizer #market-filters-wrapper .btn-reset-round,
 .theme-organizer #market-filters-wrapper .btn-close-filters-m {
-    background: rgba(37, 99, 235, 0.1) !important;
-    border: 1px solid rgba(37, 99, 235, 0.28) !important;
-    color: #2563eb !important;
+    background: #2563eb !important;
+    border: none !important;
+    color: #ffffff !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28) !important;
 }
 
 .theme-organizer #market-filters-wrapper .market-sort-container-round:hover,
 .theme-organizer #market-filters-wrapper .btn-reset-round:hover,
 .theme-organizer #market-filters-wrapper .btn-close-filters-m:hover {
-    background: rgba(37, 99, 235, 0.18) !important;
-    border-color: rgba(37, 99, 235, 0.45) !important;
+    background: #1d4ed8 !important;
 }
 
 .theme-organizer #market-filters-wrapper .market-sort-container-round i,
 .theme-organizer #market-filters-wrapper .btn-reset-round i,
 .theme-organizer #market-filters-wrapper .btn-close-filters-m i {
-    color: #2563eb !important;
+    color: #ffffff !important;
 }
 
 #market-filters-wrapper .modern-filter-accordion {
