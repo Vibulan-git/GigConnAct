@@ -11481,33 +11481,60 @@ html, body {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    padding: 0.72rem 0.9rem;
+    gap: 0.6rem;
+    padding: 0.85rem 1rem;
     margin-bottom: 1rem;
-    border-radius: 13px;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(124, 58, 237, 0.25);
-    border-top: 3px solid #7c3aed;
-    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    border-radius: 14px;
+    background: radial-gradient(circle at top right, rgba(124, 58, 237, 0.42), transparent 58%), #0f172a;
+    border: 1px solid rgba(124, 58, 237, 0.38);
+    box-shadow: 0 10px 26px rgba(15, 23, 42, 0.22);
     box-sizing: border-box;
     width: 100%;
+    overflow: hidden;
 }
 
 .market-action-banner.theme-organizer {
-    border-color: rgba(37, 99, 235, 0.28);
-    border-top-color: #2563eb;
+    background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.46), transparent 58%), #0f172a;
+    border-color: rgba(37, 99, 235, 0.42);
 }
 
 .market-action-banner-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.08rem;
+    width: 100%;
     font-family: var(--font-heading);
-    font-size: 0.92rem;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.25;
     text-align: center;
+    color: #ffffff;
+}
+
+.market-action-slogan-line1 {
+    display: block;
+    font-size: clamp(0.76rem, 2.2vw, 0.84rem);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: #c4b5fd;
+    line-height: 1.2;
+    white-space: nowrap;
+}
+
+.market-action-banner.theme-organizer .market-action-slogan-line1 {
+    color: #93c5fd;
+}
+
+.market-action-slogan-line2 {
+    display: block;
+    max-width: 100%;
+    font-size: clamp(0.78rem, 3.2vw, 1rem);
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.25;
     letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .market-action-banner-btns {
@@ -11551,35 +11578,33 @@ html, body {
 }
 
 .market-action-btn-secondary {
-    background: #ffffff;
-    color: #6d28d9;
-    border: 1.5px solid rgba(124, 58, 237, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border: 1.5px solid rgba(255, 255, 255, 0.34);
 }
 
 .market-action-btn-secondary:hover {
-    background: rgba(124, 58, 237, 0.06);
-    border-color: #7c3aed;
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.6);
 }
 
 .market-action-banner.theme-organizer .market-action-btn-secondary {
-    color: #1d4ed8;
-    border-color: rgba(37, 99, 235, 0.35);
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.34);
 }
 
 .market-action-banner.theme-organizer .market-action-btn-secondary:hover {
-    background: rgba(37, 99, 235, 0.06);
-    border-color: #2563eb;
+    background: rgba(255, 255, 255, 0.18);
+    border-color: rgba(255, 255, 255, 0.6);
 }
 
 @media (max-width: 768px) {
     .market-action-banner {
         top: 66px;
-        gap: 0.42rem;
-        padding: 0.56rem 0.6rem;
+        gap: 0.48rem;
+        padding: 0.68rem 0.65rem;
         margin-bottom: 0.9rem;
-    }
-    .market-action-banner-title {
-        font-size: 0.82rem;
     }
     .market-action-banner-btns {
         gap: 0.45rem;
