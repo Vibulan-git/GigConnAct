@@ -10252,9 +10252,9 @@ function renderMarket(container, type, onNavigate) {
 
                             <!-- 4. Event-Typen (Gig-Markt für Musiker) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Event-Typen</label>
                                 <div class="filter-sub-group">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                                        <label style="margin: 0; font-size: 0.85rem; font-weight: 900; color: #7c3aed;">Event-Typen</label>
+                                    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.4rem;">
                                         <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
                                     </div>
                                     <div class="checkbox-tag-grid" id="filter-event-type-grid">
@@ -10405,9 +10405,9 @@ function renderMarket(container, type, onNavigate) {
 
                             <!-- 4. Musiker-Typen (Act-Markt für Veranstalter) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
+                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Musiker-Typen</label>
                                 <div class="filter-sub-group">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                                        <label style="margin: 0; font-size: 0.85rem; font-weight: 900; color: #2563eb;">Musiker-Typen</label>
+                                    <div style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.4rem;">
                                         <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
                                     </div>
                                     <div class="checkbox-tag-grid" id="filter-musician-type-grid">
@@ -10525,7 +10525,7 @@ function renderMarket(container, type, onNavigate) {
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
                     ${(!showOnlyFavorites && !isUserLoggedIn) ? `
                     <div id="market-vermittlungsservice-bar" class="market-action-banner ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
-                        <div class="market-action-banner-title">Hol dir deine Kontakte</div>
+                        <div class="market-action-banner-title">${isEvents ? '2 Wege, 1 Ziel - exklusive Kontakte für Deine Gigs' : '2 Wege, 1 Ziel - exklusive Kontakte für Dein Event'}</div>
                         <div class="market-action-banner-btns">
                             <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEvents})">
                                 <i class="fa-solid fa-plus"></i>
@@ -10575,7 +10575,8 @@ function renderMarket(container, type, onNavigate) {
                 sections.forEach((sec) => {
                     const directLabel = sec.querySelector(':scope > label')
                         || sec.querySelector(':scope > .slider-value-display > label')
-                        || sec.querySelector(':scope > div > label');
+                        || sec.querySelector(':scope > div > label')
+                        || sec.querySelector(':scope > .filter-sub-group > div > label');
                     if (!directLabel) return;
                     const titleText = directLabel.textContent.trim();
                     if (!titleText) return;
