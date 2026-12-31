@@ -11475,21 +11475,39 @@ html, body {
    ============================================================================ */
 .market-action-banner {
     position: sticky;
-    top: 76px;
+    top: 82px;
     z-index: 45;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 0.48rem 0.65rem;
+    gap: 0.5rem;
+    padding: 0.72rem 0.9rem;
     margin-bottom: 1rem;
     border-radius: 13px;
-    background: rgba(255, 255, 255, 0.94);
+    background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(124, 58, 237, 0.25);
+    border-top: 3px solid #7c3aed;
     box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
     box-sizing: border-box;
     width: 100%;
+}
+
+.market-action-banner.theme-organizer {
+    border-color: rgba(37, 99, 235, 0.28);
+    border-top-color: #2563eb;
+}
+
+.market-action-banner-title {
+    font-family: var(--font-heading);
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.25;
+    text-align: center;
+    letter-spacing: -0.01em;
 }
 
 .market-action-banner-btns {
@@ -11556,8 +11574,12 @@ html, body {
 @media (max-width: 768px) {
     .market-action-banner {
         top: 66px;
-        padding: 0.44rem 0.55rem;
+        gap: 0.42rem;
+        padding: 0.56rem 0.6rem;
         margin-bottom: 0.9rem;
+    }
+    .market-action-banner-title {
+        font-size: 0.82rem;
     }
     .market-action-banner-btns {
         gap: 0.45rem;
@@ -13017,7 +13039,7 @@ html {
     }
 
     #market-vermittlungsservice-bar {
-        display: none !important;
+        display: flex !important;
     }
 
     /* Sticky Left Filter Sidebar on Desktop Market */

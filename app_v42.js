@@ -10525,6 +10525,7 @@ function renderMarket(container, type, onNavigate) {
                 <div style="min-width: 0; max-width: 100%; width: 100%; box-sizing: border-box;">
                     ${(!showOnlyFavorites && !isUserLoggedIn) ? `
                     <div id="market-vermittlungsservice-bar" class="market-action-banner ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
+                        <div class="market-action-banner-title">Hol dir deine Kontakte</div>
                         <div class="market-action-banner-btns">
                             <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEvents})">
                                 <i class="fa-solid fa-plus"></i>
@@ -25042,18 +25043,8 @@ window.updateHeaderActionPills = function() {
     }
 
     if (mainNav && !u) {
-        const isEventsMarket = !isBrowsingMusicians;
-        mainNav.className = `main-nav header-desktop-market-actions ${isEventsMarket ? 'theme-musician' : 'theme-organizer'}`;
-        mainNav.innerHTML = `
-            <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEventsMarket})">
-                <i class="fa-solid fa-plus"></i>
-                <span>${isEventsMarket ? 'Profil erstellen' : 'Event hochladen'}</span>
-            </button>
-            <button type="button" class="market-action-btn-secondary" onclick="window.openMarketVermittlungsservice(${isEventsMarket})">
-                <i class="fa-regular fa-handshake"></i>
-                <span>Vermitteln lassen</span>
-            </button>
-        `;
+        mainNav.className = 'main-nav';
+        mainNav.innerHTML = '';
     }
 
     authArea.innerHTML = `
