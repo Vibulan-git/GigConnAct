@@ -10527,7 +10527,7 @@ function renderMarket(container, type, onNavigate) {
                     <div id="market-vermittlungsservice-bar" class="market-action-banner ${isEvents ? 'theme-musician' : 'theme-organizer'}" role="region" aria-label="Schnellaktionen">
                         <div class="market-action-banner-title">
                             <span class="market-action-slogan-line1">2 Wege, 1 Ziel</span>
-                            <span class="market-action-slogan-line2">${isEvents ? 'exklusive Kontakte für Deine Gigs' : 'exklusive Kontakte für Dein Event'}</span>
+                            <span class="market-action-slogan-line2">${isEvents ? 'Exklusive Kontakte für Deine Gigs' : 'Exklusive Kontakte für Dein Event'}</span>
                         </div>
                         <div class="market-action-banner-btns">
                             <button type="button" class="market-action-btn-primary" onclick="window.openMarketCreateListing(${isEvents})">

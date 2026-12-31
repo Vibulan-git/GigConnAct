@@ -11511,9 +11511,9 @@ html, body {
 
 .market-action-slogan-line1 {
     display: block;
-    font-size: clamp(0.76rem, 2.2vw, 0.84rem);
+    font-size: clamp(0.84rem, 2.6vw, 0.98rem);
     font-weight: 800;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: #c4b5fd;
     line-height: 1.2;
@@ -11527,11 +11527,11 @@ html, body {
 .market-action-slogan-line2 {
     display: block;
     max-width: 100%;
-    font-size: clamp(0.78rem, 3.2vw, 1rem);
+    font-size: clamp(0.9rem, 3.8vw, 1.25rem);
     font-weight: 800;
     color: #ffffff;
-    line-height: 1.25;
-    letter-spacing: -0.01em;
+    line-height: 1.24;
+    letter-spacing: -0.015em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -11578,25 +11578,25 @@ html, body {
 }
 
 .market-action-btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
+    border: none;
     color: #ffffff;
-    border: 1.5px solid rgba(255, 255, 255, 0.34);
+    background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+    box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);
 }
 
 .market-action-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.6);
+    filter: brightness(1.06);
 }
 
 .market-action-banner.theme-organizer .market-action-btn-secondary {
-    background: rgba(255, 255, 255, 0.1);
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
     color: #ffffff;
-    border-color: rgba(255, 255, 255, 0.34);
+    border: none;
 }
 
 .market-action-banner.theme-organizer .market-action-btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.18);
-    border-color: rgba(255, 255, 255, 0.6);
+    filter: brightness(1.06);
 }
 
 @media (max-width: 768px) {
