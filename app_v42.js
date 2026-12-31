@@ -6189,6 +6189,7 @@ class StateManager {
 
             const pendingPayload = {
                 ...payload,
+                email: emailLower,
                 photos: safePhotos,
                 _addToExistingAccount: isExistingAccount
             };
@@ -6218,63 +6219,53 @@ class StateManager {
             const emailLower = email.toLowerCase().trim();
             const emailTrimmed = email.trim();
 
-            // 1. Ensure admin user document exists if admin email requests login link
-            if (['info@gigconnact.de', 'gigconnact@gmail.com'].includes(emailLower)) {
-                let adminSnap = await db.collection('users').where('email', '==', emailLower).limit(1).get();
-                if (adminSnap.empty) {
-                    const adminUser = {
-                        id: 'admin_info_gigconnact',
-                        email: emailLower,
-                        firstName: 'GigConnAct',
-                        lastName: 'Admin',
-                        role: 'organizer',
-                        company: 'GigConnAct',
-                        createdAt: new Date().toISOString()
-                    };
-                    await db.collection('users').doc(adminUser.id).set(adminUser).catch(e => console.warn(e));
-                }
-            }
-            
-            // 2. Query Firestore users collection
-            let snapshot = await db.collection('users').where('email', '==', emailLower).get();
-            if (snapshot.empty) {
-                snapshot = await db.collection('users').where('email', '==', emailTrimmed).get();
-            }
-            
             let matchedUser = null;
-            if (!snapshot.empty) {
-                const doc = snapshot.docs[0];
-                matchedUser = { id: doc.id, ...doc.data() };
-            } else {
-                // 3. Fallback: Query Firestore directly for musicians or events (verifying real existence in database, never stale local cache)
+
+            // 1. Server-side check via Cloud Function (works without client auth, respects Firestore RBAC on users collection)
+            try {
+                const checkFn = firebase.app().functions('europe-west3').httpsCallable('checkAccountEmail');
+                const checkRes = await checkFn({ email: emailTrimmed });
+                if (checkRes && checkRes.data && checkRes.data.exists) {
+                    matchedUser = {
+                        email: emailLower,
+                        role: checkRes.data.role || null,
+                        firstName: 'Nutzer'
+                    };
+                }
+            } catch (checkErr) {
+                console.warn('[loginPasswordless] checkAccountEmail failed:', checkErr.message);
+            }
+
+            // 2. Fallback for admin emails or public musicians/events collections
+            if (!matchedUser && ['info@gigconnact.de', 'gigconnact@gmail.com'].includes(emailLower)) {
+                matchedUser = {
+                    email: emailLower,
+                    role: 'organizer',
+                    firstName: 'GigConnAct'
+                };
+            }
+            if (!matchedUser) {
                 try {
                     const [musSnap, evtSnap] = await Promise.all([
                         db.collection('musicians').where('email', '==', emailLower).limit(1).get().catch(() => ({ empty: true })),
                         db.collection('events').where('email', '==', emailLower).limit(1).get().catch(() => ({ empty: true }))
                     ]);
-
                     if (!musSnap.empty && musSnap.docs && musSnap.docs.length > 0) {
                         const musDoc = musSnap.docs[0].data();
                         if (musDoc.creatorId && musDoc.creatorId !== 'info-gigconnact-admin') {
-                            const uDoc = await db.collection('users').doc(musDoc.creatorId).get().catch(() => null);
-                            if (uDoc && uDoc.exists && uDoc.data().email && uDoc.data().email.toLowerCase().trim() === emailLower) {
-                                matchedUser = { id: uDoc.id, ...uDoc.data() };
-                            }
+                            matchedUser = { email: emailLower, role: 'musician', firstName: musDoc.contactName || musDoc.name || 'Nutzer' };
                         }
                     } else if (!evtSnap.empty && evtSnap.docs && evtSnap.docs.length > 0) {
                         const evtDoc = evtSnap.docs[0].data();
                         if (evtDoc.creatorId && evtDoc.creatorId !== 'info-gigconnact-admin') {
-                            const uDoc = await db.collection('users').doc(evtDoc.creatorId).get().catch(() => null);
-                            if (uDoc && uDoc.exists && uDoc.data().email && uDoc.data().email.toLowerCase().trim() === emailLower) {
-                                matchedUser = { id: uDoc.id, ...uDoc.data() };
-                            }
+                            matchedUser = { email: emailLower, role: 'organizer', firstName: evtDoc.contactName || evtDoc.name || 'Nutzer' };
                         }
                     }
                 } catch (dbErr) {
                     console.warn("loginPasswordless fallback check error:", dbErr);
                 }
             }
-            
+
             if (!matchedUser) {
                 return { success: false, message: "Diese E-Mail-Adresse ist nicht registriert." };
             }
@@ -8224,7 +8215,7 @@ function renderLandingPage(container, onNavigate) {
                 <div class="hero-bottom-dock">
 
                 <!-- 5. Sleek Discreet Hero Footer / Legal Bar (Perfect Optical & Geometrical Centering) -->
-                <div class="hero-footer-bar" style="position: relative; z-index: 3; margin-top: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem; margin-bottom: clamp(0.1rem, 0.4vh, 0.3rem); width: 100%; text-align: center;">
+                <div class="hero-footer-bar" style="position: relative; z-index: 3; margin-top: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.75rem; margin-bottom: clamp(0.1rem, 0.4vh, 0.3rem); width: 100%; text-align: center;">
                     <div class="hero-legal-bar" style="display: flex; align-items: center; justify-content: center; gap: clamp(0.6rem, 2vw, 1.2rem); flex-wrap: wrap; font-size: clamp(0.74rem, 1.1vw, 0.88rem); color: rgba(255, 255, 255, 0.72); font-weight: 500; margin: 0 auto; padding: 0.1rem 0.5rem; user-select: none;">
                         <a href="#/agb" style="color: rgba(255, 255, 255, 0.72); text-decoration: none; transition: color 0.2s;" onmouseover="this.style.color='#c084fc';" onmouseout="this.style.color='rgba(255, 255, 255, 0.72)';">AGB</a>
                         <span style="color: rgba(255,255,255,0.25);">&bull;</span>
@@ -23021,7 +23012,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]')], 'Wo wohnst du?');
             makeStep('mus-radius', 'musician', [fgOf('input[name="radius"]')], 'Wie weit fährst du für Gigs?');
             makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
-            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker bist du?');
+            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Typ bist du?');
             makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
             makeStep('mus-genres', 'musician', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
             makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
@@ -23059,7 +23050,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const orgTypeEl = document.getElementById('reg-organizer-type-container');
             const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
             if (orgTypeEl) orgTypeEl.classList.remove('hidden');
-            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Welcher Veranstalter bist du?');
+            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Welcher Typ bist du?');
 
             makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')], 'Wo findet dein Event statt?');
@@ -27868,7 +27859,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-budget': 'Wo liegt dein Budget?',
             'agency-desc': 'Beschreib dein Event in Kürze',
             'agency-media': 'Möchtest du Fotos hochladen?',
-            'agency-type': 'Welcher Veranstalter bist du?',
+            'agency-type': 'Welcher Typ bist du?',
             'agency-target-offers': 'Wie viele dürfen sich melden?',
             'agency-contact': 'Wie lauten deine Kontaktdaten?'
         };
@@ -27942,7 +27933,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-type', [
             form.querySelector('#reg-organizer-type-container'),
             form.querySelector('#reg-org-company-dynamic-container')
-        ], 'Welcher Veranstalter bist du?');
+        ], 'Welcher Typ bist du?');
 
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
@@ -32898,7 +32889,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 3: Musiker-Typ -->
                     <div class="reg-wizard-step" data-step-key="type">
-                        <h4 class="reg-wizard-question-title">Welcher Musiker bist du?</h4>
+                        <h4 class="reg-wizard-question-title">Welcher Typ bist du?</h4>
                         <div class="form-group">
                             <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
                                 <span onclick="window.toggleSelectAll('grid-mus-inq-types', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
@@ -33237,7 +33228,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'intro': '',
         'name': 'Wie lautet dein Musikername?',
         'location': 'Wo wohnst du?',
-        'type': 'Welcher Musiker bist du?',
+        'type': 'Welcher Typ bist du?',
         'genres': 'Welche Genres spielst du?',
         'instruments': 'Welche Instrumente spielst du?',
         'technik': 'Bringst du Technik mit?',
@@ -36249,7 +36240,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('mus-location', [fgOf('input[name="location"]')], 'Wo wohnst du?');
             makeStep('mus-radius', [fgOf('input[name="radius"]')], 'Wie weit fährst du für Gigs?');
             makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
-            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker bist du?');
+            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Typ bist du?');
             makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
             makeStep('mus-genres', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
             makeStep('mus-instruments', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
