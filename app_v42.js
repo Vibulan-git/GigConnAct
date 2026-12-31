@@ -10250,32 +10250,17 @@ function renderMarket(container, type, onNavigate) {
                                 </div>
                             </div>
 
-                            <!-- 4. Musiker-Typen & Event-Typen (kombiniert) -->
+                            <!-- 4. Event-Typen (Gig-Markt für Musiker) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #7c3aed; margin-bottom: 0.35rem;">Musiker-Typen & Event-Typen</label>
                                 <div class="filter-sub-group">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Event-Typen</span>
+                                        <label style="margin: 0; font-size: 0.85rem; font-weight: 900; color: #7c3aed;">Event-Typen</label>
                                         <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
                                     </div>
                                     <div class="checkbox-tag-grid" id="filter-event-type-grid">
                                         ${ALL_FILTER_EVENT_TYPES.map(t => `
                                             <label class="tag-pill-checkbox ${prefillEventTypes.includes(t) ? 'active' : ''}">
                                                 <input type="checkbox" name="filterEventTypes" value="${t}" ${prefillEventTypes.includes(t) ? 'checked' : ''}>
-                                                <span>${t}</span>
-                                            </label>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Musiker-Typen</span>
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #7c3aed; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
-                                    </div>
-                                    <div class="checkbox-tag-grid" id="filter-musician-types-grid">
-                                        ${ALL_FILTER_MUSICIAN_TYPES.map(t => `
-                                            <label class="tag-pill-checkbox ${prefillMusicianTypes.includes(t) ? 'active' : ''}">
-                                                <input type="checkbox" name="filterMusicianTypes" value="${t}" ${prefillMusicianTypes.includes(t) ? 'checked' : ''}>
                                                 <span>${t}</span>
                                             </label>
                                         `).join('')}
@@ -10418,12 +10403,11 @@ function renderMarket(container, type, onNavigate) {
                                 </div>
                             </div>
 
-                            <!-- 4. Musiker-Typen & Event-Typen (kombiniert) -->
+                            <!-- 4. Musiker-Typen (Act-Markt für Veranstalter) -->
                             <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 0.8rem;">
-                                <label style="display: block; font-size: 0.85rem; font-weight: 900; color: #2563eb; margin-bottom: 0.35rem;">Musiker-Typen & Event-Typen</label>
                                 <div class="filter-sub-group">
                                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Musiker-Typen</span>
+                                        <label style="margin: 0; font-size: 0.85rem; font-weight: 900; color: #2563eb;">Musiker-Typen</label>
                                         <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillMusicianTypes.length === ALL_FILTER_MUSICIAN_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
                                     </div>
                                     <div class="checkbox-tag-grid" id="filter-musician-type-grid">
@@ -10431,20 +10415,6 @@ function renderMarket(container, type, onNavigate) {
                                             <label class="tag-pill-checkbox ${prefillMusicianTypes.includes(t) ? 'active' : ''}">
                                                 <input type="checkbox" name="filterMusicianTypes" value="${t}" ${prefillMusicianTypes.includes(t) ? 'checked' : ''}>
                                                 <span>${t}</span>
-                                            </label>
-                                        `).join('')}
-                                    </div>
-                                </div>
-                                <div class="filter-sub-group" style="margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #f1f5f9;">
-                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-                                        <span style="font-size: 0.78rem; font-weight: 800; color: #475569;">Event-Typen</span>
-                                        <span onclick="window.toggleAllFilterCheckboxes(this, true)" style="font-size: 0.74rem; font-weight: 700; color: #2563eb; cursor: pointer; text-decoration: underline;">${prefillEventTypes.length === ALL_FILTER_EVENT_TYPES.length ? 'alle abwählen' : 'alle auswählen'}</span>
-                                    </div>
-                                    <div class="checkbox-tag-grid" id="filter-event-types-grid-m">
-                                        ${ALL_FILTER_EVENT_TYPES.map(evt => `
-                                            <label class="tag-pill-checkbox ${prefillEventTypes.includes(evt) ? 'active' : ''}">
-                                                <input type="checkbox" name="filterEventTypesM" value="${evt}" ${prefillEventTypes.includes(evt) ? 'checked' : ''}>
-                                                <span>${evt}</span>
                                             </label>
                                         `).join('')}
                                     </div>
@@ -24804,11 +24774,18 @@ window.updateHeaderActionPills = function() {
             }).join('');
         }
 
+        const profilePillBg = isMusicianRole
+            ? 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)'
+            : 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)';
+        const profilePillShadow = isMusicianRole
+            ? '0 4px 14px rgba(124, 58, 237, 0.32)'
+            : '0 4px 14px rgba(37, 99, 235, 0.32)';
+
         authArea.innerHTML = `
             <div class="header-action-pills ${themeClass}" style="position: relative;">
-                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; gap: 0.38rem !important; max-width: 165px !important; background: rgba(255, 255, 255, 0.18) !important; border: 1.5px solid rgba(255, 255, 255, 0.48) !important; border-radius: 999px !important; padding: 0.32rem 0.7rem !important; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16) !important; color: #ffffff !important; font-weight: 700 !important;">
-                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 126px; display: inline-block; font-size: 0.85rem !important; line-height: 1.25;">${shortActiveProfileName}</span>
-                    <i class="fa-solid fa-chevron-down" style="font-size: 0.68rem; opacity: 0.9; display: inline-block !important; flex-shrink: 0;"></i>
+                <button class="header-action-pill header-profile-pill ${themeClass}" id="header-profile-picker-wrapper" type="button" title="Profil &amp; Menü öffnen" style="display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 0.45rem !important; max-width: 190px !important; background: ${profilePillBg} !important; border: none !important; border-radius: 999px !important; padding: 0.45rem 0.95rem !important; min-height: 36px !important; box-shadow: ${profilePillShadow} !important; color: #ffffff !important; font-weight: 800 !important;">
+                    <span class="header-profile-name-text" id="header-profile-label" style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 136px; display: inline-block; font-size: 0.9rem !important; font-weight: 800 !important; color: #ffffff !important; line-height: 1.2;">${shortActiveProfileName}</span>
+                    <i class="fa-solid fa-chevron-down header-profile-chevron" style="font-size: 0.78rem !important; color: #ffffff !important; opacity: 1 !important; display: inline-block !important; flex-shrink: 0;"></i>
                 </button>
                 <div id="header-profile-dropdown-menu" class="header-profile-dropdown-menu" style="display: none;">
                     <div class="header-profile-dropdown-list">
@@ -34674,7 +34651,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 const isReceivedDir = (isMusician && m.initiatedBy === 'organizer') || (!isMusician && m.initiatedBy === 'musician');
                 const pillBg = 'rgba(30, 41, 59, 0.88)';
                 const pillColor = '#ffffff';
-                const pillIcon = isAutoService ? 'fa-solid fa-star' : (isReceivedDir ? 'fa-solid fa-inbox' : 'fa-solid fa-paper-plane');
+                const pillIcon = isAutoService ? 'fa-solid fa-handshake' : (isReceivedDir ? 'fa-solid fa-inbox' : 'fa-solid fa-paper-plane');
                 const pillText = isAutoService
                     ? (isReceivedDir ? 'Service - erhalten' : 'Service - gesendet')
                     : (isReceivedDir ? 'Direkt - erhalten' : 'Direkt - gesendet');

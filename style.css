@@ -13526,9 +13526,9 @@ body.user-role-organizer .postbox-content-wrapper .postbox-chat-detail {
     border-top: 4px solid #2563eb !important;
 }
 
-/* Header-Anzeige oben rechts: Variante 1 (vollflächige kräftige Pills in Lila / Blau) */
-body:not(.landing-page-active) .header-action-pills .header-action-pill:not(.header-profile-pill),
-body:not(.landing-page-active) .header-action-pill.theme-musician:not(.header-profile-pill) {
+/* Header-Anzeige oben rechts: Variante 1 (vollflächige kräftige Pills in Lila / Blau, inkl. Profil/Event-Pill) */
+body:not(.landing-page-active) .header-action-pills .header-action-pill,
+body:not(.landing-page-active) .header-action-pill.theme-musician {
     background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important;
     color: #ffffff !important;
     border: none !important;
@@ -13541,14 +13541,14 @@ body:not(.landing-page-active) .header-action-pill.theme-musician:not(.header-pr
     transition: filter 0.15s ease, transform 0.15s ease !important;
 }
 
-body:not(.landing-page-active) .header-action-pills.theme-organizer .header-action-pill:not(.header-profile-pill),
-body:not(.landing-page-active) .header-action-pill.theme-organizer:not(.header-profile-pill),
-body.user-role-organizer:not(.landing-page-active) .header-action-pills .header-action-pill:not(.header-profile-pill) {
+body:not(.landing-page-active) .header-action-pills.theme-organizer .header-action-pill,
+body:not(.landing-page-active) .header-action-pill.theme-organizer,
+body.user-role-organizer:not(.landing-page-active) .header-action-pills .header-action-pill {
     background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important;
     box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32) !important;
 }
 
-body:not(.landing-page-active) .header-action-pills .header-action-pill:not(.header-profile-pill):hover {
+body:not(.landing-page-active) .header-action-pills .header-action-pill:hover {
     filter: brightness(1.06) !important;
     opacity: 1 !important;
 }
