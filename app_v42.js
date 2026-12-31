@@ -19688,14 +19688,14 @@ function showEventModal(eventObj = null, isDuplication = false) {
                         </div>
                     </div>
 
-                    <div style="display: flex; gap: 1rem; margin-top: 1rem; flex-wrap: wrap;">
-                        <div class="form-group" style="flex: 0 0 120px; width: 120px;">
+                    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1rem;">
+                        <div class="form-group" style="margin-bottom: 0; min-width: 0;">
                             <label>Startzeit</label>
-                            <input type="time" name="eventStartTime" class="input-field" value="${eventObj?.eventStartTime || '18:00'}" style="margin: 0; width: 120px; height:42px;">
+                            <input type="time" name="eventStartTime" class="input-field" value="${eventObj?.eventStartTime || '18:00'}" style="margin: 0; width: 100%; min-width: 0; box-sizing: border-box; height: 42px;">
                         </div>
-                        <div class="form-group" style="flex: 0 0 120px; width: 120px;">
+                        <div class="form-group" style="margin-bottom: 0; min-width: 0;">
                             <label>Endzeit</label>
-                            <input type="time" name="eventEndTime" class="input-field" value="${eventObj?.eventEndTime || '22:00'}" style="margin: 0; width: 120px; height:42px;">
+                            <input type="time" name="eventEndTime" class="input-field" value="${eventObj?.eventEndTime || '22:00'}" style="margin: 0; width: 100%; min-width: 0; box-sizing: border-box; height: 42px;">
                         </div>
                     </div>
 
@@ -21121,14 +21121,14 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
                         <div class="form-group">
                             <label>Uhrzeit</label>
-                            <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
-                                <div style="width: 120px; flex-shrink: 0;">
+                            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.5rem;">
+                                <div style="min-width: 0;">
                                      <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Startzeit</span>
-                                     <input type="time" name="eventStartTime" class="input-field" value="18:00" style="margin: 0; width: 120px; height:42px;">
+                                     <input type="time" name="eventStartTime" class="input-field" value="18:00" style="margin: 0; width: 100%; min-width: 0; box-sizing: border-box; height: 42px;">
                                  </div>
-                                 <div style="width: 120px; flex-shrink: 0;">
+                                 <div style="min-width: 0;">
                                      <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Endzeit</span>
-                                     <input type="time" name="eventEndTime" class="input-field" value="22:00" style="margin: 0; width: 120px; height:42px;">
+                                     <input type="time" name="eventEndTime" class="input-field" value="22:00" style="margin: 0; width: 100%; min-width: 0; box-sizing: border-box; height: 42px;">
                                  </div>
                             </div>
                         </div>
@@ -27329,14 +27329,14 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
 
                     <div class="form-group">
                         <label>Uhrzeit</label>
-                        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.5rem;">
-                            <div style="width: 120px; flex-shrink: 0;">
+                        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin-top: 0.5rem;">
+                            <div style="min-width: 0;">
                                  <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Startzeit</span>
-                                 <input type="time" name="eventStartTime" class="input-field" value="18:00" style="margin: 0; width: 120px; height:42px;">
+                                 <input type="time" name="eventStartTime" class="input-field" value="18:00" style="margin: 0; width: 100%; min-width: 0; box-sizing: border-box; height: 42px;">
                              </div>
-                             <div style="width: 120px; flex-shrink: 0;">
+                             <div style="min-width: 0;">
                                  <span style="font-size:0.75rem; color:var(--text-muted); display:block; margin-bottom:0.3rem;">Endzeit</span>
-                                 <input type="time" name="eventEndTime" class="input-field" value="22:00" style="margin: 0; width: 120px; height:42px;">
+                                 <input type="time" name="eventEndTime" class="input-field" value="22:00" style="margin: 0; width: 100%; min-width: 0; box-sizing: border-box; height: 42px;">
                              </div>
                         </div>
                     </div>
@@ -27890,13 +27890,6 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         desc: 'Wir suchen <strong style="color: #2563eb;">kostenlos</strong> passende Musiker für dein Event und vermitteln dir direkt den Kontakt.'
                     },
                     {
-                        pill: 'Garantiert',
-                        icon: 'fa-solid fa-circle-check',
-                        title: '100 % kostenlos',
-                        desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
-                        highlight: true
-                    },
-                    {
                         pill: 'Schritt 1 von 3',
                         icon: 'fa-solid fa-pen-to-square',
                         title: 'Event-Angaben',
@@ -27913,6 +27906,13 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         icon: 'fa-solid fa-handshake',
                         title: 'Kontaktvermittlung',
                         desc: 'Bei Interesse eines Musikers werden die Kontaktdaten für beide sichtbar und du erhältst schnell eine Rückmeldung.'
+                    },
+                    {
+                        pill: 'Garantiert',
+                        icon: 'fa-solid fa-circle-check',
+                        title: '100 % kostenlos',
+                        desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
+                        highlight: true
                     }
                 ]
             });
@@ -34294,7 +34294,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
         const origHtml = btnEl ? btnEl.innerHTML : '';
         if (btnEl) {
             btnEl.disabled = true;
-            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung zur Bezahlung...';
+            btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Weiterleitung …';
         }
 
         try {
@@ -35695,13 +35695,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 desc: 'Wir suchen <strong style="color: #2563eb;">kostenlos</strong> passende Musiker für dein Event und vermitteln dir direkt den Kontakt.'
             },
             {
-                pill: 'Garantiert',
-                icon: 'fa-solid fa-circle-check',
-                title: '100 % kostenlos',
-                desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
-                highlight: true
-            },
-            {
                 pill: 'Schritt 1 von 3',
                 icon: 'fa-solid fa-pen-to-square',
                 title: 'Event-Angaben',
@@ -35718,6 +35711,13 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 icon: 'fa-solid fa-handshake',
                 title: 'Kontaktvermittlung',
                 desc: 'Bei Interesse eines Musikers werden die Kontaktdaten für beide sichtbar und du erhältst schnell eine Rückmeldung.'
+            },
+            {
+                pill: 'Garantiert',
+                icon: 'fa-solid fa-circle-check',
+                title: '100 % kostenlos',
+                desc: 'Du zahlst keinen Cent – keine Provision, keine versteckten Kosten.',
+                highlight: true
             }
         ];
 
