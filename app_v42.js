@@ -8047,6 +8047,20 @@ window.setHeroCtaMode = function(mode, direction = 'forward') {
             `;
         }
     }
+    const subtitleEl = document.querySelector('.hero-editorial-subtitle');
+    if (subtitleEl) {
+        if (mode === 'musician' || mode === 'organizer') {
+            subtitleEl.innerHTML = `
+                <span style="display: block;">Mehr Kontakte bedeuten mehr Möglichkeiten.</span>
+                <span style="display: block; margin-top: 0.12rem;">Du hast die Wahl:</span>
+            `;
+        } else {
+            subtitleEl.innerHTML = `
+                <span style="display: block;">Hochzeiten, Geburtstage, Firmenfeiern &amp; Co.</span>
+                <span style="display: block; margin-top: 0.12rem;">Wir bringen Musiker und Veranstalter zusammen.</span>
+            `;
+        }
+    }
     const searchWrapper = document.getElementById('hero-search-wrapper');
     if (searchWrapper) {
         searchWrapper.classList.remove('mode-initial', 'mode-musician', 'mode-organizer');
@@ -23835,8 +23849,23 @@ function showCookieConsentBanner(preExistingSettings = null) {
         marketing: true
     };
 
+    const isOrganizerTheme = Boolean(
+        (typeof state !== 'undefined' && state && state.currentUser && state.currentUser.role === 'organizer') ||
+        document.body.classList.contains('user-role-organizer') ||
+        document.body.classList.contains('theme-organizer') ||
+        document.querySelector('.profile-page.theme-organizer')
+    );
+
+    const cookieAccentBorder = isOrganizerTheme ? 'rgba(37, 99, 235, 0.45)' : 'rgba(124, 58, 237, 0.35)';
+    const cookieAccentLight = isOrganizerTheme ? '#60a5fa' : '#a78bfa';
+    const cookieAccentShadow = isOrganizerTheme ? 'rgba(37, 99, 235, 0.45)' : 'rgba(124, 58, 237, 0.4)';
+    const cookieBtnBg = isOrganizerTheme
+        ? 'linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%)'
+        : 'linear-gradient(135deg, #7c3aed 0%, #2563eb 100%)';
+
     const banner = document.createElement('div');
     banner.id = 'gigconnact-cookie-banner';
+    if (isOrganizerTheme) banner.classList.add('is-organizer');
     banner.style.cssText = `
         position: fixed;
         bottom: 24px;
@@ -23846,7 +23875,7 @@ function showCookieConsentBanner(preExistingSettings = null) {
         background: rgba(18, 18, 18, 0.95);
         backdrop-filter: blur(16px);
         -webkit-backdrop-filter: blur(16px);
-        border: 1px solid rgba(124, 58, 237, 0.35);
+        border: 1px solid ${cookieAccentBorder};
         border-radius: 16px;
         padding: 1.5rem;
         box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
@@ -23910,6 +23939,9 @@ function showCookieConsentBanner(preExistingSettings = null) {
             .cookie-switch input:checked + .cookie-slider {
                 background-color: #7c3aed;
             }
+            #gigconnact-cookie-banner.is-organizer .cookie-switch input:checked + .cookie-slider {
+                background-color: #2563eb;
+            }
             .cookie-switch input:checked + .cookie-slider:before {
                 transform: translateX(20px);
             }
@@ -23923,11 +23955,11 @@ function showCookieConsentBanner(preExistingSettings = null) {
 
     banner.innerHTML = `
         <div style="display: flex; align-items: center; gap: 0.75rem;">
-            <i class="fa-solid fa-cookie-bite" style="font-size: 2rem; color: #a78bfa; filter: drop-shadow(0 0 8px rgba(124,58,237,0.4));"></i>
+            <i class="fa-solid fa-cookie-bite" style="font-size: 2rem; color: ${cookieAccentLight}; filter: drop-shadow(0 0 8px ${cookieAccentShadow});"></i>
             <h4 style="margin: 0; font-size: 1.1rem; font-weight: 800; color: #ffffff;">Wir verwenden Cookies 🍪</h4>
         </div>
         <p style="margin: 0; font-size: 0.78rem; color: rgba(255,255,255,0.8); line-height: 1.5;">
-            Um unsere Website optimal zu gestalten, Zugriffe zu analysieren und Werbung zu optimieren, nutzen wir Cookies. Du kannst entscheiden, welche Kategorien du erlaubst. Mehr Infos in unserer <a href="#/datenschutz" style="color: #a78bfa; text-decoration: underline;" onclick="document.getElementById('gigconnact-cookie-banner').remove();">Datenschutzerklärung</a>.
+            Um unsere Website optimal zu gestalten, Zugriffe zu analysieren und Werbung zu optimieren, nutzen wir Cookies. Du kannst entscheiden, welche Kategorien du erlaubst. Mehr Infos in unserer <a href="#/datenschutz" style="color: ${cookieAccentLight}; text-decoration: underline;" onclick="document.getElementById('gigconnact-cookie-banner').remove();">Datenschutzerklärung</a>.
         </p>
 
         <div style="display: flex; flex-direction: column; gap: 0.7rem; margin: 0.3rem 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 0.7rem;">
@@ -23954,7 +23986,7 @@ function showCookieConsentBanner(preExistingSettings = null) {
         </div>
 
         <div style="display: flex; margin-top: 0.3rem;">
-            <button class="btn btn-primary btn-sm" id="btn-cookie-save-choice" style="margin:0; width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%); border: none; font-weight: 700; font-size: 0.82rem; padding: 0.6rem; color: #fff; border-radius: 8px; cursor: pointer; transition: opacity 0.2s;">
+            <button class="btn btn-primary btn-sm" id="btn-cookie-save-choice" style="margin:0; width: 100%; background: ${cookieBtnBg}; border: none; font-weight: 700; font-size: 0.82rem; padding: 0.6rem; color: #fff; border-radius: 8px; cursor: pointer; transition: opacity 0.2s;">
                 Speichern
             </button>
         </div>

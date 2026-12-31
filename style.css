@@ -13496,18 +13496,29 @@ body.theme-organizer .checkbox-tag-pill:has(input:checked) {
     }
 }
 
-/* Profil / Event & Chat-Vorschau Kacheln: einheitlicher 4px Farbstreifen oben wie beim Filter */
+/* Profil / Event & Chat-Vorschau Kacheln: einheitlicher Farbrahmen + 4px Farbstreifen oben */
 .profile-page .profile-section-card,
-#profile-my-items-container .profile-section-card,
+#profile-my-items-container .profile-section-card {
+    border: 1.5px solid rgba(124, 58, 237, 0.32) !important;
+    border-top: 4px solid #7c3aed !important;
+}
+
 .postbox-content-wrapper .postbox-sidebar,
 .postbox-content-wrapper .postbox-chat-detail {
     border-top: 4px solid #7c3aed !important;
 }
 
 .profile-page.theme-organizer .profile-section-card,
+.profile-page.theme-organizer .profile-section-card.contact-details,
+.profile-page.theme-organizer .profile-section-card.privacy-manage,
+.profile-page.theme-organizer #profile-email-settings-card,
 body.user-role-organizer .profile-page .profile-section-card,
 body.theme-organizer .profile-page .profile-section-card,
-.profile-page.theme-organizer #profile-my-items-container .profile-section-card,
+.profile-page.theme-organizer #profile-my-items-container .profile-section-card {
+    border: 1.5px solid rgba(37, 99, 235, 0.45) !important;
+    border-top: 4px solid #2563eb !important;
+}
+
 .postbox-content-wrapper .theme-organizer .postbox-sidebar,
 .postbox-content-wrapper .theme-organizer .postbox-chat-detail,
 body.user-role-organizer .postbox-content-wrapper .postbox-sidebar,
