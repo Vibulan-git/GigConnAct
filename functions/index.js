@@ -3992,7 +3992,7 @@ exports.requestOrganizer = functions
                         <div><strong>Genres:</strong> ${genresStr}</div>
                         <div><strong>Gage:</strong> ${gageStr}</div>
                     </div>
-                    <p>Klicke auf den Button unten, um dir alle Details anzusehen. Wenn der Act zu deinem Event passt, kannst du dort <strong>kostenlos</strong> zusagen – im Anschluss erhaltet ihr beide automatisch eine E-Mail mit euren Kontaktdaten.</p>
+                    <p>Klicke auf den Button unten, um dir alle Details anzusehen. Wenn der Act zu deinem Event passt, kannst du dort <strong>kostenlos</strong> zusagen – im Anschluss erhaltet ihr beide eine E-Mail mit euren Kontaktdaten.</p>
                     <p style="text-align: center; margin-top: 25px;">
                         <a href="${responseLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold; display: inline-block; box-shadow: 0 4px 10px rgba(37,99,235,0.25);">Anfrage ansehen &amp; antworten</a>
                     </p>
@@ -4606,7 +4606,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                                             </div>
                                             <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Vermittlungsservice erfolgreich beendet 🎉</h2>
                                             <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${orgContact.name},</p>
-                                            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #334155;">alle <strong>${unlockedMeds.length} von ${targetOffers}</strong> gewünschten Top-Act-Kontakte für dein Event <strong>„${eventTitleSafe}“</strong> wurden vermittelt. Dein Vermittlungsservice wurde daher automatisch beendet – es werden keine weiteren Kontakte freigeschaltet.</p>
+                                            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #334155;">alle <strong>${unlockedMeds.length} von ${targetOffers}</strong> gewünschten Top-Act-Kontakte für dein Event <strong>„${eventTitleSafe}“</strong> wurden vermittelt. Dein Vermittlungsservice wurde daher beendet – es werden keine weiteren Kontakte freigeschaltet.</p>
                                             <p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #0f172a;">Deine erhaltenen Kontakte im Überblick:</p>
                                             ${contactsListHtml}
                                             <div style="text-align: center; margin-top: 20px;">
@@ -4746,7 +4746,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
                                             </div>
                                             <h2 style="margin: 0 0 12px; font-size: 21px; color: #0f172a; text-align: center;">Vermittlungsservice erfolgreich beendet 🎉</h2>
                                             <p style="margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #334155;">Hallo ${musContact.name},</p>
-                                            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #334155;">alle <strong>${Math.min(effectiveMusUsed, maxMusUnlocks)} von ${maxMusUnlocks}</strong> enthaltenen Kontaktvermittlungen für <strong>„${musNameSafe}“</strong> wurden freigeschaltet. Dein Vermittlungsservice wurde daher automatisch beendet.</p>
+                                            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.6; color: #334155;">alle <strong>${Math.min(effectiveMusUsed, maxMusUnlocks)} von ${maxMusUnlocks}</strong> enthaltenen Kontaktvermittlungen für <strong>„${musNameSafe}“</strong> wurden freigeschaltet. Dein Vermittlungsservice wurde daher beendet.</p>
                                             <p style="margin: 0 0 10px; font-size: 14px; font-weight: 700; color: #0f172a;">Deine erhaltenen Kontakte im Überblick:</p>
                                             ${evtContactsListHtml}
                                             <div style="text-align: center; margin-top: 20px;">
@@ -4773,7 +4773,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
     // 1. E-Mail an Musiker mit Kontaktdaten des Veranstalters + Chat-Link
     if (musContact.email) {
         const musIntroParagraph = isAutopilotUnlock
-            ? `<p>gute Neuigkeiten: Ihr habt ein Match für das Event <strong>"${eventName}"</strong>! Da dein <strong>${autopilotPlanLabel}</strong> aktiv ist, wurden die Kontaktdaten und der Chat automatisch und ohne weitere Kosten für dich freigeschaltet${autopilotCreditText}:</p>`
+            ? `<p>gute Neuigkeiten: Ihr habt ein Match für das Event <strong>"${eventName}"</strong>! Da dein <strong>${autopilotPlanLabel}</strong> aktiv ist, wurden die Kontaktdaten und der Chat ohne weitere Kosten für dich freigeschaltet${autopilotCreditText}:</p>`
             : `<p>vielen Dank für deine Kontaktvermittlungsgebühr (${MEDIATION_FEE_DISPLAY}). Die Kontaktdaten für das Event <strong>"${eventName}"</strong> und der Chat sind ab sofort freigeschaltet:</p>`;
         const musHtml = `
             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
@@ -4846,7 +4846,7 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
             : `[VERMITTLUNG BEZAHLT ${MEDIATION_FEE_DISPLAY}] ${musContact.actName} <-> ${eventName}`,
         html: `
             ${isAutopilotUnlock
-                ? `<p>Eine Vermittlung wurde automatisch über den gebuchten <strong>${autopilotPlanLabel}</strong>${autopilotCreditText} ohne Einzelgebühr freigeschaltet.</p>`
+                ? `<p>Eine Vermittlung wurde über den gebuchten <strong>${autopilotPlanLabel}</strong>${autopilotCreditText} ohne Einzelgebühr freigeschaltet.</p>`
                 : `<p>Eine ${MEDIATION_FEE_DISPLAY} Vermittlung wurde erfolgreich über Stripe bezahlt und freigeschaltet.</p>`}
             <p><strong>Mediation ID:</strong> ${mediationId}</p>
             <p><strong>Event:</strong> ${eventName} (${orgContact.name} / ${orgContact.email})</p>
@@ -5065,7 +5065,7 @@ exports.createPlatformInquiry = functions
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <h2 style="color: #7c3aed; margin-top: 0;">Ihr habt ein Sofort-Match! 🎉</h2>
                                 <p>Hallo ${musContactAuto.name},</p>
-                                <p>deine Anfrage für das Event <strong>„${eventName}“</strong> (${matchScore}% Score) wurde über den Veranstalter-Vermittlungsservice automatisch angenommen!</p>
+                                <p>deine Anfrage für das Event <strong>„${eventName}“</strong> (${matchScore}% Score) wurde über den Veranstalter-Vermittlungsservice angenommen!</p>
                                 <p>Sobald du die Kontaktdaten für einmalig <strong>${MEDIATION_FEE_DISPLAY}</strong> freischaltest, werden die Kontaktdaten beider Parteien sowie der Chat sofort freigegeben.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${matchesLink}" style="background: #fef9c3; color: #854d0e; border: 1.5px solid #eab308; padding: 12px 24px; text-decoration: none; border-radius: 10px; font-weight: bold; display: inline-block;">Kontaktdaten freischalten</a>
@@ -5083,8 +5083,8 @@ exports.createPlatformInquiry = functions
                         html: `
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <p style="margin-top: 0;">Hallo ${orgContactAuto.name},</p>
-                                <p><strong>${musContactAuto.actName}</strong> (${matchScore}% Score) hat dein Event <strong>„${eventName}“</strong> angefragt – dein Vermittlungsservice hat automatisch ein Match bestätigt.</p>
-                                <p>Sobald der Musiker eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und der Musiker kann sich direkt bei dir melden.</p>
+                                <p><strong>${musContactAuto.actName}</strong> (${matchScore}% Score) hat dein Event <strong>„${eventName}“</strong> angefragt – dein Vermittlungsservice hat ein Match bestätigt.</p>
+                                <p>Sobald der Musiker eure Kontaktdaten freischaltet, erhältst du Zugriff und der Musiker kann sich direkt bei dir melden.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${matchesLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Match ansehen</a>
                                 </p>
@@ -5397,7 +5397,7 @@ exports.respondToPlatformInquiry = functions
                             <div style="font-family: Arial, sans-serif; padding: 20px; color: #333; max-width: 600px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #fafafa;">
                                 <p style="margin-top: 0;">Hallo ${orgContact.name},</p>
                                 <p>du und <strong>${musContact.actName}</strong> habt ein Match für dein Event <strong>"${med.eventName}"</strong>.</p>
-                                <p><strong>Der Ball liegt jetzt beim Musiker:</strong> Wir haben ${musContact.actName} bereits informiert. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du automatisch Zugriff und der Musiker kann sich direkt bei dir melden.</p>
+                                <p><strong>Der Ball liegt jetzt beim Musiker:</strong> Wir haben ${musContact.actName} bereits informiert. Sobald der Musiker Eure Kontaktdaten freischaltet, erhältst du Zugriff und der Musiker kann sich direkt bei dir melden.</p>
                                 <p style="text-align: center; margin-top: 24px;">
                                     <a href="${matchesLink}" style="background: #2563eb; color: #fff; padding: 12px 24px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block;">Match ansehen</a>
                                 </p>
@@ -6582,7 +6582,7 @@ async function dispatchAutoMatchWaveForEvent(db, eventId, eventRecord, targetCou
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
                     <h2 style="color: #2563eb; margin-top: 0;">Vermittlungsservice für Veranstalter – Welle ${waveNumber} 📩</h2>
                     <p><strong>Event:</strong> ${eventTitle}${eventRecord.location ? ` (${eventRecord.location})` : ''}</p>
-                    <p><strong>Automatisch angefragte Musiker (${dispatchedMusicianIds.length}):</strong></p>
+                    <p><strong>Angefragte Musiker (${dispatchedMusicianIds.length}):</strong></p>
                     <ul>${dispatchedSummary}</ul>
                 </div>
             `
@@ -6788,7 +6788,7 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
             const magicLink = await admin.auth().generateSignInWithEmailLink(emailRaw, actionCodeSettings);
             const dispatchedLine = waveRes.dispatchedCount > 0
                 ? `Wir haben bereits die <strong>${waveRes.dispatchedCount} bestpassendsten Musiker</strong> für dein Event <strong>„${eventTitle}“</strong> kontaktiert.`
-                : `Wir kontaktieren ab sofort automatisch die bestpassendsten Musiker für dein Event <strong>„${eventTitle}“</strong>, sobald passende Acts verfügbar sind.`;
+                : `Wir kontaktieren ab sofort die bestpassendsten Musiker für dein Event <strong>„${eventTitle}“</strong>, sobald passende Acts verfügbar sind.`;
             const mailSubject = `Deine Vermittlungsanfrage ist eingegangen 🎵`;
             await sendEmail({
                 to: emailRaw,
@@ -7291,7 +7291,7 @@ async function dispatchAutoMatchForMusician(db, musicianId, musRecord, maxToSend
                 <div style="font-family: Arial, sans-serif; padding: 20px; color: #1e293b; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
                     <h2 style="color: #7c3aed; margin-top: 0;">Vermittlungsservice für Musiker – Anfragen gesendet 📩</h2>
                     <p><strong>Musiker:</strong> ${musicianName}</p>
-                    <p><strong>Automatisch angefragte Events (${dispatchedEventIds.length}):</strong></p>
+                    <p><strong>Angefragte Events (${dispatchedEventIds.length}):</strong></p>
                     <ul>${dispatchedSummary}</ul>
                 </div>
             `
@@ -7468,7 +7468,7 @@ exports.createMusicianAutopilotCheckoutSession = functions
                             unit_amount: plan.priceCents,
                             product_data: {
                                 name: `GigConnAct ${plan.name}`,
-                                description: `Automatische Kontaktvermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}).`
+                                description: `Kontaktvermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}).`
                             }
                         },
                         quantity: 1
@@ -7672,7 +7672,7 @@ exports.dailyMusicianAutopilotCheck = functions
                             </a>
                         </div>
                     ` : `
-                        <p>Möchtest du weiterhin automatisch passende Gigs vorgeschlagen bekommen?</p>
+                        <p>Möchtest du weiterhin passende Gigs vorgeschlagen bekommen?</p>
                         <div style="margin: 22px 0; text-align: center;">
                             <a href="${bookNewUrl}" style="background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; padding: 13px 22px; text-decoration: none; border-radius: 10px; font-weight: 800; display: inline-block;">
                                 🚀 Neues Paket buchen
@@ -7844,7 +7844,7 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
                                 <h2 style="color: #16a34a; margin-top: 0;">${planMonths} Monate kostenlos verlängert! 🎉</h2>
                                 <p>Hallo ${musContact.name},</p>
                                 <p>wie gewünscht haben wir dein Paket <strong>${planName}</strong> ab sofort kostenlos um weitere <strong>${planMonths} Monate</strong> bis zum <strong>${newValidStr}</strong> verlängert.</p>
-                                <p>Wir senden dein Profil weiterhin automatisch an passende Veranstalter – viel Erfolg bei deinen kommenden Gigs!</p>
+                                <p>Wir senden dein Profil weiterhin an passende Veranstalter – viel Erfolg bei deinen kommenden Gigs!</p>
                             </div>
                         `
                     });
@@ -7859,7 +7859,7 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
 
                 return renderPage(
                     `${planMonths} Monate kostenlos verlängert! 🎉`,
-                    `<p>Dein Paket <strong>${planName}</strong> ist ab sofort wieder aktiv und läuft kostenlos bis zum <strong>${newValidStr}</strong> weiter.</p><p>Wir halten automatisch weiter Ausschau nach passenden Gigs für dich.</p>`,
+                    `<p>Dein Paket <strong>${planName}</strong> ist ab sofort wieder aktiv und läuft kostenlos bis zum <strong>${newValidStr}</strong> weiter.</p><p>Wir halten weiter Ausschau nach passenden Gigs für dich.</p>`,
                     '#16a34a'
                 );
             }
@@ -7903,7 +7903,7 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
                             <h2 style="color: #7c3aed; margin-top: 0;">Geld-zurück-Garantie</h2>
                             <p>Hallo ${musContact.name},</p>
                             <p>${autoRefundSucceeded
-                                ? 'wir haben dir den vollen Paketpreis soeben automatisch über deine ursprüngliche Zahlungsmethode zurückerstattet.'
+                                ? 'wir haben dir den vollen Paketpreis soeben über deine ursprüngliche Zahlungsmethode zurückerstattet.'
                                 : 'deine Rückerstattungsanfrage ist bei uns eingegangen. Unser Team erstattet dir den vollen Betrag kurzfristig manuell zurück.'}</p>
                             <p>Dein Musiker-Profil bleibt weiterhin kostenlos auf GigConnAct aktiv.</p>
                         </div>
@@ -7926,7 +7926,7 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
             return renderPage(
                 autoRefundSucceeded ? 'Rückerstattung veranlasst ✅' : 'Rückerstattung angefordert ✅',
                 autoRefundSucceeded
-                    ? '<p>Wie versprochen wurde dir der volle Paketpreis soeben automatisch über deine ursprüngliche Zahlungsmethode zurückerstattet.</p><p>Dein Musiker-Profil bleibt weiterhin kostenlos auf GigConnAct aktiv.</p>'
+                    ? '<p>Wie versprochen wurde dir der volle Paketpreis soeben über deine ursprüngliche Zahlungsmethode zurückerstattet.</p><p>Dein Musiker-Profil bleibt weiterhin kostenlos auf GigConnAct aktiv.</p>'
                     : '<p>Deine Rückerstattung wurde vorgemerkt und wird von unserem Team kurzfristig veranlasst. Du erhältst eine Bestätigung per E-Mail.</p>',
                 '#7c3aed'
             );
@@ -8328,7 +8328,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                             unit_amount: plan.priceCents,
                             product_data: {
                                 name: `GigConnAct ${plan.name}`,
-                                description: `Automatische Kontaktvermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}).`
+                                description: `Kontaktvermittlung für ${plan.months} Monate (bis zu ${plan.maxUnlocks} kostenlose Kontaktfreischaltungen inkl. Geld-zurück-Garantie bei weniger als ${plan.minGuaranteeUnlocks || 1} ${(plan.minGuaranteeUnlocks || 1) === 1 ? 'Kontaktvermittlung' : 'Kontaktvermittlungen'}).`
                             }
                         },
                         quantity: 1

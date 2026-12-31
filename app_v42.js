@@ -6894,7 +6894,7 @@ function renderHeroTabContent(isMusician) {
                         <i class="fa-solid fa-circle-check" style="color: #a855f7; font-size: 1.2rem;"></i>
                         <h4 style="color: #a855f7; font-weight: 900; margin: 0; font-size: 1rem;">Top-VorschlÄge</h4>
                     </div>
-                    <p style="margin: 0; font-size: 0.84rem; color: #000000; font-weight: 600; line-height: 1.45; padding-left: 1.8rem;">Automatische Empfehlungen von GigConnAct zu Events</p>
+                    <p style="margin: 0; font-size: 0.84rem; color: #000000; font-weight: 600; line-height: 1.45; padding-left: 1.8rem;">Empfehlungen von GigConnAct zu Events</p>
                 </div>
 
                 <div style="background: rgba(124, 58, 237, 0.14); border: 1.5px solid rgba(168, 85, 247, 0.45); border-radius: 14px; padding: 1.25rem; box-shadow: 0 4px 15px rgba(124, 58, 237, 0.2);">
@@ -6956,7 +6956,7 @@ function renderHeroTabContent(isMusician) {
                         <i class="fa-solid fa-circle-check" style="color: #38bdf8; font-size: 1.2rem;"></i>
                         <h4 style="color: #38bdf8; font-weight: 900; margin: 0; font-size: 1rem;">Top-VorschlÄge</h4>
                     </div>
-                    <p style="margin: 0; font-size: 0.84rem; color: #000000; font-weight: 600; line-height: 1.45; padding-left: 1.8rem;">Automatische Empfehlungen von GigConnAct zu Musikern</p>
+                    <p style="margin: 0; font-size: 0.84rem; color: #000000; font-weight: 600; line-height: 1.45; padding-left: 1.8rem;">Empfehlungen von GigConnAct zu Musikern</p>
                 </div>
 
                 <div style="background: rgba(37, 99, 235, 0.14); border: 1.5px solid rgba(96, 165, 250, 0.45); border-radius: 14px; padding: 1.25rem; box-shadow: 0 4px 15px rgba(37, 99, 235, 0.2);">
@@ -7747,7 +7747,7 @@ window.renderInfoPage = function(container, type) {
                     content: `
                         <div style="text-align: left; padding: 0.2rem 0.2rem;">
                             <p style="font-family: var(--font-body); font-size: 0.92rem; color: #475569; line-height: 1.55; margin: 0 0 0.9rem;">
-                                Mithilfe der smarten Match Score Logik von GigConnAct erhältst du automatisch mit dem Einreichen der Vermittlungsanfrage 5 passende Musiker-Vorschläge. Darüber hinaus bewerben sich auch weitere Musiker auf Dein Event. Du entscheidest in Ruhe, wer am besten zu deinem Event passt.
+                                Mithilfe der smarten Match Score Logik von GigConnAct erhältst du mit dem Einreichen der Vermittlungsanfrage 5 passende Musiker-Vorschläge. Darüber hinaus bewerben sich auch weitere Musiker auf Dein Event. Du entscheidest in Ruhe, wer am besten zu deinem Event passt.
                             </p>
 
                             <!-- Authentic GigConnAct Bewerbungen Card -->
@@ -17464,7 +17464,7 @@ function renderMyEventsContent(container) {
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            Wir vermitteln dir kostenlos und automatisch die Kontakte passender Musiker für dieses Event. Danach könnt ihr euch direkt miteinander zum Gig austauschen.
+                            Wir vermitteln dir kostenlos die Kontakte passender Musiker für dieses Event. Danach könnt ihr euch direkt miteinander zum Gig austauschen.
                         </p>
                         <button type="button" onclick="event.stopPropagation(); window.openOrganizerVermittlungsanfrageModal('${primaryEvent.id}', { directSelectCount: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
@@ -18184,7 +18184,7 @@ function renderMyMusiciansContent(container) {
                 ` : `
                     <div style="display: flex; flex-direction: column; gap: 0.65rem;">
                         <p style="margin: 0 0 0.2rem; font-size: 0.86rem; color: var(--text-muted); line-height: 1.45;">
-                            Wir vermitteln dir automatisch die Kontakte passender Veranstalter für dieses Profil. Danach könnt ihr euch direkt miteinander zum Gig austauschen.
+                            Wir vermitteln dir die Kontakte passender Veranstalter für dieses Profil. Danach könnt ihr euch direkt miteinander zum Gig austauschen.
                         </p>
                         <button type="button" onclick="event.stopPropagation(); window.openMusicianAutopilotModal({ directPackages: true });" style="width: 100%; padding: 0.75rem 1rem; border-radius: 10px; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; border: none; font-size: 0.88rem; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 0.45rem; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);">
                             <i class="fa-solid fa-bolt"></i> Jetzt aktivieren
@@ -23021,7 +23021,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('mus-location', 'musician', [fgOf('input[name="musLocation"]')], 'Wo wohnst du?');
             makeStep('mus-radius', 'musician', [fgOf('input[name="radius"]')], 'Wie weit fährst du für Gigs?');
             makeStep('mus-availability', 'musician', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
-            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
+            makeStep('mus-type', 'musician', [fgOf('#grid-musician-types')], 'Welcher Musiker bist du?');
             makeStep('mus-event-types', 'musician', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
             makeStep('mus-genres', 'musician', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
             makeStep('mus-instruments', 'musician', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
@@ -23059,7 +23059,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             const orgTypeEl = document.getElementById('reg-organizer-type-container');
             const orgCompEl = document.getElementById('reg-org-company-dynamic-container');
             if (orgTypeEl) orgTypeEl.classList.remove('hidden');
-            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Welcher Veranstalter-Typ bist du?');
+            makeStep('org-type', 'organizer', [orgTypeEl, orgCompEl], 'Welcher Veranstalter bist du?');
 
             makeStep('org-name', 'organizer', [fgOf('input[name="eventName"]')], 'Wie heißt dein Event?');
             makeStep('org-location', 'organizer', [fgOf('input[name="orgLocation"]')], 'Wo findet dein Event statt?');
@@ -23068,7 +23068,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             makeStep('org-event-types', 'organizer', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
             makeStep('org-musician-types', 'organizer', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
             makeStep('org-genres', 'organizer', [fgOf('#grid-org-genres')], 'Welche Genres magst du?');
-            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
+            makeStep('org-instruments', 'organizer', [fgOf('#grid-org-instruments')], 'Welche Instrumente magst du?');
             makeStep('org-duration', 'organizer', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', 'organizer', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', 'organizer', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
@@ -26696,7 +26696,7 @@ function renderPostbox(container) {
                                             Ist die Anfrage interessant für dich?
                                         </h4>
                                         <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem;">
-                                            Stimme der Anfrage zu, um automatisch ein <strong>Perfect Match</strong> zu erstellen und das Antworten freizuschalten.
+                                            Stimme der Anfrage zu, um ein <strong>Perfect Match</strong> zu erstellen und das Antworten freizuschalten.
                                         </p>
                                         <div style="display: flex; gap: 1rem; justify-content: center;">
                                             <button class="btn btn-sm btn-glass btn-decline-incoming-req" data-musician-id="${lockMusicianId}" data-event-id="${lockEventId || ''}" style="color: var(--color-red); border-color: rgba(255,75,75,0.3); margin:0;">
@@ -27531,7 +27531,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     <div class="form-group" id="agency-target-offers-group">
                         <label>Maximale Anzahl an Top-Acts</label>
                         <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.85rem 0; line-height: 1.45;">
-                            Wir schlagen dein Event automatisch passenden Top-Acts vor. Hier legst du fest, wie viele interessierte Acts maximal deine Kontaktdaten erhalten dürfen – so bekommst du genau die richtige Auswahl ohne Nachrichtenflut.
+                            Wir schlagen dein Event passenden Top-Acts vor. Hier legst du fest, wie viele interessierte Acts maximal deine Kontaktdaten erhalten dürfen – so bekommst du genau die richtige Auswahl ohne Nachrichtenflut.
                         </p>
                         <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.65rem;">
                             ${[3, 5, 10].map(num => `
@@ -27861,15 +27861,15 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
             'agency-event-types': 'Was für ein Event planst du?',
             'agency-musician-types': 'Welche Acts suchst du?',
             'agency-genres': 'Welche Genres magst du?',
-            'agency-instruments': 'Welche Instrumente wünschst du dir?',
+            'agency-instruments': 'Welche Instrumente magst du?',
             'agency-duration': 'Wie lange soll Musik laufen?',
             'agency-audience': 'Wie viele Gäste erwartest du?',
             'agency-technik': 'Ist Technik vorhanden?',
             'agency-budget': 'Wo liegt dein Budget?',
             'agency-desc': 'Beschreib dein Event in Kürze',
             'agency-media': 'Möchtest du Fotos hochladen?',
-            'agency-type': 'Welcher Veranstalter-Typ bist du?',
-            'agency-target-offers': 'Wie viele Acts maximal?',
+            'agency-type': 'Welcher Veranstalter bist du?',
+            'agency-target-offers': 'Wie viele dürfen sich melden?',
             'agency-contact': 'Wie lauten deine Kontaktdaten?'
         };
 
@@ -27899,7 +27899,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                         pill: 'Schritt 2 von 3',
                         icon: 'fa-solid fa-paper-plane',
                         title: 'Vermittlungsanfragen',
-                        desc: 'Wir erstellen dein kostenloses Event-Profil ganz automatisch im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Musiker – du musst dich nicht einloggen und nicht selbst aktiv werden.'
+                        desc: 'Wir erstellen dein kostenloses Event-Profil im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Musiker – du musst dich nicht einloggen und nicht selbst aktiv werden.'
                     },
                     {
                         pill: 'Schritt 3 von 3',
@@ -27930,7 +27930,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
         makeStep('agency-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
         makeStep('agency-genres', [fgOf('#grid-org-genres')], 'Welche Genres magst du?');
-        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
+        makeStep('agency-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente magst du?');
         makeStep('agency-duration', [fgOf('#slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
         makeStep('agency-audience', [fgOf('#slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
         makeStep('agency-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
@@ -27942,12 +27942,12 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
         makeStep('agency-type', [
             form.querySelector('#reg-organizer-type-container'),
             form.querySelector('#reg-org-company-dynamic-container')
-        ], 'Welcher Veranstalter-Typ bist du?');
+        ], 'Welcher Veranstalter bist du?');
 
         if (!musicianId && form.querySelector('#agency-target-offers-group')) {
             makeStep('agency-target-offers', [
                 form.querySelector('#agency-target-offers-group')
-            ], 'Wie viele Acts maximal?');
+            ], 'Wie viele dürfen sich melden?');
             form.querySelectorAll('.agency-target-count-option').forEach(opt => {
                 opt.addEventListener('click', () => {
                     form.querySelectorAll('.agency-target-count-option').forEach(o => {
@@ -28437,7 +28437,7 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                 closeModal();
                 showToast({
                     title: "Anfrage erfolgreich gesendet! 🚀",
-                    message: "Wir haben den Musiker per E-Mail informiert. Sobald er zusagt, erhaltet ihr beide automatisch eine E-Mail mit euren Kontaktdaten."
+                    message: "Wir haben den Musiker per E-Mail informiert. Sobald er zusagt, erhaltet ihr beide eine E-Mail mit euren Kontaktdaten."
                 });
             } else {
                 // General mediation request: send recommendation list email to organizer
@@ -28491,8 +28491,8 @@ function showAutoDispatchSuccessModal(email, dispatchedCount, targetOfferCount) 
             <h3 style="font-size:1.38rem; color:#0f172a; margin-bottom:0.65rem; font-weight:800;">Kontaktvermittlungsservice gestartet! 🚀</h3>
             <p style="font-size:0.92rem; color:#475569; line-height:1.55; margin-bottom:1.1rem; font-family:var(--font-body);">
                 ${dispatchedCount > 0
-                    ? `Dein Event wurde soeben automatisch an die <strong>${dispatchedCount} besten passenden Top-Acts</strong> gesendet. Wir suchen automatisch so lange weiter, bis deine gewünschten <strong>${targetOfferCount} Top-Acts</strong> erreicht sind.`
-                    : `Dein Event ist ab sofort aktiv im kostenlosen Kontaktvermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event automatisch an bis zu <strong>${targetOfferCount} Top-Acts</strong> weiter.`
+                    ? `Dein Event wurde soeben an die <strong>${dispatchedCount} besten passenden Top-Acts</strong> gesendet. Wir suchen so lange weiter, bis deine gewünschten <strong>${targetOfferCount} Top-Acts</strong> erreicht sind.`
+                    : `Dein Event ist ab sofort aktiv im kostenlosen Kontaktvermittlungsservice! Sobald passende Top-Acts verfügbar sind, senden wir dein Event an bis zu <strong>${targetOfferCount} Top-Acts</strong> weiter.`
                 }
             </p>
             <p style="font-size:0.82rem; color:#64748b; line-height:1.45; margin-bottom:1.5rem; font-family:var(--font-body);">
@@ -30904,7 +30904,7 @@ function renderAgbPage(container) {
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 4 Nutzung, Kontaktvermittlungsgebühren &amp; Kontaktvermittlungsservice-Pakete</h2>
                 <p>
-                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des automatischen Kontaktvermittlungsservices für Veranstalter sind für <strong>Veranstalter vollständig kostenlos</strong>.
+                    (1) <strong>Kostenlose Nutzung für Veranstalter:</strong> Die Registrierung, das Einstellen von Events, das Stöbern auf dem Act-Markt, das Senden und Empfangen von Anfragen sowie die Nutzung des Kontaktvermittlungsservices für Veranstalter sind für <strong>Veranstalter vollständig kostenlos</strong>.
                 </p>
                 <p>
                     (2) <strong>Kostenlose Grundfunktionen für Musiker:</strong> Für Musiker sind die Registrierung, das Erstellen eines Musiker-Profils, das Stöbern auf dem Gig-Markt sowie das Senden und Empfangen von Anfragen bis zum Zustandekommen eines gegenseitigen Matches kostenlos.
@@ -30913,7 +30913,7 @@ function renderAgbPage(container) {
                     (3) <strong>Einzelne Kontaktfreischaltung nach Match (6,99 €):</strong> Entsteht durch beidseitiges Interesse ein Match, kann der Musiker entscheiden, ob er die vollständigen Kontaktdaten (Name, E-Mail-Adresse, Telefonnummer) sowie die direkte Chatfunktion gegen eine einmalige Kontaktvermittlungsgebühr von <strong>6,99 €</strong> (inkl. etwaiger gesetzlicher Abgaben, sofern anwendbar) freischalten möchte. Erst mit erfolgreicher Zahlung werden die Kontaktdaten beider Parteien gegenseitig freigegeben.
                 </p>
                 <p>
-                    (4) <strong>Optionaler Kontaktvermittlungsservice für Musiker (Pakete S / M / L):</strong> Musiker können optional einen automatisierten Kontaktvermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
+                    (4) <strong>Optionaler Kontaktvermittlungsservice für Musiker (Pakete S / M / L):</strong> Musiker können optional einen Kontaktvermittlungsservice als Einmalzahlung (kein sich automatisch verlängerndes Abonnement) buchen:
                 </p>
                 <ul style="padding-left: 1.25rem; margin: 0.5rem 0 1rem; line-height: 1.75;">
                     <li><strong>Paket S (3 Monate):</strong> <strong>17,99 €</strong> – inklusive bis zu <strong>3</strong> kostenlosen Kontaktvermittlungen.</li>
@@ -30921,7 +30921,7 @@ function renderAgbPage(container) {
                     <li><strong>Paket L (12 Monate):</strong> <strong>49,99 €</strong> – inklusive bis zu <strong>12</strong> kostenlosen Kontaktvermittlungen.</li>
                 </ul>
                 <p>
-                    Innerhalb des gebuchten Pakets schlägt GigConnAct das Musiker-Profil automatisch passenden Events vor. Akzeptiert ein Veranstalter eine Anfrage, werden die Kontaktdaten im Rahmen des verfügbaren Paket-Kontingents direkt ohne weitere Zusatzkosten freigeschaltet. Nach Ausschöpfung des Inklusiv-Kontingents bleibt das Profil aktiv; weitere Freischaltungen sind regulär für je 6,99 € möglich.
+                    Innerhalb des gebuchten Pakets schlägt GigConnAct das Musiker-Profil passenden Events vor. Akzeptiert ein Veranstalter eine Anfrage, werden die Kontaktdaten im Rahmen des verfügbaren Paket-Kontingents direkt ohne weitere Zusatzkosten freigeschaltet. Nach Ausschöpfung des Inklusiv-Kontingents bleibt das Profil aktiv; weitere Freischaltungen sind regulär für je 6,99 € möglich.
                 </p>
                 <p>
                     (5) <strong>Zahlungsabwicklung (Stripe):</strong> Sämtliche Zahlungen erfolgen sicher über den Zahlungsdienstleister <strong>Stripe</strong> (Stripe Payments Europe, Ltd., 1 Grand Canal Street Lower, Grand Canal Dock, Dublin, Irland).
@@ -30935,7 +30935,7 @@ function renderAgbPage(container) {
 
                 <h2 style="font-size: 1.3rem; margin-top: 2rem; color: var(--text-main); border-left: 4px solid var(--color-purple); padding-left: 0.5rem; overflow-wrap: break-word; word-break: break-word;">§ 5 Ablauf der Vermittlung, Anfragen-Limits &amp; Geld-zurück-Garantie</h2>
                 <p>
-                    (1) <strong>Kontaktvermittlungsservice für Veranstalter:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage automatisch an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden automatisch die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Kontaktvermittlungsservice in seinem Profil stoppt.
+                    (1) <strong>Kontaktvermittlungsservice für Veranstalter:</strong> Veranstalter können über das Vermittlungsformular ein Event anlegen und festlegen, wie viele passende Top-Acts (z. B. bis zu 3, 5 oder 10) sie erhalten möchten. GigConnAct sendet die Anfrage an die am besten passenden Musiker. Ist nach einer Woche die gewünschte Anzahl an Zusagen noch nicht erreicht, werden die nächstbesten passenden Musiker angefragt – so lange, bis die gewünschte Anzahl erreicht ist, das Event-Datum eintritt oder der Veranstalter den Kontaktvermittlungsservice in seinem Profil stoppt.
                 </p>
                 <p>
                     (2) <strong>Anfragen-Limits:</strong> Zum Schutz vor Überflutung und zur Sicherung der Qualität gelten auf der Plattform Obergrenzen für erhaltene Anfragen (Standard: maximal <strong>100 Anfragen</strong> pro Musiker-Profil und maximal <strong>10 Anfragen</strong> pro Event, sofern vom Veranstalter keine andere Anzahl gewählt wurde).
@@ -31944,7 +31944,7 @@ window.triggerMediationOrganizerReminders = async function(options = {}) {
 };
 
 window.requestMoreRecommendations = function(event, mediationId) {
-    if (!confirm("Möchtest du weitere Musiker-Vorschläge erhalten? Wir fügen automatisch die nächsten 5 passenden Acts für dich hinzu.")) return;
+    if (!confirm("Möchtest du weitere Musiker-Vorschläge erhalten? Wir fügen die nächsten 5 passenden Acts für dich hinzu.")) return;
 
     const btn = event?.currentTarget || event?.target;
     let oldText = "";
@@ -32857,7 +32857,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         pill: 'Schritt 2 von 3',
                                         icon: 'fa-solid fa-paper-plane',
                                         title: 'Vermittlungsanfragen',
-                                        desc: 'Wir erstellen dein kostenloses Musiker-Profil ganz automatisch im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Veranstalter – du musst dich nicht einloggen und nicht selbst aktiv werden.'
+                                        desc: 'Wir erstellen dein kostenloses Musiker-Profil im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Veranstalter – du musst dich nicht einloggen und nicht selbst aktiv werden.'
                                     },
                                     {
                                         pill: 'Schritt 3 von 3',
@@ -32898,7 +32898,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
                     <!-- Step 3: Musiker-Typ -->
                     <div class="reg-wizard-step" data-step-key="type">
-                        <h4 class="reg-wizard-question-title">Welcher Musiker-Typ bist du?</h4>
+                        <h4 class="reg-wizard-question-title">Welcher Musiker bist du?</h4>
                         <div class="form-group">
                             <div style="display: flex; justify-content: flex-end; margin-bottom: 0.35rem;">
                                 <span onclick="window.toggleSelectAll('grid-mus-inq-types', this)" style="font-size: 0.74rem; color: #7c3aed; cursor: pointer; font-weight: 700; text-decoration: underline;">Alle auswählen</span>
@@ -33092,7 +33092,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <div style="display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem;">
                             <input type="checkbox" id="chk-mus-inq-consent" style="width: 18px; height: 18px; margin-top: 2px; cursor: pointer; accent-color: #7c3aed;">
                             <label for="chk-mus-inq-consent" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; cursor: pointer; margin: 0;">
-                                Ich habe die <a href="#/agb" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">AGB</a> und die <a href="#/datenschutz" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">Datenschutzerklärung</a> gelesen und stimme zu (inkl. automatischer Erstellung meines Benutzerkontos und Musiker-Profils nach E-Mail-Bestätigung).
+                                Ich habe die <a href="#/agb" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">AGB</a> und die <a href="#/datenschutz" target="_blank" onclick="window.open(this.href, '_blank'); return false;" style="color: #7c3aed; text-decoration: underline;">Datenschutzerklärung</a> gelesen und stimme zu (inkl. Erstellung meines Benutzerkontos und Musiker-Profils nach E-Mail-Bestätigung).
                             </label>
                         </div>
                     </div>
@@ -33237,7 +33237,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         'intro': '',
         'name': 'Wie lautet dein Musikername?',
         'location': 'Wo wohnst du?',
-        'type': 'Welcher Musiker-Typ bist du?',
+        'type': 'Welcher Musiker bist du?',
         'genres': 'Welche Genres spielst du?',
         'instruments': 'Welche Instrumente spielst du?',
         'technik': 'Bringst du Technik mit?',
@@ -33643,7 +33643,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             closeModal();
             showToast({
                 title: 'Anfrage erfolgreich gesendet! 🚀',
-                message: 'Wir haben den Veranstalter per E-Mail informiert. Sobald er zusagt, erhaltet ihr beide automatisch eine E-Mail mit euren Kontaktdaten.'
+                message: 'Wir haben den Veranstalter per E-Mail informiert. Sobald er zusagt, erhaltet ihr beide eine E-Mail mit euren Kontaktdaten.'
             });
         } catch (err) {
             console.error('Musician inquiry failed:', err);
@@ -34216,7 +34216,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 } else if (st === 'matched') {
                     showToast({
                         title: 'Sofort-Match entstanden! 🎉',
-                        message: 'Der Veranstalter-Vermittlungsservice hat automatisch zugestimmt. Du kannst jetzt unter „Kontakte“ die Kontaktdaten freischalten.'
+                        message: 'Der Veranstalter-Vermittlungsservice hat zugestimmt. Du kannst jetzt unter „Kontakte“ die Kontaktdaten freischalten.'
                     });
                 } else {
                     showToast({
@@ -34363,8 +34363,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         showToast({
                             title: 'Kontaktvermittlungsservice aktiviert! 🚀',
                             message: dispatched > 0
-                                ? `Dein Paket ist aktiv und wir haben dein Profil soeben automatisch an ${dispatched} passende Events gesendet!`
-                                : 'Dein Paket ist aktiv! Wir suchen ab sofort täglich automatisch nach passenden Events für dich.',
+                                ? `Dein Paket ist aktiv und wir haben dein Profil soeben an ${dispatched} passende Events gesendet!`
+                                : 'Dein Paket ist aktiv! Wir suchen ab sofort täglich nach passenden Events für dich.',
                             duration: 8000
                         });
                     }
@@ -35091,7 +35091,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     window.stopOrganizerMediationService = async function(eventId) {
         if (!eventId) return;
-        const ok = confirm('Möchtest du den automatischen Vermittlungsservice für dieses Event pausieren? Es werden dann vorerst keine weiteren Musiker automatisch angefragt.');
+        const ok = confirm('Möchtest du den Vermittlungsservice für dieses Event pausieren? Es werden dann vorerst keine weiteren Musiker angefragt.');
         if (!ok) return;
         try {
             const nowIso = new Date().toISOString();
@@ -35156,7 +35156,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     title: 'Vermittlungsservice reaktiviert! 🚀',
                     message: dispatchedCount > 0
                         ? `Es wurden sofort ${dispatchedCount} neue passende Top-Acts angefragt.`
-                        : 'Dein Vermittlungsservice läuft wieder und fragt automatisch neue passende Top-Acts an.'
+                        : 'Dein Vermittlungsservice läuft wieder und fragt neue passende Top-Acts an.'
                 });
             }
             const main = document.getElementById('app-main');
@@ -35175,7 +35175,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
     window.stopMusicianMediationService = async function(musicianId) {
         if (!musicianId) return;
-        const ok = confirm('Möchtest du den Vermittlungsservice pausieren? Es werden dann vorerst keine weiteren Events automatisch angefragt.');
+        const ok = confirm('Möchtest du den Vermittlungsservice pausieren? Es werden dann vorerst keine weiteren Events angefragt.');
         if (!ok) return;
         try {
             const nowIso = new Date().toISOString();
@@ -35237,7 +35237,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     title: 'Vermittlungsservice reaktiviert! 🚀',
                     message: dispatchedCount > 0
                         ? `Es wurden sofort ${dispatchedCount} neue passende Events angefragt.`
-                        : 'Dein Vermittlungsservice läuft wieder und fragt automatisch neue passende Events an.'
+                        : 'Dein Vermittlungsservice läuft wieder und fragt neue passende Events an.'
                 });
             }
             const main = document.getElementById('app-main');
@@ -35274,7 +35274,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 </div>
 
                 <p style="margin: 0 0 1rem; font-size: 0.88rem; color: #334155; line-height: 1.55;">
-                    Das Datum für <strong>${evtNameSafe}</strong> liegt in der Vergangenheit, daher wurde der Vermittlungsservice automatisch beendet. Um einen neuen Vermittlungsservice zu starten, hast du zwei Möglichkeiten:
+                    Das Datum für <strong>${evtNameSafe}</strong> liegt in der Vergangenheit, daher wurde der Vermittlungsservice beendet. Um einen neuen Vermittlungsservice zu starten, hast du zwei Möglichkeiten:
                 </p>
 
                 <div style="display: flex; flex-direction: column; gap: 0.75rem; margin-bottom: 1.15rem;">
@@ -35473,7 +35473,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                     <div class="verm-guarantee-title">100 % kostenlos</div>
                                     <i class="fa-solid fa-chevron-down verm-chevron"></i>
                                 </div>
-                                <div class="verm-guarantee-desc">Du zahlst keinen Cent – die Laufzeit endet automatisch, sobald dein Ziel erreicht ist${evtDateStr ? ` (spätestens am <strong>${evtDateStr}</strong>)` : ''}.</div>
+                                <div class="verm-guarantee-desc">Du zahlst keinen Cent – die Laufzeit endet, sobald dein Ziel erreicht ist${evtDateStr ? ` (spätestens am <strong>${evtDateStr}</strong>)` : ''}.</div>
                             </div>
                         </div>
                     </div>
@@ -35532,8 +35532,8 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                             showToast({
                                 title: 'Vermittlungsservice aktiviert! 🚀',
                                 message: dispatchedCount > 0
-                                    ? `Wir haben soeben automatisch ${dispatchedCount} passende Top-Acts für dein Event angefragt!`
-                                    : `Der Vermittlungsservice ist aktiv (Ziel: ${effectiveTarget} Kontakte). Sobald passende neue Acts verfügbar sind, werden sie automatisch angefragt.`
+                                    ? `Wir haben soeben ${dispatchedCount} passende Top-Acts für dein Event angefragt!`
+                                    : `Der Vermittlungsservice ist aktiv (Ziel: ${effectiveTarget} Kontakte). Sobald passende neue Acts verfügbar sind, werden sie angefragt.`
                             });
                         }
                         const main = document.getElementById('app-main');
@@ -35666,7 +35666,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 pill: 'Schritt 1 von 3',
                 icon: 'fa-solid fa-pen-to-square',
                 title: 'Profilangaben',
-                desc: 'Dein bestehendes Musiker-Profil wird direkt für die automatische Kontaktvermittlung genutzt.'
+                desc: 'Dein bestehendes Musiker-Profil wird direkt für die Kontaktvermittlung genutzt.'
             },
             {
                 pill: 'Schritt 2 von 3',
@@ -35698,7 +35698,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 pill: 'Schritt 1 von 3',
                 icon: 'fa-solid fa-pen-to-square',
                 title: 'Event-Angaben',
-                desc: 'Dein bestehendes Event-Profil wird direkt für die automatische Kontaktvermittlung genutzt.'
+                desc: 'Dein bestehendes Event-Profil wird direkt für die Kontaktvermittlung genutzt.'
             },
             {
                 pill: 'Schritt 2 von 3',
@@ -35790,7 +35790,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             if (typeof showToast === 'function') {
                 showToast({
                     title: 'Vermittlungsservice aktiviert! 🚀',
-                    message: `Wir vermitteln dir ab sofort kostenlos und automatisch bis zu ${targetOffers} passende Musiker-Kontakte für dein Event.`
+                    message: `Wir vermitteln dir ab sofort kostenlos bis zu ${targetOffers} passende Musiker-Kontakte für dein Event.`
                 });
             }
             const main = document.getElementById('app-main');
@@ -35854,7 +35854,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                                 <div class="verm-step-title">Profilangaben</div>
                                 <i class="fa-solid fa-chevron-down verm-chevron"></i>
                             </div>
-                            <div class="verm-step-desc">Dein Profil wird direkt für die automatische Kontaktvermittlung genutzt.</div>
+                            <div class="verm-step-desc">Dein Profil wird direkt für die Kontaktvermittlung genutzt.</div>
                         </div>
                     </div>
                     <div class="verm-step" onclick="this.classList.toggle('is-open')" role="button" tabindex="0">
@@ -36249,7 +36249,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('mus-location', [fgOf('input[name="location"]')], 'Wo wohnst du?');
             makeStep('mus-radius', [fgOf('input[name="radius"]')], 'Wie weit fährst du für Gigs?');
             makeStep('mus-availability', [fgOf('input[name="availDays"]')], 'Wann bist du verfügbar?');
-            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker-Typ bist du?');
+            makeStep('mus-type', [fgOf('#grid-musician-types')], 'Welcher Musiker bist du?');
             makeStep('mus-event-types', [fgOf('#grid-event-types')], 'Auf welchen Events spielst du?');
             makeStep('mus-genres', [fgOf('#grid-genres')], 'Welche Genres spielst du?');
             makeStep('mus-instruments', [fgOf('#grid-instruments')], 'Welche Instrumente spielst du?');
@@ -36285,7 +36285,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             makeStep('org-event-types', [fgOf('#grid-org-event-types')], 'Was für ein Event planst du?');
             makeStep('org-musician-types', [fgOf('#grid-org-musician-types')], 'Welche Acts suchst du?');
             makeStep('org-genres', [fgOf('#grid-org-genres')], 'Welche Genres magst du?');
-            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente wünschst du dir?');
+            makeStep('org-instruments', [fgOf('#grid-org-instruments')], 'Welche Instrumente magst du?');
             makeStep('org-duration', [fgOf('#edit-slider-org-spieldauer-container')], 'Wie lange soll Musik laufen?');
             makeStep('org-audience', [fgOf('#edit-slider-org-publikum-container')], 'Wie viele Gäste erwartest du?');
             makeStep('org-technik', [fgOf('#grid-org-technik')], 'Ist Technik vorhanden?');
@@ -36616,11 +36616,22 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                 grid.closest('#agency-wizard-steps-host')
             );
 
+            const categoryLabel = (() => {
+                const gid = (grid.id || '').toLowerCase();
+                const sk = (stepKey || '').toLowerCase();
+                if (gid.includes('event-type') || sk.includes('event-type')) return 'Event-Typen';
+                if (gid.includes('musician-type') || gid.includes('inq-type') || sk === 'mus-type' || sk === 'type' || sk.includes('musician-type')) return 'Musiker-Typen';
+                if (gid.includes('genre') || sk.includes('genre')) return 'Genres';
+                if (gid.includes('instrument') || sk.includes('instrument')) return 'Instrumente';
+                if (gid.includes('technik') || sk.includes('technik')) return 'Technik-Optionen';
+                return 'weitere';
+            })();
+
             const btn = document.createElement('button');
             btn.type = 'button';
             btn.className = 'wizard-expand-pills-btn' + (isOrg ? ' is-organizer' : '');
             const setCollapsedLabel = () => {
-                btn.innerHTML = `Mehr anzeigen (+${hiddenCount}) <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>`;
+                btn.innerHTML = `+${hiddenCount} ${categoryLabel} <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>`;
             };
             const setExpandedLabel = () => {
                 btn.innerHTML = `Weniger anzeigen <i class="fa-solid fa-chevron-up" style="font-size: 0.7rem;"></i>`;
@@ -36661,7 +36672,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             btn.type = 'button';
             btn.className = 'wizard-expand-pills-btn';
             const setCollapsed = () => {
-                btn.innerHTML = `Weitere Links anzeigen (+${hiddenSocialCount}) <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>`;
+                btn.innerHTML = `+${hiddenSocialCount} Links <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>`;
             };
             const setExpanded = () => {
                 btn.innerHTML = `Weniger anzeigen <i class="fa-solid fa-chevron-up" style="font-size: 0.7rem;"></i>`;
