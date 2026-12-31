@@ -45,7 +45,7 @@ module.exports = function getRadiusEventEmailHtml({ userName, matches, profileId
                             <!-- Title & 1-line basic meta -->
                             <td style="vertical-align: middle; font-family: Arial, sans-serif;">
                                 <div style="margin: 0 0 3px 0; line-height: 1.25;">
-                                    <a href="${itemUrl}" style="font-size: 14px; font-weight: 800; color: #0f172a; text-decoration: none;">${title}</a>
+                                    <a href="${itemUrl}" style="font-size: 14px; font-weight: 800; color: ${brandColor}; text-decoration: none;">${title}</a>
                                 </div>
                                 <div style="font-size: 12px; color: #64748b; line-height: 1.35;">
                                     ${loc} &middot; ${dateStr} &middot; ${eventType}
@@ -88,7 +88,7 @@ module.exports = function getRadiusEventEmailHtml({ userName, matches, profileId
 
             <!-- Bottom Market CTA -->
             <div style="text-align: center;">
-                <a href="${marketUrl}" style="display: block; background: #0f172a; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: Arial, sans-serif;">
+                <a href="${marketUrl}" style="display: block; background: ${brandColor}; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: Arial, sans-serif;">
                     Zum Gig-Markt
                 </a>
             </div>

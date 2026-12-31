@@ -54,30 +54,24 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
 
         return `
             <tr>
-                <td style="padding: 14px 16px; border-bottom: ${borderBottom}; vertical-align: middle;">
+                <td style="padding: 10px 14px; border-bottom: ${borderBottom}; vertical-align: middle;">
                     <table role="presentation" style="width: 100%; border-collapse: collapse;">
                         <tr>
                             <!-- Thumbnail -->
-                            <td style="width: 56px; vertical-align: middle; padding-right: 12px;">
+                            <td style="width: 50px; vertical-align: middle; padding-right: 11px;">
                                 <a href="${itemUrl}" style="text-decoration: none; display: block;">
-                                    <img src="${photoUrl}" alt="${title}" width="48" height="48" style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover; display: block; border: 1px solid #e2e8f0; background-color: #0f172a;">
+                                    <img src="${photoUrl}" alt="${title}" width="42" height="42" style="width: 42px; height: 42px; border-radius: 9px; object-fit: cover; display: block; border: 1px solid #e2e8f0; background-color: #0f172a;">
                                 </a>
                             </td>
-                            <!-- Title, Score & 1-line basic meta -->
-                            <td style="vertical-align: middle; padding-right: 10px; font-family: Arial, sans-serif;">
-                                <div style="margin: 0 0 4px 0; line-height: 1.3;">
-                                    <a href="${itemUrl}" style="font-size: 14.5px; font-weight: 800; color: #0f172a; text-decoration: none;">${title}</a>
+                            <!-- Full-width clickable title, Score & 1-line basic meta -->
+                            <td style="vertical-align: middle; font-family: Arial, sans-serif;">
+                                <div style="margin: 0 0 3px 0; line-height: 1.25;">
+                                    <a href="${itemUrl}" style="font-size: 14px; font-weight: 800; color: ${themeColor}; text-decoration: none;">${title}</a>
                                     ${m.matchScore !== undefined && m.matchScore !== null ? `<span style="display: inline-block; margin-left: 6px; background: #dcfce7; color: #15803d; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: middle; white-space: nowrap;">${m.matchScore}%</span>` : ''}
                                 </div>
-                                <div style="font-size: 12px; color: #64748b; line-height: 1.4;">
+                                <div style="font-size: 12px; color: #64748b; line-height: 1.35;">
                                     ${metaLine}
                                 </div>
-                            </td>
-                            <!-- Compact CTA -->
-                            <td style="width: 96px; text-align: right; vertical-align: middle;">
-                                <a href="${itemUrl}" style="display: inline-block; background: ${themeColor}; color: #ffffff; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; text-decoration: none; white-space: nowrap; font-family: Arial, sans-serif;">
-                                    Ansehen &rarr;
-                                </a>
                             </td>
                         </tr>
                     </table>
@@ -123,7 +117,7 @@ module.exports = function getTopMatchEmailHtml({ userName, role, profileName, ma
 
             <!-- Bottom Market CTA -->
             <div style="text-align: center;">
-                <a href="${marketUrl}" style="display: block; background: #0f172a; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: Arial, sans-serif;">
+                <a href="${marketUrl}" style="display: block; background: ${themeColor}; color: #ffffff; padding: 12px 20px; text-decoration: none; border-radius: 10px; font-weight: 700; font-size: 14px; font-family: Arial, sans-serif;">
                     ${marketLabel}
                 </a>
             </div>
