@@ -63,6 +63,104 @@ window.registrationMedia = window.registrationMedia || {
     }
 };
 
+window.attachMediaReorderHandlers = function(container, list, onReorder) {
+    if (!container || !Array.isArray(list) || list.length < 2) return;
+    const items = container.querySelectorAll('.media-reorder-item[data-reorder-idx]');
+    items.forEach(item => {
+        item.addEventListener('pointerdown', (e) => {
+            if (e.button && e.button !== 0) return;
+            if (e.target && e.target.closest('button')) return;
+
+            const sourceIdx = parseInt(item.getAttribute('data-reorder-idx'), 10);
+            if (isNaN(sourceIdx) || sourceIdx < 0 || sourceIdx >= list.length) return;
+
+            const rect = item.getBoundingClientRect();
+            const startX = e.clientX;
+            const startY = e.clientY;
+            const offsetX = e.clientX - rect.left;
+            const offsetY = e.clientY - rect.top;
+
+            let dragging = false;
+            let ghost = null;
+            let targetIdx = sourceIdx;
+            let lastOverEl = null;
+
+            const cleanup = () => {
+                window.removeEventListener('pointermove', onMove, { passive: false });
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+                if (ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost);
+                ghost = null;
+                item.classList.remove('is-dragging');
+                if (lastOverEl) lastOverEl.classList.remove('is-drag-over');
+                lastOverEl = null;
+            };
+
+            const onMove = (ev) => {
+                const dx = ev.clientX - startX;
+                const dy = ev.clientY - startY;
+                if (!dragging) {
+                    if (Math.hypot(dx, dy) < 6) return;
+                    dragging = true;
+                    ghost = item.cloneNode(true);
+                    ghost.classList.remove('is-dragging', 'is-drag-over');
+                    ghost.classList.add('media-reorder-ghost');
+                    ghost.style.width = rect.width + 'px';
+                    ghost.style.height = rect.height + 'px';
+                    ghost.style.left = (ev.clientX - offsetX) + 'px';
+                    ghost.style.top = (ev.clientY - offsetY) + 'px';
+                    document.body.appendChild(ghost);
+                    item.classList.add('is-dragging');
+                }
+                if (ev.cancelable) ev.preventDefault();
+                if (ghost) {
+                    ghost.style.left = (ev.clientX - offsetX) + 'px';
+                    ghost.style.top = (ev.clientY - offsetY) + 'px';
+                }
+
+                const els = document.elementsFromPoint(ev.clientX, ev.clientY);
+                let foundEl = null;
+                for (const el of els) {
+                    if (ghost && (el === ghost || ghost.contains(el))) continue;
+                    const cand = el.closest ? el.closest('.media-reorder-item[data-reorder-idx]') : null;
+                    if (cand && container.contains(cand)) {
+                        foundEl = cand;
+                        break;
+                    }
+                }
+
+                if (lastOverEl && lastOverEl !== foundEl) {
+                    lastOverEl.classList.remove('is-drag-over');
+                }
+                if (foundEl && foundEl !== item) {
+                    foundEl.classList.add('is-drag-over');
+                    lastOverEl = foundEl;
+                    const parsed = parseInt(foundEl.getAttribute('data-reorder-idx'), 10);
+                    if (!isNaN(parsed)) targetIdx = parsed;
+                } else {
+                    lastOverEl = null;
+                    if (foundEl === item) targetIdx = sourceIdx;
+                }
+            };
+
+            const onUp = () => {
+                const didDrag = dragging;
+                const finalTarget = targetIdx;
+                cleanup();
+                if (didDrag && finalTarget !== -1 && finalTarget !== sourceIdx && sourceIdx < list.length && finalTarget < list.length) {
+                    const [moved] = list.splice(sourceIdx, 1);
+                    list.splice(finalTarget, 0, moved);
+                    if (typeof onReorder === 'function') onReorder();
+                }
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: false });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+        });
+    });
+};
+
 window.updateRegMediaPreview = function(role) {
     const photosContainer = document.getElementById(`reg-${role}-photos-preview`);
     const videosContainer = document.getElementById(`reg-${role}-videos-preview`);
@@ -71,6 +169,8 @@ window.updateRegMediaPreview = function(role) {
     const photos = (window.registrationMedia && window.registrationMedia[role]) ? window.registrationMedia[role].photos : [];
     const videos = (window.registrationMedia && window.registrationMedia[role]) ? window.registrationMedia[role].videos : [];
     const audios = (window.registrationMedia && window.registrationMedia[role]) ? (window.registrationMedia[role].audios || []) : [];
+
+    const reorderHintHtml = `<div class="media-reorder-hint"><i class="fa-solid fa-up-down-left-right" style="font-size:0.65rem;"></i> Halten &amp; ziehen zum Sortieren</div>`;
 
     if (photosContainer) {
         photosContainer.innerHTML = photos.length === 0 
@@ -84,13 +184,15 @@ window.updateRegMediaPreview = function(role) {
                     `;
                 }
                 return `
-                    <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
-                        <img src="${p}" style="width:100%; height:100%; object-fit:cover;">
+                    <div class="media-reorder-item" data-reorder-idx="${idx}" title="${photos.length > 1 ? 'Halten & ziehen zum Sortieren' : ''}" style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1);">
+                        <img src="${p}" draggable="false" style="width:100%; height:100%; object-fit:cover; pointer-events:none;">
+                        ${photos.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
                         <button type="button" onclick="window.cropRegPhoto('${role}', ${idx})" title="Foto-Ausschnitt anpassen" style="position: absolute; top: 2px; left: 2px; background: ${role === 'organizer' ? 'rgba(37, 99, 235, 0.92)' : 'rgba(124, 58, 237, 0.9)'}; border: none; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.6rem; z-index: 2;"><i class="fa-solid fa-crop-simple"></i></button>
-                        <button type="button" onclick="window.deleteRegMedia('${role}', 'photo', ${idx})" title="Foto entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.6rem;"><i class="fa-solid fa-times"></i></button>
+                        <button type="button" onclick="window.deleteRegMedia('${role}', 'photo', ${idx})" title="Foto entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.6rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                     </div>
                 `;
-            }).join('');
+            }).join('') + (photos.length > 1 ? reorderHintHtml : '');
+        window.attachMediaReorderHandlers(photosContainer, photos, () => window.updateRegMediaPreview(role));
     }
 
     if (videosContainer) {
@@ -110,12 +212,14 @@ window.updateRegMediaPreview = function(role) {
                     `;
                 }
                 return `
-                    <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;" title="${v.title}">
-                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.2rem;"></i>
-                        <button type="button" onclick="window.deleteRegMedia('${role}', 'video', ${idx})" title="Video entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.55rem;"><i class="fa-solid fa-times"></i></button>
+                    <div class="media-reorder-item" data-reorder-idx="${idx}" style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;" title="${v.title || 'Video'}${videos.length > 1 ? ' – Halten & ziehen zum Sortieren' : ''}">
+                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.2rem; pointer-events:none;"></i>
+                        ${videos.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
+                        <button type="button" onclick="window.deleteRegMedia('${role}', 'video', ${idx})" title="Video entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.55rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                     </div>
                 `;
-            }).join('');
+            }).join('') + (videos.length > 1 ? reorderHintHtml : '');
+        window.attachMediaReorderHandlers(videosContainer, videos, () => window.updateRegMediaPreview(role));
     }
 
     if (audiosContainer) {
@@ -135,12 +239,14 @@ window.updateRegMediaPreview = function(role) {
                     `;
                 }
                 return `
-                    <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #1e1b4b; display:flex; align-items:center; justify-content:center;" title="${a.title || 'Audio'}">
-                        <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.2rem;"></i>
-                        <button type="button" onclick="window.deleteRegMedia('${role}', 'audio', ${idx})" title="Audio entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.55rem;"><i class="fa-solid fa-times"></i></button>
+                    <div class="media-reorder-item" data-reorder-idx="${idx}" style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #1e1b4b; display:flex; align-items:center; justify-content:center;" title="${a.title || 'Audio'}${audios.length > 1 ? ' – Halten & ziehen zum Sortieren' : ''}">
+                        <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.2rem; pointer-events:none;"></i>
+                        ${audios.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
+                        <button type="button" onclick="window.deleteRegMedia('${role}', 'audio', ${idx})" title="Audio entfernen" style="position: absolute; top: 2px; right: 2px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 17px; height: 17px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.55rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                     </div>
                 `;
-            }).join('');
+            }).join('') + (audios.length > 1 ? reorderHintHtml : '');
+        window.attachMediaReorderHandlers(audiosContainer, audios, () => window.updateRegMediaPreview(role));
     }
     if (typeof window.__regWizardSyncMediaNextLabel === 'function') {
         window.__regWizardSyncMediaNextLabel();
@@ -18837,49 +18943,67 @@ function showMusicianModal(musicianObj = null, isDuplication = false) {
         const audiosContainer = document.getElementById('modal-audios-preview');
         if (!photosContainer || !videosContainer) return;
 
+        const reorderHintHtml = `<div class="media-reorder-hint"><i class="fa-solid fa-up-down-left-right" style="font-size:0.65rem;"></i> Halten &amp; ziehen zum Sortieren</div>`;
+
         photosContainer.innerHTML = localMedia.photos.length === 0
             ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Bilder hinzugefügt</span>`
-            : localMedia.photos.map((p, idx) => `
-                <div style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;">
-                    ${(typeof p === 'string' && p.startsWith('loading')) ? `
+            : localMedia.photos.map((p, idx) => {
+                const isLoading = typeof p === 'string' && p.startsWith('loading');
+                return `
+                <div ${isLoading ? '' : `class="media-reorder-item" data-reorder-idx="${idx}" title="${localMedia.photos.length > 1 ? 'Halten & ziehen zum Sortieren' : ''}"`} style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;">
+                    ${isLoading ? `
                         <i class="fa-solid fa-spinner fa-spin" style="color: #a855f7; font-size: 1.1rem;"></i>
                     ` : `
-                        <img src="${p}" style="width:100%; height:100%; object-fit:cover;">
+                        <img src="${p}" draggable="false" style="width:100%; height:100%; object-fit:cover; pointer-events:none;">
+                        ${localMedia.photos.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
                         <button type="button" class="btn-crop-modal-photo" data-idx="${idx}" title="Foto-Ausschnitt anpassen" style="position: absolute; top: 1px; left: 1px; background: rgba(124, 58, 237, 0.9); border: none; color: #fff; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.55rem; z-index: 2;"><i class="fa-solid fa-crop-simple"></i></button>
                     `}
-                    <button type="button" class="btn-delete-modal-photo" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
+                    <button type="button" class="btn-delete-modal-photo" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                 </div>
-            `).join('');
+            `;
+            }).join('') + (localMedia.photos.length > 1 ? reorderHintHtml : '');
 
         videosContainer.innerHTML = localMedia.videos.length === 0
             ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Videos hinzugefügt</span>`
-            : localMedia.videos.map((v, idx) => `
-                <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;" title="${v.title || (typeof v === 'string' ? v : 'Video')}">
-                    ${v.url === 'loading' ? `
+            : localMedia.videos.map((v, idx) => {
+                const isLoading = v && v.url === 'loading';
+                return `
+                <div ${isLoading ? '' : `class="media-reorder-item" data-reorder-idx="${idx}"`} style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #0f172a; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;" title="${v.title || (typeof v === 'string' ? v : 'Video')}${!isLoading && localMedia.videos.length > 1 ? ' – Halten & ziehen zum Sortieren' : ''}">
+                    ${isLoading ? `
                         <i class="fa-solid fa-spinner fa-spin" style="color: #a855f7; font-size: 0.95rem;"></i>
                         <span class="modal-video-progress-pct" data-idx="${idx}" style="font-size: 0.68rem; font-weight: 800; color: #e9d5ff; line-height: 1;">${typeof v.progress === 'number' ? v.progress + '%' : '0%'}</span>
                     ` : `
-                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.15rem;"></i>
+                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.15rem; pointer-events:none;"></i>
+                        ${localMedia.videos.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
                     `}
-                    <button type="button" class="btn-delete-modal-video" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
+                    <button type="button" class="btn-delete-modal-video" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                 </div>
-            `).join('');
+            `;
+            }).join('') + (localMedia.videos.length > 1 ? reorderHintHtml : '');
 
         if (audiosContainer) {
             audiosContainer.innerHTML = localMedia.audios.length === 0
                 ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Audios hinzugefügt</span>`
-                : localMedia.audios.map((a, idx) => `
-                    <div style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #1e1b4b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;" title="${a.title || (typeof a === 'string' ? a : 'Audio')}">
-                        ${a.url === 'loading' ? `
+                : localMedia.audios.map((a, idx) => {
+                    const isLoading = a && a.url === 'loading';
+                    return `
+                    <div ${isLoading ? '' : `class="media-reorder-item" data-reorder-idx="${idx}"`} style="position: relative; width: 64px; height: 64px; border-radius: 8px; overflow: hidden; border: 1px solid rgba(255,255,255,0.12); background: #1e1b4b; display:flex; flex-direction:column; align-items:center; justify-content:center; gap: 2px;" title="${a.title || (typeof a === 'string' ? a : 'Audio')}${!isLoading && localMedia.audios.length > 1 ? ' – Halten & ziehen zum Sortieren' : ''}">
+                        ${isLoading ? `
                             <i class="fa-solid fa-spinner fa-spin" style="color: #06b6d4; font-size: 0.95rem;"></i>
                             <span class="modal-audio-progress-pct" data-idx="${idx}" style="font-size: 0.68rem; font-weight: 800; color: #cffafe; line-height: 1;">${typeof a.progress === 'number' ? a.progress + '%' : '0%'}</span>
                         ` : `
-                            <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.15rem;"></i>
+                            <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.15rem; pointer-events:none;"></i>
+                            ${localMedia.audios.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
                         `}
-                        <button type="button" class="btn-delete-modal-audio" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
+                        <button type="button" class="btn-delete-modal-audio" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                     </div>
-                `).join('');
+                `;
+                }).join('') + (localMedia.audios.length > 1 ? reorderHintHtml : '');
         }
+
+        window.attachMediaReorderHandlers(photosContainer, localMedia.photos, updateLocalMediaPreview);
+        window.attachMediaReorderHandlers(videosContainer, localMedia.videos, updateLocalMediaPreview);
+        if (audiosContainer) window.attachMediaReorderHandlers(audiosContainer, localMedia.audios, updateLocalMediaPreview);
 
         // Bind crop and delete listeners
         photosContainer.querySelectorAll('.btn-crop-modal-photo').forEach(btn => {
@@ -20043,30 +20167,37 @@ function showEventModal(eventObj = null, isDuplication = false) {
         const photosContainer = document.getElementById('event-modal-photos-preview');
         if (!photosContainer) return;
 
+        const reorderHintHtml = `<div class="media-reorder-hint"><i class="fa-solid fa-up-down-left-right" style="font-size:0.65rem;"></i> Halten &amp; ziehen zum Sortieren</div>`;
+
         photosContainer.innerHTML = localMedia.photos.length === 0
             ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Bilder hinzugefügt</span>`
-            : localMedia.photos.map((p, idx) => `
-                <div style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;">
-                    ${(typeof p === 'string' && p.startsWith('loading')) ? `
+            : localMedia.photos.map((p, idx) => {
+                const isLoading = typeof p === 'string' && p.startsWith('loading');
+                return `
+                <div ${isLoading ? '' : `class="media-reorder-item" data-reorder-idx="${idx}" title="${localMedia.photos.length > 1 ? 'Halten & ziehen zum Sortieren' : ''}"`} style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;">
+                    ${isLoading ? `
                         <i class="fa-solid fa-spinner fa-spin" style="color: #2563eb; font-size: 1.1rem;"></i>
                     ` : `
-                        <img src="${p}" style="width:100%; height:100%; object-fit:cover;">
+                        <img src="${p}" draggable="false" style="width:100%; height:100%; object-fit:cover; pointer-events:none;">
+                        ${localMedia.photos.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
                         <button type="button" class="btn-crop-event-modal-photo" data-idx="${idx}" title="Foto-Ausschnitt anpassen" style="position: absolute; top: 1px; left: 1px; background: rgba(37, 99, 235, 0.9); border: none; color: #fff; width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.55rem; z-index: 2;"><i class="fa-solid fa-crop-simple"></i></button>
                     `}
-                    <button type="button" class="btn-delete-event-modal-photo" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
+                    <button type="button" class="btn-delete-event-modal-photo" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                 </div>
-            `).join('');
+            `;
+            }).join('') + (localMedia.photos.length > 1 ? reorderHintHtml : '');
 
         const videosContainer = document.getElementById('event-modal-videos-preview');
         if (videosContainer) {
             videosContainer.innerHTML = localMedia.videos.length === 0
                 ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Videos hinzugefügt</span>`
                 : localMedia.videos.map((v, idx) => `
-                    <div style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;" title="${v.title || (typeof v === 'string' ? v : 'Video')}">
-                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.1rem;"></i>
-                        <button type="button" class="btn-delete-event-modal-video" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
+                    <div class="media-reorder-item" data-reorder-idx="${idx}" style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #000; display:flex; align-items:center; justify-content:center;" title="${v.title || (typeof v === 'string' ? v : 'Video')}${localMedia.videos.length > 1 ? ' – Halten & ziehen zum Sortieren' : ''}">
+                        <i class="fa-solid fa-file-video" style="color: #a855f7; font-size: 1.1rem; pointer-events:none;"></i>
+                        ${localMedia.videos.length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
+                        <button type="button" class="btn-delete-event-modal-video" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                     </div>
-                `).join('');
+                `).join('') + (localMedia.videos.length > 1 ? reorderHintHtml : '');
         }
 
         const audiosContainer = document.getElementById('event-modal-audios-preview');
@@ -20074,12 +20205,17 @@ function showEventModal(eventObj = null, isDuplication = false) {
             audiosContainer.innerHTML = (localMedia.audios || []).length === 0
                 ? `<span style="font-size:0.75rem; color:var(--text-muted); font-style:italic;">Keine Audios hinzugefügt</span>`
                 : localMedia.audios.map((a, idx) => `
-                    <div style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #1e1b4b; display:flex; align-items:center; justify-content:center;" title="${a.title || (typeof a === 'string' ? a : 'Audio')}">
-                        <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.1rem;"></i>
-                        <button type="button" class="btn-delete-event-modal-audio" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem;"><i class="fa-solid fa-times"></i></button>
+                    <div class="media-reorder-item" data-reorder-idx="${idx}" style="position: relative; width: 60px; height: 60px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); background: #1e1b4b; display:flex; align-items:center; justify-content:center;" title="${a.title || (typeof a === 'string' ? a : 'Audio')}${(localMedia.audios || []).length > 1 ? ' – Halten & ziehen zum Sortieren' : ''}">
+                        <i class="fa-solid fa-music" style="color: #06b6d4; font-size: 1.1rem; pointer-events:none;"></i>
+                        ${(localMedia.audios || []).length > 1 ? `<span class="media-reorder-badge">${idx + 1}</span>` : ''}
+                        <button type="button" class="btn-delete-event-modal-audio" data-idx="${idx}" style="position: absolute; top: 1px; right: 1px; background: rgba(239, 68, 68, 0.85); border: none; color: #fff; width: 15px; height: 15px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 0.5rem; z-index: 2;"><i class="fa-solid fa-times"></i></button>
                     </div>
-                `).join('');
+                `).join('') + ((localMedia.audios || []).length > 1 ? reorderHintHtml : '');
         }
+
+        window.attachMediaReorderHandlers(photosContainer, localMedia.photos, updateLocalEventMediaPreview);
+        if (videosContainer) window.attachMediaReorderHandlers(videosContainer, localMedia.videos, updateLocalEventMediaPreview);
+        if (audiosContainer && Array.isArray(localMedia.audios)) window.attachMediaReorderHandlers(audiosContainer, localMedia.audios, updateLocalEventMediaPreview);
 
         // Bind crop and delete listeners
         photosContainer.querySelectorAll('.btn-crop-event-modal-photo').forEach(btn => {

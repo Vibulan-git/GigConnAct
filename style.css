@@ -13655,4 +13655,70 @@ body:not(.landing-page-active) .header-action-pill.theme-organizer:not(.header-p
     }
 }
 
+/* Media Drag & Drop Reorder (Fotos, Videos, Hörproben) */
+.media-reorder-item {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.media-reorder-item:active {
+    cursor: grabbing;
+}
+
+.media-reorder-item.is-dragging {
+    opacity: 0.28 !important;
+    border: 2px dashed #7c3aed !important;
+    transform: scale(0.95);
+}
+
+.media-reorder-item.is-drag-over {
+    transform: scale(1.07);
+    border: 2px solid #7c3aed !important;
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.28) !important;
+    z-index: 5;
+}
+
+.media-reorder-ghost {
+    position: fixed !important;
+    pointer-events: none !important;
+    z-index: 999999 !important;
+    opacity: 0.92 !important;
+    transform: scale(1.08) !important;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.35), 0 0 0 2px #7c3aed !important;
+    cursor: grabbing !important;
+    margin: 0 !important;
+}
+
+.media-reorder-badge {
+    position: absolute;
+    bottom: 2px;
+    left: 2px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.78);
+    color: #ffffff;
+    font-size: 0.62rem;
+    font-weight: 800;
+    line-height: 16px;
+    text-align: center;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.media-reorder-hint {
+    width: 100%;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+
 
