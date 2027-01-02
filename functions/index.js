@@ -5627,7 +5627,7 @@ exports.createMediationCheckoutSession = functions
             throw new functions.https.HttpsError('invalid-argument', 'Fehlende mediationId.');
         }
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         if (!stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig noch nicht konfiguriert (STRIPE_SECRET_KEY fehlt).');
         }
@@ -5789,7 +5789,7 @@ exports.verifyMediationCheckoutSession = functions
             throw new functions.https.HttpsError('invalid-argument', 'Fehlende mediationId oder sessionId.');
         }
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         if (!stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
         }
@@ -5826,7 +5826,7 @@ exports.stripeMediationWebhook = functions
             return res.status(405).send('Method Not Allowed');
         }
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         const webhookSecret = process.env.STRIPE_WEBHOOK_SECRET;
         if (!stripeKey || !webhookSecret) {
             console.error("Stripe webhook secrets missing.");
@@ -6337,7 +6337,11 @@ async function executeOrganizerEventPasswordlessCore(data, { markEmailVerified =
             // Sicherheitsregel: Nur für neu angelegte Accounts sofortigen Custom-Token für nahtlosen Auto-Login ausgeben
             let customToken = null;
             if (isNewAccount) {
-                customToken = await admin.auth().createCustomToken(uid);
+                try {
+                    customToken = await admin.auth().createCustomToken(uid);
+                } catch (ctErr) {
+                    console.warn('[executeOrganizerEventPasswordlessCore] createCustomToken failed (non-fatal):', ctErr.message);
+                }
             }
 
             return {
@@ -6827,7 +6831,11 @@ async function executeAutoMatchEventRequestCore(data, { markEmailVerified = fals
 
             let customToken = null;
             if (isNewAccount) {
-                customToken = await admin.auth().createCustomToken(uid);
+                try {
+                    customToken = await admin.auth().createCustomToken(uid);
+                } catch (ctErr) {
+                    console.warn('[executeAutoMatchEventRequestCore] createCustomToken failed (non-fatal):', ctErr.message);
+                }
             }
 
             return {
@@ -7431,7 +7439,7 @@ exports.createMusicianAutopilotCheckoutSession = functions
             throw new functions.https.HttpsError('invalid-argument', 'Ungültiges Paket oder fehlendes Musiker-Profil.');
         }
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         if (!stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
         }
@@ -7503,7 +7511,7 @@ exports.verifyMusicianAutopilotCheckoutSession = functions
             throw new functions.https.HttpsError('invalid-argument', 'Fehlende sessionId.');
         }
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         if (!stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
         }
@@ -8079,7 +8087,7 @@ exports.createMusicianAutopilotWithProfile = functions
             throw new functions.https.HttpsError('invalid-argument', 'Bitte gib mindestens deinen Künstlernamen und Standort an.');
         }
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         if (!isFreeAccount && !stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
         }
@@ -8120,7 +8128,7 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
         const bandName = musicianData && musicianData.bandName ? String(musicianData.bandName).trim() : '';
         const locationRaw = musicianData && musicianData.location ? String(musicianData.location).trim() : '';
 
-        const stripeKey = process.env.STRIPE_SECRET_KEY;
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
         if (!isFreeAccount && !stripeKey) {
             throw new functions.https.HttpsError('failed-precondition', 'Stripe ist serverseitig nicht konfiguriert.');
         }
@@ -8302,7 +8310,11 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
 
             let customToken = null;
             if (isNewAccount) {
-                customToken = await admin.auth().createCustomToken(uid);
+                try {
+                    customToken = await admin.auth().createCustomToken(uid);
+                } catch (ctErr) {
+                    console.warn('[executeMusicianAutopilotWithProfileCore] createCustomToken failed (non-fatal):', ctErr.message);
+                }
             }
 
             if (isFreeAccount) {

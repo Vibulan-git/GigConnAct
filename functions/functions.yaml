@@ -761,6 +761,9 @@
       "secretEnvironmentVariables": [
         {
           "key": "STRIPE_SECRET_KEY"
+        },
+        {
+          "key": "RESEND_API_KEY"
         }
       ],
       "callableTrigger": {},
@@ -858,6 +861,27 @@
       "callableTrigger": {},
       "entryPoint": "createAutoMatchEventRequest"
     },
+    "startOrganizerAutoDispatchForEvent": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "callableTrigger": {},
+      "entryPoint": "startOrganizerAutoDispatchForEvent"
+    },
     "dailyOrganizerAutoDispatchCheck": {
       "platform": "gcfv1",
       "availableMemoryMb": null,
@@ -888,6 +912,27 @@
       },
       "labels": {},
       "entryPoint": "dailyOrganizerAutoDispatchCheck"
+    },
+    "reactivateMusicianAutopilot": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "RESEND_API_KEY"
+        }
+      ],
+      "callableTrigger": {},
+      "entryPoint": "reactivateMusicianAutopilot"
     },
     "createMusicianAutopilotCheckoutSession": {
       "platform": "gcfv1",
@@ -1221,6 +1266,96 @@
       ],
       "httpsTrigger": {},
       "entryPoint": "confirmOnboardingHttp"
+    },
+    "getSignedMediaUploadUrl": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": 512,
+      "timeoutSeconds": 30,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "callableTrigger": {},
+      "entryPoint": "getSignedMediaUploadUrl"
+    },
+    "fetchImageAsDataUrl": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": 512,
+      "timeoutSeconds": 30,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "callableTrigger": {},
+      "entryPoint": "fetchImageAsDataUrl"
+    },
+    "checkAccountEmail": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "callableTrigger": {},
+      "entryPoint": "checkAccountEmail"
+    },
+    "dailyDsgvoCleanupCheck": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "scheduleTrigger": {
+        "schedule": "0 3 * * *",
+        "retryConfig": {
+          "retryCount": null,
+          "maxDoublings": null,
+          "maxRetryDuration": null,
+          "maxBackoffDuration": null,
+          "minBackoffDuration": null
+        },
+        "timeZone": "Europe/Berlin"
+      },
+      "labels": {},
+      "entryPoint": "dailyDsgvoCleanupCheck"
+    },
+    "migratePrivateContactsNow": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "callableTrigger": {},
+      "entryPoint": "migratePrivateContactsNow"
     }
   },
   "specVersion": "v1alpha1",

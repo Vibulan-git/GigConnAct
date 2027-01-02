@@ -16357,8 +16357,8 @@ function renderProfilePage(container) {
                             <label style="color: ${themeColor} !important; font-weight: 800 !important; font-size:0.8rem; display:block; margin-bottom:0.3rem;">Telefonnummer</label>
                             <input type="text" id="prof-phone" class="input-field" value="${displayPhone}" required style="margin:0;">
                             <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.4rem;">
-                                <input type="checkbox" id="prof-hidephone" ${u.hidePhone ? 'checked' : ''} style="cursor: pointer; width: auto; margin: 0; scale: 1.3; transform-origin: left center; margin-right: 0.15rem; accent-color: ${isMusician ? '#7c3aed' : '#2563eb'} !important;">
-                                <label for="prof-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
+                                <input type="checkbox" id="prof-hidephone" ${!u.hidePhone ? 'checked' : ''} style="cursor: pointer; width: auto; margin: 0; scale: 1.3; transform-origin: left center; margin-right: 0.15rem; accent-color: ${isMusician ? '#7c3aed' : '#2563eb'} !important;">
+                                <label for="prof-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">${isMusician ? 'Telefonnummer bei Kontaktfreischaltung/Vermittlung an Veranstalter senden' : 'Telefonnummer bei Kontaktfreischaltung/Vermittlung an Musiker senden'}</label>
                             </div>
                         </div>
                     </div>
@@ -16530,7 +16530,7 @@ function renderProfilePage(container) {
             const email = document.getElementById('prof-email').value.trim();
             const phoneEl = document.getElementById('prof-phone');
             const phone = phoneEl.value.trim();
-            const hidePhone = document.getElementById('prof-hidephone').checked;
+            const hidePhone = !document.getElementById('prof-hidephone').checked;
 
             const nameReg = /^[a-zA-ZäöüÄÖÜß\s\-]+$/;
             if (!nameReg.test(fName) || !nameReg.test(lName)) {
@@ -20655,8 +20655,8 @@ window.prefillRegistrationFormFromPending = function(preferredPlan) {
         if (regForm.elements.phone && pending.phone) {
             regForm.elements.phone.value = pending.phone;
         }
-        if (regForm.elements.hidePhone && pending.hidePhone) {
-            regForm.elements.hidePhone.checked = true;
+        if (regForm.elements.hidePhone) {
+            regForm.elements.hidePhone.checked = !pending.hidePhone;
         }
         if (regForm.elements.company && pending.company) {
             regForm.elements.company.value = pending.company;
@@ -21304,8 +21304,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
                             <label>Telefonnummer <span style="font-weight: 500; font-size: 0.78rem; color: var(--text-muted);">(optional)</span></label>
                             <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             <div style="display: flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem;">
-                                <input type="checkbox" name="hidePhone" id="input-reg-hidephone" style="width: auto; margin: 0; cursor: pointer;">
-                                <label for="input-reg-hidephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
+                                <input type="checkbox" name="hidePhone" id="input-reg-hidephone" checked style="width: auto; margin: 0; cursor: pointer;">
+                                <label for="input-reg-hidephone" id="label-reg-sharephone" style="font-size: 0.75rem; font-weight: normal; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Kontaktfreischaltung/Vermittlung an Veranstalter senden</label>
                             </div>
                         </div>
                     </div>
@@ -21650,6 +21650,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
         
         toggleRequired(fieldsMus, true);
         toggleRequired(fieldsOrg, false);
+        const regSharePhoneLblMus = document.getElementById('label-reg-sharephone');
+        if (regSharePhoneLblMus) regSharePhoneLblMus.textContent = 'Telefonnummer bei Kontaktfreischaltung/Vermittlung an Veranstalter senden';
         updateRegSubmitBtnText();
     });
 
@@ -21690,6 +21692,8 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
 
         // Render widgets on active state
         renderOrganizerCalendar();
+        const regSharePhoneLblOrg = document.getElementById('label-reg-sharephone');
+        if (regSharePhoneLblOrg) regSharePhoneLblOrg.textContent = 'Telefonnummer bei Kontaktfreischaltung/Vermittlung an Musiker senden';
         updateRegSubmitBtnText();
     });
 
@@ -22350,7 +22354,7 @@ function renderAuthModal(wrapper, onSuccessCallback, defaultRole) {
             company: compValue,
             organizerType: selectedRole === 'organizer' ? registerForm.elements.organizerType.value : '',
             phone: cleanPhone,
-            hidePhone: registerForm.querySelector('input[name="hidePhone"]').checked,
+            hidePhone: !registerForm.querySelector('input[name="hidePhone"]').checked,
             email: email,
             password: ""
         };
@@ -27548,8 +27552,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                             <label>Telefonnummer <span style="font-weight: 500; font-size: 0.78rem; color: var(--text-muted);">(optional)</span></label>
                             <input type="text" name="phone" id="input-reg-phone" class="input-field" maxlength="20" placeholder="z. B. 0176 12345678">
                             <div style="display: flex; align-items: center; gap: 0.45rem; margin-top: 0.45rem;">
-                                <input type="checkbox" name="hidePhone" id="chk-agency-hide-phone" style="width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #2563eb;">
-                                <label for="chk-agency-hide-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer verbergen</label>
+                                <input type="checkbox" name="hidePhone" id="chk-agency-hide-phone" checked style="width: 16px; height: 16px; margin: 0; cursor: pointer; accent-color: #2563eb;">
+                                <label for="chk-agency-hide-phone" style="font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; margin: 0;">Telefonnummer bei Kontaktfreischaltung/Vermittlung an Musiker senden</label>
                             </div>
                         </div>
                     </div>
@@ -28282,7 +28286,8 @@ window.showAgencyBookingForm = function(musicianId, bandName) {
                     organizerContact: {
                         name: fullNameVal,
                         email: emailVal,
-                        phone: form.elements.phone ? form.elements.phone.value.trim() : ''
+                        phone: form.querySelector('#chk-agency-hide-phone')?.checked === false ? '' : (form.elements.phone ? form.elements.phone.value.trim() : ''),
+                        hidePhone: form.querySelector('#chk-agency-hide-phone')?.checked === false
                     },
                     targetOfferCount: selectedTargetCount,
                     baseUrl: window.location.origin
@@ -32840,19 +32845,19 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                         pill: 'Willkommen',
                                         icon: 'fa-solid fa-handshake',
                                         title: 'Willkommen beim Kontaktvermittlungsservice',
-                                        desc: 'Wir übernehmen die Suche und vermitteln dir passende Veranstalter-Kontakte.'
+                                        desc: 'Fülle einfach ein kurzes Formular aus, wähle eines von <strong>3 Paketen</strong> (3, 6 oder 12 Monate) – und wir vermitteln dir passende Veranstalter-Kontakte. <strong>Inkl. Geld-zurück-Garantie.</strong>'
                                     },
                                     {
                                         pill: 'Schritt 1 von 3',
                                         icon: 'fa-solid fa-pen-to-square',
-                                        title: 'Profilangaben',
-                                        desc: 'Kurz deine Musiker-Informationen, Genres, Region &amp; Medien angeben – dauert nur 2 Minuten.'
+                                        title: 'Kurzformular',
+                                        desc: 'Beantworte kurz ein paar Fragen zu deiner Musik, Region &amp; Gage (ca. 2 Min.) – daraus erstellen wir automatisch dein Musiker-Profil.'
                                     },
                                     {
                                         pill: 'Schritt 2 von 3',
                                         icon: 'fa-solid fa-paper-plane',
-                                        title: 'Vermittlungsanfragen',
-                                        desc: 'Wir erstellen dein kostenloses Musiker-Profil im Hintergrund und schicken unmittelbar Vermittlungsanfragen an die bestpassendsten Veranstalter – du musst dich nicht einloggen und nicht selbst aktiv werden.'
+                                        title: 'Paketwahl &amp; Anfragen',
+                                        desc: 'Du wählst eines von 3 Laufzeit-Paketen (S, M oder L). Danach senden wir dein Profil automatisch an die bestpassendsten Veranstalter – du musst dich nicht einloggen und nicht selbst aktiv werden.'
                                     },
                                     {
                                         pill: 'Schritt 3 von 3',
@@ -32977,13 +32982,13 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                         <div class="form-group">
                             <div class="slider-value-display">
                                 <label>Gage</label>
-                                <span id="val-mus-inq-gage">200 - 1.500 €</span>
+                                <span id="val-mus-inq-gage">0 - 5.000+ €</span>
                             </div>
                             <div class="dual-range-slider" id="slider-mus-inq-gage-container" style="--market-primary: #7c3aed; --market-primary-rgb: 124, 58, 237;">
                                 <div class="dual-range-track"></div>
                                 <div class="dual-range-active-track" id="track-mus-inq-gage"></div>
-                                <input type="range" id="input-mus-inq-gage-min" name="minBudget" min="0" max="5000" step="100" value="200">
-                                <input type="range" id="input-mus-inq-gage-max" name="maxBudget" min="0" max="5000" step="100" value="1500">
+                                <input type="range" id="input-mus-inq-gage-min" name="minBudget" min="0" max="5000" step="100" value="0">
+                                <input type="range" id="input-mus-inq-gage-max" name="maxBudget" min="0" max="5000" step="100" value="5000">
                             </div>
                         </div>
                     </div>
@@ -33079,9 +33084,9 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                             </div>
                         </div>
                         <div style="display: flex; align-items: center; gap: 0.55rem; margin-top: 0.35rem;">
-                            <input type="checkbox" id="chk-mus-inq-hide-phone" name="hidePhone" style="width: 17px; height: 17px; cursor: pointer; accent-color: #7c3aed;">
+                            <input type="checkbox" id="chk-mus-inq-hide-phone" name="hidePhone" checked style="width: 17px; height: 17px; cursor: pointer; accent-color: #7c3aed;">
                             <label for="chk-mus-inq-hide-phone" style="font-size: 0.8rem; color: var(--text-muted); cursor: pointer; margin: 0;">
-                                Telefonnummer ausblenden (nur per E-Mail &amp; Chat erreichbar)
+                                Telefonnummer bei Kontaktfreischaltung/Vermittlung an Veranstalter senden
                             </label>
                         </div>
                         <div style="display: flex; align-items: flex-start; gap: 0.6rem; margin-top: 1rem;">
@@ -33095,8 +33100,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                     ${isAutopilotMode ? `
                     <!-- Letzter Schritt im Kontaktvermittlungsservice: Breite Preiskarten mit ausklappbaren Paket-Infos & Garantie -->
                     <div class="reg-wizard-step" data-step-key="autopilot-plan">
-                        <h4 class="reg-wizard-question-title" style="margin-bottom: 0.25rem;">Paket wählen</h4>
-                        <p style="margin: 0 0 0.75rem; font-size: 0.82rem; color: var(--text-muted); text-align: center;">Kontakte zu Veranstaltern garantiert</p>
+                        <h4 class="reg-wizard-question-title" style="margin-bottom: 0.65rem;">Paket wählen</h4>
                         <div class="wiz-ap-grid" style="gap: 0.45rem; margin-bottom: 0.7rem;">
                             ${autopilotPlans.map(p => `
                                 <div class="wiz-ap-plan-card is-compact ${p.id === selectedAutopilotPlanId ? 'is-selected' : ''}" data-plan-id="${p.id}" role="button" tabindex="0">
@@ -33130,10 +33134,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                 </div>
                             `).join('')}
                         </div>
-                        <div style="text-align: center; font-size: 0.76rem; margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                        <div style="text-align: center; font-size: 0.76rem; margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                             <i class="fa-solid fa-shield-halved" style="color: #16a34a;"></i>
                             <strong style="color: #15803d;">Inkl. Geld-zurück-Garantie</strong>
                         </div>
+                        <p style="margin: 0 0 0.55rem; font-size: 0.76rem; color: var(--text-muted); text-align: center;">Kontakte zu Veranstaltern garantiert</p>
                     </div>
                     ` : ''}
 
@@ -33323,11 +33328,11 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         } catch (_) {}
     }
 
-    const hidePhoneChk = form.querySelector('#chk-mus-inq-hide-phone');
-    if (hidePhoneChk && form.elements.phone) {
-        hidePhoneChk.addEventListener('change', () => {
-            form.elements.phone.disabled = hidePhoneChk.checked;
-            if (hidePhoneChk.checked) {
+    const sharePhoneChk = form.querySelector('#chk-mus-inq-hide-phone');
+    if (sharePhoneChk && form.elements.phone) {
+        sharePhoneChk.addEventListener('change', () => {
+            form.elements.phone.disabled = !sharePhoneChk.checked;
+            if (!sharePhoneChk.checked) {
                 form.elements.phone.style.opacity = '0.5';
             } else {
                 form.elements.phone.style.opacity = '1';
@@ -33338,7 +33343,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
     function collectMusicianData() {
         const fullName = form.elements.fullName.value.trim();
         const email = form.elements.email.value.trim();
-        const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
+        const hidePhone = !Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
         const phone = form.elements.phone.value.trim();
         const minB = Math.min(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
         const maxB = Math.max(parseInt(minSlider.value, 10) || 0, parseInt(maxSlider.value, 10) || 0);
@@ -33547,7 +33552,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
         if (key === 'contact' && isAutopilotMode) {
             const fullName = form.elements.fullName.value.trim();
             const email = form.elements.email.value.trim();
-            const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
+            const hidePhone = !Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
             const phone = hidePhone ? '' : form.elements.phone.value.trim();
             const cleanPhone = phone.replace(/\D/g, '');
             const consent = form.querySelector('#chk-mus-inq-consent')?.checked;
@@ -33580,7 +33585,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
 
         const fullName = form.elements.fullName.value.trim();
         const email = form.elements.email.value.trim();
-        const hidePhone = Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
+        const hidePhone = !Boolean(form.querySelector('#chk-mus-inq-hide-phone')?.checked);
         const phone = hidePhone ? '' : form.elements.phone.value.trim();
         const cleanPhone = phone.replace(/\D/g, '');
         const consent = form.querySelector('#chk-mus-inq-consent')?.checked;
@@ -33599,7 +33604,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
             const musicianData = collectMusicianData();
 
             if (isAutopilotMode) {
-                btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Weiter zu Stripe...';
+                btnSubmit.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Wird vorbereitet...';
                 const createApFn = firebase.app().functions('europe-west3').httpsCallable('createMusicianAutopilotWithProfile');
                 const apRes = await createApFn({
                     musicianData: musicianData,
@@ -35835,9 +35840,6 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                         <span style="display: inline-block; padding: 0.16rem 0.6rem; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: rgba(148, 163, 184, 0.16); color: #64748b; border: 1px solid rgba(148, 163, 184, 0.35);">Status: Inaktiv</span>
                     </div>
                     `}
-                    <p style="margin: 0; font-size: 0.82rem; color: var(--text-muted); line-height: 1.35;">
-                        Kontakte zu Veranstaltern garantiert
-                    </p>
                 </div>
 
                 ${directPackages ? '' : `
@@ -35919,10 +35921,11 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
                     `).join('')}
                 </div>
 
-                <div style="text-align: center; font-size: 0.76rem; margin-bottom: 0.75rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
+                <div style="text-align: center; font-size: 0.76rem; margin-bottom: 0.2rem; display: flex; align-items: center; justify-content: center; gap: 0.35rem;">
                     <i class="fa-solid fa-shield-halved" style="color: #16a34a;"></i>
                     <strong style="color: #15803d;">Inkl. Geld-zurück-Garantie</strong>
                 </div>
+                <p style="margin: 0 0 0.75rem; font-size: 0.76rem; color: var(--text-muted); text-align: center;">Kontakte zu Veranstaltern garantiert</p>
 
                 ${!u ? `
                     <button type="button" id="btn-autopilot-login-first" class="btn btn-primary" style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%) !important; border: none !important; padding: 0.85rem 1.1rem; border-radius: 12px; font-weight: 800; font-size: 0.94rem; cursor: pointer;">
@@ -36014,7 +36017,7 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
             const btn = ev.currentTarget;
             const origHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Weiter zu Stripe...`;
+            btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> Wird vorbereitet...`;
             try {
                 const fn = firebase.app().functions('europe-west3').httpsCallable('createMusicianAutopilotCheckoutSession');
                 const res = await fn({
