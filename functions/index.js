@@ -47,7 +47,8 @@ function htmlToReadableChatText(subject, html) {
         .replace(/<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href, label) => {
             const cleanLbl = String(label || '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
             if (!href || href.startsWith('mailto:') || href.startsWith('tel:')) return cleanLbl || href;
-            return cleanLbl ? `${cleanLbl} (${href})` : href;
+            if (!cleanLbl) return '';
+            return `${cleanLbl} (${href})`;
         })
         .replace(/<[^>]+>/g, '')
         .replace(/&nbsp;/gi, ' ')
@@ -58,7 +59,13 @@ function htmlToReadableChatText(subject, html) {
         .replace(/&#039;/gi, "'")
         .replace(/&euro;/gi, '€')
         .replace(/&copy;/gi, '©')
-        .replace(/&bull;/gi, '•');
+        .replace(/&bull;/gi, '•')
+        .replace(/&middot;/gi, '·')
+        .replace(/&ndash;/gi, '–')
+        .replace(/&mdash;/gi, '—')
+        .replace(/&hellip;/gi, '…')
+        .replace(/&rarr;/gi, '→')
+        .replace(/&rsaquo;/gi, '›');
 
     const lines = raw
         .split('\n')
@@ -66,6 +73,7 @@ function htmlToReadableChatText(subject, html) {
         .filter(line => {
             const lower = line.toLowerCase();
             if (lower.startsWith('© 202') || lower.includes('alle rechte vorbehalten')) return false;
+            if (/^gigconnact\s*[·•–-]\s*deine kontakte für live-musik und events$/i.test(line)) return false;
             return true;
         });
 

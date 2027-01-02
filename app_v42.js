@@ -26439,26 +26439,59 @@ function renderPostbox(container) {
                                              if (isOfficialMsg) {
                                                  const officialLinkColor = isMusician ? '#6d28d9' : '#2563eb';
                                                  const officialBorderColor = isMusician ? '#7c3aed' : '#2563eb';
-                                                 const rawLines = String(m.text || '').split('\n');
+                                                 const decodeEntities = (s) => String(s || '')
+                                                     .replace(/&middot;/gi, '·')
+                                                     .replace(/&bull;/gi, '•')
+                                                     .replace(/&ndash;/gi, '–')
+                                                     .replace(/&mdash;/gi, '—')
+                                                     .replace(/&hellip;/gi, '…')
+                                                     .replace(/&rarr;/gi, '→')
+                                                     .replace(/&nbsp;/gi, ' ')
+                                                     .replace(/&amp;/gi, '&');
+                                                 const stripForCompare = (s) => decodeEntities(s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                                                 const rawLines = decodeEntities(m.text || '').replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n');
                                                  const cleanedLines = [];
+                                                 let prevBlank = false;
                                                  for (let i = 0; i < rawLines.length; i++) {
-                                                     const trimmed = rawLines[i].trim();
+                                                     const trimmed = rawLines[i].replace(/[ \t]+/g, ' ').trim();
+                                                     if (!trimmed) {
+                                                         if (!prevBlank && cleanedLines.length > 0) {
+                                                             cleanedLines.push('');
+                                                             prevBlank = true;
+                                                         }
+                                                         continue;
+                                                     }
+                                                     const lower = trimmed.toLowerCase();
                                                      if (/^mit 1 klick abbestellen/i.test(trimmed)) break;
                                                      if (/^alle optionalen mails abbestellen/i.test(trimmed)) break;
                                                      if (/^e-mail-einstellungen verwalten/i.test(trimmed)) break;
                                                      if (/^du möchtest diese art von e-mails nicht mehr erhalten/i.test(trimmed)) break;
-                                                     if (/^gigconnact\s*[–-]\s*dein musik/i.test(trimmed)) continue;
+                                                     if (/^gigconnact\s*[·•–-]\s*dein/i.test(trimmed)) continue;
                                                      if (/^deine kontakte für live-musik und events$/i.test(trimmed)) continue;
-                                                     if (/^gigconnact$/i.test(trimmed)) continue;
+                                                     if (lower.startsWith('© 202') || lower.includes('alle rechte vorbehalten')) continue;
+                                                     if (['gigconnact', 'impressum', 'datenschutz', 'agb'].includes(lower)) continue;
+                                                     if (/^impressum\s*[·•|]\s*datenschutz/i.test(trimmed)) continue;
                                                      cleanedLines.push(trimmed);
+                                                     prevBlank = false;
                                                  }
                                                  while (cleanedLines.length > 0 && cleanedLines[cleanedLines.length - 1] === '') {
                                                      cleanedLines.pop();
                                                  }
 
-                                                 let titleText = String(m.subject || '').trim();
-                                                 let bodyLines = cleanedLines;
-                                                 if (titleText && bodyLines.length > 0 && bodyLines[0].toLowerCase() === titleText.toLowerCase()) {
+                                                 // Drop redundant bare URL lines (e.g. from linked thumbnail images) when next line already has that URL
+                                                 const dedupedLines = [];
+                                                 for (let i = 0; i < cleanedLines.length; i++) {
+                                                     const cur = cleanedLines[i];
+                                                     if (/^https?:\/\/[^\s]+$/i.test(cur)) {
+                                                         const nextNonEmpty = cleanedLines.slice(i + 1).find(l => l !== '');
+                                                         if (nextNonEmpty && nextNonEmpty.includes(cur)) continue;
+                                                     }
+                                                     dedupedLines.push(cur);
+                                                 }
+
+                                                 let titleText = decodeEntities(m.subject || '').trim();
+                                                 let bodyLines = dedupedLines;
+                                                 if (titleText && bodyLines.length > 0 && stripForCompare(bodyLines[0]) === stripForCompare(titleText)) {
                                                      bodyLines = bodyLines.slice(1);
                                                      while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
                                                  } else if (!titleText && bodyLines.length > 1) {
@@ -26466,8 +26499,16 @@ function renderPostbox(container) {
                                                      bodyLines = bodyLines.slice(1);
                                                      while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
                                                  }
+                                                 if (titleText && bodyLines.length > 0 && stripForCompare(bodyLines[0]) === stripForCompare(titleText)) {
+                                                     bodyLines = bodyLines.slice(1);
+                                                     while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
+                                                 }
 
                                                  const formatOfficialLineMobile = (line) => {
+                                                     const ctaMatch = line.match(/^(Zum Gig-Markt|Zum Act-Markt|Direkt zum Chat|Jetzt antworten|Jetzt ansehen|Zur Anfrage|Zum Match|Kontaktdaten freischalten|Profil ansehen|Zum Kontaktvermittlungsservice|Zu meinen Anfragen & Matches)\s*\((https?:\/\/[^\s)]+)\)$/i);
+                                                     if (ctaMatch) {
+                                                         return `<a href="${escapeHtml(ctaMatch[2])}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.35rem; margin-top: 0.35rem; padding: 0.38rem 0.8rem; border-radius: 8px; background: ${officialBorderColor}; color: #ffffff; font-weight: 700; font-size: 0.75rem; text-decoration: none;">${escapeHtml(ctaMatch[1].trim())}</a>`;
+                                                     }
                                                      const safe = escapeHtml(line);
                                                      let out = safe.replace(
                                                          /(AGB\s*(?:&amp;|&)\s*Teilnahmebedingungen|Status des Kontaktvermittlungsservices|Zum Kontaktvermittlungsservice|Direkt zum Chat|Zum Gig-Markt|Zum Act-Markt|Jetzt antworten|Jetzt ansehen|Zur Anfrage|Zum Match|Kontaktdaten freischalten|Profil ansehen|AGB|Datenschutz|Impressum)\s*\((https?:\/\/[^\s)]+)\)/gi,
@@ -26714,7 +26755,19 @@ function renderPostbox(container) {
                                     const timeStr = m.timestamp ? new Date(m.timestamp).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
 
                                     if (isOfficialMsg) {
-                                        const rawLines = String(m.text || '')
+                                        const officialLinkColor = isMusician ? '#6d28d9' : '#2563eb';
+                                        const officialBorderColor = isMusician ? '#7c3aed' : '#2563eb';
+                                        const decodeEntities = (s) => String(s || '')
+                                            .replace(/&middot;/gi, '·')
+                                            .replace(/&bull;/gi, '•')
+                                            .replace(/&ndash;/gi, '–')
+                                            .replace(/&mdash;/gi, '—')
+                                            .replace(/&hellip;/gi, '…')
+                                            .replace(/&rarr;/gi, '→')
+                                            .replace(/&nbsp;/gi, ' ')
+                                            .replace(/&amp;/gi, '&');
+                                        const stripForCompare = (s) => decodeEntities(s).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\uFE0F]/gu, '').replace(/\s+/g, ' ').trim().toLowerCase();
+                                        const rawLines = decodeEntities(m.text || '')
                                             .replace(/\r\n/g, '\n')
                                             .replace(/\r/g, '\n')
                                             .split('\n')
@@ -26732,6 +26785,10 @@ function renderPostbox(container) {
                                                 }
                                                 continue;
                                             }
+                                            if (/^mit 1 klick abbestellen/i.test(line)) break;
+                                            if (/^alle optionalen mails abbestellen/i.test(line)) break;
+                                            if (/^e-mail-einstellungen verwalten/i.test(line)) break;
+                                            if (/^du möchtest diese art von e-mails nicht mehr erhalten/i.test(line)) break;
                                             if (
                                                 lower.startsWith('© 202') ||
                                                 lower.includes('alle rechte vorbehalten') ||
@@ -26739,6 +26796,8 @@ function renderPostbox(container) {
                                                 lower === 'impressum' ||
                                                 lower === 'datenschutz' ||
                                                 lower === 'agb' ||
+                                                /^gigconnact\s*[·•–-]\s*dein/i.test(line) ||
+                                                /^deine kontakte für live-musik und events$/i.test(line) ||
                                                 /^impressum\s*[·•|]\s*datenschutz/i.test(line)
                                             ) {
                                                 continue;
@@ -26750,9 +26809,20 @@ function renderPostbox(container) {
                                             cleanedLines.pop();
                                         }
 
-                                        let titleText = String(m.subject || '').trim();
-                                        let bodyLines = cleanedLines;
-                                        if (titleText && bodyLines.length > 0 && bodyLines[0].toLowerCase() === titleText.toLowerCase()) {
+                                        // Drop redundant bare URL lines (e.g. from linked thumbnail images) when next line already has that URL
+                                        const dedupedLines = [];
+                                        for (let i = 0; i < cleanedLines.length; i++) {
+                                            const cur = cleanedLines[i];
+                                            if (/^https?:\/\/[^\s]+$/i.test(cur)) {
+                                                const nextNonEmpty = cleanedLines.slice(i + 1).find(l => l !== '');
+                                                if (nextNonEmpty && nextNonEmpty.includes(cur)) continue;
+                                            }
+                                            dedupedLines.push(cur);
+                                        }
+
+                                        let titleText = decodeEntities(m.subject || '').trim();
+                                        let bodyLines = dedupedLines;
+                                        if (titleText && bodyLines.length > 0 && stripForCompare(bodyLines[0]) === stripForCompare(titleText)) {
                                             bodyLines = bodyLines.slice(1);
                                             while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
                                         } else if (!titleText && bodyLines.length > 1) {
@@ -26760,10 +26830,18 @@ function renderPostbox(container) {
                                             bodyLines = bodyLines.slice(1);
                                             while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
                                         }
+                                        if (titleText && bodyLines.length > 0 && stripForCompare(bodyLines[0]) === stripForCompare(titleText)) {
+                                            bodyLines = bodyLines.slice(1);
+                                            while (bodyLines.length > 0 && bodyLines[0] === '') bodyLines.shift();
+                                        }
 
                                         const formatOfficialLine = (line) => {
+                                            const ctaMatch = line.match(/^(Zum Gig-Markt|Zum Act-Markt|Direkt zum Chat|Jetzt antworten|Jetzt ansehen|Zur Anfrage|Zum Match|Kontaktdaten freischalten|Profil ansehen|Zum Kontaktvermittlungsservice|Zu meinen Anfragen & Matches)\s*\((https?:\/\/[^\s)]+)\)$/i);
+                                            if (ctaMatch) {
+                                                return `<a href="${escapeHtml(ctaMatch[2])}" target="_blank" rel="noopener noreferrer" style="display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.4rem; padding: 0.45rem 0.95rem; border-radius: 9px; background: ${officialBorderColor}; color: #ffffff; font-weight: 700; font-size: 0.82rem; text-decoration: none;">${escapeHtml(ctaMatch[1].trim())}</a>`;
+                                            }
                                             const safe = escapeHtml(line);
-                                            const linkColor = isMusician ? '#6d28d9' : '#2563eb';
+                                            const linkColor = officialLinkColor;
                                             // Specific known CTA labels first (never swallow preceding slogan/text)
                                             let out = safe.replace(
                                                 /(AGB\s*(?:&amp;|&)\s*Teilnahmebedingungen|Status des Kontaktvermittlungsservices|Zum Kontaktvermittlungsservice|Direkt zum Chat|Zum Gig-Markt|Zum Act-Markt|Jetzt antworten|Jetzt ansehen|Zur Anfrage|Zum Match|Kontaktdaten freischalten|Profil ansehen|AGB|Datenschutz|Impressum)\s*\((https?:\/\/[^\s)]+)\)/gi,
@@ -26784,7 +26862,7 @@ function renderPostbox(container) {
                                         const bodyHtml = bodyLines.map(line => {
                                             if (!line) return '<div style="height: 0.45rem;"></div>';
                                             if (line.startsWith('• ') || line.startsWith('- ')) {
-                                                return `<div style="display: flex; gap: 0.45rem; align-items: flex-start; margin: 0.15rem 0;"><span style="color: #7c3aed; font-weight: 900;">•</span><span>${formatOfficialLine(line.slice(2))}</span></div>`;
+                                                return `<div style="display: flex; gap: 0.45rem; align-items: flex-start; margin: 0.15rem 0;"><span style="color: ${officialBorderColor}; font-weight: 900;">•</span><span>${formatOfficialLine(line.slice(2))}</span></div>`;
                                             }
                                             return `<div style="margin: 0.12rem 0;">${formatOfficialLine(line)}</div>`;
                                         }).join('');
