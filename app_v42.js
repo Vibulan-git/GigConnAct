@@ -17310,9 +17310,10 @@ function renderOrganizerEventItem(e, isActive) {
                         </div>
                     `).join('')}
 
-                    <!-- Last Slide: Beschreibung -->
-                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.1rem 3.5rem 2.75rem; box-sizing: border-box; text-align: center;">
-                        <p style="font-size: 0.82rem; font-weight: 500; color: #f8fafc; line-height: 1.45; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box;">
+                    <!-- Last Slide: Beschreibung (Helle Editorial-Karte mit Farblinie links wie auf dem Markt) -->
+                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: linear-gradient(160deg, #ffffff 0%, #eff6ff 100%); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 1.15rem 3.5rem 2.65rem 1.25rem; box-sizing: border-box; text-align: left;">
+                        <span style="font-family: var(--font-heading); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: #2563eb; margin-bottom: 0.55rem; flex-shrink: 0;">Beschreibung</span>
+                        <p style="font-size: 0.83rem; font-weight: 600; color: #334155; line-height: 1.52; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; border-left: 3px solid #2563eb; padding: 0.05rem 0.2rem 0.25rem 0.75rem; box-sizing: border-box; text-align: left;">
                             ${description}
                         </p>
                     </div>
@@ -18071,9 +18072,10 @@ function renderMyMusicianItem(m, isActive) {
                         </div>
                     `).join('')}
 
-                    <!-- Last Slide: Beschreibung -->
-                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: #0f172a; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 1.1rem 3.5rem 2.75rem; box-sizing: border-box; text-align: center;">
-                        <p style="font-size: 0.82rem; font-weight: 500; color: #f8fafc; line-height: 1.45; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; padding-bottom: 0.35rem; box-sizing: border-box;">
+                    <!-- Last Slide: Beschreibung (Helle Editorial-Karte mit Farblinie links wie auf dem Markt) -->
+                    <div style="width: 100%; height: 100%; flex-shrink: 0; position: relative; background: linear-gradient(160deg, #ffffff 0%, #f5f3ff 100%); display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; padding: 1.15rem 3.5rem 2.65rem 1.25rem; box-sizing: border-box; text-align: left;">
+                        <span style="font-family: var(--font-heading); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.9px; color: #7c3aed; margin-bottom: 0.55rem; flex-shrink: 0;">Beschreibung</span>
+                        <p style="font-size: 0.83rem; font-weight: 600; color: #334155; line-height: 1.52; margin: 0; max-height: 100%; width: 100%; overflow-y: auto; border-left: 3px solid #7c3aed; padding: 0.05rem 0.2rem 0.25rem 0.75rem; box-sizing: border-box; text-align: left;">
                             ${description}
                         </p>
                     </div>
@@ -34694,7 +34696,10 @@ window.renderOrganizerInquiryResponsePage = function(container, mediationId) {
 
         // Smartes Auto-Routing beim Öffnen von "Kontakte" ohne expliziten ?tab=-Parameter:
         // Wenn keine offenen Anfragen da sind, aber ein neues Match oder ein neuer Kontakt vorliegt, direkt dorthin springen!
-        if (!explicitTabParam) {
+        // Ausnahme: während der Stripe-Autopilot-Rückkehr (?autopilot=success) nicht vorab auf 'unlocked' springen,
+        // damit der neue Kontakt nicht als gelesen markiert wird, bevor der Nutzer ihn gesehen hat.
+        const isAutopilotReturnPending = params.get('autopilot') === 'success';
+        if (!explicitTabParam && !isAutopilotReturnPending) {
             const preReqBadge = receivedOpenRequests.length;
             const preMatchBadge = isMusician ? matches.filter(m => m.status === 'matched' && m.paymentStatus !== 'paid').length : 0;
             const preContactBadge = unlocked.filter(m => m && m.id && !getSeenUnlockedMediationIds(u).includes(m.id)).length;
