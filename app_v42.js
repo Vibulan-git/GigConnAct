@@ -25276,6 +25276,7 @@ function navigate(page) {
             }
             break;
         case 'events':
+            document.title = 'Gig-Markt: Kostenlos Events entdecken | GigConnAct';
             renderMarket(mainContainer, 'events', navigate);
             setActiveLink('link-events');
             if (!window.location.hash.startsWith('#/events') && !window.location.hash.startsWith('#events')) {
@@ -25288,6 +25289,7 @@ function navigate(page) {
             }
             break;
         case 'musicians':
+            document.title = 'Act-Markt: Kostenlos Musiker entdecken | GigConnAct';
             renderMarket(mainContainer, 'musicians', navigate);
             setActiveLink('link-musicians');
             if (!window.location.hash.startsWith('#/musicians') && !window.location.hash.startsWith('#musicians')) {
