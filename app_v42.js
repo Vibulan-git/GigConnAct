@@ -9059,7 +9059,7 @@ window.showGigMarketRaffleOverlay = function() {
             pill: 'Bis 31.03.',
             icon: 'fa-solid fa-gift',
             title: '100&nbsp;&euro; Gewinnspiel',
-            desc: 'Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.',
+            desc: `Melde dich bis zum <strong>31.03.</strong> kostenlos an und erstelle dein Musiker-Profil – damit nimmst du automatisch an der Verlosung eines <strong>100&nbsp;&euro; Music Store Gutscheins</strong> teil.<div style="margin-top: 0.85rem; background: linear-gradient(135deg, #f5f3ff 0%, #eff6ff 100%); border: 1px solid rgba(124, 58, 237, 0.22); border-left: 3.5px solid #7c3aed; border-radius: 12px; padding: 0.68rem 0.82rem; text-align: left;"><div style="font-size: 0.72rem; font-weight: 800; color: #6d28d9; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 0.22rem;"><i class="fa-solid fa-circle-info" style="margin-right: 0.3rem;"></i>Hinweis zum Gig-Markt</div><div style="font-size: 0.78rem; color: #334155; line-height: 1.48;">Aktuell siehst du hier überwiegend <strong>Demo-Events</strong>, damit du GigConnAct schon jetzt testen kannst. Ab dem <strong>01.04.</strong> starten wir voll für Veranstalter – dann kommen laufend echte Events dazu. Registriere dich jetzt schon, um von Anfang an sichtbar zu sein!</div></div>`,
             highlight: true
         }
     ];
