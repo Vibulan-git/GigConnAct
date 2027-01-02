@@ -1106,6 +1106,21 @@
       "httpsTrigger": {},
       "entryPoint": "resetAndSeedDemoProfilesHttp"
     },
+    "addExtraDemoProfilesHttp": {
+      "platform": "gcfv1",
+      "availableMemoryMb": null,
+      "timeoutSeconds": null,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "httpsTrigger": {},
+      "entryPoint": "addExtraDemoProfilesHttp"
+    },
     "updateDemoSocialLinksHttp": {
       "platform": "gcfv1",
       "availableMemoryMb": null,

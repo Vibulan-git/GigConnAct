@@ -8654,6 +8654,277 @@ exports.resetAndSeedDemoProfilesHttp = functions
         }
     });
 
+// ADD 100 EXTRA DISTINCT DEMO MUSICIANS + 100 EXTRA DISTINCT DEMO EVENTS (NON-DESTRUCTIVE)
+exports.addExtraDemoProfilesHttp = functions
+    .region('europe-west3')
+    .https.onRequest(async (req, res) => {
+        const key = req.query.key || (req.body && req.body.key);
+        if (key !== 'gigconnact_clean_2026') {
+            res.status(403).send('Forbidden');
+            return;
+        }
+
+        const db = admin.firestore();
+        const now = new Date().toISOString();
+
+        const demoPhotos = [
+            'unsplash_band_stage_1.jpg',
+            'unsplash_concert_1.jpg',
+            'unsplash_concert_2.jpg',
+            'unsplash_concert_3.jpg',
+            'unsplash_concert_4.jpg',
+            'unsplash_concert_5.jpg',
+            'unsplash_concert_lights.jpg',
+            'unsplash_crowd_stage.jpg',
+            'unsplash_festival_stage.jpg'
+        ];
+
+        const cities = [
+            'Aachen', 'Bielefeld', 'Bochum', 'Wuppertal', 'Mönchengladbach', 'Krefeld', 'Oberhausen', 'Hagen', 'Hamm', 'Mülheim an der Ruhr',
+            'Solingen', 'Leverkusen', 'Neuss', 'Paderborn', 'Bottrop', 'Recklinghausen', 'Remscheid', 'Bergisch Gladbach', 'Siegen', 'Gütersloh',
+            'Moers', 'Witten', 'Iserlohn', 'Düren', 'Ratingen', 'Lünen', 'Marl', 'Velbert', 'Minden', 'Viersen',
+            'Kiel', 'Lübeck', 'Rostock', 'Schwerin', 'Oldenburg', 'Osnabrück', 'Braunschweig', 'Göttingen', 'Wolfsburg', 'Lüneburg',
+            'Potsdam', 'Cottbus', 'Magdeburg', 'Halle (Saale)', 'Erfurt', 'Jena', 'Weimar', 'Chemnitz', 'Zwickau', 'Görlitz',
+            'Kassel', 'Darmstadt', 'Offenbach am Main', 'Gießen', 'Marburg', 'Fulda', 'Koblenz', 'Trier', 'Kaiserslautern', 'Ludwigshafen',
+            'Saarbrücken', 'Ulm', 'Heilbronn', 'Pforzheim', 'Reutlingen', 'Tübingen', 'Konstanz', 'Offenburg', 'Baden-Baden', 'Ravensburg',
+            'Ingolstadt', 'Erlangen', 'Fürth', 'Bamberg', 'Bayreuth', 'Passau', 'Landshut', 'Rosenheim', 'Kempten', 'Aschaffenburg',
+            'Köln', 'Düsseldorf', 'Dortmund', 'Essen', 'Münster', 'Bonn', 'Berlin', 'Hamburg', 'München', 'Frankfurt am Main',
+            'Stuttgart', 'Hannover', 'Leipzig', 'Dresden', 'Nürnberg', 'Bremen', 'Mannheim', 'Karlsruhe', 'Freiburg', 'Mainz'
+        ];
+
+        const musicianArchetypes = [
+            { types: ['Band', 'Coverband'], genres: ['Pop', 'Funk', 'Charts', '90er'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug', 'Klavier'], eventTypes: ['Hochzeit', 'Firmenfeier', 'Stadtfest', 'Jubiläum'], minB: 1400, maxB: 3200, minD: 2, maxD: 5, minP: 80, maxP: 500, technik: ['Technik vorhanden'], descTpl: (n, c) => `${n} aus ${c} bringt mit professionellem Live-Sound, modernem Pop & Funk sowie eigener Bühnentechnik jede Tanzfläche zum Beben.` },
+            { types: ['DJ'], genres: ['House', 'Dance', 'Charts', '2000er', '90er'], instruments: ['DJ Controller'], eventTypes: ['Hochzeit', 'Geburtstag', 'Firmenfeier', 'Sommerfest'], minB: 500, maxB: 1500, minD: 3, maxD: 8, minP: 30, maxP: 450, technik: ['Technik vorhanden'], descTpl: (n, c) => `Open-Format Event- & Hochzeits-DJ ${n} aus ${c}: nahtlose Übergänge, individuelle Musikwünsche und moderne Licht- & Tonanlage inklusive.` },
+            { types: ['Duo'], genres: ['Pop', 'Indie', 'Folk', 'Soul'], instruments: ['Akustik', 'Gesang', 'Gitarre'], eventTypes: ['Hochzeit', 'Gartenparty', 'Sommerfest', 'Geburtstag'], minB: 550, maxB: 1350, minD: 1, maxD: 3.5, minP: 20, maxP: 180, technik: ['Technik vorhanden'], descTpl: (n, c) => `Warmes Unplugged-Feeling aus ${c}: ${n} begleitet freie Trauungen, Sektempfänge und entspannte Sommerabende mit zweistimmigem Gesang.` },
+            { types: ['Trio', 'Ensemble'], genres: ['Jazz', 'Blues', 'Soul', 'Evergreens'], instruments: ['Klavier', 'Kontrabass', 'Saxophon'], eventTypes: ['Firmenfeier', 'Gala', 'Hochzeit', 'Jubiläum'], minB: 900, maxB: 2100, minD: 1.5, maxD: 4, minP: 30, maxP: 300, technik: ['Technik nach Vereinbarung'], descTpl: (n, c) => `Stilvoller Dinner- & Lounge-Jazz aus ${c}: ${n} sorgt für gehobene Atmosphäre bei Galas, Empfängen und Business-Events.` },
+            { types: ['Solokünstler', 'Sänger'], genres: ['Pop', 'Soul', 'Gospel', 'R&B'], instruments: ['Gesang', 'Klavier'], eventTypes: ['Hochzeit', 'Geburtstag', 'Gala', 'Jubiläum'], minB: 350, maxB: 950, minD: 0.5, maxD: 2.5, minP: 20, maxP: 220, technik: ['Technik vorhanden'], descTpl: (n, c) => `Emotionale Live-Stimme aus ${c}: ${n} singt eure Wunschsongs bei kirchlichen & freien Trauungen, Taufen und stilvollen Feiern.` },
+            { types: ['Band', 'Big Band'], genres: ['Funk', 'Soul', 'Jazz', 'Dance'], instruments: ['Gesang', 'Saxophon', 'Trompete', 'Bass', 'Schlagzeug'], eventTypes: ['Gala', 'Firmenfeier', 'Stadtfest', 'Hochzeit'], minB: 2000, maxB: 4600, minD: 2, maxD: 4.5, minP: 100, maxP: 800, technik: ['Technik nach Vereinbarung'], descTpl: (n, c) => `Druckvolle Bläser-Section & mitreißende Bühnenpräsenz: ${n} aus ${c} macht große Galas, Stadtfeste und Firmenfeiern unvergesslich.` },
+            { types: ['Coverband', 'Band'], genres: ['Rock', '80er', '90er', 'Pop'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], eventTypes: ['Stadtfest', 'Sommerfest', 'Geburtstag', 'Firmenfeier'], minB: 1100, maxB: 2600, minD: 2, maxD: 5, minP: 60, maxP: 600, technik: ['Technik vorhanden'], descTpl: (n, c) => `100 % handgemachter Classic- & Party-Rock aus ${c}: ${n} liefert ehrliche Live-Energie von den 80ern bis zu aktuellen Rock-Hymnen.` },
+            { types: ['Ensemble'], genres: ['Klassisch', 'Pop', 'Evergreens'], instruments: ['Geige', 'Cello', 'Klavier'], eventTypes: ['Hochzeit', 'Gala', 'Firmenfeier', 'Jubiläum'], minB: 800, maxB: 1900, minD: 1, maxD: 3, minP: 25, maxP: 350, technik: ['Technik ist nicht vorhanden'], descTpl: (n, c) => `Klassische Eleganz trifft moderne Pop-Arrangements: ${n} aus ${c} veredelt Trauungen, Schloss-Empfänge und Kulturabende.` },
+            { types: ['Band'], genres: ['Latin', 'Reggae', 'Funk', 'Dance'], instruments: ['Gesang', 'Percussion', 'Gitarre', 'Bass', 'Trompete'], eventTypes: ['Sommerfest', 'Gartenparty', 'Stadtfest', 'Hochzeit'], minB: 1200, maxB: 2700, minD: 2, maxD: 4, minP: 50, maxP: 450, technik: ['Technik vorhanden'], descTpl: (n, c) => `Urlaubsfeeling pur aus ${c}: ${n} begeistert mit Salsa, Bossa Nova und sonnigen Latin-Grooves für Sommerfeste und Open-Airs.` },
+            { types: ['Solokünstler'], genres: ['House', 'Elektronisch', 'Jazz', 'Pop'], instruments: ['Saxophon'], eventTypes: ['Firmenfeier', 'Hochzeit', 'Sommerfest', 'Gala'], minB: 450, maxB: 1200, minD: 1, maxD: 3.5, minP: 30, maxP: 350, technik: ['Technik vorhanden'], descTpl: (n, c) => `Live-Saxophon aus ${c} – solo zum Sektempfang oder energiegeladen im Zusammenspiel mit DJ für den perfekten Club- & Lounge-Vibe.` },
+            { types: ['Alleinunterhalter'], genres: ['Schlager', 'Evergreens', '80er', 'Pop'], instruments: ['Gesang', 'Klavier', 'Akkordeon'], eventTypes: ['Geburtstag', 'Jubiläum', 'Hochzeit', 'Sommerfest'], minB: 400, maxB: 1000, minD: 2, maxD: 6, minP: 25, maxP: 200, technik: ['Technik vorhanden'], descTpl: (n, c) => `Beste Unterhaltung für alle Generationen: ${n} aus ${c} sorgt mit Mitsing-Klassikern, Tanzrunden und sympathischer Moderation für Stimmung.` },
+            { types: ['Trio'], genres: ['Country', 'Folk', 'Rock', 'Indie'], instruments: ['Akustik', 'Gitarre', 'Kontrabass', 'Gesang'], eventTypes: ['Gartenparty', 'Sommerfest', 'Hochzeit', 'Geburtstag'], minB: 750, maxB: 1700, minD: 1.5, maxD: 4, minP: 30, maxP: 250, technik: ['Technik vorhanden'], descTpl: (n, c) => `Authentischer Acoustic-Folk & Modern Country aus ${c}: ${n} bringt Lagerfeuer-Charme und tanzbare Rhythmen auf jede Scheunen- oder Gartenparty.` },
+            { types: ['DJ'], genres: ['Elektronisch', 'House', 'Hip Hop', 'R&B'], instruments: ['DJ Controller'], eventTypes: ['Firmenfeier', 'Geburtstag', 'Sommerfest', 'Hochzeit'], minB: 600, maxB: 1650, minD: 3, maxD: 7, minP: 40, maxP: 500, technik: ['Technik vorhanden'], descTpl: (n, c) => `Club-erfahrener Sound-Architekt aus ${c}: ${n} mixt Deep House, Urban Beats und moderne Party-Classics passgenau für euer Publikum.` },
+            { types: ['Solokünstler'], genres: ['Klassisch', 'Folk', 'Pop'], instruments: ['Harfe', 'Querflöte'], eventTypes: ['Hochzeit', 'Gala', 'Jubiläum'], minB: 450, maxB: 1100, minD: 0.5, maxD: 2.5, minP: 15, maxP: 180, technik: ['Technik nach Vereinbarung'], descTpl: (n, c) => `Zarte, festliche Klänge aus ${c}: ${n} schafft mit feiner Instrumentalmusik Gänsehaut-Momente bei Trauungen und exklusiven Empfängen.` },
+            { types: ['Band', 'Showkünstler'], genres: ['Hip Hop', 'Funk', 'Pop', 'Charts'], instruments: ['Gesang', 'Percussion', 'Saxophon', 'Trompete'], eventTypes: ['Firmenfeier', 'Stadtfest', 'Sommerfest', 'Gala'], minB: 1500, maxB: 3400, minD: 1, maxD: 3, minP: 80, maxP: 700, technik: ['Technik nach Vereinbarung'], descTpl: (n, c) => `Interaktive Mobile- & Bühnenshow aus ${c}: ${n} verbindet Urban Brass, Beatbox und Live-Vocals zu einem echten Event-Highlight.` }
+        ];
+
+        const musicianNames = [
+            'Amber Pulse Band', 'DJ Keno Velvet', 'Lina & Jonas Akustik', 'Blue Note Syndicate', 'Hannah Stern Vocals',
+            'Brass Factory Collective', 'Iron Bridge Rockers', 'Vivaldi Modern Quartet', 'Tropicana Groove Squad', 'Fabian Lenz Sax',
+            'Heiko Sommer Live', 'Timberline Folk Trio', 'DJane Nala Deep', 'Miriam Harfe & Klang', 'Streetbeat Brass Crew',
+            'Neon Horizon Coverband', 'DJ Marco Sundown', 'Tabea & Finn Unplugged', 'Golden Era Jazz Trio', 'Svenja Berg Gesang',
+            'Metropolis Horn Section', 'Asphalt Echo Rock', 'Aurelia Streich-Ensemble', 'Ritmo del Sol Band', 'Tobias Kraft Saxophon',
+            'Bernd Walter Musik', 'Wildflower Acoustic Trio', 'DJ Lio Urban', 'Clara Flöte & Harfe', 'Urban Rhythm Collective',
+            'Starlight Groove Band', 'DJane Vika Beats', 'Mila & Paul Duo', 'Swinging Loft Trio', 'Nadine Koch Soul',
+            'Grand Royale Showband', 'Backstage Rebels', 'Kammerklang Nord', 'Bossa Breeze Band', 'Julian Reimann Sax',
+            'Stefan Krause Entertainer', 'Pinewood Country Trio', 'DJ Felix Nightshift', 'Elisa Saitenspiel', 'Pulse & Brass Show',
+            'Silverline Partyband', 'DJane Tilda House', 'Lea & Moritz Akustik', 'Midnight Velvet Jazz', 'Kerstin Lindner Vocals',
+            'Downtown Big Band', 'Voltage 80s Rockband', 'Sinfonietta Chic', 'Caribe Fusion Live', 'Nico Weber Live-Sax',
+            'Thomas Becker Musikshow', 'Cedar Creek Folk', 'DJ Samir Clubsound', 'Sofie Klassik Solo', 'Flashmob Brass Band',
+            'Electric Avenue Band', 'DJ Yannick Prime', 'Anja & Timo Duo', 'Harbor Swing Quartet', 'Melissa Wolf Gesang',
+            'Imperial Soul Orchestra', 'Redline Classic Rock', 'Barock & Pop Strings', 'Havana Nights Band', 'Lukas Horn Saxophon',
+            'Jürgen Klein Live-Musik', 'Oakridge Acoustic Trio', 'DJane Zoe Groove', 'Amelie Harfenmusik', 'Groove Patrol Showact',
+            'Crystal Sound Coverband', 'DJ Timo Allround', 'Nora & Ben Akustik', 'Espresso Jazz Collective', 'Chiara Rossi Vocals',
+            'Royal Brass Experience', 'Thunderroad Rockers', 'Klangbogen Quartett', 'Samba Nova Band', 'Philipp Stein Sax',
+            'Ralf Neumann Entertainer', 'Meadowlark Indie Trio', 'DJ Matteo Flow', 'Helena Konzert-Solo', 'Beatbox & Horns Live',
+            'Vibe Makers Partyband', 'DJane Kira Sunset', 'Emma & Lukas Duo', 'Smooth Lounge Trio', 'Sarah Winter Soul',
+            'Prestige Gala Band', 'Highway 90s Cover', 'Elegance Streichtrio', 'Sol y Mar Latinband', 'David Berger Saxophon'
+        ];
+
+        const eventArchetypes = [
+            { eventTypes: ['Hochzeit'], musTypes: ['Band', 'Coverband'], genres: ['Pop', 'Funk', 'Charts', '90er'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], minB: 1300, maxB: 2900, minD: 3, maxD: 5, minP: 70, maxP: 160, orgType: 'Privater Veranstalter', technik: ['Technik ist nicht vorhanden'], descTpl: (t, c) => `Für unsere Feier „${t}“ in ${c} suchen wir eine energiegeladene Live-Band, die unsere Gäste ab dem Eröffnungstanz auf die Tanzfläche holt.` },
+            { eventTypes: ['Firmenfeier', 'Sommerfest'], musTypes: ['DJ', 'Solokünstler'], genres: ['House', 'Pop', 'Funk', 'Charts'], instruments: ['DJ Controller', 'Saxophon'], minB: 700, maxB: 1900, minD: 3, maxD: 6, minP: 80, maxP: 260, orgType: 'Firma', technik: ['Technik ist noch unklar'], descTpl: (t, c) => `Beim Event „${t}“ in ${c} wünschen wir uns modernen Lounge-Sound zum Start und tanzbare Beats für den späteren Abend.` },
+            { eventTypes: ['Hochzeit'], musTypes: ['Duo', 'Sänger'], genres: ['Pop', 'Soul', 'Indie', 'Folk'], instruments: ['Akustik', 'Gesang', 'Gitarre'], minB: 450, maxB: 1200, minD: 1, maxD: 3, minP: 40, maxP: 110, orgType: 'Privater Veranstalter', technik: ['Technik ist nicht vorhanden'], descTpl: (t, c) => `Wir planen „${t}“ in ${c} und suchen gefühlvolle Live-Musik für unsere Trauung und den anschließenden Sektempfang im Freien.` },
+            { eventTypes: ['Gala', 'Firmenfeier'], musTypes: ['Trio', 'Ensemble', 'Band'], genres: ['Jazz', 'Soul', 'Evergreens', 'Klassisch'], instruments: ['Klavier', 'Kontrabass', 'Saxophon'], minB: 1100, maxB: 2800, minD: 2, maxD: 4, minP: 90, maxP: 320, orgType: 'Event-Agentur', technik: ['Technik ist vorhanden'], descTpl: (t, c) => `Stilvolle Abendveranstaltung „${t}“ in ${c}: Wir suchen professionelle Musiker für Empfang, Dinner-Begleitung und gehobenes Ambiente.` },
+            { eventTypes: ['Geburtstag'], musTypes: ['DJ'], genres: ['80er', '90er', '2000er', 'Charts', 'Dance'], instruments: ['DJ Controller'], minB: 450, maxB: 1150, minD: 4, maxD: 7, minP: 40, maxP: 110, orgType: 'Privater Veranstalter', technik: ['Technik ist nicht vorhanden'], descTpl: (t, c) => `Für „${t}“ in ${c} suchen wir einen zuverlässigen Party-DJ mit eigener Anlage, der auf Musikwünsche eingeht und für volle Tanzflächen sorgt.` },
+            { eventTypes: ['Stadtfest', 'Sommerfest'], musTypes: ['Coverband', 'Band'], genres: ['Rock', 'Pop', '80er', '90er'], instruments: ['Gesang', 'Gitarre', 'Bass', 'Schlagzeug'], minB: 1600, maxB: 3800, minD: 2, maxD: 4.5, minP: 200, maxP: 800, orgType: 'Stadtmarketing', technik: ['Technik ist vorhanden'], descTpl: (t, c) => `Große Open-Air-Bühne bei „${t}“ in ${c}: Bühne und Profi-PA stehen bereit – gesucht wird ein mitreißender Abend-Act für breites Publikum.` },
+            { eventTypes: ['Gartenparty', 'Sommerfest'], musTypes: ['Trio', 'Band'], genres: ['Latin', 'Reggae', 'Pop', 'Funk'], instruments: ['Gitarre', 'Percussion', 'Gesang'], minB: 750, maxB: 1750, minD: 2, maxD: 4, minP: 40, maxP: 130, orgType: 'Privater Veranstalter', technik: ['Technik ist noch unklar'], descTpl: (t, c) => `Lockeres Sommer-Feeling bei „${t}“ in ${c}: Wir freuen uns über sympathische Live-Musik mit groovigen Rhythmen im Garten.` },
+            { eventTypes: ['Jubiläum', 'Firmenfeier'], musTypes: ['Alleinunterhalter', 'Duo'], genres: ['Evergreens', 'Schlager', 'Pop', '80er'], instruments: ['Gesang', 'Klavier', 'Gitarre'], minB: 450, maxB: 1100, minD: 2.5, maxD: 5, minP: 45, maxP: 120, orgType: 'Verein', technik: ['Technik ist nicht vorhanden'], descTpl: (t, c) => `Herzliche Atmosphäre bei „${t}“ in ${c} – wir suchen vielseitige Live-Musik für gemischtes Publikum von 30 bis 75 Jahren.` },
+            { eventTypes: ['Weihnachtsfeier', 'Firmenfeier'], musTypes: ['Band', 'Ensemble', 'Duo'], genres: ['Jazz', 'Soul', 'Pop', 'Klassisch'], instruments: ['Gesang', 'Klavier', 'Saxophon'], minB: 900, maxB: 2200, minD: 2, maxD: 4, minP: 60, maxP: 200, orgType: 'Firma', technik: ['Technik ist noch unklar'], descTpl: (t, c) => `Festlicher Jahresabschluss „${t}“ in ${c}: Gesucht wird ein stilvoller musikalischer Rahmen für Empfang, Essen und gemütlichen Ausklang.` },
+            { eventTypes: ['Hochzeit'], musTypes: ['Ensemble', 'Solokünstler'], genres: ['Klassisch', 'Pop', 'Folk'], instruments: ['Geige', 'Cello', 'Harfe'], minB: 550, maxB: 1500, minD: 1, maxD: 2.5, minP: 45, maxP: 130, orgType: 'Hochzeitsplaner', technik: ['Technik ist nicht vorhanden'], descTpl: (t, c) => `Für unsere exklusive Location bei „${t}“ in ${c} suchen wir klassisch-moderne Live-Instrumente für Trauung und Champagnerempfang.` }
+        ];
+
+        const eventTitles = [
+            'Sommerhochzeit im Gutshof', 'Tech-Summit Afterwork Party', 'Freie Trauung im Rosengarten', 'Herbst-Gala im Palais', '40. Geburtstag Roof-Top Party',
+            'Altstadt-Bühnenfest Abendprogramm', 'Mediterrane Gartenparty', '75 Jahre Vereinsjubiläum', 'Festliche Firmen-Weihnachtsfeier', 'Schloss-Trauung & Empfang',
+            'Scheunenhochzeit am See', 'Agentur-Sommerfest Open Air', 'Garten-Trauung & Akustik-Brunch', 'Kunden-Dinner & Award-Night', '30. Geburtstag Clubnight',
+            'Marktplatz-Konzertabend', 'Cocktail- & BBQ-Gartenfest', 'Goldene Hochzeit im Landgasthof', 'Winter-Lounge Firmenabend', 'Standesamt & Sektempfang Villa',
+            'Boho-Hochzeit im Gewächshaus', 'Start-up Launch & Networking', 'Kirchliche Trauung am Nachmittag', 'Architektur-Preisverleihung Gala', '50. Geburtstag im Loft',
+            'Hafenfest Hauptbühne Samstag', 'Sommerabend auf der Terrasse', '25-jähriges Firmenjubiläum', 'Weihnachts-Dinner im Hotel', 'Romantische Kapellen-Trauung',
+            'Weingut-Hochzeit im Spätsommer', 'Messe-Aussteller Abendevent', 'Freie Trauung im Park', 'Benefiz-Gala Kulturhalle', '35. Geburtstag Privatparty',
+            'Bürgerfest Open-Air Highlight', 'Latin-Night im Innenhof', '60. Geburtstag Familienfeier', 'Jahresabschluss-Event Büro', 'Orangerie-Empfang Hochzeit',
+            'Hochzeit auf der Burg', 'Corporate Summer Lounge', 'Trauung am Wasser & Empfang', 'Wirtschafts-Empfang Abendgala', '45. Geburtstag Tanzparty',
+            'Kulturfestival Abendbühne', 'Sonnige Hofparty mit Freunden', '100 Jahre Sportverein Feier', 'Advents-Empfang für Partner', 'Klosterhof-Trauung & Musik',
+            'Moderne Loft-Hochzeit', 'Design-Messe Aftershow', 'Standesamt im Schlossgarten', 'Stiftungs-Dinner im Festsaal', '25. Geburtstag Haus- & Gartenparty',
+            'Weinfest Bühnenprogramm', 'Grillfest & Live-Lounge', '40 Jahre Handwerksbetrieb', 'Weihnachts-Cocktailabend', 'Freie Trauung unter Bäumen',
+            'Herbsthochzeit im Landhaus', 'Innovation-Day Abendparty', 'Sektempfang auf der Dachterrasse', 'Gala-Abend der Gastronomie', '55. Geburtstag Überraschungsparty',
+            'Parkfest Musik-Headliner', 'Sommer-Cocktailparty am Pool', 'Vereins-Sommerjubiläum', 'Festliches Team-Dinner Dezember', 'Kirchentrauung & Kaffeeempfang',
+            'Traumhochzeit im Herrenhaus', 'Mitarbeiterfest Campus-Wiese', 'Intime Trauung im Weingarten', 'Kammer-Gala im Konzerthaus', '30. Geburtstag Retro-Party',
+            'Straßenfest Live-Bühne', 'Laue Sommernacht im Hof', 'Silberhochzeit im Festzelt', 'Nikolaus- & Jahresfeier Firma', 'Pavillon-Trauung am See',
+            'Festival-Hochzeit im Grünen', 'Partner-Kongress Abendprogramm', 'Freie Trauung & Acoustic-Set', 'Neujahrs-Empfang & Dinner', '40. Geburtstag Scheunenparty',
+            'Seefest Open-Air Abendshow', 'Garten-Vernissage & Live-Sound', '50 Jahre Musik- & Kulturverein', 'Winterzauber Firmenfeier', 'Schlosskapelle & Aperitif',
+            'Elegante Abendhochzeit', 'Business-BBQ & Sundowner', 'Trauung im Botanischen Garten', 'Charity-Abend im Kurhaus', '60. Geburtstag im Wintergarten',
+            'Stadtpark-Sommerkonzert', 'Sunset-Party im Biergarten', '30 Jahre Familienunternehmen', 'Weihnachts-Gala mit Live-Musik', 'Villa-Trauung & Sektempfang'
+        ];
+
+        function buildDemoLinks(name, idx, isEvent) {
+            const slug = String(name || 'gigconnact')
+                .toLowerCase()
+                .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
+                .replace(/[^a-z0-9]+/g, '')
+                .slice(0, 24) || `demo27_${idx + 1}`;
+            if (isEvent) {
+                const website = `https://www.gigconnact.de/?demo=${slug}`;
+                const instagram = (idx % 3 !== 2) ? `https://www.instagram.com/${slug}_event` : '';
+                return { website, instagram, youtube: '', spotify: '', soundcloud: '', socialLinks: { website, instagram, youtube: '', spotify: '', soundcloud: '' } };
+            }
+            const website = `https://www.gigconnact.de/?demo=${slug}`;
+            const instagram = `https://www.instagram.com/${slug}_music`;
+            const youtube = (idx % 3 !== 2) ? `https://www.youtube.com/@${slug}` : '';
+            const spotify = (idx % 2 === 0) ? `https://open.spotify.com/search/${encodeURIComponent(name)}` : '';
+            const soundcloud = (idx % 4 === 1) ? `https://soundcloud.com/${slug}` : '';
+            return { website, instagram, youtube, spotify, soundcloud, socialLinks: { website, instagram, youtube, spotify, soundcloud } };
+        }
+
+        try {
+            // Batch 1: 100 distinct musicians
+            const musBatch = db.batch();
+            for (let i = 0; i < 100; i++) {
+                const id = `mus_demo_2027_${String(i + 1).padStart(3, '0')}`;
+                const baseName = musicianNames[i];
+                const fullName = `${baseName} (Demo)`;
+                const city = cities[i % cities.length];
+                const arch = musicianArchetypes[i % musicianArchetypes.length];
+                const budgetShift = ((i * 73) % 5) * 100;
+                const minB = arch.minB + budgetShift;
+                const maxB = Math.min(5000, arch.maxB + budgetShift);
+                const photo1 = demoPhotos[i % demoPhotos.length];
+                const photo2 = demoPhotos[(i + 4) % demoPhotos.length];
+                const links = buildDemoLinks(baseName, i, false);
+                const radius = [50, 100, 150, 200, 250, 300][i % 6];
+
+                musBatch.set(db.collection('musicians').doc(id), {
+                    id,
+                    creatorId: 'info-gigconnact-admin',
+                    email: 'info@gigconnact.de',
+                    name: fullName,
+                    title: fullName,
+                    contactName: 'GigConnAct Demo',
+                    type: arch.types[0],
+                    musicianTypes: arch.types,
+                    eventTypes: arch.eventTypes,
+                    location: city,
+                    locations: [city],
+                    radius,
+                    genres: arch.genres,
+                    instruments: arch.instruments,
+                    technik: arch.technik,
+                    minDuration: arch.minD,
+                    maxDuration: arch.maxD,
+                    duration: arch.maxD,
+                    minPublikum: arch.minP,
+                    maxPublikum: arch.maxP,
+                    minBudget: minB,
+                    maxBudget: maxB,
+                    budget: maxB,
+                    description: arch.descTpl(baseName, city),
+                    photos: [photo1, photo2],
+                    image: photo1,
+                    videos: [],
+                    audios: [],
+                    ...links,
+                    inquiryCount: 0,
+                    maxInquiries: DEFAULT_MUSICIAN_MAX_INQUIRIES,
+                    isDemo: true,
+                    isActive: true,
+                    isOnline: true,
+                    createdAt: now,
+                    updatedAt: now
+                });
+            }
+            await musBatch.commit();
+
+            // Batch 2: 100 distinct events
+            const evtBatch = db.batch();
+            for (let i = 0; i < 100; i++) {
+                const id = `evt_demo_2027_${String(i + 1).padStart(3, '0')}`;
+                const baseTitle = eventTitles[i];
+                const fullTitle = `${baseTitle} (Demo)`;
+                const city = cities[(i + 17) % cities.length];
+                const arch = eventArchetypes[i % eventArchetypes.length];
+                const budgetShift = ((i * 61) % 5) * 100;
+                const minB = arch.minB + budgetShift;
+                const maxB = Math.min(5000, arch.maxB + budgetShift);
+                const photo1 = demoPhotos[(i + 2) % demoPhotos.length];
+                const photo2 = demoPhotos[(i + 6) % demoPhotos.length];
+                const links = buildDemoLinks(baseTitle, i, true);
+
+                // Spread dates across March - December 2027
+                const month = 3 + (i % 10);
+                const day = 1 + ((i * 7) % 27);
+                const dateStr = `2027-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const startHour = 14 + (i % 6);
+                const endHour = Math.min(23, startHour + 4);
+
+                evtBatch.set(db.collection('events').doc(id), {
+                    id,
+                    creatorId: 'info-gigconnact-admin',
+                    email: 'info@gigconnact.de',
+                    name: fullTitle,
+                    title: fullTitle,
+                    type: arch.eventTypes[0],
+                    eventType: arch.eventTypes[0],
+                    eventTypes: arch.eventTypes,
+                    musicianTypes: arch.musTypes,
+                    location: city,
+                    locations: [city],
+                    date: dateStr,
+                    dates: [dateStr],
+                    startTime: `${String(startHour).padStart(2, '0')}:00`,
+                    endTime: `${String(endHour).padStart(2, '0')}:00`,
+                    genres: arch.genres,
+                    instruments: arch.instruments,
+                    technik: arch.technik,
+                    minDuration: arch.minD,
+                    maxDuration: arch.maxD,
+                    duration: arch.maxD,
+                    minPublikum: arch.minP,
+                    maxPublikum: arch.maxP,
+                    minBudget: minB,
+                    maxBudget: maxB,
+                    budget: maxB,
+                    organizerType: arch.orgType,
+                    description: arch.descTpl(baseTitle, city),
+                    photos: [photo1, photo2],
+                    image: photo1,
+                    ...links,
+                    inquiryCount: 0,
+                    maxInquiries: DEFAULT_EVENT_MAX_INQUIRIES,
+                    isDemo: true,
+                    isActive: true,
+                    isOnline: true,
+                    createdAt: now,
+                    updatedAt: now
+                });
+            }
+            await evtBatch.commit();
+
+            res.json({
+                success: true,
+                created: {
+                    musicians: 100,
+                    events: 100,
+                    total: 200
+                }
+            });
+        } catch (err) {
+            console.error('addExtraDemoProfilesHttp error:', err);
+            res.status(500).json({ success: false, error: err.message });
+        }
+    });
+
 // Bestehende Demo-Profile in Firestore um Demo-Links (Homepage, Instagram, YouTube, Spotify, SoundCloud) ergänzen (ohne echte Profile anzufassen)
 exports.updateDemoSocialLinksHttp = functions
     .region('europe-west3')
