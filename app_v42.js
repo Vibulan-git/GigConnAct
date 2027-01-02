@@ -14943,6 +14943,7 @@ function getFinanceCategoryMeta(type, catKey) {
 window.__adminFinanceState = window.__adminFinanceState || {
     loaded: false,
     loading: false,
+    loadError: null,
     syncing: false,
     transactions: [],
     templates: [],
@@ -14962,8 +14963,25 @@ window.reloadAdminFinanceData = async function(force = true) {
     if (st.loading) return;
     if (st.loaded && !force) return;
     st.loading = true;
+    st.loadError = null;
     const contentEl = document.getElementById('admin-kpi-content');
     try {
+        // Falls Firebase Auth nach Reload noch kurz initialisiert, bis zu 2s warten
+        if (typeof firebase !== 'undefined' && firebase.auth && !firebase.auth().currentUser) {
+            await new Promise((resolve) => {
+                let done = false;
+                const timer = setTimeout(() => { if (!done) { done = true; resolve(); } }, 2000);
+                const unsub = firebase.auth().onAuthStateChanged((user) => {
+                    if (user && !done) {
+                        done = true;
+                        clearTimeout(timer);
+                        try { unsub(); } catch (_) {}
+                        resolve();
+                    }
+                });
+            });
+        }
+
         const [txSnap, tplSnap] = await Promise.all([
             db.collection('financeTransactions').get(),
             db.collection('financeTemplates').get()
@@ -14998,12 +15016,12 @@ window.reloadAdminFinanceData = async function(force = true) {
 
         st.transactions = txs;
         st.templates = tpls;
+        st.loadError = null;
         st.loaded = true;
     } catch (err) {
         console.error('[reloadAdminFinanceData] Error:', err);
-        if (typeof showToast === 'function') {
-            showToast({ title: 'Finanzen-Fehler', message: err.message || 'Finanzdaten konnten nicht geladen werden.' });
-        }
+        st.loadError = (err && err.message) ? err.message : 'Finanzdaten konnten nicht geladen werden.';
+        st.loaded = true; // Verhindert Endlosschleife bei Re-Render
     } finally {
         st.loading = false;
         if (contentEl && window.__analyticsFilterState.activeTab === 'finances') {
@@ -15472,7 +15490,18 @@ function renderAdminFinanzenDashboard(contentEl, tabs, activeTab) {
                 </div>
             ` : ''}
 
-            ${(!st.loading && !hasStripeAuto) ? `
+            ${(!st.loading && st.loadError) ? `
+                <div style="background: rgba(239,68,68,0.08); border: 1.5px solid rgba(239,68,68,0.35); border-radius: 12px; padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                    <div style="font-size: 0.84rem; color: #b91c1c; line-height: 1.45;">
+                        <strong><i class="fa-solid fa-triangle-exclamation"></i> Hinweis beim Laden der Finanzdaten:</strong> ${esc(st.loadError)}
+                    </div>
+                    <button type="button" onclick="window.reloadAdminFinanceData(true)" style="padding: 0.42rem 0.85rem; border-radius: 9px; border: none; background: #dc2626; color: #ffffff; font-size: 0.78rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-rotate"></i> Erneut versuchen
+                    </button>
+                </div>
+            ` : ''}
+
+            ${(!st.loading && !st.loadError && !hasStripeAuto) ? `
                 <div style="background: rgba(16,185,129,0.08); border: 1.5px solid rgba(16,185,129,0.35); border-radius: 12px; padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
                     <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.45;">
                         <strong><i class="fa-solid fa-bolt" style="color: #059669;"></i> Tipp zum Start:</strong>
