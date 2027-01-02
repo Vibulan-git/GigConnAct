@@ -32850,7 +32850,7 @@ window.showMusicianInquiryForm = function(eventId, eventName, opts = {}) {
                                     {
                                         pill: 'Schritt 1 von 3',
                                         icon: 'fa-solid fa-pen-to-square',
-                                        title: 'Kurzformular',
+                                        title: 'Vermittlungsformular',
                                         desc: 'Beantworte kurz ein paar Fragen zu deiner Musik, Region &amp; Gage (ca. 2 Min.) – daraus erstellen wir automatisch dein Musiker-Profil.'
                                     },
                                     {
