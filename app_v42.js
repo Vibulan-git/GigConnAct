@@ -13814,7 +13814,7 @@ function buildGenericTimeBuckets(groupedItemsMap, seriesKeys, xAxisMode, section
 }
 
 window.setAnalyticsActiveTab = function(tabKey) {
-    const validTabs = ['users', 'profiles', 'revenue', 'mediations', 'vermittlungsservice', 'subscriptions', 'messages'];
+    const validTabs = ['users', 'profiles', 'revenue', 'finances', 'mediations', 'vermittlungsservice', 'subscriptions', 'messages'];
     if (!validTabs.includes(tabKey)) return;
     const prevTab = window.__analyticsFilterState.activeTab || 'users';
     const prevSt = window.__analyticsFilterState[prevTab];
@@ -14910,6 +14910,869 @@ function renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab) {
     `;
 }
 
+// ============================================================================
+// ADMIN FINANZEN-DASHBOARD (Einnahmen, Ausgaben, Stripe-Gebühren & Monatsvergleich)
+// ============================================================================
+const FINANCE_CATEGORIES = {
+    income: [
+        { key: 'einzelfreischaltung', label: 'Einzelfreischaltung (6,99 €)', color: '#10b981' },
+        { key: 'vermittlungsservice', label: 'Vermittlungsservice (S / M / L)', color: '#7c3aed' },
+        { key: 'manuelle_ueberweisung', label: 'Manuelle Überweisung / Rechnung', color: '#2563eb' },
+        { key: 'kooperation', label: 'Kooperation / Sponsoring', color: '#0891b2' },
+        { key: 'sonstige_einnahme', label: 'Sonstige Einnahmen', color: '#059669' }
+    ],
+    expense: [
+        { key: 'refund_auto', label: 'Rückerstattung (Stripe Auto)', color: '#dc2626' },
+        { key: 'refund_manual', label: 'Rückerstattung (Manuell)', color: '#ef4444' },
+        { key: 'stripe_fees', label: 'Stripe-Gebühren (Auto)', color: '#f97316' },
+        { key: 'marketing_ads', label: 'Online-Marketing / Werbung', color: '#e11d48' },
+        { key: 'print_material', label: 'Bestellungen / Material / Print', color: '#d97706' },
+        { key: 'software_hosting', label: 'Software, Hosting & Tools', color: '#6366f1' },
+        { key: 'steuern_recht', label: 'Steuern / Recht / Gebühren', color: '#475569' },
+        { key: 'sonstige_ausgabe', label: 'Sonstige Ausgaben', color: '#64748b' }
+    ]
+};
+
+function getFinanceCategoryMeta(type, catKey) {
+    const list = type === 'income' ? FINANCE_CATEGORIES.income : FINANCE_CATEGORIES.expense;
+    return list.find(c => c.key === catKey)
+        || [...FINANCE_CATEGORIES.income, ...FINANCE_CATEGORIES.expense].find(c => c.key === catKey)
+        || { key: catKey || 'other', label: catKey || 'Sonstiges', color: '#64748b' };
+}
+
+window.__adminFinanceState = window.__adminFinanceState || {
+    loaded: false,
+    loading: false,
+    syncing: false,
+    transactions: [],
+    templates: [],
+    periodMode: 'month', // 'month' | 'year' | 'all'
+    selectedMonth: new Date().toISOString().slice(0, 7), // YYYY-MM
+    selectedYear: String(new Date().getFullYear()),
+    filterType: 'all', // 'all' | 'income' | 'expense' | 'stripe_auto' | 'manual'
+    filterCategory: 'all',
+    showForm: false,
+    editingTxId: null,
+    formType: 'expense',
+    showTemplates: false
+};
+
+window.reloadAdminFinanceData = async function(force = true) {
+    const st = window.__adminFinanceState;
+    if (st.loading) return;
+    if (st.loaded && !force) return;
+    st.loading = true;
+    const contentEl = document.getElementById('admin-kpi-content');
+    try {
+        const [txSnap, tplSnap] = await Promise.all([
+            db.collection('financeTransactions').get(),
+            db.collection('financeTemplates').get()
+        ]);
+        const txs = [];
+        txSnap.forEach(doc => {
+            const d = doc.data() || {};
+            const dateStr = String(d.date || (d.createdAt ? String(d.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10))).slice(0, 10);
+            const monthKey = String(d.monthKey || dateStr.slice(0, 7));
+            const amountCents = typeof d.amountCents === 'number'
+                ? Math.round(d.amountCents)
+                : Math.round((Number(d.amountEur) || 0) * 100);
+            txs.push({
+                id: doc.id,
+                ...d,
+                date: dateStr,
+                monthKey,
+                amountCents,
+                amountEur: Number((amountCents / 100).toFixed(2)),
+                type: d.type === 'income' ? 'income' : 'expense',
+                source: d.source || 'manual'
+            });
+        });
+        txs.sort((a, b) => (b.date || '').localeCompare(a.date || '') || String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+
+        const tpls = [];
+        tplSnap.forEach(doc => {
+            const d = doc.data() || {};
+            tpls.push({ id: doc.id, ...d });
+        });
+        tpls.sort((a, b) => String(a.description || '').localeCompare(String(b.description || '')));
+
+        st.transactions = txs;
+        st.templates = tpls;
+        st.loaded = true;
+    } catch (err) {
+        console.error('[reloadAdminFinanceData] Error:', err);
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Finanzen-Fehler', message: err.message || 'Finanzdaten konnten nicht geladen werden.' });
+        }
+    } finally {
+        st.loading = false;
+        if (contentEl && window.__analyticsFilterState.activeTab === 'finances') {
+            renderAdminKpiCards(contentEl, window.__adminKpiStats);
+        }
+    }
+};
+
+window.financeSetPeriodMode = function(mode) {
+    window.__adminFinanceState.periodMode = mode;
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeStepMonth = function(delta) {
+    const st = window.__adminFinanceState;
+    const [y, m] = (st.selectedMonth || new Date().toISOString().slice(0, 7)).split('-').map(Number);
+    const d = new Date(y, (m || 1) - 1 + delta, 1);
+    const nextY = d.getFullYear();
+    const nextM = String(d.getMonth() + 1).padStart(2, '0');
+    st.selectedMonth = `${nextY}-${nextM}`;
+    st.selectedYear = String(nextY);
+    st.periodMode = 'month';
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeSelectMonth = function(monthKey) {
+    if (!/^\d{4}-\d{2}$/.test(String(monthKey || ''))) return;
+    window.__adminFinanceState.selectedMonth = monthKey;
+    window.__adminFinanceState.selectedYear = monthKey.slice(0, 4);
+    window.__adminFinanceState.periodMode = 'month';
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeSelectYear = function(yearStr) {
+    window.__adminFinanceState.selectedYear = String(yearStr || new Date().getFullYear());
+    window.__adminFinanceState.periodMode = 'year';
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeSetFilter = function(key, value) {
+    window.__adminFinanceState[key] = value;
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeToggleForm = function(show, editId = null) {
+    const st = window.__adminFinanceState;
+    st.showForm = show;
+    st.editingTxId = editId;
+    if (editId) {
+        const tx = st.transactions.find(t => t.id === editId);
+        if (tx) st.formType = tx.type;
+    } else if (show) {
+        st.formType = 'expense';
+    }
+    if (show) st.showTemplates = false;
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeChangeFormType = function(newType) {
+    window.__adminFinanceState.formType = newType === 'income' ? 'income' : 'expense';
+    const sel = document.getElementById('fin-tx-category');
+    if (sel) {
+        const list = window.__adminFinanceState.formType === 'income'
+            ? FINANCE_CATEGORIES.income
+            : FINANCE_CATEGORIES.expense.filter(c => c.key !== 'refund_auto' && c.key !== 'stripe_fees');
+        sel.innerHTML = list.map(c => `<option value="${c.key}">${c.label}</option>`).join('');
+    }
+};
+
+window.financeSaveTransaction = async function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const st = window.__adminFinanceState;
+    const typeEl = document.getElementById('fin-tx-type');
+    const dateEl = document.getElementById('fin-tx-date');
+    const amountEl = document.getElementById('fin-tx-amount');
+    const catEl = document.getElementById('fin-tx-category');
+    const descEl = document.getElementById('fin-tx-desc');
+
+    const type = (typeEl && typeEl.value === 'income') ? 'income' : 'expense';
+    const dateStr = (dateEl && dateEl.value) ? dateEl.value.slice(0, 10) : new Date().toISOString().slice(0, 10);
+    const rawAmount = String((amountEl && amountEl.value) || '').replace(',', '.').replace(/[^\d.]/g, '');
+    const amountEur = parseFloat(rawAmount);
+    if (!amountEur || isNaN(amountEur) || amountEur <= 0) {
+        alert('Bitte gib einen gültigen Betrag größer als 0 € ein.');
+        return;
+    }
+    const amountCents = Math.round(amountEur * 100);
+    const category = (catEl && catEl.value) || (type === 'income' ? 'sonstige_einnahme' : 'sonstige_ausgabe');
+    const description = String((descEl && descEl.value) || '').trim() || getFinanceCategoryMeta(type, category).label;
+    const nowIso = new Date().toISOString();
+
+    const payload = {
+        type,
+        source: 'manual',
+        category,
+        amountCents,
+        amountEur: Number((amountCents / 100).toFixed(2)),
+        currency: 'eur',
+        date: dateStr,
+        monthKey: dateStr.slice(0, 7),
+        description: description.slice(0, 240),
+        updatedAt: nowIso
+    };
+
+    try {
+        if (st.editingTxId) {
+            await db.collection('financeTransactions').doc(st.editingTxId).set(payload, { merge: true });
+        } else {
+            payload.createdAt = nowIso;
+            await db.collection('financeTransactions').add(payload);
+        }
+        st.showForm = false;
+        st.editingTxId = null;
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Gespeichert', message: 'Buchung wurde im Finanzbuch gespeichert.' });
+        }
+        await window.reloadAdminFinanceData(true);
+    } catch (err) {
+        console.error('[financeSaveTransaction] Error:', err);
+        alert('Fehler beim Speichern: ' + (err.message || err));
+    }
+};
+
+window.financeDeleteTransaction = async function(txId) {
+    if (!txId) return;
+    if (!confirm('Möchtest du diese manuelle Buchung wirklich löschen?')) return;
+    try {
+        await db.collection('financeTransactions').doc(txId).delete();
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Gelöscht', message: 'Buchung wurde entfernt.' });
+        }
+        await window.reloadAdminFinanceData(true);
+    } catch (err) {
+        console.error('[financeDeleteTransaction] Error:', err);
+        alert('Fehler beim Löschen: ' + (err.message || err));
+    }
+};
+
+window.financeToggleTemplates = function(show) {
+    const st = window.__adminFinanceState;
+    st.showTemplates = show;
+    if (show) {
+        st.showForm = false;
+        st.editingTxId = null;
+    }
+    const contentEl = document.getElementById('admin-kpi-content');
+    if (contentEl) renderAdminKpiCards(contentEl, window.__adminKpiStats);
+};
+
+window.financeAddTemplate = async function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const descEl = document.getElementById('fin-tpl-desc');
+    const amountEl = document.getElementById('fin-tpl-amount');
+    const catEl = document.getElementById('fin-tpl-cat');
+    const dayEl = document.getElementById('fin-tpl-day');
+
+    const description = String((descEl && descEl.value) || '').trim();
+    const rawAmount = String((amountEl && amountEl.value) || '').replace(',', '.').replace(/[^\d.]/g, '');
+    const amountEur = parseFloat(rawAmount);
+    if (!description || !amountEur || isNaN(amountEur) || amountEur <= 0) {
+        alert('Bitte Bezeichnung und gültigen Betrag (> 0 €) eingeben.');
+        return;
+    }
+    const dayOfMonth = Math.max(1, Math.min(28, Number((dayEl && dayEl.value) || 1)));
+    const amountCents = Math.round(amountEur * 100);
+    try {
+        await db.collection('financeTemplates').add({
+            type: 'expense',
+            category: (catEl && catEl.value) || 'software_hosting',
+            amountCents,
+            amountEur: Number((amountCents / 100).toFixed(2)),
+            description: description.slice(0, 180),
+            dayOfMonth,
+            createdAt: new Date().toISOString()
+        });
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Vorlage gespeichert', message: `Fixkosten-Vorlage „${description}“ angelegt.` });
+        }
+        await window.reloadAdminFinanceData(true);
+    } catch (err) {
+        console.error('[financeAddTemplate] Error:', err);
+        alert('Fehler beim Anlegen der Vorlage: ' + (err.message || err));
+    }
+};
+
+window.financeDeleteTemplate = async function(tplId) {
+    if (!tplId || !confirm('Fixkosten-Vorlage wirklich löschen?')) return;
+    try {
+        await db.collection('financeTemplates').doc(tplId).delete();
+        await window.reloadAdminFinanceData(true);
+    } catch (err) {
+        alert('Fehler beim Löschen: ' + (err.message || err));
+    }
+};
+
+window.financeApplyTemplatesForMonth = async function(monthKey) {
+    const st = window.__adminFinanceState;
+    const tpls = st.templates || [];
+    if (!tpls.length) {
+        alert('Du hast noch keine Fixkosten-Vorlagen angelegt.');
+        return;
+    }
+    if (!confirm(`Alle ${tpls.length} Fixkosten-Vorlagen für ${monthKey} übernehmen? (Bereits übernommene Vorlagen werden nicht doppelt gebucht.)`)) return;
+    const nowIso = new Date().toISOString();
+    try {
+        let added = 0;
+        for (const tpl of tpls) {
+            const docId = `tpl_${tpl.id}_${monthKey}`;
+            const day = String(Math.max(1, Math.min(28, Number(tpl.dayOfMonth) || 1))).padStart(2, '0');
+            const dateStr = `${monthKey}-${day}`;
+            const amountCents = Math.round(Number(tpl.amountCents) || Math.round((Number(tpl.amountEur) || 0) * 100));
+            await db.collection('financeTransactions').doc(docId).set({
+                type: tpl.type === 'income' ? 'income' : 'expense',
+                source: 'manual',
+                fromTemplateId: tpl.id,
+                category: tpl.category || 'software_hosting',
+                amountCents,
+                amountEur: Number((amountCents / 100).toFixed(2)),
+                currency: 'eur',
+                date: dateStr,
+                monthKey,
+                description: tpl.description || 'Fixkosten',
+                createdAt: nowIso,
+                updatedAt: nowIso
+            }, { merge: true });
+            added++;
+        }
+        if (typeof showToast === 'function') {
+            showToast({ title: 'Fixkosten übernommen', message: `${added} Vorlagen für ${monthKey} verbucht.` });
+        }
+        await window.reloadAdminFinanceData(true);
+    } catch (err) {
+        console.error('[financeApplyTemplatesForMonth] Error:', err);
+        alert('Fehler beim Übernehmen: ' + (err.message || err));
+    }
+};
+
+window.financeSyncStripeNow = async function(btnEl) {
+    const st = window.__adminFinanceState;
+    if (st.syncing) return;
+    st.syncing = true;
+    const origHtml = btnEl ? btnEl.innerHTML : '';
+    if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Synchronisiere Stripe…';
+    }
+    try {
+        const fn = firebase.app().functions('europe-west3').httpsCallable('syncStripeFinances');
+        const res = await fn({ monthsBack: 24 });
+        const d = (res && res.data) || {};
+        if (typeof showToast === 'function') {
+            showToast({
+                title: 'Stripe synchronisiert',
+                message: `${d.syncedIncomes || 0} Einnahmen, ${d.syncedFees || 0} Stripe-Gebühren & ${d.syncedRefunds || 0} Rückerstattungen abgeglichen.`
+            });
+        }
+        await window.reloadAdminFinanceData(true);
+    } catch (err) {
+        console.error('[financeSyncStripeNow] Error:', err);
+        alert('Stripe-Sync fehlgeschlagen: ' + (err.message || err));
+    } finally {
+        st.syncing = false;
+        if (btnEl) {
+            btnEl.disabled = false;
+            btnEl.innerHTML = origHtml;
+        }
+    }
+};
+
+window.financeExportCsv = function() {
+    const st = window.__adminFinanceState;
+    const all = st.transactions || [];
+    const filtered = all.filter(tx => {
+        if (st.periodMode === 'month') return tx.monthKey === st.selectedMonth;
+        if (st.periodMode === 'year') return (tx.monthKey || '').startsWith(st.selectedYear + '-');
+        return true;
+    });
+    if (!filtered.length) {
+        alert('Keine Buchungen im gewählten Zeitraum zum Exportieren.');
+        return;
+    }
+    const escCsv = (v) => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+    const rows = [
+        ['Datum', 'Monat', 'Typ', 'Quelle', 'Kategorie', 'Beschreibung', 'Betrag (EUR)'].map(escCsv).join(';')
+    ];
+    filtered.forEach(tx => {
+        const signed = tx.type === 'income' ? tx.amountEur : -tx.amountEur;
+        const eurStr = signed.toFixed(2).replace('.', ',');
+        rows.push([
+            tx.date,
+            tx.monthKey,
+            tx.type === 'income' ? 'Einnahme' : 'Ausgabe',
+            tx.source === 'stripe_auto' ? 'Stripe (Auto)' : 'Manuell',
+            getFinanceCategoryMeta(tx.type, tx.category).label,
+            tx.description || '',
+            eurStr
+        ].map(escCsv).join(';'));
+    });
+    const blob = new Blob(['\uFEFF' + rows.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const suffix = st.periodMode === 'month' ? st.selectedMonth : (st.periodMode === 'year' ? st.selectedYear : 'gesamt');
+    a.href = url;
+    a.download = `GigConnAct_Finanzen_${suffix}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+function renderAdminFinanzenDashboard(contentEl, tabs, activeTab) {
+    const st = window.__adminFinanceState;
+    if (!st.loaded && !st.loading) {
+        window.reloadAdminFinanceData(true);
+    }
+
+    const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const fmtEur = (val, withSign = false) => {
+        const n = Number(val) || 0;
+        const absStr = Math.abs(n).toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+        if (withSign) return (n > 0 ? '+' : (n < 0 ? '−' : '')) + absStr;
+        return (n < 0 ? '−' : '') + absStr;
+    };
+    const monthLabelDE = (mk) => {
+        if (!/^\d{4}-\d{2}$/.test(String(mk || ''))) return mk || '—';
+        const [y, m] = mk.split('-').map(Number);
+        const names = ['Jan', 'Feb', 'Mär', 'Apr', 'Mai', 'Jun', 'Jul', 'Aug', 'Sep', 'Okt', 'Nov', 'Dez'];
+        return `${names[(m - 1) % 12]} ${y}`;
+    };
+    const prevMonthKeyOf = (mk) => {
+        const [y, m] = (mk || new Date().toISOString().slice(0, 7)).split('-').map(Number);
+        const d = new Date(y, (m || 1) - 2, 1);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    };
+
+    const allTxs = st.transactions || [];
+    const hasStripeAuto = allTxs.some(t => t.source === 'stripe_auto');
+
+    // Zeitraum-Filter
+    const periodTxs = allTxs.filter(tx => {
+        if (st.periodMode === 'month') return tx.monthKey === st.selectedMonth;
+        if (st.periodMode === 'year') return (tx.monthKey || '').startsWith(st.selectedYear + '-');
+        return true;
+    });
+
+    const sumBy = (list, pred) => list.filter(pred).reduce((s, t) => s + (Number(t.amountEur) || 0), 0);
+    const totalIncome = sumBy(periodTxs, t => t.type === 'income');
+    const totalExpense = sumBy(periodTxs, t => t.type === 'expense');
+    const netDiff = Number((totalIncome - totalExpense).toFixed(2));
+
+    const incSingle = sumBy(periodTxs, t => t.type === 'income' && t.category === 'einzelfreischaltung');
+    const incService = sumBy(periodTxs, t => t.type === 'income' && t.category === 'vermittlungsservice');
+    const incOther = Number((totalIncome - incSingle - incService).toFixed(2));
+
+    const expRefunds = sumBy(periodTxs, t => t.type === 'expense' && (t.category === 'refund_auto' || t.category === 'refund_manual'));
+    const expStripeFees = sumBy(periodTxs, t => t.type === 'expense' && t.category === 'stripe_fees');
+    const expMarketing = sumBy(periodTxs, t => t.type === 'expense' && t.category === 'marketing_ads');
+    const expOther = Number((totalExpense - expRefunds - expStripeFees - expMarketing).toFixed(2));
+
+    // Vormonats-Vergleich (nur im Monatsmodus)
+    let prevDiffDeltaHtml = '';
+    if (st.periodMode === 'month') {
+        const prevMk = prevMonthKeyOf(st.selectedMonth);
+        const prevTxs = allTxs.filter(t => t.monthKey === prevMk);
+        const prevNet = sumBy(prevTxs, t => t.type === 'income') - sumBy(prevTxs, t => t.type === 'expense');
+        const delta = Number((netDiff - prevNet).toFixed(2));
+        const deltaColor = delta >= 0 ? '#047857' : '#dc2626';
+        prevDiffDeltaHtml = `<div style="font-size: 0.72rem; font-weight: 700; color: ${deltaColor}; margin-top: 0.18rem;">${fmtEur(delta, true)} vs. ${monthLabelDE(prevMk)}</div>`;
+    }
+
+    // 12-Monats-Übersicht aufbauen (für Chart & Vergleichstabelle)
+    const chartMonths = [];
+    if (st.periodMode === 'year') {
+        const y = Number(st.selectedYear) || new Date().getFullYear();
+        for (let m = 1; m <= 12; m++) {
+            chartMonths.push(`${y}-${String(m).padStart(2, '0')}`);
+        }
+    } else {
+        const anchor = st.selectedMonth || new Date().toISOString().slice(0, 7);
+        const [ay, am] = anchor.split('-').map(Number);
+        for (let i = 11; i >= 0; i--) {
+            const d = new Date(ay, (am || 1) - 1 - i, 1);
+            chartMonths.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+        }
+    }
+
+    const monthlyRows = chartMonths.map(mk => {
+        const list = allTxs.filter(t => t.monthKey === mk);
+        const inc = sumBy(list, t => t.type === 'income');
+        const ref = sumBy(list, t => t.type === 'expense' && (t.category === 'refund_auto' || t.category === 'refund_manual'));
+        const fees = sumBy(list, t => t.type === 'expense' && t.category === 'stripe_fees');
+        const mkt = sumBy(list, t => t.type === 'expense' && t.category === 'marketing_ads');
+        const expAll = sumBy(list, t => t.type === 'expense');
+        const otherExp = Number((expAll - ref - fees - mkt).toFixed(2));
+        const diff = Number((inc - expAll).toFixed(2));
+        return { mk, label: monthLabelDE(mk), inc, ref, fees, mkt, otherExp, expAll, diff, count: list.length };
+    });
+
+    const maxBarVal = Math.max(10, ...monthlyRows.map(r => Math.max(r.inc, r.expAll)));
+
+    // Buchungsjournal filtern
+    const journalTxs = periodTxs.filter(tx => {
+        if (st.filterType === 'income' && tx.type !== 'income') return false;
+        if (st.filterType === 'expense' && tx.type !== 'expense') return false;
+        if (st.filterType === 'stripe_auto' && tx.source !== 'stripe_auto') return false;
+        if (st.filterType === 'manual' && tx.source !== 'manual') return false;
+        if (st.filterCategory !== 'all' && tx.category !== st.filterCategory) return false;
+        return true;
+    });
+
+    // Verfügbare Jahre für Jahresauswahl
+    const curYear = new Date().getFullYear();
+    const yearSet = new Set([String(curYear), String(curYear - 1)]);
+    allTxs.forEach(t => { if (t.monthKey && t.monthKey.length >= 4) yearSet.add(t.monthKey.slice(0, 4)); });
+    const yearsList = Array.from(yearSet).sort().reverse();
+
+    // Formular-Werte (Neu oder Bearbeiten)
+    const editingTx = st.editingTxId ? allTxs.find(t => t.id === st.editingTxId) : null;
+    const formType = editingTx ? editingTx.type : (st.formType || 'expense');
+    const formDefaultDate = editingTx
+        ? editingTx.date
+        : (st.periodMode === 'month' && st.selectedMonth !== new Date().toISOString().slice(0, 7)
+            ? `${st.selectedMonth}-01`
+            : new Date().toISOString().slice(0, 10));
+    const formCatOptions = formType === 'income'
+        ? FINANCE_CATEGORIES.income
+        : FINANCE_CATEGORIES.expense.filter(c => c.key !== 'refund_auto' && c.key !== 'stripe_fees');
+    const formSelectedCat = editingTx ? editingTx.category : (formType === 'income' ? 'manuelle_ueberweisung' : 'marketing_ads');
+
+    const periodTitle = st.periodMode === 'month'
+        ? monthLabelDE(st.selectedMonth)
+        : (st.periodMode === 'year' ? `Jahr ${st.selectedYear}` : 'Gesamtzeitraum');
+
+    contentEl.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 0.95rem;">
+            <!-- Kopfzeile: Tab-Auswahl + Hauptaktionen -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;">
+                <select class="input-field reporting-filter-select" style="max-width: 280px; width: auto !important;" onchange="window.setAnalyticsActiveTab(this.value)">
+                    ${tabs.map(t => `<option value="${t.key}" ${t.key === activeTab ? 'selected' : ''}>${t.label}</option>`).join('')}
+                </select>
+                <div style="display: flex; align-items: center; gap: 0.45rem; flex-wrap: wrap;">
+                    <button type="button" onclick="window.financeToggleForm(${!st.showForm}, null)" style="padding: 0.48rem 0.85rem; border-radius: 10px; border: none; background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%); color: #ffffff; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <i class="fa-solid fa-plus"></i> Buchung erfassen
+                    </button>
+                    <button type="button" onclick="window.financeToggleTemplates(${!st.showTemplates})" style="padding: 0.48rem 0.82rem; border-radius: 10px; border: 1.5px solid rgba(124,58,237,0.35); background: ${st.showTemplates ? 'rgba(124,58,237,0.12)' : '#ffffff'}; color: #6d28d9; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <i class="fa-solid fa-repeat"></i> Fixkosten (${(st.templates || []).length})
+                    </button>
+                    <button type="button" onclick="window.financeSyncStripeNow(this)" style="padding: 0.48rem 0.82rem; border-radius: 10px; border: 1.5px solid rgba(16,185,129,0.4); background: rgba(16,185,129,0.08); color: #047857; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Stripe synchronisieren
+                    </button>
+                    <button type="button" onclick="window.financeExportCsv()" style="padding: 0.48rem 0.82rem; border-radius: 10px; border: 1.5px solid var(--border-glass); background: var(--bg-card); color: var(--text-main); font-family: var(--font-heading); font-size: 0.8rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <i class="fa-solid fa-file-csv"></i> CSV-Export
+                    </button>
+                </div>
+            </div>
+
+            ${st.loading ? `
+                <div style="padding: 1.5rem; text-align: center; color: var(--text-muted); font-weight: 700;">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Lade Finanzdaten…
+                </div>
+            ` : ''}
+
+            ${(!st.loading && !hasStripeAuto) ? `
+                <div style="background: rgba(16,185,129,0.08); border: 1.5px solid rgba(16,185,129,0.35); border-radius: 12px; padding: 0.85rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap;">
+                    <div style="font-size: 0.84rem; color: var(--text-main); line-height: 1.45;">
+                        <strong><i class="fa-solid fa-bolt" style="color: #059669;"></i> Tipp zum Start:</strong>
+                        Klicke einmal auf <strong>„Stripe synchronisieren“</strong>, um alle bisherigen Einnahmen, exakten Stripe-Gebühren und Rückerstattungen automatisch ins Finanzbuch zu holen. Künftige Zahlungen & Refunds werden danach vollautomatisch erfasst.
+                    </div>
+                    <button type="button" onclick="window.financeSyncStripeNow(this)" style="padding: 0.48rem 0.9rem; border-radius: 9px; border: none; background: #059669; color: #ffffff; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                        <i class="fa-solid fa-arrows-rotate"></i> Jetzt importieren
+                    </button>
+                </div>
+            ` : ''}
+
+            <!-- Inline-Formular: Manuelle Buchung erfassen / bearbeiten -->
+            ${st.showForm ? `
+                <form onsubmit="window.financeSaveTransaction(event)" style="background: var(--bg-card); border: 1.5px solid rgba(124,58,237,0.4); border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.75rem; box-shadow: 0 6px 20px rgba(124,58,237,0.08);">
+                    <div style="display: flex; align-items: center; justify-content: space-between;">
+                        <strong style="font-family: var(--font-heading); font-size: 0.95rem; color: #6d28d9;">
+                            <i class="fa-solid fa-pen-to-square"></i> ${editingTx ? 'Buchung bearbeiten' : 'Neue manuelle Buchung erfassen'}
+                        </strong>
+                        <button type="button" onclick="window.financeToggleForm(false, null)" style="border: none; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer;">✕</button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.65rem;">
+                        <div>
+                            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem;">Typ</label>
+                            <select id="fin-tx-type" class="input-field" onchange="window.financeChangeFormType(this.value)" style="width: 100%; padding: 0.5rem 0.65rem;">
+                                <option value="expense" ${formType === 'expense' ? 'selected' : ''}>Ausgabe (−)</option>
+                                <option value="income" ${formType === 'income' ? 'selected' : ''}>Einnahme (+)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem;">Datum</label>
+                            <input id="fin-tx-date" type="date" class="input-field" value="${esc(formDefaultDate)}" required style="width: 100%; padding: 0.5rem 0.65rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem;">Betrag (€)</label>
+                            <input id="fin-tx-amount" type="text" inputmode="decimal" class="input-field" placeholder="z. B. 49,90" value="${editingTx ? String(editingTx.amountEur).replace('.', ',') : ''}" required style="width: 100%; padding: 0.5rem 0.65rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem;">Kategorie</label>
+                            <select id="fin-tx-category" class="input-field" style="width: 100%; padding: 0.5rem 0.65rem;">
+                                ${formCatOptions.map(c => `<option value="${c.key}" ${c.key === formSelectedCat ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.2rem;">Beschreibung / Notiz</label>
+                        <input id="fin-tx-desc" type="text" class="input-field" placeholder="z. B. Meta Ads Kampagne NRW, Flyer-Druck, Domain-Verlängerung..." value="${editingTx ? esc(editingTx.description) : ''}" required style="width: 100%; padding: 0.5rem 0.65rem;">
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+                        <button type="button" onclick="window.financeToggleForm(false, null)" style="padding: 0.48rem 0.9rem; border-radius: 9px; border: 1px solid var(--border-glass); background: transparent; color: var(--text-muted); font-weight: 700; font-size: 0.8rem; cursor: pointer;">Abbrechen</button>
+                        <button type="submit" style="padding: 0.48rem 1rem; border-radius: 9px; border: none; background: #7c3aed; color: #ffffff; font-weight: 800; font-size: 0.82rem; cursor: pointer;">
+                            <i class="fa-solid fa-check"></i> ${editingTx ? 'Änderungen speichern' : 'Buchung speichern'}
+                        </button>
+                    </div>
+                </form>
+            ` : ''}
+
+            <!-- Fixkosten-Vorlagen (1-Klick Monatsabschluss) -->
+            ${st.showTemplates ? `
+                <div style="background: var(--bg-card); border: 1.5px solid rgba(124,58,237,0.35); border-radius: 14px; padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.75rem;">
+                    <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap;">
+                        <strong style="font-family: var(--font-heading); font-size: 0.95rem; color: #6d28d9;">
+                            <i class="fa-solid fa-repeat"></i> Monatliche Fixkosten-Vorlagen
+                        </strong>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            ${(st.templates || []).length > 0 ? `
+                                <button type="button" onclick="window.financeApplyTemplatesForMonth('${esc(st.selectedMonth)}')" style="padding: 0.42rem 0.85rem; border-radius: 9px; border: none; background: #059669; color: #ffffff; font-size: 0.78rem; font-weight: 800; cursor: pointer;">
+                                    <i class="fa-solid fa-calendar-check"></i> Alle für ${esc(monthLabelDE(st.selectedMonth))} übernehmen
+                                </button>
+                            ` : ''}
+                            <button type="button" onclick="window.financeToggleTemplates(false)" style="border: none; background: transparent; color: var(--text-muted); font-size: 1rem; cursor: pointer;">✕</button>
+                        </div>
+                    </div>
+                    <form onsubmit="window.financeAddTemplate(event)" style="display: grid; grid-template-columns: 2fr 1fr 1.3fr 0.7fr auto; gap: 0.5rem; align-items: end;">
+                        <div>
+                            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Bezeichnung</label>
+                            <input id="fin-tpl-desc" type="text" class="input-field" placeholder="z. B. Resend / Firebase / Domain" required style="width: 100%; padding: 0.45rem 0.6rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Betrag (€)</label>
+                            <input id="fin-tpl-amount" type="text" inputmode="decimal" class="input-field" placeholder="19,00" required style="width: 100%; padding: 0.45rem 0.6rem;">
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Kategorie</label>
+                            <select id="fin-tpl-cat" class="input-field" style="width: 100%; padding: 0.45rem 0.6rem;">
+                                ${FINANCE_CATEGORIES.expense.filter(c => c.key !== 'refund_auto' && c.key !== 'stripe_fees').map(c => `<option value="${c.key}">${esc(c.label)}</option>`).join('')}
+                            </select>
+                        </div>
+                        <div>
+                            <label style="display: block; font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">Tag</label>
+                            <input id="fin-tpl-day" type="number" min="1" max="28" value="1" class="input-field" style="width: 100%; padding: 0.45rem 0.6rem;">
+                        </div>
+                        <button type="submit" style="padding: 0.48rem 0.85rem; border-radius: 9px; border: none; background: #7c3aed; color: #ffffff; font-size: 0.8rem; font-weight: 800; cursor: pointer; white-space: nowrap;">+ Vorlage</button>
+                    </form>
+                    ${(st.templates || []).length > 0 ? `
+                        <div style="display: flex; flex-direction: column; gap: 0.35rem;">
+                            ${st.templates.map(tpl => `
+                                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.45rem 0.7rem; border-radius: 9px; background: rgba(148,163,184,0.08); font-size: 0.82rem;">
+                                    <div>
+                                        <strong>${esc(tpl.description)}</strong>
+                                        <span style="color: var(--text-muted); margin-left: 0.4rem;">(${esc(getFinanceCategoryMeta('expense', tpl.category).label)} • am ${tpl.dayOfMonth || 1}. des Monats)</span>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 0.6rem;">
+                                        <strong style="color: #dc2626;">−${fmtEur(tpl.amountEur)}</strong>
+                                        <button type="button" onclick="window.financeDeleteTemplate('${esc(tpl.id)}')" title="Vorlage löschen" style="border: none; background: transparent; color: #dc2626; cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : `<div style="font-size: 0.8rem; color: var(--text-muted);">Noch keine Vorlagen angelegt. Lege hier wiederkehrende Monatskosten an, um sie am Monatsende mit 1 Klick zu buchen.</div>`}
+                </div>
+            ` : ''}
+
+            <!-- Zeitraum-Steuerung -->
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; padding: 0.55rem 0.75rem; border-radius: 12px; background: rgba(148,163,184,0.08); border: 1px solid var(--border-glass);">
+                <div style="display: inline-flex; gap: 0.35rem; flex-wrap: wrap;">
+                    <button type="button" onclick="window.financeSetPeriodMode('month')" style="padding: 0.38rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; border: 1.5px solid #7c3aed; background: ${st.periodMode === 'month' ? '#7c3aed' : '#ffffff'}; color: ${st.periodMode === 'month' ? '#ffffff' : '#7c3aed'};">Monat</button>
+                    <button type="button" onclick="window.financeSetPeriodMode('year')" style="padding: 0.38rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; border: 1.5px solid #7c3aed; background: ${st.periodMode === 'year' ? '#7c3aed' : '#ffffff'}; color: ${st.periodMode === 'year' ? '#ffffff' : '#7c3aed'};">Jahr</button>
+                    <button type="button" onclick="window.financeSetPeriodMode('all')" style="padding: 0.38rem 0.78rem; border-radius: 999px; font-size: 0.78rem; font-weight: 800; cursor: pointer; border: 1.5px solid #7c3aed; background: ${st.periodMode === 'all' ? '#7c3aed' : '#ffffff'}; color: ${st.periodMode === 'all' ? '#ffffff' : '#7c3aed'};">Gesamt</button>
+                </div>
+                <div style="display: inline-flex; align-items: center; gap: 0.4rem;">
+                    ${st.periodMode === 'month' ? `
+                        <button type="button" onclick="window.financeStepMonth(-1)" style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-card); cursor: pointer; font-weight: 800;">‹</button>
+                        <input type="month" value="${esc(st.selectedMonth)}" onchange="window.financeSelectMonth(this.value)" style="padding: 0.32rem 0.55rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-card); font-weight: 800; font-size: 0.84rem; color: var(--text-main);">
+                        <button type="button" onclick="window.financeStepMonth(1)" style="width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-card); cursor: pointer; font-weight: 800;">›</button>
+                    ` : (st.periodMode === 'year' ? `
+                        <select onchange="window.financeSelectYear(this.value)" style="padding: 0.35rem 0.7rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-card); font-weight: 800; font-size: 0.84rem; color: var(--text-main);">
+                            ${yearsList.map(y => `<option value="${y}" ${y === st.selectedYear ? 'selected' : ''}>Jahr ${y}</option>`).join('')}
+                        </select>
+                    ` : `<span style="font-size: 0.82rem; font-weight: 800; color: var(--text-main);">Alle gespeicherten Buchungen (${allTxs.length})</span>`)}
+                </div>
+            </div>
+
+            <!-- 4 KPI-Karten -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 0.7rem;">
+                <div style="background: rgba(16,185,129,0.08); border: 1.5px solid rgba(16,185,129,0.3); border-radius: 13px; padding: 0.85rem 0.95rem;">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #047857;">Einnahmen (${esc(periodTitle)})</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #047857; margin-top: 0.15rem;">${fmtEur(totalIncome)}</div>
+                    <div style="font-size: 0.71rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.4;">
+                        Einzel: <strong>${fmtEur(incSingle)}</strong> • Pakete: <strong>${fmtEur(incService)}</strong>${incOther > 0 ? ` • Sonst.: <strong>${fmtEur(incOther)}</strong>` : ''}
+                    </div>
+                </div>
+                <div style="background: rgba(239,68,68,0.07); border: 1.5px solid rgba(239,68,68,0.28); border-radius: 13px; padding: 0.85rem 0.95rem;">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #dc2626;">Ausgaben (${esc(periodTitle)})</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #dc2626; margin-top: 0.15rem;">${fmtEur(totalExpense)}</div>
+                    <div style="font-size: 0.71rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.4;">
+                        Ads: <strong>${fmtEur(expMarketing)}</strong> • Refunds: <strong>${fmtEur(expRefunds)}</strong> • Sonst.: <strong>${fmtEur(expOther)}</strong>
+                    </div>
+                </div>
+                <div style="background: ${netDiff >= 0 ? 'rgba(16,185,129,0.12)' : 'rgba(220,38,38,0.11)'}; border: 1.5px solid ${netDiff >= 0 ? 'rgba(16,185,129,0.45)' : 'rgba(220,38,38,0.42)'}; border-radius: 13px; padding: 0.85rem 0.95rem;">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: ${netDiff >= 0 ? '#047857' : '#b91c1c'};">Differenz / Ergebnis (Saldo)</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: ${netDiff >= 0 ? '#047857' : '#b91c1c'}; margin-top: 0.15rem;">${fmtEur(netDiff, true)}</div>
+                    ${prevDiffDeltaHtml || `<div style="font-size: 0.71rem; color: var(--text-muted); margin-top: 0.25rem;">Einnahmen minus alle Ausgaben & Gebühren</div>`}
+                </div>
+                <div style="background: rgba(249,115,22,0.08); border: 1.5px solid rgba(249,115,22,0.3); border-radius: 13px; padding: 0.85rem 0.95rem;">
+                    <div style="font-size: 0.75rem; font-weight: 800; color: #c2410c;">Stripe-Gebühren & Refunds</div>
+                    <div style="font-family: var(--font-heading); font-size: 1.45rem; font-weight: 900; color: #c2410c; margin-top: 0.15rem;">${fmtEur(expStripeFees + expRefunds)}</div>
+                    <div style="font-size: 0.71rem; color: var(--text-muted); margin-top: 0.25rem; line-height: 1.4;">
+                        Stripe-Gebühren: <strong>${fmtEur(expStripeFees)}</strong> • Rückerstatt.: <strong>${fmtEur(expRefunds)}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monatliche Entwicklung (12-Monats-Chart) -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 14px; padding: 0.95rem 1.05rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <strong style="font-family: var(--font-heading); font-size: 0.94rem; color: var(--text-main);">
+                        <i class="fa-solid fa-chart-column" style="color: #7c3aed;"></i> Entwicklung von Monat zu Monat
+                    </strong>
+                    <div style="display: flex; gap: 0.75rem; font-size: 0.74rem; font-weight: 700;">
+                        <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #10b981; margin-right: 4px;"></span>Einnahmen</span>
+                        <span><span style="display: inline-block; width: 10px; height: 10px; border-radius: 3px; background: #ef4444; margin-right: 4px;"></span>Ausgaben (inkl. Gebühren & Refunds)</span>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(12, minmax(46px, 1fr)); gap: 0.35rem; align-items: end; overflow-x: auto; padding-bottom: 0.35rem;">
+                    ${monthlyRows.map(r => {
+                        const incH = Math.round((r.inc / maxBarVal) * 105);
+                        const expH = Math.round((r.expAll / maxBarVal) * 105);
+                        const isSel = st.periodMode === 'month' && r.mk === st.selectedMonth;
+                        return `
+                            <div onclick="window.financeSelectMonth('${r.mk}')" title="${r.label}: Einnahmen ${fmtEur(r.inc)} | Ausgaben ${fmtEur(r.expAll)} | Saldo ${fmtEur(r.diff, true)}" style="display: flex; flex-direction: column; align-items: center; gap: 0.22rem; cursor: pointer; padding: 0.35rem 0.2rem; border-radius: 9px; background: ${isSel ? 'rgba(124,58,237,0.1)' : 'transparent'}; border: ${isSel ? '1.5px solid rgba(124,58,237,0.4)' : '1.5px solid transparent'};">
+                                <div style="font-size: 0.66rem; font-weight: 800; color: ${r.diff > 0 ? '#047857' : (r.diff < 0 ? '#dc2626' : 'var(--text-muted)')}; white-space: nowrap;">
+                                    ${r.count > 0 ? `${r.diff >= 0 ? '+' : ''}${Math.round(r.diff)}€` : '—'}
+                                </div>
+                                <div style="height: 110px; display: flex; align-items: flex-end; gap: 3px;">
+                                    <div style="width: 14px; height: ${Math.max(r.inc > 0 ? 4 : 2, incH)}px; background: ${r.inc > 0 ? '#10b981' : 'rgba(148,163,184,0.22)'}; border-radius: 4px 4px 0 0;"></div>
+                                    <div style="width: 14px; height: ${Math.max(r.expAll > 0 ? 4 : 2, expH)}px; background: ${r.expAll > 0 ? '#ef4444' : 'rgba(148,163,184,0.22)'}; border-radius: 4px 4px 0 0;"></div>
+                                </div>
+                                <div style="font-size: 0.68rem; font-weight: ${isSel ? '900' : '700'}; color: ${isSel ? '#6d28d9' : 'var(--text-muted)'}; white-space: nowrap;">${r.label.split(' ')[0]}</div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <!-- Kompakte Monatsvergleichs-Tabelle -->
+                <div class="admin-table-wrap" style="margin-top: 0.75rem;">
+                    <table class="admin-table" style="font-size: 0.8rem;">
+                        <thead>
+                            <tr>
+                                <th>Monat</th>
+                                <th style="text-align: right;">Einnahmen</th>
+                                <th style="text-align: right;">Rückerstatt.</th>
+                                <th style="text-align: right;">Stripe-Geb.</th>
+                                <th style="text-align: right;">Marketing & Sonst.</th>
+                                <th style="text-align: right;">Differenz (Saldo)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${monthlyRows.slice().reverse().filter(r => r.count > 0 || (st.periodMode === 'month' && r.mk === st.selectedMonth)).map(r => `
+                                <tr onclick="window.financeSelectMonth('${r.mk}')" style="cursor: pointer; ${st.periodMode === 'month' && r.mk === st.selectedMonth ? 'background: rgba(124,58,237,0.07); font-weight: 700;' : ''}">
+                                    <td><strong>${esc(r.label)}</strong></td>
+                                    <td style="text-align: right; color: #047857; font-weight: 700;">${fmtEur(r.inc)}</td>
+                                    <td style="text-align: right; color: ${r.ref > 0 ? '#dc2626' : 'var(--text-muted)'};">${fmtEur(r.ref)}</td>
+                                    <td style="text-align: right; color: ${r.fees > 0 ? '#c2410c' : 'var(--text-muted)'};">${fmtEur(r.fees)}</td>
+                                    <td style="text-align: right; color: ${(r.mkt + r.otherExp) > 0 ? '#dc2626' : 'var(--text-muted)'};">${fmtEur(r.mkt + r.otherExp)}</td>
+                                    <td style="text-align: right; font-weight: 900; color: ${r.diff >= 0 ? '#047857' : '#dc2626'};">${fmtEur(r.diff, true)}</td>
+                                </tr>
+                            `).join('') || `<tr><td colspan="6" style="text-align: center; color: var(--text-muted); padding: 1rem;">Noch keine Buchungen im dargestellten Zeitraum.</td></tr>`}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Buchungsjournal für gewählten Zeitraum -->
+            <div style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: 14px; padding: 0.95rem 1.05rem;">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+                    <strong style="font-family: var(--font-heading); font-size: 0.94rem; color: var(--text-main);">
+                        <i class="fa-solid fa-list-check" style="color: #7c3aed;"></i> Buchungsjournal – ${esc(periodTitle)} (${journalTxs.length})
+                    </strong>
+                    <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
+                        ${[
+                            { k: 'all', l: 'Alle' },
+                            { k: 'income', l: 'Einnahmen' },
+                            { k: 'expense', l: 'Ausgaben' },
+                            { k: 'stripe_auto', l: 'Stripe Auto' },
+                            { k: 'manual', l: 'Manuell' }
+                        ].map(f => `
+                            <button type="button" onclick="window.financeSetFilter('filterType', '${f.k}')" style="padding: 0.3rem 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 800; cursor: pointer; border: 1px solid ${st.filterType === f.k ? '#7c3aed' : 'var(--border-glass)'}; background: ${st.filterType === f.k ? '#7c3aed' : 'transparent'}; color: ${st.filterType === f.k ? '#ffffff' : 'var(--text-muted)'};">${f.l}</button>
+                        `).join('')}
+                        <select onchange="window.financeSetFilter('filterCategory', this.value)" style="padding: 0.3rem 0.55rem; border-radius: 8px; border: 1px solid var(--border-glass); background: var(--bg-card); font-size: 0.75rem; font-weight: 700; color: var(--text-main);">
+                            <option value="all">Alle Kategorien</option>
+                            ${[...FINANCE_CATEGORIES.income, ...FINANCE_CATEGORIES.expense].map(c => `<option value="${c.key}" ${st.filterCategory === c.key ? 'selected' : ''}>${esc(c.label)}</option>`).join('')}
+                        </select>
+                    </div>
+                </div>
+
+                <div class="admin-table-wrap">
+                    <table class="admin-table" style="font-size: 0.81rem;">
+                        <thead>
+                            <tr>
+                                <th>Datum</th>
+                                <th>Quelle</th>
+                                <th>Kategorie</th>
+                                <th>Beschreibung</th>
+                                <th style="text-align: right;">Betrag</th>
+                                <th style="text-align: right;">Aktion</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${journalTxs.length > 0 ? journalTxs.map(tx => {
+                                const cat = getFinanceCategoryMeta(tx.type, tx.category);
+                                const isInc = tx.type === 'income';
+                                const isAuto = tx.source === 'stripe_auto';
+                                return `
+                                    <tr>
+                                        <td style="white-space: nowrap;">${esc(tx.date.split('-').reverse().join('.'))}</td>
+                                        <td style="white-space: nowrap;">
+                                            <span style="font-size: 0.7rem; font-weight: 800; padding: 0.14rem 0.48rem; border-radius: 999px; background: ${isAuto ? 'rgba(99,102,241,0.12)' : 'rgba(148,163,184,0.18)'}; color: ${isAuto ? '#4f46e5' : '#475569'};">
+                                                ${isAuto ? 'Stripe Auto' : 'Manuell'}
+                                            </span>
+                                        </td>
+                                        <td style="white-space: nowrap;">
+                                            <span style="font-size: 0.72rem; font-weight: 800; color: ${cat.color};">${esc(cat.label)}</span>
+                                        </td>
+                                        <td>${esc(tx.description)}</td>
+                                        <td style="text-align: right; white-space: nowrap; font-weight: 900; color: ${isInc ? '#047857' : '#dc2626'};">
+                                            ${isInc ? '+' : '−'}${fmtEur(tx.amountEur)}
+                                        </td>
+                                        <td style="text-align: right; white-space: nowrap;">
+                                            ${!isAuto ? `
+                                                <button type="button" onclick="window.financeToggleForm(true, '${esc(tx.id)}')" title="Bearbeiten" style="border: none; background: transparent; color: #6d28d9; cursor: pointer; margin-right: 0.35rem;"><i class="fa-solid fa-pen"></i></button>
+                                                <button type="button" onclick="window.financeDeleteTransaction('${esc(tx.id)}')" title="Löschen" style="border: none; background: transparent; color: #dc2626; cursor: pointer;"><i class="fa-solid fa-trash-can"></i></button>
+                                            ` : `<span style="font-size: 0.72rem; color: var(--text-muted);" title="Automatisch aus Stripe synchronisiert"><i class="fa-solid fa-lock"></i></span>`}
+                                        </td>
+                                    </tr>
+                                `;
+                            }).join('') : `
+                                <tr>
+                                    <td colspan="6" style="text-align: center; padding: 1.6rem 1rem; color: var(--text-muted); font-weight: 600;">
+                                        Keine Buchungen in dieser Ansicht vorhanden.
+                                    </td>
+                                </tr>
+                            `}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
 function renderAdminKpiCards(contentEl, statsInput) {
     const stats = statsInput || window.__adminKpiStats || {};
     window.__adminKpiStats = stats;
@@ -14922,6 +15785,7 @@ function renderAdminKpiCards(contentEl, statsInput) {
         { key: 'users', label: 'User' },
         { key: 'profiles', label: 'Profile' },
         { key: 'revenue', label: 'Einnahmen (€)' },
+        { key: 'finances', label: 'Finanzen' },
         { key: 'mediations', label: 'Kontaktvermittlungen' },
         { key: 'vermittlungsservice', label: 'Kontaktvermittlungsservice-Monitor' },
         { key: 'messages', label: 'Nachrichten' }
@@ -14929,6 +15793,10 @@ function renderAdminKpiCards(contentEl, statsInput) {
 
     if (activeTab === 'vermittlungsservice') {
         renderAdminVermittlungsserviceMonitor(contentEl, tabs, activeTab);
+        return;
+    }
+    if (activeTab === 'finances') {
+        renderAdminFinanzenDashboard(contentEl, tabs, activeTab);
         return;
     }
 
@@ -15834,6 +16702,7 @@ function renderAdminDashboardPage(container, options = {}) {
 
     const navItems = [
         { key: 'overview', label: 'Übersicht', icon: 'fa-house' },
+        { key: 'finances', label: 'Finanzen', icon: 'fa-euro-sign' },
         { key: 'vermittlungsservice', label: 'Kontaktvermittlungsservice', icon: 'fa-bolt', badge: activeAutopilotCount || null },
         { key: 'people', label: 'Nutzer & Profile', icon: 'fa-users' },
         { key: 'mediations', label: 'Kontaktvermittlungen', icon: 'fa-handshake', badge: openRequests3d.length || null },
@@ -15843,6 +16712,7 @@ function renderAdminDashboardPage(container, options = {}) {
 
     const sectionTitles = {
         overview: 'Admin-Übersicht',
+        finances: 'Finanzen (Einnahmen & Ausgaben)',
         vermittlungsservice: 'Kontaktvermittlungsservice-Monitor',
         people: 'Nutzer, Musiker & Events',
         mediations: 'Kontaktvermittlungen & Anfragen',
@@ -15976,11 +16846,11 @@ function renderAdminDashboardPage(container, options = {}) {
                 </div>
             </div>
         `;
-    } else if (activeSection === 'vermittlungsservice') {
+    } else if (activeSection === 'vermittlungsservice' || activeSection === 'finances') {
         bodyHtml = `
             <div class="admin-card" id="admin-kpi-card">
                 <div id="admin-kpi-loading" style="text-align:center;padding:2rem;color:#64748b;">
-                    <i class="fa-solid fa-spinner fa-spin" style="color:#7c3aed;"></i> Lade Kontaktvermittlungsservice-Monitor...
+                    <i class="fa-solid fa-spinner fa-spin" style="color:#7c3aed;"></i> ${activeSection === 'finances' ? 'Lade Finanzen...' : 'Lade Kontaktvermittlungsservice-Monitor...'}
                 </div>
                 <div id="admin-kpi-content" style="display:none;flex-direction:column;gap:1.2rem;"></div>
             </div>
@@ -16273,11 +17143,11 @@ function renderAdminDashboardPage(container, options = {}) {
                 </nav>
 
                 <div class="admin-sidebar-footer">
-                    <a href="#/events" class="admin-preview-link"><span><i class="fa-solid fa-guitar"></i> Gig-Markt ansehen</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-                    <a href="#/musicians" class="admin-preview-link"><span><i class="fa-solid fa-users-viewfinder"></i> Act-Markt ansehen</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    <a href="#/events" class="admin-preview-link" onclick="event.preventDefault(); window.location.hash='#/events'; if (typeof handleRouting === 'function') handleRouting();"><span><i class="fa-solid fa-guitar"></i> Gig-Markt ansehen</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                    <a href="#/musicians" class="admin-preview-link" onclick="event.preventDefault(); window.location.hash='#/musicians'; if (typeof handleRouting === 'function') handleRouting();"><span><i class="fa-solid fa-users-viewfinder"></i> Act-Markt ansehen</span><i class="fa-solid fa-arrow-up-right-from-square"></i></a>
                     <div class="admin-user-bar">
                         <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${_adminEsc(userEmail)}</span>
-                        <button type="button" onclick="window.handleLogout ? window.handleLogout() : (typeof auth !== 'undefined' && auth.signOut())" title="Abmelden" style="background:none;border:none;color:#94a3b8;cursor:pointer;padding:4px;"><i class="fa-solid fa-right-from-bracket"></i></button>
+                        <button type="button" onclick="window.handleLogoutRedirect ? window.handleLogoutRedirect() : (state && state.logout && state.logout())" title="Abmelden" style="background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.35);border-radius:7px;color:#fca5a5;cursor:pointer;padding:4px 8px;font-size:0.75rem;font-weight:700;display:inline-flex;align-items:center;gap:0.35rem;flex-shrink:0;"><i class="fa-solid fa-right-from-bracket"></i> Abmelden</button>
                     </div>
                 </div>
             </aside>
@@ -16314,11 +17184,13 @@ function renderAdminDashboardPage(container, options = {}) {
         });
     }
 
-    // Hydrate existing interactive charts / Kontaktvermittlungsservice-Monitor on overview & vermittlungsservice tabs
-    if (activeSection === 'overview' || activeSection === 'vermittlungsservice') {
+    // Hydrate existing interactive charts / Kontaktvermittlungsservice-Monitor / Finanzen
+    if (activeSection === 'overview' || activeSection === 'vermittlungsservice' || activeSection === 'finances') {
         if (activeSection === 'vermittlungsservice') {
             window.__analyticsFilterState.activeTab = 'vermittlungsservice';
-        } else if (window.__analyticsFilterState.activeTab === 'vermittlungsservice') {
+        } else if (activeSection === 'finances') {
+            window.__analyticsFilterState.activeTab = 'finances';
+        } else if (window.__analyticsFilterState.activeTab === 'vermittlungsservice' || window.__analyticsFilterState.activeTab === 'finances') {
             window.__analyticsFilterState.activeTab = 'users';
         }
         initAdminKpiDashboard(container);
@@ -25153,6 +26025,28 @@ window.updateHeaderActionPills = function() {
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         }
+        return;
+    }
+
+    // Auf der Admin-Seite oben rechts keinen "Events"-Counter anzeigen, sondern direkt einen Ausloggen-Button
+    if (cleanHash === 'admin' || activePage === 'admin') {
+        authArea.innerHTML = `
+            <div class="header-action-pills">
+                <button type="button" id="btn-header-admin-logout" title="Abmelden" style="display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.45rem 0.95rem; border-radius: 999px; border: 1.5px solid rgba(239, 68, 68, 0.38); background: rgba(239, 68, 68, 0.1); color: #dc2626; font-family: var(--font-heading); font-size: 0.84rem; font-weight: 800; cursor: pointer; white-space: nowrap;">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span>Ausloggen</span>
+                </button>
+            </div>
+        `;
+        document.getElementById('btn-header-admin-logout')?.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (typeof window.handleLogoutRedirect === 'function') {
+                window.handleLogoutRedirect();
+            } else if (state && typeof state.logout === 'function') {
+                state.logout();
+                window.location.hash = '#/';
+            }
+        });
         return;
     }
 

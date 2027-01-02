@@ -4499,6 +4499,23 @@ async function unlockMediationAfterPayment(mediationId, stripeSession) {
 
     await medRef.update(updatePayload);
 
+    // Finanzen: Einzelfreischaltung (6,99 €) automatisch im Kassenbuch erfassen
+    if (!isAutopilotUnlock && MEDIATION_FEE_CENTS > 0) {
+        try {
+            await recordStripeIncomeAndFee(db, {
+                paymentIntentId: updatePayload.stripePaymentIntentId,
+                sessionId: updatePayload.stripeSessionId,
+                amountCents: MEDIATION_FEE_CENTS,
+                category: 'einzelfreischaltung',
+                description: `Einzelfreischaltung – ${med.eventName || 'Event'} (${musContact.actName || 'Musiker'})`,
+                dateIso: now,
+                relatedId: mediationId
+            });
+        } catch (finErr) {
+            console.warn('[unlockMediationAfterPayment] Finance tracking failed (non-fatal):', finErr.message);
+        }
+    }
+
     // 1. Veranstalter-Vermittlungsservice: Alle Vermittlungsservice-Freischaltungen (beide Richtungen) zählen!
     const isOrganizerServiceMediation = Boolean(med.autoDispatched === true || med.autoDispatchedByMusician === true || med.autoAcceptedByOrganizer === true);
     if (evt && evt.autoDispatchEnabled === true && med.eventId && isOrganizerServiceMediation) {
@@ -5715,6 +5732,10 @@ exports.createMediationCheckoutSession = functions
                 mode: 'payment',
                 locale: 'de',
                 customer_email: userEmail || undefined,
+                payment_intent_data: {
+                    description: `GigConnAct Kontaktfreischaltung – ${med.eventName || 'Event'}`,
+                    statement_descriptor_suffix: 'KONTAKT'
+                },
                 line_items: [
                     {
                         price_data: {
@@ -5870,6 +5891,33 @@ exports.stripeMediationWebhook = functions
                     } else if (session.metadata && session.metadata.mediationId) {
                         await unlockMediationAfterPayment(session.metadata.mediationId, session);
                     }
+                }
+            } else if (event.type === 'charge.refunded') {
+                const charge = event.data.object;
+                const refundsList = (charge && charge.refunds && Array.isArray(charge.refunds.data)) ? charge.refunds.data : [];
+                for (const ref of refundsList) {
+                    if (ref && ref.id && ref.amount > 0) {
+                        await recordStripeRefundTransaction(admin.firestore(), {
+                            refundId: ref.id,
+                            paymentIntentId: charge.payment_intent || null,
+                            chargeId: charge.id || null,
+                            amountCents: ref.amount,
+                            description: `Stripe-Rückerstattung${charge.description ? ` (${charge.description})` : ''}`,
+                            dateIso: ref.created ? new Date(ref.created * 1000).toISOString() : new Date().toISOString()
+                        });
+                    }
+                }
+            } else if (event.type === 'refund.created' || event.type === 'charge.refund.updated') {
+                const ref = event.data.object;
+                if (ref && ref.id && ref.amount > 0 && ref.status !== 'failed' && ref.status !== 'canceled') {
+                    await recordStripeRefundTransaction(admin.firestore(), {
+                        refundId: ref.id,
+                        paymentIntentId: ref.payment_intent || null,
+                        chargeId: ref.charge || null,
+                        amountCents: ref.amount,
+                        description: 'Stripe-Rückerstattung',
+                        dateIso: ref.created ? new Date(ref.created * 1000).toISOString() : new Date().toISOString()
+                    });
                 }
             }
             return res.status(200).json({ received: true });
@@ -7381,6 +7429,23 @@ async function activateMusicianAutopilot(db, musicianId, planId, stripeSessionId
     const musContact = await resolveMusicianContactInfo(db, mus, mus.creatorId);
     const validUntilFormatted = validUntilDate.toLocaleDateString('de-DE');
 
+    // Finanzen: Vermittlungsservice-Paket (S/M/L) automatisch im Kassenbuch erfassen
+    if (plan && plan.priceCents > 0) {
+        try {
+            await recordStripeIncomeAndFee(db, {
+                paymentIntentId: paymentIntentId || null,
+                sessionId: stripeSessionId || null,
+                amountCents: plan.priceCents,
+                category: 'vermittlungsservice',
+                description: `${plan.name} – ${musContact.actName || 'Musiker'}`,
+                dateIso: nowIso,
+                relatedId: musicianId
+            });
+        } catch (finErr) {
+            console.warn('[activateMusicianAutopilot] Finance tracking failed (non-fatal):', finErr.message);
+        }
+    }
+
     const dispatchSummaryText = dispatchRes.dispatchedCount > 0
         ? `Wir haben dein Profil soeben an <strong>${dispatchRes.dispatchedCount === 1 ? '1 passendes Event' : `${dispatchRes.dispatchedCount} passende Events`}</strong> gesendet und suchen ab sofort täglich nach neuen passenden Veranstaltungen für dich!`
         : `Wir suchen ab sofort täglich nach passenden Events für dich und senden dein Profil an die besten Treffer!`;
@@ -7477,6 +7542,10 @@ exports.createMusicianAutopilotCheckoutSession = functions
                 mode: 'payment',
                 locale: 'de',
                 customer_email: userEmail || undefined,
+                payment_intent_data: {
+                    description: `GigConnAct ${plan.name} (Einmalzahlung)`,
+                    statement_descriptor_suffix: 'SERVICE'
+                },
                 line_items: [
                     {
                         price_data: {
@@ -7888,12 +7957,24 @@ a.btn{display:inline-block;margin-top:0.5rem;padding:0.8rem 1.4rem;border-radius
 
             if (stripe && mus.autopilotPaymentIntentId) {
                 try {
-                    await stripe.refunds.create({
+                    const createdRefund = await stripe.refunds.create({
                         payment_intent: mus.autopilotPaymentIntentId,
                         reason: 'requested_by_customer'
                     });
                     autoRefundSucceeded = true;
                     refundStatus = 'refunded';
+                    try {
+                        await recordStripeRefundTransaction(db, {
+                            refundId: createdRefund.id,
+                            paymentIntentId: mus.autopilotPaymentIntentId,
+                            amountCents: createdRefund.amount || Number(mus.autopilotPriceCents) || plan.priceCents || 0,
+                            description: `Geld-zurück-Garantie (${planName}) – ${musContact.actName || 'Musiker'}`,
+                            dateIso: nowIso,
+                            relatedId: mus.id
+                        });
+                    } catch (finErr) {
+                        console.warn('[handleAutopilotGuaranteeChoiceHttp] Finance refund tracking failed (non-fatal):', finErr.message);
+                    }
                 } catch (refundErr) {
                     console.warn(`[handleAutopilotGuaranteeChoiceHttp] Auto-Refund failed for ${mus.id}:`, refundErr.message);
                     refundStatus = 'manual_review_required';
@@ -8341,6 +8422,10 @@ async function executeMusicianAutopilotWithProfileCore(data, { markEmailVerified
                 mode: 'payment',
                 locale: 'de',
                 customer_email: emailRaw,
+                payment_intent_data: {
+                    description: `GigConnAct ${plan.name} (Einmalzahlung)`,
+                    statement_descriptor_suffix: 'SERVICE'
+                },
                 line_items: [
                     {
                         price_data: {
@@ -9775,6 +9860,298 @@ exports.migratePrivateContactsNow = functions
             }
         }
         return { success: true, sanitizedEvents, sanitizedMusicians };
+    });
+
+// ============================================================================
+// FINANZEN: AUTOMATISCHES STRIPE-TRACKING (EINNAHMEN, GEBÜHREN, REFUNDS) & SYNC
+// ============================================================================
+
+function toFinanceDateStr(dateInput) {
+    const d = dateInput ? new Date(dateInput) : new Date();
+    if (Number.isNaN(d.getTime())) return new Date().toISOString().slice(0, 10);
+    // Europe/Berlin Kalenderdatum (YYYY-MM-DD)
+    try {
+        const parts = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Berlin',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit'
+        }).formatToParts(d);
+        const y = parts.find(p => p.type === 'year')?.value;
+        const m = parts.find(p => p.type === 'month')?.value;
+        const day = parts.find(p => p.type === 'day')?.value;
+        if (y && m && day) return `${y}-${m}-${day}`;
+    } catch (_) {}
+    return d.toISOString().slice(0, 10);
+}
+
+async function recordStripeIncomeAndFee(db, opts) {
+    const {
+        paymentIntentId = null,
+        sessionId = null,
+        chargeId = null,
+        amountCents = 0,
+        category = 'sonstige_einnahme',
+        description = 'Stripe-Einnahme',
+        dateIso = new Date().toISOString(),
+        relatedId = null,
+        stripeFeeCents: explicitFeeCents = null,
+        stripeInstance = null
+    } = opts || {};
+
+    const cleanAmount = Math.round(Number(amountCents) || 0);
+    if (cleanAmount <= 0) return;
+
+    const keyId = paymentIntentId || chargeId || sessionId;
+    if (!keyId) return;
+
+    const dateStr = toFinanceDateStr(dateIso);
+    const monthKey = dateStr.slice(0, 7);
+    const nowIso = new Date().toISOString();
+
+    let feeCents = explicitFeeCents !== null && explicitFeeCents !== undefined
+        ? Math.round(Number(explicitFeeCents) || 0)
+        : null;
+
+    // Falls Gebühr nicht direkt mitgegeben wurde, über Stripe BalanceTransaction abrufen
+    if (feeCents === null && paymentIntentId) {
+        try {
+            let stripe = stripeInstance;
+            if (!stripe) {
+                const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
+                if (stripeKey) stripe = require('stripe')(stripeKey);
+            }
+            if (stripe) {
+                const pi = await stripe.paymentIntents.retrieve(paymentIntentId, {
+                    expand: ['latest_charge.balance_transaction']
+                });
+                const bt = pi && pi.latest_charge && typeof pi.latest_charge === 'object'
+                    ? pi.latest_charge.balance_transaction
+                    : null;
+                if (bt && typeof bt === 'object' && typeof bt.fee === 'number' && bt.fee > 0) {
+                    feeCents = Math.round(bt.fee);
+                }
+            }
+        } catch (feeErr) {
+            console.warn('[recordStripeIncomeAndFee] Could not retrieve Stripe fee (non-fatal):', feeErr.message);
+        }
+    }
+
+    const incomeDocId = `stripe_inc_${keyId}`;
+    await db.collection('financeTransactions').doc(incomeDocId).set({
+        type: 'income',
+        source: 'stripe_auto',
+        category: category,
+        amountCents: cleanAmount,
+        amountEur: Number((cleanAmount / 100).toFixed(2)),
+        currency: 'eur',
+        date: dateStr,
+        monthKey: monthKey,
+        description: String(description || 'Stripe-Einnahme').slice(0, 240),
+        stripePaymentIntentId: paymentIntentId || null,
+        stripeSessionId: sessionId || null,
+        stripeChargeId: chargeId || null,
+        stripeFeeCents: feeCents || 0,
+        relatedId: relatedId || null,
+        createdAt: dateIso || nowIso,
+        updatedAt: nowIso
+    }, { merge: true });
+
+    if (feeCents && feeCents > 0) {
+        const feeDocId = `stripe_fee_${keyId}`;
+        await db.collection('financeTransactions').doc(feeDocId).set({
+            type: 'expense',
+            source: 'stripe_auto',
+            category: 'stripe_fees',
+            amountCents: feeCents,
+            amountEur: Number((feeCents / 100).toFixed(2)),
+            currency: 'eur',
+            date: dateStr,
+            monthKey: monthKey,
+            description: `Stripe-Gebühr (${String(description || 'Zahlung').slice(0, 140)})`,
+            stripePaymentIntentId: paymentIntentId || null,
+            stripeChargeId: chargeId || null,
+            relatedId: relatedId || null,
+            createdAt: dateIso || nowIso,
+            updatedAt: nowIso
+        }, { merge: true });
+    }
+}
+
+async function recordStripeRefundTransaction(db, opts) {
+    const {
+        refundId = null,
+        paymentIntentId = null,
+        chargeId = null,
+        amountCents = 0,
+        description = 'Stripe-Rückerstattung',
+        dateIso = new Date().toISOString(),
+        relatedId = null
+    } = opts || {};
+
+    const cleanAmount = Math.round(Number(amountCents) || 0);
+    if (!refundId || cleanAmount <= 0) return;
+
+    const dateStr = toFinanceDateStr(dateIso);
+    const monthKey = dateStr.slice(0, 7);
+    const nowIso = new Date().toISOString();
+
+    await db.collection('financeTransactions').doc(`stripe_ref_${refundId}`).set({
+        type: 'expense',
+        source: 'stripe_auto',
+        category: 'refund_auto',
+        amountCents: cleanAmount,
+        amountEur: Number((cleanAmount / 100).toFixed(2)),
+        currency: 'eur',
+        date: dateStr,
+        monthKey: monthKey,
+        description: String(description || 'Stripe-Rückerstattung').slice(0, 240),
+        stripeRefundId: refundId,
+        stripePaymentIntentId: paymentIntentId || null,
+        stripeChargeId: chargeId || null,
+        relatedId: relatedId || null,
+        createdAt: dateIso || nowIso,
+        updatedAt: nowIso
+    }, { merge: true });
+}
+
+exports.syncStripeFinances = functions
+    .region('europe-west3')
+    .runWith({ secrets: ['STRIPE_SECRET_KEY'], timeoutSeconds: 120, memory: '512MB' })
+    .https.onCall(async (data, context) => {
+        if (!context.auth || !isAdminEmail(context.auth.token && context.auth.token.email)) {
+            throw new functions.https.HttpsError('permission-denied', 'Nur Admins dürfen Stripe-Finanzen synchronisieren.');
+        }
+
+        const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
+        if (!stripeKey) {
+            throw new functions.https.HttpsError('failed-precondition', 'STRIPE_SECRET_KEY ist nicht konfiguriert.');
+        }
+
+        const Stripe = require('stripe');
+        const stripe = Stripe(stripeKey);
+        const db = admin.firestore();
+
+        const monthsBack = Math.max(1, Math.min(36, Number(data && data.monthsBack) || 24));
+        const sinceDate = new Date();
+        sinceDate.setMonth(sinceDate.getMonth() - monthsBack);
+        const sinceUnix = Math.floor(sinceDate.getTime() / 1000);
+
+        let syncedIncomes = 0;
+        let syncedFees = 0;
+        let syncedRefunds = 0;
+
+        try {
+            // 1. Alle bezahlten Charges inkl. BalanceTransaction (für exakte Stripe-Gebühren) laden
+            let startingAfter = undefined;
+            let pageGuard = 0;
+            while (pageGuard < 20) {
+                pageGuard++;
+                const chargesRes = await stripe.charges.list({
+                    limit: 100,
+                    created: { gte: sinceUnix },
+                    expand: ['data.balance_transaction'],
+                    ...(startingAfter ? { starting_after: startingAfter } : {})
+                });
+
+                const list = (chargesRes && Array.isArray(chargesRes.data)) ? chargesRes.data : [];
+                for (const ch of list) {
+                    if (!ch || !ch.paid || ch.status !== 'succeeded' || !ch.amount) continue;
+
+                    const descLower = String(ch.description || '').toLowerCase();
+                    const metaType = String((ch.metadata && ch.metadata.type) || '').toLowerCase();
+                    let category = 'sonstige_einnahme';
+                    let niceDesc = ch.description || '';
+
+                    if (
+                        metaType === 'musician_autopilot' ||
+                        descLower.includes('paket') ||
+                        descLower.includes('vermittlungsservice') ||
+                        descLower.includes('autopilot') ||
+                        [1799, 2999, 4999].includes(ch.amount)
+                    ) {
+                        category = 'vermittlungsservice';
+                        if (!niceDesc) {
+                            const pkgLabel = ch.amount === 1799 ? 'Paket S' : (ch.amount === 2999 ? 'Paket M' : (ch.amount === 4999 ? 'Paket L' : 'Paket'));
+                            niceDesc = `Vermittlungsservice ${pkgLabel}`;
+                        }
+                    } else if (
+                        (ch.metadata && ch.metadata.mediationId) ||
+                        descLower.includes('kontaktfreischaltung') ||
+                        descLower.includes('kontaktvermittlungsgeb') ||
+                        [499, 699].includes(ch.amount)
+                    ) {
+                        category = 'einzelfreischaltung';
+                        if (!niceDesc) niceDesc = 'Einzelfreischaltung Kontaktdaten';
+                    } else if (!niceDesc) {
+                        niceDesc = 'Stripe-Zahlung';
+                    }
+
+                    const customerEmail = (ch.billing_details && ch.billing_details.email) || ch.receipt_email || '';
+                    if (customerEmail && !niceDesc.includes(customerEmail)) {
+                        niceDesc = `${niceDesc} (${customerEmail})`;
+                    }
+
+                    const bt = (ch.balance_transaction && typeof ch.balance_transaction === 'object')
+                        ? ch.balance_transaction
+                        : null;
+                    const feeCents = (bt && typeof bt.fee === 'number' && bt.fee > 0) ? Math.round(bt.fee) : 0;
+
+                    await recordStripeIncomeAndFee(db, {
+                        paymentIntentId: typeof ch.payment_intent === 'string' ? ch.payment_intent : null,
+                        chargeId: ch.id,
+                        amountCents: ch.amount,
+                        category: category,
+                        description: niceDesc,
+                        dateIso: ch.created ? new Date(ch.created * 1000).toISOString() : new Date().toISOString(),
+                        stripeFeeCents: feeCents,
+                        stripeInstance: stripe
+                    });
+                    syncedIncomes++;
+                    if (feeCents > 0) syncedFees++;
+                }
+
+                if (!chargesRes.has_more || list.length === 0) break;
+                startingAfter = list[list.length - 1].id;
+            }
+
+            // 2. Alle erfolgreichen Rückerstattungen (Refunds) laden
+            let refAfter = undefined;
+            let refPageGuard = 0;
+            while (refPageGuard < 20) {
+                refPageGuard++;
+                const refundsRes = await stripe.refunds.list({
+                    limit: 100,
+                    created: { gte: sinceUnix },
+                    ...(refAfter ? { starting_after: refAfter } : {})
+                });
+                const rList = (refundsRes && Array.isArray(refundsRes.data)) ? refundsRes.data : [];
+                for (const ref of rList) {
+                    if (!ref || !ref.id || !ref.amount || ref.status === 'failed' || ref.status === 'canceled') continue;
+                    await recordStripeRefundTransaction(db, {
+                        refundId: ref.id,
+                        paymentIntentId: typeof ref.payment_intent === 'string' ? ref.payment_intent : null,
+                        chargeId: typeof ref.charge === 'string' ? ref.charge : null,
+                        amountCents: ref.amount,
+                        description: `Stripe-Rückerstattung${ref.reason ? ` (${ref.reason})` : ''}`,
+                        dateIso: ref.created ? new Date(ref.created * 1000).toISOString() : new Date().toISOString()
+                    });
+                    syncedRefunds++;
+                }
+                if (!refundsRes.has_more || rList.length === 0) break;
+                refAfter = rList[rList.length - 1].id;
+            }
+
+            return {
+                success: true,
+                syncedIncomes,
+                syncedFees,
+                syncedRefunds
+            };
+        } catch (err) {
+            console.error('[syncStripeFinances] Error:', err);
+            throw new functions.https.HttpsError('internal', err.message || 'Fehler beim Synchronisieren mit Stripe.');
+        }
     });
 
 

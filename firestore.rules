@@ -147,5 +147,14 @@ service cloud.firestore {
         (resource != null && resource.data.ownerUid == request.auth.uid)
       );
     }
+
+    // 10. Finanzen (Admin-only: automatische Stripe-Buchungen, manuelle Einnahmen/Ausgaben & Fixkosten-Vorlagen)
+    match /financeTransactions/{txId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /financeTemplates/{tplId} {
+      allow read, write: if isAdmin();
+    }
   }
 }

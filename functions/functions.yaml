@@ -1371,6 +1371,27 @@
       ],
       "callableTrigger": {},
       "entryPoint": "migratePrivateContactsNow"
+    },
+    "syncStripeFinances": {
+      "platform": "gcfv1",
+      "labels": {},
+      "availableMemoryMb": 512,
+      "timeoutSeconds": 120,
+      "minInstances": null,
+      "maxInstances": null,
+      "ingressSettings": null,
+      "serviceAccountEmail": null,
+      "vpc": null,
+      "region": [
+        "europe-west3"
+      ],
+      "secretEnvironmentVariables": [
+        {
+          "key": "STRIPE_SECRET_KEY"
+        }
+      ],
+      "callableTrigger": {},
+      "entryPoint": "syncStripeFinances"
     }
   },
   "specVersion": "v1alpha1",
